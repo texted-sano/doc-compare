@@ -655,7 +655,7 @@ const USER_SETTINGS = {
   },
   detect: {
     storageKey: "docCompare.detect",
-    defaults: { unit: "char", space: "ignore", ignoreCase: false, ignoreWidth: false, images: true, textLook: false, imgRes: "normal", colorTol: 3 },
+    defaults: { unit: "char", space: "ignore", ignoreCase: false, ignoreWidth: false, images: true, textLook: true, spacing: false, imgRes: "normal", colorTol: 3 },
     resolutions: { fast: 600, normal: 900, fine: 1400 },
     shiftSamples: 200,
     maxShifts: 4,
@@ -665,6 +665,10 @@ const USER_SETTINGS = {
     colorTolMax: 50,
     pdfRenderWidth: 900,
     cell: 6,
+    localJitter: [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1], [-2, 0], [2, 0], [0, -2], [0, 2]],
+    localSearch: { x: 8, y: 3 },
+    localTol: 64,
+    absorbCells: 3,
     maskPad: 2,
     mergeCells: 3,
     maxBoxes: 40,
@@ -812,11 +816,13 @@ const USER_SETTINGS = {
     optImages: "画像・図形も比較する",
     optColorTol: "色の差の許容範囲",
     optTextLook: "文字の見た目（色・太さ・書体）も比較する",
+    optSpacing: "字間・行間の違いも比較する",
     optImgRes: "画像比較の細かさ",
     optImgResFast: "速い",
     optImgResNormal: "標準",
     optImgResFine: "細かい",
     descTextLook: "文字の見た目も比較",
+    descSpacing: "字間・行間も比較",
     descImgRes: "細かさ：{v}",
     optColorHint: "0% はわずかな色の違いも検出します。グレーの画像が少し濃く・薄くなった程度の違いを無視したいときは 10〜20% にします。",
     descUnitPhrase: "文節単位",
@@ -902,7 +908,7 @@ const USER_SETTINGS = {
     { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "欄でファイルを選び直す・入れ替える・解除することができます。未対応ファイルから2つ選んで、新しいペアも作れます。"] },
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
-    { title: "検出の設定", items: ["「比較の単位」で、文節ごと・1文字ごとのどちらで違いを探すかを選べます（WinMerge の文字単位の比較は「文字」）。", "空白・大文字小文字・全角半角の違いを、検出するか無視するかを選べます。", "「画像・図形も比較する」をオンにすると、PDF はページを画像にして図・写真・罫線や文字の色・太さ・書体の違いを、Word・PowerPoint・Excel は埋め込み画像（EMF/WMF を含む）の内容と位置・大きさの違いを検出します。", "画像比較は処理に時間がかかります。「細かさ」で速さと精度を選べます。急ぐときは画像比較をオフにしてください。", "「色の差の許容範囲」を大きくすると、グレーの濃淡など、わずかな色の違いを無視します。", "設定を変えると、比較済みのペアを自動で比較し直します。"] },
+    { title: "検出の設定", items: ["「比較の単位」で、文節ごと・1文字ごとのどちらで違いを探すかを選べます（WinMerge の文字単位の比較は「文字」）。", "空白・大文字小文字・全角半角の違いを、検出するか無視するかを選べます。", "「画像・図形も比較する」をオンにすると、PDF はページを画像にして図・写真・罫線や文字の色・太さ・書体の違いを、Word・PowerPoint・Excel は埋め込み画像（EMF/WMF を含む）の内容と位置・大きさの違いを検出します。", "画像比較は処理に時間がかかります。「細かさ」で速さと精度を選べます。急ぐときは画像比較をオフにしてください。", "「文字の見た目」は文字の色・太さ・書体の違いを検出します。字間や行間がわずかに変わっただけの違いは、「字間・行間の違いも比較する」をオンにしたときだけ検出します。", "画像・文字の見た目・字間行間の設定をオフにしたときは比較し直さず、その分の表示を消すだけです。オンにしたときは比較し直します。", "「色の差の許容範囲」を大きくすると、グレーの濃淡など、わずかな色の違いを無視します。", "設定を変えると、比較済みのペアを自動で比較し直します。"] },
     { title: "表示の調整", items: ["一覧とプレビューの境目、プレビューの下の線をドラッグすると、大きさを変えられます（ダブルクリックで元に戻ります）。", "「常に全体表示」がオンのときは、ページやスライドの全体がプレビューに収まる大きさで表示します。「倍率」を変えるとオフになり、以後は選んだ倍率で全ページを表示します。", "各エリアの右上のボタンで、折りたたむ・別ウィンドウで開くことができます。別ウィンドウを閉じると、メイン画面に戻ります。", "詳細の左上のプルダウンで表示するファイルを選べます。「◀ 前のファイル」「次のファイル ▶」で順番に切り替えられます（①→③ などの組み合わせは保ったまま切り替わります）。", "結果の「比較したファイルの一覧」と「比較結果の詳細」は別々に別ウィンドウにできます。一覧を別ウィンドウにして行を押すと、詳細の表示だけが切り替わります。", "「強調表示」をオフにすると、枠や色付けを消して元の見た目で確認できます。", "「煽り検版」をオンにすると、並べている各ファイルを同じ位置に重ねて順番に切り替え続けます。"] },
     { title: "オフラインで使う", items: ["上部の丸がすべて緑になれば、解析ライブラリの読み込みは完了です。その後はネットワークを切っても比較できます。"] },
   ],
@@ -942,7 +948,7 @@ const Util = {
     if (row.type === "same") return false;
     return (row.items || []).some((i) => i.type === filter);
   },
-  itemMatches(item, filter) { return filter === "all" || (!!item && item.type === filter); },
+  itemMatches(item, filter) { if (item && item.off) return false; return filter === "all" || (!!item && item.type === filter); },
   scrollPaneTo(pane, el, smooth = true) {
     const head = pane.querySelector(".cmp-head");
     const off = head ? head.offsetHeight : 0;
@@ -2175,6 +2181,8 @@ class PdfFlowComparer {
     }
     for (const r of rows) r.moved = { A: [], B: [] };
     for (const [la, lb] of eqPairs) {
+      const rp = rowOf.A.get(la.page);
+      if (rp && rp.b === lb.page) (rp.linePairs = rp.linePairs || []).push([la, lb]);
       const ra = rowOf.A.get(la.page), rb = rowOf.B.get(lb.page);
       if (ra && ra.b !== lb.page) ra.moved.A.push({ range: [la.ns, la.ns + la.len] });
       if (rb && rb.a !== la.page) rb.moved.B.push({ range: [lb.ns, lb.ns + lb.len] });
@@ -2256,7 +2264,7 @@ class PdfFlowComparer {
   pushExtra(row, extra, push) {
     row.imgItems = [];
     if (!extra.pdf) return;
-    const item = push(row, { type: "chg", img: true, text: Narrator.msg("imgPdf", { loc: row.loc, n: extra.pdf.count }) });
+    const item = push(row, { type: "chg", cat: "img", text: Narrator.msg("imgPdf", { loc: row.loc, n: extra.pdf.count }) });
     row.imgDiff = { ...extra.pdf, item };
     row.imgItems.push(item);
   }
@@ -2385,10 +2393,23 @@ class PdfImageDiff {
     for (let c = 0; c < 3; c++) if (P[i + c] < lo[c] - thr || P[i + c] > hi[c] + thr) return false;
     return Math.max(P[i], P[i + 1], P[i + 2]) - Math.min(P[i], P[i + 1], P[i + 2]) <= chroma + thr;
   }
-  pass(P, Q, maskP, maskQ, textQ, cands, sign, thr) {
+  pass(P, Q, maskP, maskQ, textQ, textP, cands, sign, thr, local) {
     const C = USER_SETTINGS.detect.cell;
+    const jitter = USER_SETTINGS.detect.localJitter;
     const hit = new Uint8Array(maskP.gw * maskP.gh);
     const w = P.w, white = 255 - thr;
+    const localTol = USER_SETTINGS.detect.localTol;
+    const still = new Set(cands.map(([dx, dy]) => dx + "," + dy));
+    const test = (i, xq, yq, t = thr) => {
+      const isWhite = P.data[i] >= white && P.data[i + 1] >= white && P.data[i + 2] >= white;
+      if (xq < 0 || yq < 0 || xq >= Q.w || yq >= Q.h) return isWhite;
+      const gq = ((yq / C) | 0) * maskQ.gw + ((xq / C) | 0);
+      if (maskQ.grid[gq]) return true;
+      if (textQ.grid[gq] && isWhite) return true;
+      const j = (yq * Q.w + xq) * 4;
+      if (Math.abs(P.data[i] - Q.data[j]) <= t && Math.abs(P.data[i + 1] - Q.data[j + 1]) <= t && Math.abs(P.data[i + 2] - Q.data[j + 2]) <= t) return true;
+      return PdfImageDiff.near(P.data, i, Q.data, xq, yq, Q.w, Q.h, t);
+    };
     for (let y = 0; y < P.h; y++) {
       const gy = (y / C) | 0;
       for (let x = 0; x < w; x++) {
@@ -2396,23 +2417,104 @@ class PdfImageDiff {
         if (hit[g] || maskP.grid[g]) continue;
         const i = (y * w + x) * 4;
         let ok = false;
-        for (const [dx, dy] of cands) {
-          const xq = x + sign * dx, yq = y + sign * dy;
-          if (xq < 0 || yq < 0 || xq >= Q.w || yq >= Q.h) {
-            if (P.data[i] >= white && P.data[i + 1] >= white && P.data[i + 2] >= white) { ok = true; break; }
-            continue;
+        for (const [dx, dy] of cands) if (test(i, x + sign * dx, y + sign * dy)) { ok = true; break; }
+        if (ok) continue;
+        let spaced = false;
+        if (local) {
+          for (const n of [g, g - 1, g + 1, g - maskP.gw, g + maskP.gw, g - maskP.gw - 1, g - maskP.gw + 1, g + maskP.gw - 1, g + maskP.gw + 1]) {
+            if (n < 0 || n >= local.has.length || !local.has[n] || still.has(local.dx[n] + "," + local.dy[n])) continue;
+            const lx = x + sign * local.dx[n], ly = y + sign * local.dy[n];
+            for (const [jx, jy] of jitter) if (test(i, lx + jx, ly + jy, localTol)) { spaced = true; break; }
+            if (spaced) break;
           }
-          const gq = ((yq / C) | 0) * maskQ.gw + ((xq / C) | 0);
-          if (maskQ.grid[gq]) { ok = true; break; }
-          if (textQ.grid[gq] && P.data[i] >= white && P.data[i + 1] >= white && P.data[i + 2] >= white) { ok = true; break; }
-          const j = (yq * w + xq) * 4;
-          if (Math.abs(P.data[i] - Q.data[j]) <= thr && Math.abs(P.data[i + 1] - Q.data[j + 1]) <= thr && Math.abs(P.data[i + 2] - Q.data[j + 2]) <= thr) { ok = true; break; }
-          if (PdfImageDiff.near(P.data, i, Q.data, xq, yq, Q.w, Q.h, thr)) { ok = true; break; }
         }
-        if (!ok) hit[g] = 1;
+        hit[g] = spaced ? PdfImageDiff.BIT_SPACE : textP.grid[g] ? PdfImageDiff.BIT_LOOK : PdfImageDiff.BIT_FIG;
       }
     }
+    if (local) PdfImageDiff.absorb(hit, maskP.gw, maskP.gh);
     return hit;
+  }
+  static absorb(hit, gw, gh) {
+    const B = PdfImageDiff, max = USER_SETTINGS.detect.absorbCells;
+    const seen = new Uint8Array(hit.length);
+    for (let s = 0; s < hit.length; s++) {
+      if (hit[s] !== B.BIT_LOOK || seen[s]) continue;
+      const comp = [s];
+      seen[s] = 1;
+      let touch = false;
+      for (let k = 0; k < comp.length; k++) {
+        const c = comp[k], cx = c % gw, cy = (c / gw) | 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const x = cx + dx, y = cy + dy;
+          if (x < 0 || y < 0 || x >= gw || y >= gh) continue;
+          const n = y * gw + x;
+          if (hit[n] === B.BIT_SPACE) touch = true;
+          else if (hit[n] === B.BIT_LOOK && !seen[n]) { seen[n] = 1; comp.push(n); }
+        }
+      }
+      if (touch && comp.length <= max) for (const c of comp) hit[c] = B.BIT_SPACE;
+    }
+  }
+  localShifts(row, ua, ub, ra, rb, gA, gB) {
+    const D = USER_SETTINGS.detect;
+    const mk = (g) => ({ dx: new Int16Array(g.gw * g.gh), dy: new Int16Array(g.gw * g.gh), has: new Uint8Array(g.gw * g.gh), gw: g.gw, gh: g.gh });
+    const L = { A: mk(gA), B: mk(gB) };
+    const put = (m, r, dx, dy) => {
+      const x0 = Math.max(0, Math.floor((r.left - D.maskPad) / D.cell)), x1 = Math.min(m.gw - 1, Math.floor((r.left + r.width + D.maskPad) / D.cell));
+      const y0 = Math.max(0, Math.floor((r.top - D.maskPad) / D.cell)), y1 = Math.min(m.gh - 1, Math.floor((r.top + r.height + D.maskPad) / D.cell));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const c = y * m.gw + x;
+        if (m.has[c]) continue;
+        m.has[c] = 1; m.dx[c] = dx; m.dy[c] = dy;
+      }
+    };
+    const rect = PdfPageView.prototype.itemRect;
+    for (const [la, lb] of row.linePairs || []) {
+      const n = Math.min(la.len, lb.len);
+      for (let k = 0; k < n; k++) {
+        const ia = PdfFlowComparer.itemAt(ua, la.ns + k), ib = PdfFlowComparer.itemAt(ub, lb.ns + k);
+        if (!ia || !ib) continue;
+        const ca = PdfPageView.charIndex(ia.str, la.ns + k - ia.ns), cb = PdfPageView.charIndex(ib.str, lb.ns + k - ib.ns);
+        const a = rect(ia, ca, ca + 1, ra.vp), b = rect(ib, cb, cb + 1, rb.vp);
+        const [dx, dy] = PdfImageDiff.refine(ra, rb, b, Math.round(b.left + b.width / 2 - a.left - a.width / 2), Math.round(b.top + b.height / 2 - a.top - a.height / 2));
+        put(L.A, a, dx, dy);
+        put(L.B, b, dx, dy);
+      }
+    }
+    return L;
+  }
+  static refine(ra, rb, box, dx0, dy0) {
+    const S = USER_SETTINGS.detect.localSearch;
+    const x0 = Math.max(0, Math.floor(box.left)), x1 = Math.min(rb.w - 1, Math.ceil(box.left + box.width));
+    const y0 = Math.max(0, Math.floor(box.top)), y1 = Math.min(rb.h - 1, Math.ceil(box.top + box.height));
+    if (x1 <= x0 || y1 <= y0) return [dx0, dy0];
+    const lum = (d, i) => d[i] + d[i + 1] + d[i + 2];
+    let best = [dx0, dy0], bestCost = Infinity;
+    for (let sy = -S.y; sy <= S.y; sy++) {
+      for (let sx = -S.x; sx <= S.x; sx++) {
+        const dx = dx0 + sx, dy = dy0 + sy;
+        let cost = 0;
+        for (let y = y0; y <= y1 && cost < bestCost; y++) {
+          const ya = y - dy;
+          for (let x = x0; x <= x1; x++) {
+            const xa = x - dx;
+            const vb = lum(rb.data, (y * rb.w + x) * 4);
+            const va = xa < 0 || ya < 0 || xa >= ra.w || ya >= ra.h ? 765 : lum(ra.data, (ya * ra.w + xa) * 4);
+            cost += Math.abs(vb - va);
+          }
+        }
+        if (cost < bestCost || (cost === bestCost && Math.abs(sx) + Math.abs(sy) < Math.abs(best[0] - dx0) + Math.abs(best[1] - dy0))) { bestCost = cost; best = [dx, dy]; }
+      }
+    }
+    return best;
+  }
+  static maskOf(o) { return PdfImageDiff.BIT_FIG | (o.textLook ? PdfImageDiff.BIT_LOOK : 0) | (o.spacing ? PdfImageDiff.BIT_SPACE : 0); }
+  static select(d, mask) {
+    const D = USER_SETTINGS.detect;
+    const pick = (bits) => bits.map((v) => (v & mask ? 1 : 0));
+    const boxesA = PdfImageDiff.prototype.boxes(pick(d.bitsA), d.gwA, d.ghA);
+    const boxesB = PdfImageDiff.prototype.boxes(pick(d.bitsB), d.gwB, d.ghB);
+    return { boxesA: boxesA.slice(0, D.maxBoxes), boxesB: boxesB.slice(0, D.maxBoxes), count: Math.max(boxesA.length, boxesB.length) };
   }
   boxes(hit, gw, gh) {
     const C = USER_SETTINGS.detect.cell;
@@ -2444,16 +2546,18 @@ class PdfImageDiff {
     const width = D.resolutions[o.imgRes] || D.resolutions.normal;
     const ra = await this.raster(da, ua, width), rb = await this.raster(db, ub, width);
     const ent = (side) => [...((row.hl && row.hl[side]) || []), ...((row.moved && row.moved[side]) || [])];
-    const itemsA = o.textLook ? PdfImageDiff.changedItems(ua, ent("A")) : ua.items || [];
-    const itemsB = o.textLook ? PdfImageDiff.changedItems(ub, ent("B")) : ub.items || [];
+    const text = o.textLook || o.spacing;
+    const itemsA = text ? PdfImageDiff.changedItems(ua, ent("A")) : ua.items || [];
+    const itemsB = text ? PdfImageDiff.changedItems(ub, ent("B")) : ub.items || [];
     const mA = this.maskGrid(ra, itemsA), mB = this.maskGrid(rb, itemsB);
     const cands = this.candidates(row, ra, rb);
     const thr = PixelDiff.threshold(o);
     const tA = this.maskGrid(ra, ua.items || []), tB = this.maskGrid(rb, ub.items || []);
-    const hitB = this.pass(rb, ra, mB, mA, tA, cands, -1, thr);
-    const hitA = this.pass(ra, rb, mA, mB, tB, cands, 1, thr);
-    const boxesA = this.boxes(hitA, mA.gw, mA.gh), boxesB = this.boxes(hitB, mB.gw, mB.gh);
-    return { boxesA: boxesA.slice(0, D.maxBoxes), boxesB: boxesB.slice(0, D.maxBoxes), count: Math.max(boxesA.length, boxesB.length), w: width, hA: ra.h, hB: rb.h };
+    const local = text ? this.localShifts(row, ua, ub, ra, rb, mA, mB) : null;
+    const bitsB = this.pass(rb, ra, mB, mA, tA, tB, cands, -1, thr, local && local.B);
+    const bitsA = this.pass(ra, rb, mA, mB, tB, tA, cands, 1, thr, local && local.A);
+    const d = { bitsA, bitsB, gwA: mA.gw, ghA: mA.gh, gwB: mB.gw, ghB: mB.gh, w: width, hA: ra.h, hB: rb.h };
+    return Object.assign(d, PdfImageDiff.select(d, PdfImageDiff.maskOf(o)));
   }
   static components(hit, gw, gh) {
     const m = USER_SETTINGS.detect.mergeCells;
@@ -2485,6 +2589,37 @@ class PdfImageDiff {
     return out;
   }
 }
+
+PdfImageDiff.BIT_FIG = 1;
+PdfImageDiff.BIT_LOOK = 2;
+PdfImageDiff.BIT_SPACE = 4;
+
+// ===== RESULT FILTER =====
+const ResultFilter = {
+  apply(res, o) {
+    if (!res.itemsAll) {
+      res.itemsAll = res.items;
+      for (const r of res.rows) { r.itemsAll = r.items || []; r.typeAll = r.type; }
+    }
+    const mask = PdfImageDiff.maskOf(o);
+    for (const r of res.rows) {
+      const d = r.imgDiff;
+      if (d && d.bitsA) {
+        Object.assign(d, PdfImageDiff.select(d, mask));
+        if (d.item) { d.item.text = Narrator.msg("imgPdf", { loc: r.loc, n: d.count }); d.item.off = !o.images || !d.count; }
+      }
+      for (const it of r.itemsAll) if (it.cat === "img" && !(d && it === d.item)) it.off = !o.images;
+      r.items = r.itemsAll.filter((it) => !it.off);
+      r.type = r.typeAll === "changed" && !r.items.length ? "same" : r.typeAll;
+    }
+    res.items = res.itemsAll.filter((it) => !it.off);
+    const count = (t) => res.rows.filter((r) => r.type === t).length;
+    if (res.kind === "docx") res.changedUnits = new Set(res.rows.filter((r) => r.type !== "same" && r.pageEst !== undefined).map((r) => r.pageEst)).size;
+    else res.changedUnits = count("changed");
+    if (res.kind === "xlsx" || res.kind === "pdf" || res.kind === "pptx") { res.addedUnits = count("added"); res.deletedUnits = count("deleted"); }
+    return res;
+  },
+};
 
 class OfficeImageDiff {
   static list(u) { return ((u && u.images) || []).map((x) => (typeof x === "string" ? { path: x, box: null } : x)); }
@@ -2684,7 +2819,7 @@ class XlsxObjects {
       for (let i = 0; i < n; i++) {
         const a = xa[i], b = xb[i];
         const at = XlsxObjects.addr(b.pos);
-        if (kind === "pic" && o.images && !(await this.samePic(zipA, a.path, zipB, b.path, o))) out.push({ type: "chg", text: Util.fmt(M.xlsPicChange, { sheet, at }) });
+        if (kind === "pic" && o.images && !(await this.samePic(zipA, a.path, zipB, b.path, o))) out.push({ type: "chg", cat: "img", text: Util.fmt(M.xlsPicChange, { sheet, at }) });
         if (kind === "shape" && !Normalizer.eq(a.text, b.text, o)) out.push({ type: "chg", text: Util.fmt(M.xlsShapeText, { sheet, at, from: Util.quote(a.text) || USER_SETTINGS.text.nothing, to: Util.quote(b.text) || USER_SETTINGS.text.nothing }) });
         if (kind === "chart") for (const what of this.chartDiff(a, b, o)) out.push({ type: "chg", text: Util.fmt(M.xlsChart, { sheet, title: b.title || a.title || at, what }) });
         if (XlsxObjects.posKey(a.pos) !== XlsxObjects.posKey(b.pos)) out.push({ type: "chg", text: Util.fmt(M.xlsObjMove, { sheet, what: XlsxObjects.label(b), from: XlsxObjects.addr(a.pos), to: at }) });
@@ -2784,7 +2919,7 @@ class UnitComparer {
       row.loc = loc(row);
       row.items = [];
       const push = (it) => { it.row = row; it.id = items.length; items.push(it); row.items.push(it); return it; };
-      if (kind === "docx") pagesTouched.add(row.b !== null ? B.units[row.b].page : lastAfterPage);
+      if (kind === "docx") { row.pageEst = row.b !== null ? B.units[row.b].page : lastAfterPage; pagesTouched.add(row.pageEst); }
       if (row.type === "changed") {
         const ua = A.units[row.a], ub = B.units[row.b];
         if (kind === "pptx") {
@@ -2836,7 +2971,7 @@ class UnitComparer {
   pushExtra(row, extra, push) {
     row.imgItems = [];
     if (extra.pdf) {
-      const item = push({ type: "chg", img: true, text: Narrator.msg("imgPdf", { loc: row.loc, n: extra.pdf.count }) });
+      const item = push({ type: "chg", cat: "img", text: Narrator.msg("imgPdf", { loc: row.loc, n: extra.pdf.count }) });
       row.imgDiff = { ...extra.pdf, item };
       row.imgItems.push(item);
     }
@@ -2844,22 +2979,22 @@ class UnitComparer {
       const { chg, add, del } = extra.office;
       row.imgMarks = [];
       if (chg.length) {
-        const item = push({ type: "chg", img: true, text: Narrator.msg("imgChange", { loc: row.loc, n: chg.length }) });
+        const item = push({ type: "chg", cat: "img", text: Narrator.msg("imgChange", { loc: row.loc, n: chg.length }) });
         row.imgItems.push(item);
         for (const i of chg) row.imgMarks.push({ side: "A", i, cls: "hl-chg", item }, { side: "B", i, cls: "hl-chg", item });
       }
       if (add.length) {
-        const item = push({ type: "add", img: true, text: Narrator.msg("imgAdd", { loc: row.loc, n: add.length }) });
+        const item = push({ type: "add", cat: "img", text: Narrator.msg("imgAdd", { loc: row.loc, n: add.length }) });
         row.imgItems.push(item);
         for (const i of add) row.imgMarks.push({ side: "B", i, cls: "hl-add", item });
       }
       if (del.length) {
-        const item = push({ type: "del", img: true, text: Narrator.msg("imgDel", { loc: row.loc, n: del.length }) });
+        const item = push({ type: "del", cat: "img", text: Narrator.msg("imgDel", { loc: row.loc, n: del.length }) });
         row.imgItems.push(item);
         for (const i of del) row.imgMarks.push({ side: "A", i, cls: "hl-del", item });
       }
       if (extra.office.move && extra.office.move.length) {
-        const item = push({ type: "chg", img: true, text: Narrator.msg("imgMove", { loc: row.loc, n: extra.office.move.length }) });
+        const item = push({ type: "chg", cat: "img", text: Narrator.msg("imgMove", { loc: row.loc, n: extra.office.move.length }) });
         row.imgItems.push(item);
         for (const i of extra.office.move) row.imgMarks.push({ side: "A", i, cls: "hl-chg", item }, { side: "B", i, cls: "hl-chg", item });
       }
@@ -2989,7 +3124,7 @@ class SheetComparer {
       }
       const row = await this.compareSheet(sa, sb, o, yielder, push);
       const extra = extras.get(sb.name);
-      if (extra) for (const e of extra) { e.item = push(row, { type: e.type, img: true, text: e.text }); (row.objects = row.objects || []).push(e); }
+      if (extra) for (const e of extra) { e.item = push(row, { type: e.type, cat: e.cat || "", text: e.text }); (row.objects = row.objects || []).push(e); }
       if (row.items.length) { changed++; rows.push(row); }
     }
     for (const sa of A.sheets) {
@@ -3959,16 +4094,17 @@ class DetectSettings {
       this.v = { ...D.defaults };
       this.render();
       this.save();
-      this.onChange();
+      this.onChange("reset");
     }, { signal });
   }
   get values() { return { ...this.v }; }
   set(key, value) {
     if (!(key in this.v) || this.v[key] === value) return;
+    const before = this.v[key];
     this.v[key] = value;
     this.render();
     this.save();
-    this.onChange();
+    this.onChange(key, before, value);
   }
   save() { Store.save(USER_SETTINGS.detect.storageKey, this.v); }
   seg(key, label, opts) {
@@ -3987,6 +4123,7 @@ class DetectSettings {
       this.sw("ignoreWidth", T.optWidth),
       this.sw("images", T.optImages),
       this.sw("textLook", T.optTextLook),
+      this.sw("spacing", T.optSpacing),
       this.seg("imgRes", T.optImgRes, [["fast", T.optImgResFast], ["normal", T.optImgResNormal], ["fine", T.optImgResFine]]),
       `<div class="opt${this.v.images ? "" : " disabled"}"><span class="opt-label">${T.optColorTol}</span><input type="range" min="0" max="${max}" step="1" value="${this.v.colorTol}" data-opt="colorTol" aria-label="${T.optColorTol}"${this.v.images ? "" : " disabled"}><output>${this.v.colorTol}%</output></div>`,
       `<p class="note">${T.optColorHint}</p>`,
@@ -4002,6 +4139,7 @@ class DetectSettings {
       v.images ? Util.fmt(T.descImages, { n: v.colorTol }) : T.descNoImages,
     ];
     if (v.images && v.textLook) parts.push(T.descTextLook);
+    if (v.images && v.spacing) parts.push(T.descSpacing);
     if (v.images) parts.push(Util.fmt(T.descImgRes, { v: { fast: T.optImgResFast, normal: T.optImgResNormal, fine: T.optImgResFine }[v.imgRes] || T.optImgResNormal }));
     return Util.fmt(T.descPrefix, { text: parts.join("、") });
   }
@@ -5029,7 +5167,7 @@ class App {
     this.zones = new ZoneView(signal, this.prefs, (entries, side) => this.addEntries(entries, side), (side) => this.removeZone(side));
     this.editor = new PairEditorView(this.store, this.zones, signal, () => this.onPairsChanged());
     this.zones.onChange = () => { this.editor.render(); this.updateCounts(); };
-    this.detect = new DetectSettings(signal, () => this.onDetectChanged());
+    this.detect = new DetectSettings(signal, (key, before, after) => this.onDetectChanged(key, before, after));
     this.view = new ResultView(signal, (id) => this.select(id), this.libs, this.prefs);
     this.view.onNavigate = (key) => this.navigate(key);
     this.areas = new AreaManager(this.prefs, (id, act) => this.onAreaChanged(id, act));
@@ -5053,7 +5191,26 @@ class App {
     if (act === "blocked") { this.toast(USER_SETTINGS.text.popupBlocked); return; }
     if (["list", "preview", "result", "detail"].includes(id)) this.view.onAreaMoved();
   }
-  onDetectChanged() {
+  onDetectChanged(key, before, after) {
+    if (["images", "textLook", "spacing"].includes(key) && before === true && after === false && !this.running && this.results.size) {
+      this.refilter();
+      return;
+    }
+    this.onDetectChangedFull();
+  }
+  refilter() {
+    const T = USER_SETTINGS.text;
+    const opts = this.detect.values;
+    const optText = this.detect.describe(opts);
+    for (const res of this.results.values()) { ResultFilter.apply(res, opts); res.optText = optText; }
+    const pairs = this.pairs();
+    const done = pairs.filter((p) => this.results.has(p.cacheKey));
+    const total = done.reduce((s, p) => s + this.results.get(p.cacheKey).items.length, 0);
+    this.progress.set(Util.fmt(T.statusDone, { n: done.length, total }), 1, true);
+    this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
+    if (this.selectedPairId && this.view.current) this.select(this.selectedPairId, true);
+  }
+  onDetectChangedFull() {
     const had = this.results.size > 0;
     if (this.running) { this.rerunPending = true; return; }
     this.results.clear();
