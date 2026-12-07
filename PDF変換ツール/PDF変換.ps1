@@ -14,6 +14,21 @@ function Get-OutPath([string]$file, [string]$root, [string]$outRoot) {
   return $pdf
 }
 
+function Hide-ExitShapes($pres) {
+  $n = 0
+  foreach ($slide in $pres.Slides) {
+    $seqs = @($slide.TimeLine.MainSequence)
+    foreach ($q in $slide.TimeLine.InteractiveSequences) { $seqs += $q }
+    foreach ($seq in $seqs) {
+      for ($k = 1; $k -le $seq.Count; $k++) {
+        $e = $seq.Item($k)
+        if ($e.Exit -eq $msoTrue -and $e.Shape.Visible -eq $msoTrue) { $e.Shape.Visible = $msoFalse; $n++ }
+      }
+    }
+  }
+  return $n
+}
+
 $jobs = @()
 foreach ($t in $Targets) {
   $item = Get-Item -LiteralPath $t
@@ -47,7 +62,11 @@ try {
       if ($j.Ext -eq ".pptx") {
         if (-not $ppt) { $ppt = New-Object -ComObject PowerPoint.Application }
         $p = $ppt.Presentations.Open($j.Src, $msoTrue, $msoFalse, $msoFalse)
-        try { $p.SaveAs($j.Dst, $ppSaveAsPDF) } finally { $p.Close() }
+        try {
+          $hidden = Hide-ExitShapes $p
+          if ($hidden -gt 0) { Write-Host ("    クリックで消える図形（付箋など） {0} 個を外して PDF にします" -f $hidden) }
+          $p.SaveAs($j.Dst, $ppSaveAsPDF)
+        } finally { $p.Close() }
       } else {
         if (-not $word) { $word = New-Object -ComObject Word.Application; $word.Visible = $false; $word.DisplayAlerts = 0 }
         $d = $word.Documents.Open($j.Src, $false, $true, $false)
