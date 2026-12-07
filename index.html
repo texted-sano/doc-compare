@@ -324,8 +324,17 @@ select.compact { width: auto; min-height: 28px; font-size: 12px; font-weight: 50
 .d-chg { background: var(--diff-chg-bg); color: var(--diff-chg-ink); border-radius: 3px; }
 .d-pin { display: inline-block; width: 2px; height: 1.1em; vertical-align: text-bottom; background: var(--ok); margin: 0 1px; }
 .d-pin.del { background: var(--danger-fill); }
-.flash { outline: 2px solid var(--accent); outline-offset: 1px; animation: flash 1.2s ease-out 1; }
-@keyframes flash { 0%, 40% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
+.flash { --pulse: var(--hl-chg-line); animation: heartbeat var(--pulse-ms, 1.1s) ease-out 1; }
+.flash:is(.hl-add, .d-add) { --pulse: var(--hl-add-line); }
+.flash:is(.hl-del, .d-del) { --pulse: var(--hl-del-line); }
+@keyframes heartbeat {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse) 70%, transparent); }
+  18% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--pulse) 40%, transparent); }
+  30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pulse) 55%, transparent); }
+  52% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--pulse) 30%, transparent); }
+  100% { box-shadow: 0 0 0 20px color-mix(in srgb, var(--pulse) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .flash { animation-duration: .01s; } }
 .legend { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); }
 .legend span { padding: 0 6px; }
 .more { padding: 10px 12px; color: var(--muted); font-size: 12px; }
@@ -367,6 +376,14 @@ select.compact { width: auto; min-height: 28px; font-size: 12px; font-weight: 50
 body.popup { min-height: 100vh; }
 body.popup > .area { height: 100vh; }
 body.popup > .panel { min-height: 100vh; border: none; }
+.sub-area { border: 1px solid var(--line); }
+.sub-area > .area-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
+.sub-area[hidden] { display: none; }
+body.popup > .sub-area { border: none; }
+body.popup > .sub-area > .area-body { flex: 1 1 auto; }
+body.popup > #detail > .detail-body { overflow: hidden; }
+body.popup > #detail .detail-grid { flex: 1 1 auto; height: auto; min-height: 0; }
+body.popup > #detail .splitter-h { display: none; }
 body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .psec-title [data-act="collapse"] { display: none; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; max-width: min(640px, 92vw); padding: 10px 16px; border-radius: var(--radius-s); background: var(--accent); color: var(--on-accent); font-size: 12px; }
 
@@ -488,6 +505,9 @@ dialog::backdrop { background: var(--backdrop); }
   <section class="panel" id="sec-result" data-area="result" hidden>
     <div class="psec-title"><span class="num">3</span><span>結果</span></div>
     <div class="psec-body">
+      <div class="area sub-area" id="area-summary" data-area="summary">
+      <div class="area-bar"><span class="area-title">比較したファイルの一覧</span><span class="spacer"></span></div>
+      <div class="area-body">
       <div class="status" id="status">
         <div class="status-line"><span id="status-text"></span><span class="pct" id="status-pct">0%</span></div>
         <div class="progress"><div id="status-bar"></div></div>
@@ -496,7 +516,11 @@ dialog::backdrop { background: var(--backdrop); }
         <thead><tr><th>状態</th><th>形式</th><th>比較</th><th>変更前</th><th>変更後</th><th class="num">変更</th><th class="num">追加</th><th class="num">削除</th><th class="num">変更箇所</th><th>注意</th></tr></thead>
         <tbody id="summary-body"></tbody>
       </table>
-      <div id="detail" hidden>
+      </div>
+      </div>
+      <div class="area sub-area" id="detail" data-area="detail" hidden>
+        <div class="area-bar"><span class="area-title">比較結果の詳細</span><span class="spacer"></span></div>
+        <div class="area-body detail-body">
         <div class="detail-head">
           <span class="badge" id="detail-badge"></span>
           <span class="title" id="detail-title"></span>
@@ -529,6 +553,7 @@ dialog::backdrop { background: var(--backdrop); }
           </div>
         </div>
         <div class="splitter-h" id="split-h" role="separator" aria-orientation="horizontal" tabindex="0" title="ドラッグでプレビューの高さを変更（ダブルクリックで元に戻す）"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -648,6 +673,8 @@ const USER_SETTINGS = {
       files: { title: "ファイルを読み込む", w: 1100, h: 640 },
       pairs: { title: "ペアを確認する", w: 1200, h: 820 },
       result: { title: "結果", w: 1400, h: 1000 },
+      summary: { title: "比較したファイルの一覧", w: 1200, h: 600 },
+      detail: { title: "比較結果の詳細", w: 1400, h: 1000 },
       list: { title: "変更箇所の一覧", w: 520, h: 900 },
       preview: { title: "プレビュー", w: 1300, h: 1000 },
     },
@@ -856,7 +883,7 @@ const USER_SETTINGS = {
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
     { title: "検出の設定", items: ["「比較の単位」で、文節ごと・1文字ごとのどちらで違いを探すかを選べます（WinMerge の文字単位の比較は「文字」）。", "空白・大文字小文字・全角半角の違いを、検出するか無視するかを選べます。", "「画像・図形も比較する」をオンにすると、PDF はページを画像にして図・写真・罫線や文字の色・太さ・書体の違いを、Word・PowerPoint・Excel は埋め込み画像（EMF/WMF を含む）の内容と位置・大きさの違いを検出します。", "画像比較は処理に時間がかかります。「細かさ」で速さと精度を選べます。急ぐときは画像比較をオフにしてください。", "「色の差の許容範囲」を大きくすると、グレーの濃淡など、わずかな色の違いを無視します。", "設定を変えると、比較済みのペアを自動で比較し直します。"] },
-    { title: "表示の調整", items: ["一覧とプレビューの境目、プレビューの下の線をドラッグすると、大きさを変えられます（ダブルクリックで元に戻ります）。", "「倍率」でページの表示倍率を変えられます。", "各エリアの右上のボタンで、折りたたむ・別ウィンドウで開くことができます。別ウィンドウを閉じると、メイン画面に戻ります。", "「強調表示」をオフにすると、枠や色付けを消して元の見た目で確認できます。", "「煽り検版」をオンにすると、並べている各ファイルを同じ位置に重ねて順番に切り替え続けます。"] },
+    { title: "表示の調整", items: ["一覧とプレビューの境目、プレビューの下の線をドラッグすると、大きさを変えられます（ダブルクリックで元に戻ります）。", "「倍率」でページの表示倍率を変えられます。", "各エリアの右上のボタンで、折りたたむ・別ウィンドウで開くことができます。別ウィンドウを閉じると、メイン画面に戻ります。", "結果の「比較したファイルの一覧」と「比較結果の詳細」は別々に別ウィンドウにできます。一覧を別ウィンドウにして行を押すと、詳細の表示だけが切り替わります。", "「強調表示」をオフにすると、枠や色付けを消して元の見た目で確認できます。", "「煽り検版」をオンにすると、並べている各ファイルを同じ位置に重ねて順番に切り替え続けます。"] },
     { title: "オフラインで使う", items: ["上部の丸がすべて緑になれば、解析ライブラリの読み込みは完了です。その後はネットワークを切っても比較できます。"] },
   ],
 };
@@ -4893,7 +4920,7 @@ class App {
   }
   onAreaChanged(id, act) {
     if (act === "blocked") { this.toast(USER_SETTINGS.text.popupBlocked); return; }
-    if (id === "list" || id === "preview" || id === "result") this.view.onAreaMoved();
+    if (["list", "preview", "result", "detail"].includes(id)) this.view.onAreaMoved();
   }
   onDetectChanged() {
     const had = this.results.size > 0;
