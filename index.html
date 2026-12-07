@@ -184,7 +184,12 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 /* ===== DROP ZONE ===== */
-.drops { display: grid; grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr); align-items: stretch; }
+.drops { display: grid; grid-template-columns: repeat(var(--zones, 2), minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.drop-side { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.zone-mark { font-size: 20px; }
+.zone-name { font: inherit; font-size: 18px; font-weight: 700; letter-spacing: .04em; text-align: center; width: 9em; max-width: 100%; border: 1px solid transparent; border-radius: var(--radius-xs); background: transparent; padding: 0 4px; }
+.zone-name:hover, .zone-name:focus { border-color: var(--line-strong); outline: none; background: var(--surface); }
+.summary td.combo { white-space: nowrap; font-weight: 600; }
 .drop { border: 1px dashed var(--line-strong); background: var(--surface-2); padding: 22px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; transition: background .12s, border-color .12s; }
 .drop-side { font-size: 18px; font-weight: 700; letter-spacing: .08em; }
 .drop-count { font-size: 12px; color: var(--muted); min-height: 18px; }
@@ -192,7 +197,7 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .drop-arrow .icon { width: 20px; height: 20px; }
 .i-arrow { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); }
 .side-tag { display: inline-flex; align-items: center; min-height: 18px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--control); color: var(--muted); white-space: nowrap; }
-@media (max-width: 700px) { .drops { grid-template-columns: 1fr; gap: 8px; } .drop-arrow { transform: rotate(90deg); } }
+@media (max-width: 700px) { .drops { grid-template-columns: 1fr; gap: 8px; } }
 body.dragging .drop { border-color: var(--muted); }
 .drop.over, body.dragging .drop.over { border: 2px solid var(--accent); background: var(--accent-soft); }
 .drop-title { font-size: 15px; font-weight: 600; }
@@ -295,7 +300,7 @@ select.compact { width: auto; min-height: 28px; font-size: 12px; font-weight: 50
 .mark.del { background: var(--danger-fill); }
 .compare { overflow: auto; position: relative; }
 .compare::after { content: ""; display: block; height: calc(var(--detail-h) - 120px); }
-.cmp-head { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; background: var(--section-head); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; }
+.cmp-head { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); background: var(--section-head); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; }
 .cmp-head div { padding: 6px 12px; overflow-wrap: anywhere; }
 .cmp-head div + div { border-left: 1px solid var(--line); }
 .cmp-label { padding: 4px 12px; background: var(--section-head); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
@@ -341,8 +346,10 @@ select.compact { width: auto; min-height: 28px; font-size: 12px; font-weight: 50
 .compare.no-hl .cmp-cell.whole-add, .compare.no-hl .cmp-cell.whole-del { background: none; }
 .compare.flicker :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) { grid-template-columns: minmax(0, 1fr); }
 .compare.flicker :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) > * { grid-area: 1 / 1; border-left: none; }
-.compare.flicker[data-show="A"] :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) > :nth-child(2) { visibility: hidden; }
-.compare.flicker[data-show="B"] :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) > :nth-child(1) { visibility: hidden; }
+.compare.flicker[data-show="0"] :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) > :not(:nth-child(1)),
+.compare.flicker[data-show="1"] :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) > :not(:nth-child(2)),
+.compare.flicker[data-show="2"] :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) > :not(:nth-child(3)),
+.compare.flicker[data-show="3"] :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) > :not(:nth-child(4)) { visibility: hidden; }
 .hl-box.hl-img { border-style: dashed; background: transparent; }
 .pv-shape.hl-img, img.hl-img { outline: 3px solid; outline-offset: 1px; }
 .hl-img.hl-chg { outline-color: var(--hl-chg-line); }
@@ -359,7 +366,7 @@ body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .pse
 
 /* ===== PAGE VIEW ===== */
 .pv-note { padding: 6px 12px; font-size: 12px; background: var(--warn-soft); color: var(--on-warn-soft); border-bottom: 1px solid var(--line); }
-.pv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.pv-row { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bg); }
 .pv-cell { min-width: 0; }
 .pv-page { position: relative; width: 100%; aspect-ratio: 1 / 1.414; background: #ffffff; outline: 1px solid var(--line-strong); }
 .pv-page canvas { display: block; }
@@ -380,7 +387,7 @@ span.hl-pin.hl-chg { background: var(--hl-chg-line); }
 .hl-block { outline: 4px solid; outline-offset: 2px; }
 .hl-block.hl-add { outline-color: var(--hl-add-line); background: var(--hl-add-fill); }
 .hl-block.hl-del { outline-color: var(--hl-del-line); background: var(--hl-del-fill); }
-.pv-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 12px; background: var(--bg); }
+.pv-docs { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 12px; padding: 10px 12px; background: var(--bg); }
 .pv-doc { min-width: 0; overflow: hidden; }
 .pv-doc [class$="-wrapper"] { background: transparent !important; padding: 0 !important; }
 .pv-doc section { box-shadow: none !important; outline: 1px solid var(--line-strong); margin: 0 auto 12px !important; color: #000; }
@@ -402,6 +409,8 @@ td.hl-cell.hl-chg { outline-color: var(--hl-chg-line); background: var(--hl-chg-
 td.hl-cell.hl-add { outline-color: var(--hl-add-line); background: var(--hl-add-fill); }
 td.hl-cell.hl-del { outline-color: var(--hl-del-line); background: var(--hl-del-fill); }
 .pv-cut { font-weight: 400; color: var(--muted); }
+.pv-objs { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.pv-obj span { padding: 1px 4px; }
 .pv-loading { padding: 24px; color: var(--muted); }
 
 /* ===== DIALOG ===== */
@@ -436,28 +445,9 @@ dialog::backdrop { background: var(--backdrop); }
   <section class="panel" id="sec-files" data-area="files">
     <div class="psec-title"><span class="num">1</span><span>ファイルを読み込む</span></div>
     <div class="psec-body">
-      <div class="drops">
-        <div class="drop" id="drop-before" data-side="before">
-          <div class="drop-side">変更前</div>
-          <div class="drop-title">変更前のファイル・フォルダをここへ</div>
-          <div class="row">
-            <label class="filebtn">ファイルを選ぶ<input type="file" id="in-files-before" data-side="before" multiple accept=".pdf,.docx,.xlsx,.xlsm,.pptx"></label>
-            <label class="filebtn">フォルダを選ぶ<input type="file" id="in-dir-before" data-side="before" webkitdirectory multiple></label>
-          </div>
-          <div class="drop-count" id="count-before"></div>
-        </div>
-        <div class="drop-arrow" aria-hidden="true"><i class="icon i-arrow"></i></div>
-        <div class="drop" id="drop-after" data-side="after">
-          <div class="drop-side">変更後</div>
-          <div class="drop-title">変更後のファイル・フォルダをここへ</div>
-          <div class="row">
-            <label class="filebtn">ファイルを選ぶ<input type="file" id="in-files-after" data-side="after" multiple accept=".pdf,.docx,.xlsx,.xlsm,.pptx"></label>
-            <label class="filebtn">フォルダを選ぶ<input type="file" id="in-dir-after" data-side="after" webkitdirectory multiple></label>
-          </div>
-          <div class="drop-count" id="count-after"></div>
-        </div>
-      </div>
-      <p class="note">Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF。何ファイルでもまとめて入れられます。左右で名前が対応するもの（同じ名前、または「_再校」「_修正」「_v2」「_20261207」「（2）」などを除いて同じ名前）を自動でペアにします。</p>
+      <div class="drops" id="drops"></div>
+      <div class="row"><button class="mini" id="btn-add-zone"></button></div>
+      <p class="note">Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF。何ファイルでもまとめて入れられます。①の欄に基準（前回）のファイル、②の欄に比べるファイルを入れます。紙版・デジタル版など比べるファイルが複数あるときは、欄を③④と増やせます。名前が対応するもの（同じ名前、または「_再校」「_修正」「_v2」「_20261207」「（2）」などを除いて同じ名前）を自動で組にします。</p>
       <div class="privacy"><span class="dot ok"></span><span id="privacy-text"></span></div>
     </div>
   </section>
@@ -471,7 +461,7 @@ dialog::backdrop { background: var(--backdrop); }
     <div class="psec-body">
       <p class="note">自動で組んだペアです。変更前・変更後の欄でファイルを選び直したり、入れ替え・解除ができます。</p>
       <table class="grid pairs">
-        <thead><tr><th>#</th><th>形式</th><th>変更前</th><th></th><th>変更後</th><th>判定</th><th></th></tr></thead>
+        <thead id="pair-head"></thead>
         <tbody id="pair-body"></tbody>
       </table>
       <div class="unmatched">
@@ -497,7 +487,7 @@ dialog::backdrop { background: var(--backdrop); }
         <div class="progress"><div id="status-bar"></div></div>
       </div>
       <table class="grid summary">
-        <thead><tr><th>状態</th><th>形式</th><th>変更前</th><th>変更後</th><th class="num">変更</th><th class="num">追加</th><th class="num">削除</th><th class="num">変更箇所</th><th>注意</th></tr></thead>
+        <thead><tr><th>状態</th><th>形式</th><th>比較</th><th>変更前</th><th>変更後</th><th class="num">変更</th><th class="num">追加</th><th class="num">削除</th><th class="num">変更箇所</th><th>注意</th></tr></thead>
         <tbody id="summary-body"></tbody>
       </table>
       <div id="detail" hidden>
@@ -552,6 +542,8 @@ const USER_SETTINGS = {
     xlsx: { label: "SheetJS", url: "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js", global: "XLSX" },
     jszip: { label: "JSZip", url: "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js", global: "JSZip" },
     docxPreview: { label: "docx-preview", url: "https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js", global: "docx", after: "jszip" },
+    emfjs: { label: "EMF", url: "https://cdn.jsdelivr.net/npm/rtf.js@3.0.9/dist/EMFJS.bundle.min.js", global: "EMFJS" },
+    wmfjs: { label: "WMF", url: "https://cdn.jsdelivr.net/npm/rtf.js@3.0.9/dist/WMFJS.bundle.min.js", global: "WMFJS" },
   },
   pdfWorkerUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js",
   cmapBaseUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",
@@ -580,6 +572,11 @@ const USER_SETTINGS = {
   ],
   standardFontBaseUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/",
   standardFontPrefetch: ["FoxitDingbats.pfb", "FoxitFixed.pfb", "FoxitFixedBold.pfb", "FoxitFixedBoldItalic.pfb", "FoxitFixedItalic.pfb", "FoxitSerif.pfb", "FoxitSerifBold.pfb", "FoxitSerifBoldItalic.pfb", "FoxitSerifItalic.pfb", "FoxitSymbol.pfb", "LiberationSans-Bold.ttf", "LiberationSans-BoldItalic.ttf", "LiberationSans-Italic.ttf", "LiberationSans-Regular.ttf"],
+  zones: {
+    min: 2,
+    list: [{ side: "before", label: "変更前" }, { side: "after", label: "変更後" }, { side: "after2", label: "変更後2" }, { side: "after3", label: "変更後3" }],
+    marks: ["①", "②", "③", "④"],
+  },
   kinds: {
     pdf: { label: "PDF", exts: ["pdf"], lib: "pdfjs", unit: "ページ" },
     docx: { label: "Word", exts: ["docx"], lib: "jszip", unit: "ページ" },
@@ -603,17 +600,26 @@ const USER_SETTINGS = {
     minhashSize: 48,
     paragraphPairThreshold: 0.3,
     pairingMaxCells: 1000000,
+    pagePairBias: 0.01,
+    wholePageRatio: 0.9,
+    anchorDepth: 12,
     quoteMaxLen: 40,
     headMaxLen: 24,
   },
   detect: {
     storageKey: "docCompare.detect",
-    defaults: { unit: "phrase", space: "ignore", ignoreCase: false, ignoreWidth: false, images: true, colorTol: 3 },
+    defaults: { unit: "phrase", space: "ignore", ignoreCase: false, ignoreWidth: false, images: true, textLook: true, imgRes: "normal", colorTol: 3 },
+    resolutions: { fast: 600, normal: 900, fine: 1400 },
+    shiftSamples: 200,
+    maxShifts: 4,
+    boxTolEmu: 12700,
+    metaDefault: { w: 400, h: 300 },
+    lineMergeGap: 60,
     colorTolMax: 50,
     pdfRenderWidth: 900,
     cell: 6,
     maskPad: 2,
-    mergeCells: 2,
+    mergeCells: 3,
     maxBoxes: 40,
     imageMaxSide: 384,
     aspectTol: 0.02,
@@ -647,7 +653,7 @@ const USER_SETTINGS = {
     libError: "読み込めませんでした",
     libMissing: "{lib} を読み込めていないため、この形式は比較できません。ネットワークにつないでページを再読み込みしてください。",
     noPairs: "ペアがありません。ファイルを読み込むか、未対応ファイルから2つ選んでペアを作ってください。",
-    startNote: "{n} ペアを比較します",
+    startNote: "{n} 組を比較します",
     none: "（なし）",
     reasonExact: "名前が一致",
     reasonPartial: "名前が部分一致",
@@ -663,6 +669,20 @@ const USER_SETTINGS = {
     pvNoteXlsx: "Excel は、セルの値を表の形で表示しています。書式・罫線・グラフは再現していません。",
     pvSheetCut: "表示は {r} 行 × {c} 列までです。",
     pvNoPage: "（なし）",
+    zoneNameLabel: "この欄の名前（例：紙版・デジタル版）",
+    dropTitleBase: "基準（前回）のファイル・フォルダをここへ",
+    dropTitle: "比べるファイル・フォルダをここへ",
+    pickFiles: "ファイルを選ぶ",
+    pickDir: "フォルダを選ぶ",
+    addZone: "＋ 比べるファイルの欄を追加（{mark}）",
+    removeZone: "この欄を外す",
+    colKind: "形式",
+    colReason: "判定",
+    swapTitle: "入れ替え",
+    unpair: "解除",
+    reasonCross: "同じ組の比較",
+    modeMulti: "並べて表示",
+    multiHint: "左から {labels} を並べています。一覧は「{pair}」の変更箇所です。",
     sideBeforeTag: "変更前",
     sideAfterTag: "変更後",
     dropCount: "{n} ファイル",
@@ -693,6 +713,7 @@ const USER_SETTINGS = {
     skipSame: "変更のない{unit} {n} 件",
     emptyText: "（テキストなし）",
     emptyCell: "（空欄）",
+    addrMoved: "{b}（変更前は{a}）",
     nothing: "（なし）",
     beforeHead: "変更前：{name}",
     afterHead: "変更後：{name}",
@@ -729,6 +750,13 @@ const USER_SETTINGS = {
     optWidth: "全角・半角を区別しない",
     optImages: "画像・図形も比較する",
     optColorTol: "色の差の許容範囲",
+    optTextLook: "文字の見た目（色・太さ・書体）も比較する",
+    optImgRes: "画像比較の細かさ",
+    optImgResFast: "速い",
+    optImgResNormal: "標準",
+    optImgResFine: "細かい",
+    descTextLook: "文字の見た目も比較",
+    descImgRes: "細かさ：{v}",
     optColorHint: "0% はわずかな色の違いも検出します。グレーの画像が少し濃く・薄くなった程度の違いを無視したいときは 10〜20% にします。",
     descUnitPhrase: "文節単位",
     descUnitChar: "文字単位",
@@ -751,7 +779,7 @@ const USER_SETTINGS = {
     reportDetails: "変更箇所の一覧",
     reportFile: "比較レポート_{stamp}.html",
     csvFile: "比較サマリー_{stamp}.csv",
-    csvHeader: ["変更前ファイル", "変更後ファイル", "形式", "単位", "変更前の数", "変更後の数", "変更", "追加", "削除", "変更箇所の総数", "推定", "注意"],
+    csvHeader: ["比較", "変更前ファイル", "変更後ファイル", "形式", "単位", "変更前の数", "変更後の数", "変更", "追加", "削除", "変更箇所の総数", "推定", "注意"],
   },
   messages: {
     change: "{loc}：『{from}』が『{to}』に変更されました",
@@ -763,6 +791,8 @@ const USER_SETTINGS = {
     pageDel: "{loc}：ページが削除されました（『{head}』で始まるページ）",
     pageAddEmpty: "{loc}：ページが追加されました（テキストなし）",
     pageDelEmpty: "{loc}：ページが削除されました（テキストなし）",
+    pageAddFlow: "{loc}：ページが増えました（前のページから文章が送られたため。内容の変更は別の項目に出ています）",
+    pageDelFlow: "{loc}：ページが減りました（文章が前のページへ詰まったため。内容の変更は別の項目に出ています）",
     slideAdd: "{loc}が追加されました（{what}）",
     slideDel: "{loc}が削除されました（{what}）",
     slideWhatTitle: "タイトル『{title}』",
@@ -772,12 +802,32 @@ const USER_SETTINGS = {
     cellChange: "シート『{sheet}』 {addr}：{from} → {to} に変更",
     formulaChange: "シート『{sheet}』 {addr}：数式が {from} → {to} に変更（値は {value}）",
     sheetAdd: "シート『{sheet}』が追加されました（値のあるセル {n} 個）",
+    rowAdd: "シート『{sheet}』 {n}行目が追加されました（{vals}）",
+    rowDel: "シート『{sheet}』 変更前の{n}行目が削除されました（{vals}）",
+    colAdd: "シート『{sheet}』 {col}列が追加されました（{vals}）",
+    colDel: "シート『{sheet}』 変更前の{col}列が削除されました（{vals}）",
     sheetDel: "シート『{sheet}』が削除されました（値のあるセル {n} 個）",
     imgPdf: "{loc}：画像・図形などに違いがあります（{n} か所）",
     imgChange: "{loc}：画像が変更されました（{n} 枚）",
     imgAdd: "{loc}：画像が追加されました（{n} 枚）",
     imgDel: "{loc}：画像が削除されました（{n} 枚）",
     imgParaAdd: "{loc}：画像の段落が追加されました",
+    imgMove: "{loc}：画像の位置・大きさが変更されました（{n} 枚）",
+    xlsPicChange: "シート『{sheet}』 {at}の画像が変更されました",
+    xlsShapeText: "シート『{sheet}』 {at}の図形の文字が『{from}』→『{to}』に変更されました",
+    xlsChart: "シート『{sheet}』 グラフ『{title}』：{what}",
+    xlsObjMove: "シート『{sheet}』 {what}の位置・大きさが変更されました（{from} → {to}）",
+    xlsObjAdd: "シート『{sheet}』 {at}に{what}が追加されました",
+    xlsObjDel: "シート『{sheet}』 変更前の{at}の{what}が削除されました",
+    chartType: "種類が {from} → {to} に変更",
+    chartTitle: "タイトルが『{from}』→『{to}』に変更",
+    chartSeriesName: "系列名が『{from}』→『{to}』に変更",
+    chartVal: "値",
+    chartCat: "項目",
+    chartRef: "系列『{name}』の{part}の参照範囲が {from} → {to} に変更",
+    chartPts: "系列『{name}』の{part}が {n} か所変更（{list}）",
+    chartSeriesAdd: "系列『{name}』が追加",
+    chartSeriesDel: "系列『{name}』が削除",
     imgParaDel: "{loc}：画像の段落が削除されました",
     spaceChange: "{loc}：空白が変更されました（『{ctx}』の付近）",
     locPage: "p.{n}",
@@ -787,12 +837,12 @@ const USER_SETTINGS = {
     locSlideBefore: "変更前のスライド{n}",
   },
   help: [
-    { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF です。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
+    { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF です。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
     { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "欄でファイルを選び直す・入れ替える・解除することができます。未対応ファイルから2つ選んで、新しいペアも作れます。"] },
-    { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "PDF はページ単位、Word は段落単位、Excel はセル単位、PowerPoint はスライド単位で比較します。文章は文節に近い単位で比べます。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
+    { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは「並べて表示」で①②③…を横に並べて表示します。一覧は選んだ組（①→②など）の変更箇所です。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
-    { title: "検出の設定", items: ["「比較の単位」で、文節ごと・1文字ごとのどちらで違いを探すかを選べます（WinMerge の文字単位の比較は「文字」）。", "空白・大文字小文字・全角半角の違いを、検出するか無視するかを選べます。", "「画像・図形も比較する」をオンにすると、PDF はページを画像にして文字以外の部分（図・写真・罫線など）の違いを、Word・PowerPoint は埋め込み画像の違いを検出します。", "「色の差の許容範囲」を大きくすると、グレーの濃淡など、わずかな色の違いを無視します。", "設定を変えると、比較済みのペアを自動で比較し直します。"] },
-    { title: "表示の調整", items: ["一覧とプレビューの境目、プレビューの下の線をドラッグすると、大きさを変えられます（ダブルクリックで元に戻ります）。", "「倍率」でページの表示倍率を変えられます。", "各エリアの右上のボタンで、折りたたむ・別ウィンドウで開くことができます。別ウィンドウを閉じると、メイン画面に戻ります。", "「強調表示」をオフにすると、枠や色付けを消して元の見た目で確認できます。", "「煽り検版」をオンにすると、変更前と変更後を同じ位置に重ねて自動で切り替え続けます。"] },
+    { title: "検出の設定", items: ["「比較の単位」で、文節ごと・1文字ごとのどちらで違いを探すかを選べます（WinMerge の文字単位の比較は「文字」）。", "空白・大文字小文字・全角半角の違いを、検出するか無視するかを選べます。", "「画像・図形も比較する」をオンにすると、PDF はページを画像にして図・写真・罫線や文字の色・太さ・書体の違いを、Word・PowerPoint・Excel は埋め込み画像（EMF/WMF を含む）の内容と位置・大きさの違いを検出します。", "画像比較は処理に時間がかかります。「細かさ」で速さと精度を選べます。急ぐときは画像比較をオフにしてください。", "「色の差の許容範囲」を大きくすると、グレーの濃淡など、わずかな色の違いを無視します。", "設定を変えると、比較済みのペアを自動で比較し直します。"] },
+    { title: "表示の調整", items: ["一覧とプレビューの境目、プレビューの下の線をドラッグすると、大きさを変えられます（ダブルクリックで元に戻ります）。", "「倍率」でページの表示倍率を変えられます。", "各エリアの右上のボタンで、折りたたむ・別ウィンドウで開くことができます。別ウィンドウを閉じると、メイン画面に戻ります。", "「強調表示」をオフにすると、枠や色付けを消して元の見た目で確認できます。", "「煽り検版」をオンにすると、並べている各ファイルを同じ位置に重ねて順番に切り替え続けます。"] },
     { title: "オフラインで使う", items: ["上部の丸がすべて緑になれば、解析ライブラリの読み込みは完了です。その後はネットワークを切っても比較できます。"] },
   ],
 };
@@ -805,6 +855,12 @@ const Util = {
   quote(s, max = USER_SETTINGS.diff.quoteMaxLen) {
     const t = Util.squash(s);
     return t.length > max ? t.slice(0, max) + "…" : t;
+  },
+  headHtml(pair) {
+    const T = USER_SETTINGS.text;
+    const [la, lb] = pair.labels || [];
+    const cell = (label, tpl, name) => `<div>${Util.esc(label ? `${label}：${name}` : Util.fmt(tpl, { name }))}</div>`;
+    return `<div class="cmp-head">${cell(la, T.beforeHead, pair.before.name)}${cell(lb, T.afterHead, pair.after.name)}</div>`;
   },
   stripWs(s) { return String(s ?? "").replace(/\s+/g, ""); },
   ext(name) { const m = /\.([^.]+)$/.exec(name); return m ? m[1].toLowerCase() : ""; },
@@ -888,6 +944,12 @@ class LibraryLoader {
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = this.workerUrl;
     try { window.pdfjsLib.GlobalWorkerOptions.workerPort = new Worker(this.workerUrl); } catch (e) { }
     this.prefetchPdfData();
+  }
+  pdfWorker() {
+    const port = window.pdfjsLib.GlobalWorkerOptions.workerPort;
+    if (!port) return undefined;
+    if (!this.sharedPdfWorker || this.sharedPdfWorker.destroyed) this.sharedPdfWorker = window.pdfjsLib.PDFWorker.fromPort({ port });
+    return this.sharedPdfWorker;
   }
   async prefetchPdfData() {
     for (const name of USER_SETTINGS.standardFontPrefetch) {
@@ -1236,6 +1298,60 @@ class DiffEngine {
   }
 }
 
+// ===== ANCHORED DIFF =====
+Object.assign(DiffEngine, {
+  lis(pairs) {
+    const tails = [], prev = new Int32Array(pairs.length).fill(-1), idx = [];
+    for (let k = 0; k < pairs.length; k++) {
+      const j = pairs[k][1];
+      let lo = 0, hi = tails.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (tails[m] < j) lo = m + 1; else hi = m; }
+      tails[lo] = j; idx[lo] = k;
+      prev[k] = lo ? idx[lo - 1] : -1;
+    }
+    const out = [];
+    let k = tails.length ? idx[tails.length - 1] : -1;
+    while (k >= 0) { out.push(pairs[k]); k = prev[k]; }
+    return out.reverse();
+  },
+  anchored(a, b) {
+    const raw = [];
+    const plain = (a0, a1, b0, b1) => {
+      for (const blk of DiffEngine.blocks(a.slice(a0, a1), b.slice(b0, b1))) {
+        if (blk.eq) raw.push({ eq: true, a: blk.a + a0, b: blk.b + b0, len: blk.len });
+        else raw.push({ eq: false, dels: blk.dels.map((i) => i + a0), ins: blk.ins.map((i) => i + b0) });
+      }
+    };
+    const uniq = (arr, lo, hi) => { const m = new Map(); for (let i = lo; i < hi; i++) m.set(arr[i], m.has(arr[i]) ? -1 : i); return m; };
+    const rec = (a0, a1, b0, b1, depth) => {
+      if (a0 >= a1 && b0 >= b1) return;
+      if (a0 >= a1 || b0 >= b1 || depth > USER_SETTINGS.diff.anchorDepth) { plain(a0, a1, b0, b1); return; }
+      const ua = uniq(a, a0, a1), ub = uniq(b, b0, b1);
+      const pairs = [];
+      for (const [k, i] of ua) { if (i < 0) continue; const j = ub.get(k); if (j !== undefined && j >= 0) pairs.push([i, j]); }
+      pairs.sort((x, y) => x[0] - y[0]);
+      const anchors = DiffEngine.lis(pairs);
+      if (!anchors.length) { plain(a0, a1, b0, b1); return; }
+      let pa = a0, pb = b0;
+      for (const [i, j] of anchors) {
+        rec(pa, i, pb, j, depth + 1);
+        raw.push({ eq: true, a: i, b: j, len: 1 });
+        pa = i + 1; pb = j + 1;
+      }
+      rec(pa, a1, pb, b1, depth + 1);
+    };
+    rec(0, a.length, 0, b.length, 0);
+    const out = [];
+    for (const blk of raw) {
+      const last = out[out.length - 1];
+      if (last && last.eq && blk.eq && last.a + last.len === blk.a && last.b + last.len === blk.b) { last.len += blk.len; continue; }
+      if (last && !last.eq && !blk.eq) { last.dels.push(...blk.dels); last.ins.push(...blk.ins); continue; }
+      out.push(blk.eq ? { ...blk } : { eq: false, dels: blk.dels.slice(), ins: blk.ins.slice() });
+    }
+    return out;
+  },
+});
+
 // ===== SIMILARITY =====
 class Similarity {
   constructor(size = USER_SETTINGS.diff.minhashSize) {
@@ -1393,7 +1509,7 @@ class PdfExtractor {
     await this.libs.require("pdfjs");
     const data = new Uint8Array(await file.arrayBuffer());
     const task = window.pdfjsLib.getDocument({
-      data, isEvalSupported: false, disableFontFace: true, useSystemFonts: false,
+      data, isEvalSupported: false, disableFontFace: true, useSystemFonts: false, worker: this.libs.pdfWorker(),
       cMapUrl: USER_SETTINGS.cmapBaseUrl, cMapPacked: true, CMapReaderFactory: this.libs.cmapFactoryClass(),
       standardFontDataUrl: USER_SETTINGS.standardFontBaseUrl, StandardFontDataFactory: this.libs.standardFontFactoryClass(),
     });
@@ -1488,6 +1604,14 @@ class DocxExtractor {
     this.W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     this.A = "http://schemas.openxmlformats.org/drawingml/2006/main";
     this.R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    this.WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
+    this.curBox = null;
+  }
+  drawingBox(node) {
+    const kid = (n, name) => n ? Array.from(n.childNodes).find((c) => c.nodeType === 1 && c.localName === name) : null;
+    const ext = kid(node, "extent");
+    const off = (name) => { const p = kid(node, name); const o = kid(p, "posOffset"); return o ? Number(o.textContent) || 0 : 0; };
+    return { x: off("positionH"), y: off("positionV"), cx: ext ? Number(ext.getAttribute("cx")) : 0, cy: ext ? Number(ext.getAttribute("cy")) : 0 };
   }
   async extract(file) {
     await this.libs.require("jszip");
@@ -1527,14 +1651,21 @@ class DocxExtractor {
         const ln = c.localName;
         if (ln === "Fallback" || ln === "delText" || ln === "instrText") continue;
         if (ln === "txbxContent") { st.nested.push(c); continue; }
+        if ((ln === "inline" || ln === "anchor") && c.namespaceURI === this.WP) {
+          const prev = this.curBox;
+          this.curBox = this.drawingBox(c);
+          gather(c);
+          this.curBox = prev;
+          continue;
+        }
         if (ln === "blip" && c.namespaceURI === this.A) {
           const path = this.imagePath(c.getAttributeNS(this.R, "embed"));
-          if (path) st.images.push(path);
+          if (path) st.images.push({ path, box: this.curBox });
           continue;
         }
         if (ln === "imagedata") {
           const path = this.imagePath(c.getAttributeNS(this.R, "id"));
-          if (path) st.images.push(path);
+          if (path) st.images.push({ path, box: null });
           continue;
         }
         if (c.namespaceURI === this.W) {
@@ -1638,7 +1769,7 @@ class PptxExtractor {
       const title = shapes.filter((x) => x.role === "title").map((x) => x.text).join(" ");
       const body = shapes.filter((x) => x.role !== "title" && x.text).map((x) => x.text).join("\n");
       const n = units.length + 1;
-      const images = shapes.filter((x) => x.role === "pic").map((x) => x.media);
+      const images = shapes.filter((x) => x.role === "pic").map((x) => ({ path: x.media, box: x.box }));
       units.push({ title, body, text: (title ? title + "\n" : "") + body, key: Util.stripWs(title) + "\u0001" + Util.stripWs(body), slide: n, idx: n - 1, shapes, images });
     }
     return { kind: "pptx", units, pageCount: units.length, hidden, size, zip };
@@ -1808,7 +1939,14 @@ class XlsxExtractor {
   constructor(libs) { this.libs = libs; }
   async extract(file) {
     await this.libs.require("xlsx");
-    const wb = window.XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: "array", cellFormula: true, sheetStubs: true, cellNF: false, cellStyles: false, cellDates: false });
+    const buf = new Uint8Array(await file.arrayBuffer());
+    let zip = null, objects = new Map();
+    try {
+      await this.libs.require("jszip");
+      zip = await window.JSZip.loadAsync(buf);
+      objects = await new XlsxObjects().extract(zip);
+    } catch (err) { console.error(err); }
+    const wb = window.XLSX.read(buf, { type: "array", cellFormula: true, sheetStubs: true, cellNF: false, cellStyles: false, cellDates: false });
     const sheets = wb.SheetNames.map((name) => {
       const ws = wb.Sheets[name];
       const cells = new Map();
@@ -1822,7 +1960,7 @@ class XlsxExtractor {
       }
       return { name, cells };
     });
-    return { kind: "xlsx", sheets, pageCount: sheets.length };
+    return { kind: "xlsx", sheets, pageCount: sheets.length, zip, objects };
   }
 }
 
@@ -1842,13 +1980,268 @@ class PixelDiff {
   }
 }
 
+// ===== PDF FLOW COMPARER =====
+class PdfFlowComparer {
+  constructor(tokenizer) { this.textDiff = new TextDiff(tokenizer); }
+  lines(D, o) {
+    const out = [];
+    D.units.forEach((u, page) => {
+      let ns = 0;
+      for (const text of (u.text || "").split("\n")) {
+        const len = Util.stripWs(text).length;
+        if (len) out.push({ page, ns, len, text, key: Normalizer.key(text, o) });
+        ns += len;
+      }
+    });
+    return out;
+  }
+  static itemAt(unit, ns) {
+    const items = unit.items || [];
+    let lo = 0, hi = items.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const it = items[mid];
+      if (ns < it.ns) hi = mid - 1; else if (ns >= it.ns + it.len) lo = mid + 1; else return it;
+    }
+    return null;
+  }
+  mapRange(lines, range, all, cursor) {
+    const [s, e] = range;
+    if (!lines.length) {
+      const next = all[cursor], prev = all[cursor - 1];
+      if (next) return [{ page: next.page, s: next.ns, e: next.ns }];
+      if (prev) return [{ page: prev.page, s: prev.ns + prev.len, e: prev.ns + prev.len }];
+      return [];
+    }
+    const out = [];
+    let start = 0;
+    for (const l of lines) {
+      const end = start + l.len;
+      if (s === e) {
+        if (s >= start && s <= end) return [{ page: l.page, s: l.ns + (s - start), e: l.ns + (s - start) }];
+      } else {
+        const a = Math.max(s, start), b = Math.min(e, end);
+        if (b > a) {
+          const seg = { page: l.page, s: l.ns + (a - start), e: l.ns + (b - start) };
+          const last = out[out.length - 1];
+          if (last && last.page === seg.page && last.e === seg.s) last.e = seg.e; else out.push(seg);
+        }
+      }
+      start = end;
+    }
+    if (s === e && lines.length) { const l = lines[lines.length - 1]; return [{ page: l.page, s: l.ns + l.len, e: l.ns + l.len }]; }
+    return out;
+  }
+  alignPages(nA, nB, weight) {
+    const pairs = [];
+    if (nA * nB > USER_SETTINGS.diff.pairingMaxCells) {
+      for (let i = 0; i < Math.min(nA, nB); i++) pairs.push([i, i]);
+      return pairs;
+    }
+    const W = nB + 1;
+    const score = new Float64Array((nA + 1) * W);
+    const from = new Uint8Array((nA + 1) * W);
+    const bias = USER_SETTINGS.diff.pagePairBias;
+    for (let i = 1; i <= nA; i++) {
+      for (let j = 1; j <= nB; j++) {
+        let best = score[(i - 1) * W + j], dir = 1;
+        if (score[i * W + j - 1] > best) { best = score[i * W + j - 1]; dir = 2; }
+        const w = (weight.get((i - 1) * nB + (j - 1)) || 0) + bias;
+        if (score[(i - 1) * W + j - 1] + w > best) { best = score[(i - 1) * W + j - 1] + w; dir = 3; }
+        score[i * W + j] = best; from[i * W + j] = dir;
+      }
+    }
+    let i = nA, j = nB;
+    while (i > 0 && j > 0) {
+      const dir = from[i * W + j];
+      if (dir === 3) { pairs.push([i - 1, j - 1]); i--; j--; } else if (dir === 1) i--; else j--;
+    }
+    return pairs.reverse();
+  }
+  async compare(A, B, o, yielder, extrasFn) {
+    const M = USER_SETTINGS.messages;
+    const LA = this.lines(A, o), LB = this.lines(B, o);
+    const nA = A.units.length, nB = B.units.length;
+    const blocks = DiffEngine.anchored(LA.map((l) => l.key), LB.map((l) => l.key));
+    const weight = new Map();
+    const shifts = new Map();
+    const groups = [];
+    const eqPairs = [];
+    const hunks = [];
+    const maxSamples = USER_SETTINGS.detect.shiftSamples;
+    let ai = 0, bi = 0;
+    for (const blk of blocks) {
+      if (blk.eq) {
+        for (let k = 0; k < blk.len; k++) {
+          const la = LA[blk.a + k], lb = LB[blk.b + k];
+          eqPairs.push([la, lb]);
+          const key = la.page * nB + lb.page;
+          weight.set(key, (weight.get(key) || 0) + la.len);
+          const list = shifts.get(key) || [];
+          if (list.length < maxSamples) {
+            const ia = PdfFlowComparer.itemAt(A.units[la.page], la.ns), ib = PdfFlowComparer.itemAt(B.units[lb.page], lb.ns);
+            if (ia && ib) list.push([ia.t[4], ia.t[5], ib.t[4], ib.t[5]]);
+            shifts.set(key, list);
+          }
+        }
+        ai = blk.a + blk.len; bi = blk.b + blk.len;
+        continue;
+      }
+      const dl = blk.dels.map((i) => LA[i]), il = blk.ins.map((i) => LB[i]);
+      if (dl.length && il.length) hunks.push([dl, il]);
+      const diff = this.textDiff.compare(dl.map((l) => l.text).join("\n"), il.map((l) => l.text).join("\n"), o);
+      for (const g of diff.groups) {
+        groups.push({ type: g.type, from: g.from, to: g.to, segA: this.mapRange(dl, g.a, LA, ai), segB: this.mapRange(il, g.b, LB, bi) });
+      }
+      ai += dl.length; bi += il.length;
+      if (yielder) await yielder.maybe();
+    }
+    const rows = [];
+    let pa = 0, pb = 0;
+    for (const [a, b] of this.alignPages(nA, nB, weight)) {
+      while (pa < a) rows.push({ type: "deleted", a: pa++, b: null });
+      while (pb < b) rows.push({ type: "added", a: null, b: pb++ });
+      rows.push({ type: "same", a: pa++, b: pb++ });
+    }
+    while (pa < nA) rows.push({ type: "deleted", a: pa++, b: null });
+    while (pb < nB) rows.push({ type: "added", a: null, b: pb++ });
+    const rowOf = { A: new Map(), B: new Map() };
+    for (const r of rows) {
+      r.hl = { A: [], B: [] };
+      if (r.a !== null) rowOf.A.set(r.a, r);
+      if (r.b !== null) rowOf.B.set(r.b, r);
+      if (r.a !== null && r.b !== null) r.shiftSamples = shifts.get(r.a * nB + r.b) || [];
+    }
+    for (const r of rows) r.moved = { A: [], B: [] };
+    for (const [la, lb] of eqPairs) {
+      const ra = rowOf.A.get(la.page), rb = rowOf.B.get(lb.page);
+      if (ra && ra.b !== lb.page) ra.moved.A.push({ range: [la.ns, la.ns + la.len] });
+      if (rb && rb.a !== la.page) rb.moved.B.push({ range: [lb.ns, lb.ns + lb.len] });
+    }
+    for (const [dl, il] of hunks) {
+      const pagesA = new Set(dl.map((l) => l.page)), pagesB = new Set(il.map((l) => l.page));
+      for (const la of dl) { const ra = rowOf.A.get(la.page); if (ra && !pagesB.has(ra.b)) ra.moved.A.push({ range: [la.ns, la.ns + la.len] }); }
+      for (const lb of il) { const rb = rowOf.B.get(lb.page); if (rb && !pagesA.has(rb.a)) rb.moved.B.push({ range: [lb.ns, lb.ns + lb.len] }); }
+    }
+    const covered = { A: new Map(), B: new Map() };
+    for (const g of groups) {
+      for (const [side, segs] of [["A", g.segA], ["B", g.segB]]) {
+        for (const s of segs) {
+          const r = rowOf[side].get(s.page);
+          if (!r) continue;
+          r.hl[side].push({ range: [s.s, s.e], type: g.type, g });
+          covered[side].set(s.page, (covered[side].get(s.page) || 0) + (s.e - s.s));
+        }
+      }
+      const home = g.segB.length && g.type !== "del" ? rowOf.B.get(g.segB[0].page) : g.segA.length ? rowOf.A.get(g.segA[0].page) : rowOf.B.get(g.segB[0] ? g.segB[0].page : -1);
+      g.home = home || rows[0];
+    }
+    const wholeRatio = USER_SETTINGS.diff.wholePageRatio;
+    for (const r of rows) {
+      if (r.type === "same") { if (r.hl.A.length || r.hl.B.length) r.type = "changed"; continue; }
+      const side = r.type === "added" ? "B" : "A";
+      const u = (side === "B" ? B : A).units[side === "B" ? r.b : r.a];
+      const total = Util.stripWs(u.text).length;
+      r.whole = !total || (covered[side].get(side === "B" ? r.b : r.a) || 0) >= total * wholeRatio;
+    }
+    const extras = extrasFn ? await extrasFn(rows) : new Map();
+    const items = [];
+    const push = (row, it) => { it.row = row; it.id = items.length; items.push(it); row.items.push(it); return it; };
+    const pageLoc = (side, pages) => {
+      const nums = [...new Set(pages)].map((p) => p + 1);
+      const n = nums.length > 1 ? `${nums[0]}〜${nums[nums.length - 1]}` : String(nums[0]);
+      return Util.fmt(side === "B" ? M.locPage : M.locPageBefore, { n });
+    };
+    const byHome = new Map();
+    for (const g of groups) { const list = byHome.get(g.home) || []; list.push(g); byHome.set(g.home, list); }
+    for (const row of rows) {
+      const extra = extras.get(row);
+      if (row.type === "same" && extra) row.type = "changed";
+      row.items = [];
+      if (row.type === "same" && !byHome.has(row)) continue;
+      if (row.type === "same") row.type = "changed";
+      row.loc = row.b !== null ? Util.fmt(M.locPage, { n: row.b + 1 }) : Util.fmt(M.locPageBefore, { n: row.a + 1 });
+      if (row.type === "added" || row.type === "deleted") {
+        const u = row.type === "added" ? B.units[row.b] : A.units[row.a];
+        const add = row.type === "added";
+        const key = row.whole ? (u.key ? (add ? "pageAdd" : "pageDel") : (add ? "pageAddEmpty" : "pageDelEmpty")) : (add ? "pageAddFlow" : "pageDelFlow");
+        row.pageItem = push(row, { type: add ? "add" : "del", text: Narrator.msg(key, { loc: row.loc, head: Narrator.head(u.text) }) });
+      }
+      for (const g of byHome.get(row) || []) {
+        const segPagesB = g.segB.map((s) => s.page), segPagesA = g.segA.map((s) => s.page);
+        if (row.whole && row.pageItem) {
+          const side = row.type === "added" ? "B" : "A";
+          const segs = side === "B" ? g.segB : g.segA;
+          const page = side === "B" ? row.b : row.a;
+          if (segs.length && segs.every((s) => s.page === page) && g.type === (side === "B" ? "add" : "del")) { g.item = row.pageItem; continue; }
+        }
+        const loc = g.type !== "del" && segPagesB.length ? pageLoc("B", segPagesB) : segPagesA.length ? pageLoc("A", segPagesA) : row.loc;
+        let text;
+        if (g.type === "chg" && Util.stripWs(g.from) === Util.stripWs(g.to)) text = Narrator.msg("spaceChange", { loc, ctx: Narrator.q(g.to || g.from) });
+        else text = Narrator.msg(g.type === "chg" ? "change" : g.type === "add" ? "tokenAdd" : "tokenDel", { loc, from: Narrator.q(g.from), to: Narrator.q(g.to) });
+        g.item = push(row, { type: g.type, text });
+      }
+      if (extra) this.pushExtra(row, extra, push);
+      if (row.type === "changed") row.diff = this.rowDiff(row, A, B);
+      await yielder.maybe();
+    }
+    for (const g of groups) if (!g.item) g.item = g.home.items[0] || null;
+    for (const row of rows) for (const side of ["A", "B"]) row.hl[side] = row.hl[side].filter((h) => h.g.item);
+    const changed = rows.filter((r) => r.type === "changed").length;
+    const added = rows.filter((r) => r.type === "added").length;
+    const deleted = rows.filter((r) => r.type === "deleted").length;
+    return { kind: "pdf", rows, items, beforeCount: A.pageCount, afterCount: B.pageCount, warnings: [], notes: [], changedUnits: changed, addedUnits: added, deletedUnits: deleted, flow: true };
+  }
+  pushExtra(row, extra, push) {
+    row.imgItems = [];
+    if (!extra.pdf) return;
+    const item = push(row, { type: "chg", img: true, text: Narrator.msg("imgPdf", { loc: row.loc, n: extra.pdf.count }) });
+    row.imgDiff = { ...extra.pdf, item };
+    row.imgItems.push(item);
+  }
+  static charPos(text, ns) {
+    let c = 0;
+    for (let i = 0; i < text.length; i++) {
+      if (/\s/.test(text[i])) continue;
+      if (c === ns) return i;
+      c++;
+    }
+    return text.length;
+  }
+  segs(text, entries, groupIndex) {
+    const out = [];
+    const list = entries.slice().sort((x, y) => x.range[0] - y.range[0] || x.range[1] - y.range[1]);
+    let pos = 0;
+    for (const h of list) {
+      const s = PdfFlowComparer.charPos(text, h.range[0]);
+      const e = h.range[1] > h.range[0] ? PdfFlowComparer.charPos(text, h.range[1] - 1) + 1 : s;
+      if (s < pos) continue;
+      if (s > pos) out.push({ text: text.slice(pos, s), cls: "" });
+      const g = groupIndex(h.g.item);
+      if (e > s) out.push({ text: text.slice(s, e), cls: "d-" + h.type, g });
+      else out.push({ pin: h.type === "add" ? "add" : "del", g });
+      pos = Math.max(pos, e);
+    }
+    if (pos < text.length) out.push({ text: text.slice(pos), cls: "" });
+    return out;
+  }
+  rowDiff(row, A, B) {
+    const groups = [];
+    const index = new Map();
+    const groupIndex = (item) => { if (!index.has(item)) { index.set(item, groups.length); groups.push({ item, type: item.type }); } return index.get(item); };
+    const ta = row.a !== null ? A.units[row.a].text : "", tb = row.b !== null ? B.units[row.b].text : "";
+    return { left: this.segs(ta, row.hl.A.filter((h) => h.g.item), groupIndex), right: this.segs(tb, row.hl.B.filter((h) => h.g.item), groupIndex), groups };
+  }
+}
+
+// ===== IMAGE DIFF =====
 class PdfImageDiff {
   constructor(libs) { this.libs = libs; }
   async open(file) {
     const libs = this.libs;
     const data = new Uint8Array(await file.arrayBuffer());
     return window.pdfjsLib.getDocument({
-      data, isEvalSupported: false, useSystemFonts: true,
+      data, isEvalSupported: false, useSystemFonts: true, worker: libs.pdfWorker(),
       cMapUrl: USER_SETTINGS.cmapBaseUrl, cMapPacked: true, CMapReaderFactory: libs.cmapFactoryClass(),
       standardFontDataUrl: USER_SETTINGS.standardFontBaseUrl, StandardFontDataFactory: libs.standardFontFactoryClass(),
     }).promise;
@@ -1862,8 +2255,8 @@ class PdfImageDiff {
     try {
       for (let i = 0; i < targets.length; i++) {
         const r = targets[i];
-        const res = await this.comparePages(da, db, A.units[r.a], B.units[r.b], o);
-        if (res.boxes.length) out.set(r, { pdf: res });
+        const res = await this.comparePages(da, db, A.units[r.a], B.units[r.b], o, r);
+        if (res.count) out.set(r, { pdf: res });
         if (onProgress) onProgress(i + 1, targets.length);
         await Yielder.tick();
       }
@@ -1872,51 +2265,136 @@ class PdfImageDiff {
     }
     return out;
   }
-  async raster(doc, unit) {
+  async raster(doc, unit, width) {
     const page = await doc.getPage(unit.page);
     const base = page.getViewport({ scale: 1 });
-    const W = USER_SETTINGS.detect.pdfRenderWidth;
-    const vp = page.getViewport({ scale: W / base.width });
+    const vp = page.getViewport({ scale: width / base.width });
     const H = Math.max(1, Math.round(vp.height));
-    const { ctx } = PixelDiff.canvas(W, H);
+    const { ctx } = PixelDiff.canvas(width, H);
     await page.render({ canvasContext: ctx, viewport: vp }).promise;
-    const data = ctx.getImageData(0, 0, W, H).data;
+    const data = ctx.getImageData(0, 0, width, H).data;
     page.cleanup();
-    return { data, w: W, h: H, vp };
+    return { data, w: width, h: H, vp };
   }
-  mask(grid, gw, gh, items, vp) {
+  maskGrid(r, items) {
     const D = USER_SETTINGS.detect;
-    for (const it of items || []) {
-      const r = PdfPageView.prototype.itemRect(it, 0, it.str.length, vp);
-      const x0 = Math.max(0, Math.floor((r.left - D.maskPad) / D.cell)), x1 = Math.min(gw - 1, Math.floor((r.left + r.width + D.maskPad) / D.cell));
-      const y0 = Math.max(0, Math.floor((r.top - D.maskPad) / D.cell)), y1 = Math.min(gh - 1, Math.floor((r.top + r.height + D.maskPad) / D.cell));
+    const gw = Math.ceil(r.w / D.cell), gh = Math.ceil(r.h / D.cell);
+    const grid = new Uint8Array(gw * gh);
+    for (const it of items) {
+      const b = PdfPageView.prototype.itemRect(it, 0, it.str.length, r.vp);
+      const x0 = Math.max(0, Math.floor((b.left - D.maskPad) / D.cell)), x1 = Math.min(gw - 1, Math.floor((b.left + b.width + D.maskPad) / D.cell));
+      const y0 = Math.max(0, Math.floor((b.top - D.maskPad) / D.cell)), y1 = Math.min(gh - 1, Math.floor((b.top + b.height + D.maskPad) / D.cell));
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) grid[y * gw + x] = 1;
     }
+    return { grid, gw, gh };
   }
-  async comparePages(da, db, ua, ub, o) {
+  static changedItems(unit, entries) {
+    const items = unit.items || [];
+    if (!entries || !entries.length) return [];
+    return items.filter((it) => entries.some((h) => h.range[0] < it.ns + it.len && h.range[1] > it.ns));
+  }
+  candidates(row, ra, rb) {
     const D = USER_SETTINGS.detect;
-    const [ra, rb] = [await this.raster(da, ua), await this.raster(db, ub)];
-    const w = ra.w, h = Math.min(ra.h, rb.h), C = D.cell;
-    const gw = Math.ceil(w / C), gh = Math.ceil(h / C);
-    const masked = new Uint8Array(gw * gh);
-    this.mask(masked, gw, gh, ua.items, ra.vp);
-    this.mask(masked, gw, gh, ub.items, rb.vp);
-    const hit = new Uint8Array(gw * gh);
-    const thr = PixelDiff.threshold(o);
-    for (let y = 0; y < h; y++) {
-      const gy = (y / C) | 0;
-      for (let x = 0; x < w; x++) {
-        const g = gy * gw + ((x / C) | 0);
-        if (masked[g] || hit[g]) continue;
-        const i = (y * w + x) * 4;
-        if (PixelDiff.differs(ra.data, rb.data, i, thr)) hit[g] = 1;
+    const votes = new Map();
+    for (const [ea, fa, eb, fb] of row.shiftSamples || []) {
+      const pa = ra.vp.convertToViewportPoint(ea, fa), pb = rb.vp.convertToViewportPoint(eb, fb);
+      const dx = Math.round(pb[0] - pa[0]), dy = Math.round(pb[1] - pa[1]);
+      if (!dx && !dy) continue;
+      const k = dx + "," + dy;
+      votes.set(k, (votes.get(k) || 0) + 1);
+    }
+    const out = [[0, 0]];
+    for (const [k] of [...votes.entries()].sort((x, y) => y[1] - x[1]).slice(0, D.maxShifts)) out.push(k.split(",").map(Number));
+    return out;
+  }
+  static near(P, i, Q, xq, yq, w, h, thr) {
+    const lo = [255, 255, 255], hi = [0, 0, 0];
+    let chroma = 0;
+    for (let dy = -1; dy <= 1; dy++) {
+      const y = yq + dy;
+      if (y < 0 || y >= h) continue;
+      for (let dx = -1; dx <= 1; dx++) {
+        const x = xq + dx;
+        if (x < 0 || x >= w) continue;
+        const j = (y * w + x) * 4;
+        for (let c = 0; c < 3; c++) { const v = Q[j + c]; if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v; }
+        chroma = Math.max(chroma, Math.max(Q[j], Q[j + 1], Q[j + 2]) - Math.min(Q[j], Q[j + 1], Q[j + 2]));
       }
     }
-    const boxes = this.components(hit, gw, gh).map((b) => ({ x: b.x0 * C, y: b.y0 * C, w: (b.x1 - b.x0 + 1) * C, h: (b.y1 - b.y0 + 1) * C }));
-    boxes.sort((p, q) => q.w * q.h - p.w * p.h);
-    return { boxes: boxes.slice(0, D.maxBoxes), count: boxes.length, w, hA: ra.h, hB: rb.h };
+    for (let c = 0; c < 3; c++) if (P[i + c] < lo[c] - thr || P[i + c] > hi[c] + thr) return false;
+    return Math.max(P[i], P[i + 1], P[i + 2]) - Math.min(P[i], P[i + 1], P[i + 2]) <= chroma + thr;
   }
-  components(hit, gw, gh) {
+  pass(P, Q, maskP, maskQ, textQ, cands, sign, thr) {
+    const C = USER_SETTINGS.detect.cell;
+    const hit = new Uint8Array(maskP.gw * maskP.gh);
+    const w = P.w, white = 255 - thr;
+    for (let y = 0; y < P.h; y++) {
+      const gy = (y / C) | 0;
+      for (let x = 0; x < w; x++) {
+        const g = gy * maskP.gw + ((x / C) | 0);
+        if (hit[g] || maskP.grid[g]) continue;
+        const i = (y * w + x) * 4;
+        let ok = false;
+        for (const [dx, dy] of cands) {
+          const xq = x + sign * dx, yq = y + sign * dy;
+          if (xq < 0 || yq < 0 || xq >= Q.w || yq >= Q.h) {
+            if (P.data[i] >= white && P.data[i + 1] >= white && P.data[i + 2] >= white) { ok = true; break; }
+            continue;
+          }
+          const gq = ((yq / C) | 0) * maskQ.gw + ((xq / C) | 0);
+          if (maskQ.grid[gq]) { ok = true; break; }
+          if (textQ.grid[gq] && P.data[i] >= white && P.data[i + 1] >= white && P.data[i + 2] >= white) { ok = true; break; }
+          const j = (yq * w + xq) * 4;
+          if (Math.abs(P.data[i] - Q.data[j]) <= thr && Math.abs(P.data[i + 1] - Q.data[j + 1]) <= thr && Math.abs(P.data[i + 2] - Q.data[j + 2]) <= thr) { ok = true; break; }
+          if (PdfImageDiff.near(P.data, i, Q.data, xq, yq, Q.w, Q.h, thr)) { ok = true; break; }
+        }
+        if (!ok) hit[g] = 1;
+      }
+    }
+    return hit;
+  }
+  boxes(hit, gw, gh) {
+    const C = USER_SETTINGS.detect.cell;
+    const list = PdfImageDiff.components(hit, gw, gh).map((b) => ({ x: b.x0 * C, y: b.y0 * C, w: (b.x1 - b.x0 + 1) * C, h: (b.y1 - b.y0 + 1) * C }));
+    const gap = USER_SETTINGS.detect.lineMergeGap;
+    let merged = true;
+    while (merged) {
+      merged = false;
+      for (let i = 0; i < list.length && !merged; i++) {
+        for (let j = i + 1; j < list.length; j++) {
+          const p = list[i], q = list[j];
+          const vov = Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y);
+          const hgap = Math.max(p.x, q.x) - Math.min(p.x + p.w, q.x + q.w);
+          if (vov > Math.min(p.h, q.h) * 0.5 && hgap < gap) {
+            const x = Math.min(p.x, q.x), y = Math.min(p.y, q.y);
+            list[i] = { x, y, w: Math.max(p.x + p.w, q.x + q.w) - x, h: Math.max(p.y + p.h, q.y + q.h) - y };
+            list.splice(j, 1);
+            merged = true;
+            break;
+          }
+        }
+      }
+    }
+    list.sort((p, q) => q.w * q.h - p.w * p.h);
+    return list;
+  }
+  async comparePages(da, db, ua, ub, o, row) {
+    const D = USER_SETTINGS.detect;
+    const width = D.resolutions[o.imgRes] || D.resolutions.normal;
+    const ra = await this.raster(da, ua, width), rb = await this.raster(db, ub, width);
+    const ent = (side) => [...((row.hl && row.hl[side]) || []), ...((row.moved && row.moved[side]) || [])];
+    const itemsA = o.textLook ? PdfImageDiff.changedItems(ua, ent("A")) : ua.items || [];
+    const itemsB = o.textLook ? PdfImageDiff.changedItems(ub, ent("B")) : ub.items || [];
+    const mA = this.maskGrid(ra, itemsA), mB = this.maskGrid(rb, itemsB);
+    const cands = this.candidates(row, ra, rb);
+    const thr = PixelDiff.threshold(o);
+    const tA = this.maskGrid(ra, ua.items || []), tB = this.maskGrid(rb, ub.items || []);
+    const hitB = this.pass(rb, ra, mB, mA, tA, cands, -1, thr);
+    const hitA = this.pass(ra, rb, mA, mB, tB, cands, 1, thr);
+    const boxesA = this.boxes(hitA, mA.gw, mA.gh), boxesB = this.boxes(hitB, mB.gw, mB.gh);
+    return { boxesA: boxesA.slice(0, D.maxBoxes), boxesB: boxesB.slice(0, D.maxBoxes), count: Math.max(boxesA.length, boxesB.length), w: width, hA: ra.h, hB: rb.h };
+  }
+  static components(hit, gw, gh) {
     const m = USER_SETTINGS.detect.mergeCells;
     const seen = new Uint8Array(gw * gh);
     const out = [];
@@ -1948,7 +2426,12 @@ class PdfImageDiff {
 }
 
 class OfficeImageDiff {
-  static list(u) { return (u && u.images) || []; }
+  static list(u) { return ((u && u.images) || []).map((x) => (typeof x === "string" ? { path: x, box: null } : x)); }
+  static boxMoved(a, b) {
+    if (!a || !b) return false;
+    const tol = USER_SETTINGS.detect.boxTolEmu;
+    return ["x", "y", "cx", "cy"].some((k) => a[k] !== undefined && b[k] !== undefined && Math.abs(a[k] - b[k]) > tol);
+  }
   async run(A, B, rows, o) {
     const out = new Map();
     for (const r of rows) {
@@ -1956,12 +2439,15 @@ class OfficeImageDiff {
       const la = OfficeImageDiff.list(A.units[r.a]), lb = OfficeImageDiff.list(B.units[r.b]);
       if (!la.length && !lb.length) continue;
       const n = Math.min(la.length, lb.length);
-      const chg = [];
-      for (let i = 0; i < n; i++) if (!(await this.same(A.zip, la[i], B.zip, lb[i], o))) chg.push(i);
+      const chg = [], move = [];
+      for (let i = 0; i < n; i++) {
+        if (!(await this.same(A.zip, la[i].path, B.zip, lb[i].path, o))) chg.push(i);
+        else if (OfficeImageDiff.boxMoved(la[i].box, lb[i].box)) move.push(i);
+      }
       const add = [], del = [];
       for (let i = n; i < lb.length; i++) add.push(i);
       for (let i = n; i < la.length; i++) del.push(i);
-      if (chg.length || add.length || del.length) out.set(r, { office: { chg, add, del } });
+      if (chg.length || add.length || del.length || move.length) out.set(r, { office: { chg, add, del, move } });
       await Yielder.tick();
     }
     return out;
@@ -1971,21 +2457,64 @@ class OfficeImageDiff {
     for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
     return true;
   }
+  static metaKind(b) {
+    if (b.length > 44 && b[0] === 1 && b[1] === 0 && b[2] === 0 && b[3] === 0 && b[40] === 0x20 && b[41] === 0x45 && b[42] === 0x4d && b[43] === 0x46) return "emf";
+    if (b.length > 22 && b[0] === 0xd7 && b[1] === 0xcd && b[2] === 0xc6 && b[3] === 0x9a) return "wmf";
+    if (b.length > 18 && (b[0] === 1 || b[0] === 2) && b[1] === 0 && b[2] === 9 && b[3] === 0) return "wmf";
+    return null;
+  }
+  static metaSize(b, kind) {
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    let w = 0, h = 0;
+    if (kind === "emf") { w = dv.getInt32(16, true) - dv.getInt32(8, true); h = dv.getInt32(20, true) - dv.getInt32(12, true); }
+    else if (b[0] === 0xd7) { w = dv.getInt16(10, true) - dv.getInt16(6, true); h = dv.getInt16(12, true) - dv.getInt16(8, true); }
+    const D = USER_SETTINGS.detect;
+    if (!(w > 0 && h > 0)) { w = D.metaDefault.w; h = D.metaDefault.h; }
+    const s = D.imageMaxSide / Math.max(w, h);
+    return { w: Math.max(1, Math.round(w * s)), h: Math.max(1, Math.round(h * s)) };
+  }
+  static async metafile(b, kind) {
+    const lib = kind === "emf" ? window.EMFJS : window.WMFJS;
+    if (!lib) throw new Error(kind);
+    if (lib.loggingEnabled) lib.loggingEnabled(false);
+    const { w, h } = OfficeImageDiff.metaSize(b, kind);
+    const buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+    const svg = new lib.Renderer(buf).render({ width: w + "px", height: h + "px", wExt: w, hExt: h, xExt: w, yExt: h, mapMode: 8 });
+    const xml = new XMLSerializer().serializeToString(svg);
+    const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return { src: img, width: w, height: h, close() { } };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  static async decode(b) {
+    const kind = OfficeImageDiff.metaKind(b);
+    if (kind) return OfficeImageDiff.metafile(b, kind);
+    const bmp = await createImageBitmap(new Blob([b]));
+    return { src: bmp, width: bmp.width, height: bmp.height, close() { bmp.close(); } };
+  }
   async same(zipA, pathA, zipB, pathB, o) {
     const fa = zipA && zipA.file(pathA), fb = zipB && zipB.file(pathB);
     if (!fa || !fb) return !fa && !fb;
     const [ba, bb] = await Promise.all([fa.async("uint8array"), fb.async("uint8array")]);
+    return OfficeImageDiff.sameBytes(ba, bb, o);
+  }
+  static async sameBytes(ba, bb, o) {
     if (OfficeImageDiff.bytesEqual(ba, bb)) return true;
     let ia, ib;
-    try { [ia, ib] = await Promise.all([createImageBitmap(new Blob([ba])), createImageBitmap(new Blob([bb]))]); } catch (err) { return false; }
+    try { [ia, ib] = await Promise.all([OfficeImageDiff.decode(ba), OfficeImageDiff.decode(bb)]); } catch (err) { return false; }
     try {
       const D = USER_SETTINGS.detect;
       if (Math.abs(ia.width / ia.height - ib.width / ib.height) > D.aspectTol * (ia.width / ia.height)) return false;
       const s = Math.min(1, D.imageMaxSide / Math.max(ia.width, ia.height));
       const W = Math.max(1, Math.round(ia.width * s)), H = Math.max(1, Math.round(ia.height * s));
       const ca = PixelDiff.canvas(W, H), cb = PixelDiff.canvas(W, H);
-      ca.ctx.drawImage(ia, 0, 0, W, H);
-      cb.ctx.drawImage(ib, 0, 0, W, H);
+      ca.ctx.drawImage(ia.src, 0, 0, W, H);
+      cb.ctx.drawImage(ib.src, 0, 0, W, H);
       const da = ca.ctx.getImageData(0, 0, W, H).data, db = cb.ctx.getImageData(0, 0, W, H).data;
       const thr = PixelDiff.threshold(o);
       for (let i = 0; i < da.length; i += 4) if (PixelDiff.differs(da, db, i, thr)) return false;
@@ -1993,6 +2522,144 @@ class OfficeImageDiff {
     } finally {
       ia.close(); ib.close();
     }
+  }
+}
+
+// ===== EXCEL OBJECTS =====
+class XlsxObjects {
+  constructor() {
+    this.S = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    this.XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
+    this.A = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    this.C = "http://schemas.openxmlformats.org/drawingml/2006/chart";
+    this.R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  }
+  kids(node, ns, name) { return Array.from(node.childNodes).filter((c) => c.nodeType === 1 && c.namespaceURI === ns && c.localName === name); }
+  kid(node, ns, name) { return this.kids(node, ns, name)[0] || null; }
+  num(node, ns, name) { const k = node && this.kid(node, ns, name); return k ? Number(k.textContent) || 0 : 0; }
+  async extract(zip) {
+    const out = new Map();
+    const wb = await ZipXml.xml(zip, "xl/workbook.xml");
+    if (!wb) return out;
+    const rels = await ZipXml.rels(zip, "xl/_rels/workbook.xml.rels", "xl");
+    for (const sh of wb.getElementsByTagNameNS(this.S, "sheet")) {
+      const rel = rels.get(sh.getAttributeNS(this.R, "id"));
+      if (!rel) continue;
+      const srels = await ZipXml.rels(zip, PptxExtractor.relsPath(rel.target), PptxExtractor.dir(rel.target));
+      const objs = [];
+      for (const r of srels.values()) if (/\/drawing$/.test(r.type)) objs.push(...await this.drawing(zip, r.target));
+      objs.sort((p, q) => p.pos.row - q.pos.row || p.pos.col - q.pos.col);
+      out.set(sh.getAttribute("name"), objs);
+    }
+    return out;
+  }
+  anchorPos(anchor) {
+    const from = this.kid(anchor, this.XDR, "from"), to = this.kid(anchor, this.XDR, "to");
+    const pt = (n) => n ? { col: this.num(n, this.XDR, "col"), row: this.num(n, this.XDR, "row"), x: this.num(n, this.XDR, "colOff"), y: this.num(n, this.XDR, "rowOff") } : null;
+    const f = pt(from) || { col: 0, row: 0, x: 0, y: 0 };
+    const pos = this.kid(anchor, this.XDR, "pos");
+    const ext = this.kid(anchor, this.XDR, "ext");
+    return { col: f.col, row: f.row, x: f.x, y: f.y, to: pt(to), absX: pos ? Number(pos.getAttribute("x")) : null, absY: pos ? Number(pos.getAttribute("y")) : null, cx: ext ? Number(ext.getAttribute("cx")) : null, cy: ext ? Number(ext.getAttribute("cy")) : null };
+  }
+  async drawing(zip, path) {
+    const doc = await ZipXml.xml(zip, path);
+    if (!doc) return [];
+    const rels = await ZipXml.rels(zip, PptxExtractor.relsPath(path), PptxExtractor.dir(path));
+    const out = [];
+    for (const anchor of Array.from(doc.documentElement.childNodes).filter((n) => n.nodeType === 1 && /Anchor$/.test(n.localName))) {
+      const pos = this.anchorPos(anchor);
+      const visit = async (node) => {
+        for (const c of Array.from(node.childNodes)) {
+          if (c.nodeType !== 1) continue;
+          if (c.namespaceURI === this.XDR && c.localName === "pic") {
+            const blip = c.getElementsByTagNameNS(this.A, "blip")[0];
+            const rel = blip ? rels.get(blip.getAttributeNS(this.R, "embed")) : null;
+            out.push({ kind: "pic", pos, path: rel ? rel.target : null });
+          } else if (c.namespaceURI === this.XDR && c.localName === "graphicFrame") {
+            const ch = c.getElementsByTagNameNS(this.C, "chart")[0];
+            const rel = ch ? rels.get(ch.getAttributeNS(this.R, "id")) : null;
+            if (rel) out.push({ kind: "chart", pos, ...(await this.chart(zip, rel.target)) });
+          } else if (c.namespaceURI === this.XDR && c.localName === "sp") {
+            const text = Array.from(c.getElementsByTagNameNS(this.A, "p")).map((p) => Array.from(p.getElementsByTagNameNS(this.A, "t")).map((t) => t.textContent).join("")).join("\n").trim();
+            out.push({ kind: "shape", pos, text });
+          } else if (c.namespaceURI === this.XDR && c.localName === "grpSp") {
+            await visit(c);
+          }
+        }
+      };
+      await visit(anchor);
+    }
+    return out;
+  }
+  async chart(zip, path) {
+    const doc = await ZipXml.xml(zip, path);
+    if (!doc) return { type: "", title: "", series: [] };
+    const plot = doc.getElementsByTagNameNS(this.C, "plotArea")[0];
+    const types = plot ? Array.from(plot.childNodes).filter((n) => n.nodeType === 1 && /Chart$/.test(n.localName)).map((n) => n.localName) : [];
+    const titleEl = doc.getElementsByTagNameNS(this.C, "title")[0];
+    const title = titleEl ? Array.from(titleEl.getElementsByTagNameNS(this.A, "t")).map((t) => t.textContent).join("") : "";
+    const cache = (node) => {
+      if (!node) return { ref: "", pts: [] };
+      const f = node.getElementsByTagNameNS(this.C, "f")[0];
+      const pts = Array.from(node.getElementsByTagNameNS(this.C, "pt")).map((p) => { const v = p.getElementsByTagNameNS(this.C, "v")[0]; return v ? v.textContent : ""; });
+      return { ref: f ? f.textContent : "", pts };
+    };
+    const series = Array.from(doc.getElementsByTagNameNS(this.C, "ser")).map((s) => {
+      const tx = this.kid(s, this.C, "tx");
+      const name = tx ? (tx.getElementsByTagNameNS(this.C, "v")[0] || {}).textContent || Array.from(tx.getElementsByTagNameNS(this.A, "t")).map((t) => t.textContent).join("") : "";
+      return { name: name || "", cat: cache(this.kid(s, this.C, "cat") || this.kid(s, this.C, "xVal")), val: cache(this.kid(s, this.C, "val") || this.kid(s, this.C, "yVal")) };
+    });
+    return { type: types.join("+"), title, series };
+  }
+  static addr(pos) { return SheetComparer.colName(pos.col + 1) + (pos.row + 1); }
+  static posKey(p) { return [p.col, p.row, p.x, p.y, p.to ? [p.to.col, p.to.row, p.to.x, p.to.y].join(",") : "", p.cx, p.cy].join("|"); }
+  static label(o) { return { pic: "画像", chart: "グラフ", shape: "図形" }[o.kind]; }
+  async compare(sheet, la, lb, zipA, zipB, o) {
+    const M = USER_SETTINGS.messages;
+    const out = [];
+    for (const kind of ["pic", "chart", "shape"]) {
+      const xa = la.filter((x) => x.kind === kind), xb = lb.filter((x) => x.kind === kind);
+      const n = Math.min(xa.length, xb.length);
+      for (let i = 0; i < n; i++) {
+        const a = xa[i], b = xb[i];
+        const at = XlsxObjects.addr(b.pos);
+        if (kind === "pic" && o.images && !(await this.samePic(zipA, a.path, zipB, b.path, o))) out.push({ type: "chg", text: Util.fmt(M.xlsPicChange, { sheet, at }) });
+        if (kind === "shape" && !Normalizer.eq(a.text, b.text, o)) out.push({ type: "chg", text: Util.fmt(M.xlsShapeText, { sheet, at, from: Util.quote(a.text) || USER_SETTINGS.text.nothing, to: Util.quote(b.text) || USER_SETTINGS.text.nothing }) });
+        if (kind === "chart") for (const what of this.chartDiff(a, b, o)) out.push({ type: "chg", text: Util.fmt(M.xlsChart, { sheet, title: b.title || a.title || at, what }) });
+        if (XlsxObjects.posKey(a.pos) !== XlsxObjects.posKey(b.pos)) out.push({ type: "chg", text: Util.fmt(M.xlsObjMove, { sheet, what: XlsxObjects.label(b), from: XlsxObjects.addr(a.pos), to: at }) });
+      }
+      for (let i = n; i < xb.length; i++) out.push({ type: "add", text: Util.fmt(M.xlsObjAdd, { sheet, what: XlsxObjects.label(xb[i]), at: XlsxObjects.addr(xb[i].pos) }) });
+      for (let i = n; i < xa.length; i++) out.push({ type: "del", text: Util.fmt(M.xlsObjDel, { sheet, what: XlsxObjects.label(xa[i]), at: XlsxObjects.addr(xa[i].pos) }) });
+    }
+    return out;
+  }
+  async samePic(zipA, pa, zipB, pb, o) {
+    const fa = pa && zipA.file(pa), fb = pb && zipB.file(pb);
+    if (!fa || !fb) return !fa && !fb;
+    const [ba, bb] = await Promise.all([fa.async("uint8array"), fb.async("uint8array")]);
+    return OfficeImageDiff.sameBytes(ba, bb, o);
+  }
+  chartDiff(a, b, o) {
+    const M = USER_SETTINGS.messages;
+    const out = [];
+    if (a.type !== b.type) out.push(Util.fmt(M.chartType, { from: a.type, to: b.type }));
+    if (!Normalizer.eq(a.title, b.title, o)) out.push(Util.fmt(M.chartTitle, { from: a.title || USER_SETTINGS.text.nothing, to: b.title || USER_SETTINGS.text.nothing }));
+    const n = Math.min(a.series.length, b.series.length);
+    for (let i = 0; i < n; i++) {
+      const sa = a.series[i], sb = b.series[i];
+      const name = sb.name || sa.name || String(i + 1);
+      if (!Normalizer.eq(sa.name, sb.name, o)) out.push(Util.fmt(M.chartSeriesName, { from: sa.name, to: sb.name }));
+      for (const [part, label] of [["val", M.chartVal], ["cat", M.chartCat]]) {
+        if (sa[part].ref !== sb[part].ref) out.push(Util.fmt(M.chartRef, { name, part: label, from: sa[part].ref, to: sb[part].ref }));
+        const pa = sa[part].pts, pb = sb[part].pts;
+        const diffs = [];
+        for (let k = 0; k < Math.max(pa.length, pb.length); k++) if (!Normalizer.eq(pa[k] ?? "", pb[k] ?? "", o)) diffs.push(`${k + 1}番目 ${pa[k] ?? "－"}→${pb[k] ?? "－"}`);
+        if (diffs.length) out.push(Util.fmt(M.chartPts, { name, part: label, n: diffs.length, list: Util.quote(diffs.join("、"), USER_SETTINGS.diff.quoteMaxLen * 2) }));
+      }
+    }
+    for (let i = n; i < b.series.length; i++) out.push(Util.fmt(M.chartSeriesAdd, { name: b.series[i].name || String(i + 1) }));
+    for (let i = n; i < a.series.length; i++) out.push(Util.fmt(M.chartSeriesDel, { name: a.series[i].name || String(i + 1) }));
+    return out;
   }
 }
 
@@ -2024,7 +2691,7 @@ class Narrator {
 }
 
 class UnitComparer {
-  constructor(tokenizer) { this.aligner = new UnitAligner(); this.textDiff = new TextDiff(tokenizer); }
+  constructor(tokenizer) { this.aligner = new UnitAligner(); this.textDiff = new TextDiff(tokenizer); this.flow = new PdfFlowComparer(tokenizer); }
   unitKey(kind, u, o) {
     const base = kind === "pptx" ? Normalizer.key(u.title, o) + "\u0001" + Normalizer.key(u.body, o) : Normalizer.key(u.text, o);
     const n = o && o.images && u.images ? u.images.length : 0;
@@ -2032,6 +2699,7 @@ class UnitComparer {
   }
   static imageOnly(u) { return !u.key && !!(u.images && u.images.length); }
   async compare(kind, A, B, yielder, o = USER_SETTINGS.detect.defaults, extrasFn = null) {
+    if (kind === "pdf") return this.flow.compare(A, B, o, yielder, extrasFn);
     const forced = kind !== "docx";
     const pick = (D) => D.units.map((u, i) => i).filter((i) => o.images || !UnitComparer.imageOnly(D.units[i]));
     const ia = pick(A), ib = pick(B);
@@ -2129,6 +2797,11 @@ class UnitComparer {
         row.imgItems.push(item);
         for (const i of del) row.imgMarks.push({ side: "A", i, cls: "hl-del", item });
       }
+      if (extra.office.move && extra.office.move.length) {
+        const item = push({ type: "chg", img: true, text: Narrator.msg("imgMove", { loc: row.loc, n: extra.office.move.length }) });
+        row.imgItems.push(item);
+        for (const i of extra.office.move) row.imgMarks.push({ side: "A", i, cls: "hl-chg", item }, { side: "B", i, cls: "hl-chg", item });
+      }
     }
   }
   wholeMessage(kind, type, loc, u) {
@@ -2146,6 +2819,7 @@ class UnitComparer {
 }
 
 class SheetComparer {
+  constructor() { this.aligner = new UnitAligner(); }
   static colRow(addr) {
     const m = /^([A-Z]+)(\d+)$/.exec(addr);
     if (!m) return [0, 0];
@@ -2153,56 +2827,117 @@ class SheetComparer {
     for (const ch of m[1]) c = c * 26 + (ch.charCodeAt(0) - 64);
     return [Number(m[2]), c];
   }
+  static colName(n) { let s = ""; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
   static sortAddrs(addrs) {
     return addrs.sort((x, y) => { const [rx, cx] = SheetComparer.colRow(x), [ry, cy] = SheetComparer.colRow(y); return rx - ry || cx - cy; });
   }
-  async compare(A, B, yielder, o = USER_SETTINGS.detect.defaults) {
+  static size(sheet) {
+    let maxR = 0, maxC = 0;
+    for (const addr of sheet.cells.keys()) { const [r, c] = SheetComparer.colRow(addr); if (r > maxR) maxR = r; if (c > maxC) maxC = c; }
+    return { maxR, maxC };
+  }
+  static cell(sheet, r, c) { return sheet.cells.get(SheetComparer.colName(c) + r); }
+  static val(cell, o) { return cell ? Normalizer.key(cell.v, o) + "\u0003" + Normalizer.key(cell.f, o) : ""; }
+  static preview(sheet, cells) {
+    const vals = cells.map((x) => x && x.w).filter((x) => x !== undefined && x !== "");
+    return Util.quote(vals.join(" / ")) || USER_SETTINGS.text.emptyCell;
+  }
+  async alignAxis(nA, nB, keyA, keyB, yielder) {
+    const ua = Array.from({ length: nA }, (_, i) => ({ key: keyA(i + 1) }));
+    const ub = Array.from({ length: nB }, (_, i) => ({ key: keyB(i + 1) }));
+    return this.aligner.align(ua, ub, { forced: false, yielder });
+  }
+  async compareSheet(sa, sb, o, yielder, push) {
+    const T = USER_SETTINGS.text;
+    const za = SheetComparer.size(sa), zb = SheetComparer.size(sb);
+    const colKey = (sheet, z) => (c) => {
+      const vals = new Set();
+      for (let r = 1; r <= z.maxR; r++) { const v = SheetComparer.val(SheetComparer.cell(sheet, r, c), o); if (v) vals.add(v); }
+      return [...vals].sort().join("\u0001");
+    };
+    const colRows = await this.alignAxis(za.maxC, zb.maxC, colKey(sa, za), colKey(sb, zb), yielder);
+    const cols = colRows.filter((x) => x.a !== null && x.b !== null).map((x) => [x.a + 1, x.b + 1]);
+    const rowKey = (sheet, side) => (r) => cols.map((p) => SheetComparer.val(SheetComparer.cell(sheet, r, p[side]), o)).join("\u0001");
+    const rowRows = await this.alignAxis(za.maxR, zb.maxR, rowKey(sa, 0), rowKey(sb, 1), yielder);
+    const row = { type: "changed", sheet: sb.name, cells: [], items: [], lines: { rowsAddB: new Map(), rowsDelA: new Map(), colsAddB: new Map(), colsDelA: new Map() } };
+    for (const cr of colRows) {
+      if (cr.a !== null && cr.b !== null) continue;
+      if (cr.b !== null) {
+        const c = cr.b + 1, name = SheetComparer.colName(c);
+        const cells = Array.from({ length: zb.maxR }, (_, i) => SheetComparer.cell(sb, i + 1, c));
+        if (!cells.some(Boolean)) continue;
+        row.lines.colsAddB.set(c, push(row, { type: "add", text: Narrator.msg("colAdd", { sheet: sb.name, col: name, vals: SheetComparer.preview(sb, cells) }) }));
+      } else {
+        const c = cr.a + 1, name = SheetComparer.colName(c);
+        const cells = Array.from({ length: za.maxR }, (_, i) => SheetComparer.cell(sa, i + 1, c));
+        if (!cells.some(Boolean)) continue;
+        row.lines.colsDelA.set(c, push(row, { type: "del", text: Narrator.msg("colDel", { sheet: sb.name, col: name, vals: SheetComparer.preview(sa, cells) }) }));
+      }
+    }
+    for (const rr of rowRows) {
+      if (rr.type === "added") {
+        const r = rr.b + 1;
+        const cells = Array.from({ length: zb.maxC }, (_, i) => SheetComparer.cell(sb, r, i + 1));
+        if (cells.some(Boolean)) row.lines.rowsAddB.set(r, push(row, { type: "add", text: Narrator.msg("rowAdd", { sheet: sb.name, n: r, vals: SheetComparer.preview(sb, cells) }) }));
+        continue;
+      }
+      if (rr.type === "deleted") {
+        const r = rr.a + 1;
+        const cells = Array.from({ length: za.maxC }, (_, i) => SheetComparer.cell(sa, r, i + 1));
+        if (cells.some(Boolean)) row.lines.rowsDelA.set(r, push(row, { type: "del", text: Narrator.msg("rowDel", { sheet: sb.name, n: r, vals: SheetComparer.preview(sa, cells) }) }));
+        continue;
+      }
+      if (rr.type === "same") continue;
+      const ra = rr.a + 1, rb = rr.b + 1;
+      for (const [ca, cb] of cols) {
+        const addrA = SheetComparer.colName(ca) + ra, addrB = SheetComparer.colName(cb) + rb;
+        const xa = sa.cells.get(addrA), xb = sb.cells.get(addrB);
+        const va = xa ? xa.v : "", vb = xb ? xb.v : "", fa = xa ? xa.f : "", fb = xb ? xb.f : "";
+        const sameV = Normalizer.eq(va, vb, o), sameF = Normalizer.eq(fa, fb, o);
+        if (sameV && sameF) continue;
+        const type = !xa ? "add" : !xb ? "del" : "chg";
+        const addr = addrA === addrB ? addrB : Util.fmt(T.addrMoved, { b: addrB, a: addrA });
+        const cell = { addr: addrB, addrA, addrB, type, before: xa || null, after: xb || null };
+        if (sameV && !sameF) {
+          cell.formulaOnly = true;
+          cell.item = push(row, { type: "chg", text: Narrator.msg("formulaChange", { sheet: sb.name, addr, from: fa || T.emptyCell, to: fb || T.emptyCell, value: Narrator.q(xb ? xb.w : "") }), cell });
+        } else {
+          cell.item = push(row, { type, text: Narrator.msg("cellChange", { sheet: sb.name, addr, from: xa ? Narrator.q(xa.w) : T.emptyCell, to: xb ? Narrator.q(xb.w) : T.emptyCell }), cell });
+        }
+        row.cells.push(cell);
+      }
+      await yielder.maybe();
+    }
+    return row;
+  }
+  async compare(A, B, yielder, o = USER_SETTINGS.detect.defaults, extrasFn = null) {
     const items = [];
     const rows = [];
-    const T = USER_SETTINGS.text;
-    const push = (row, it) => { it.row = row; it.id = items.length; items.push(it); row.items.push(it); };
+    const push = (row, it) => { it.row = row; it.id = items.length; items.push(it); row.items.push(it); return it; };
     const bNames = new Set(B.sheets.map((s) => s.name));
-    const aNames = new Set(A.sheets.map((s) => s.name));
     let changed = 0, added = 0, deleted = 0;
+    const extras = extrasFn ? await extrasFn() : new Map();
     for (const sb of B.sheets) {
       const sa = A.sheets.find((s) => s.name === sb.name);
       if (!sa) {
         added++;
-        const row = { type: "added", sheet: sb.name, cells: SheetComparer.sortAddrs([...sb.cells.keys()]).map((addr) => ({ addr, type: "add", before: null, after: sb.cells.get(addr) })), items: [] };
+        const row = { type: "added", sheet: sb.name, cells: SheetComparer.sortAddrs([...sb.cells.keys()]).map((addr) => ({ addr, addrA: null, addrB: addr, type: "add", before: null, after: sb.cells.get(addr) })), items: [] };
         push(row, { type: "add", text: Narrator.msg("sheetAdd", { sheet: sb.name, n: sb.cells.size }) });
         rows.push(row);
         continue;
       }
-      const addrs = SheetComparer.sortAddrs([...new Set([...sa.cells.keys(), ...sb.cells.keys()])]);
-      const row = { type: "changed", sheet: sb.name, cells: [], items: [] };
-      for (const addr of addrs) {
-        const ca = sa.cells.get(addr), cb = sb.cells.get(addr);
-        const va = ca ? ca.v : "", vb = cb ? cb.v : "";
-        const fa = ca ? ca.f : "", fb = cb ? cb.f : "";
-        const sameV = Normalizer.eq(va, vb, o), sameF = Normalizer.eq(fa, fb, o);
-        if (sameV && sameF) continue;
-        const type = !ca ? "add" : !cb ? "del" : "chg";
-        const cell = { addr, type, before: ca || null, after: cb || null };
-        if (sameV && !sameF) {
-          cell.formulaOnly = true;
-          push(row, { type: "chg", text: Narrator.msg("formulaChange", { sheet: sb.name, addr, from: fa || T.emptyCell, to: fb || T.emptyCell, value: Narrator.q(cb ? cb.w : "") }) , cell });
-        } else {
-          push(row, { type, text: Narrator.msg("cellChange", { sheet: sb.name, addr, from: ca ? Narrator.q(ca.w) : T.emptyCell, to: cb ? Narrator.q(cb.w) : T.emptyCell }), cell });
-        }
-        cell.item = row.items[row.items.length - 1];
-        row.cells.push(cell);
-        await yielder.maybe();
-      }
-      if (row.cells.length) { changed++; rows.push(row); }
+      const row = await this.compareSheet(sa, sb, o, yielder, push);
+      const extra = extras.get(sb.name);
+      if (extra) for (const e of extra) { e.item = push(row, { type: e.type, img: true, text: e.text }); (row.objects = row.objects || []).push(e); }
+      if (row.items.length) { changed++; rows.push(row); }
     }
     for (const sa of A.sheets) {
       if (bNames.has(sa.name)) continue;
       deleted++;
-      const row = { type: "deleted", sheet: sa.name, cells: SheetComparer.sortAddrs([...sa.cells.keys()]).map((addr) => ({ addr, type: "del", before: sa.cells.get(addr), after: null })), items: [] };
+      const row = { type: "deleted", sheet: sa.name, cells: SheetComparer.sortAddrs([...sa.cells.keys()]).map((addr) => ({ addr, addrA: addr, addrB: null, type: "del", before: sa.cells.get(addr), after: null })), items: [] };
       push(row, { type: "del", text: Narrator.msg("sheetDel", { sheet: sa.name, n: sa.cells.size }) });
       rows.push(row);
     }
-    void aNames;
     return { kind: "xlsx", rows, items, beforeCount: A.pageCount, afterCount: B.pageCount, changedUnits: changed, addedUnits: added, deletedUnits: deleted, warnings: [], notes: [] };
   }
 }
@@ -2239,8 +2974,19 @@ class CompareService {
     await Yielder.tick();
     let extrasFn = null;
     if (o.images && kind === "pdf") extrasFn = (rows) => this.pdfImages.run(pair, A, B, rows, o, (done, total) => onStage(T.stageImages, Util.fmt(T.stagePage, { done, total }), done / total));
+    if (kind === "xlsx") extrasFn = async () => {
+      const out = new Map();
+      const xo = new XlsxObjects();
+      for (const sb of B.sheets) {
+        const la = (A.objects && A.objects.get(sb.name)) || [], lb = (B.objects && B.objects.get(sb.name)) || [];
+        if (!la.length && !lb.length) continue;
+        const list = await xo.compare(sb.name, la, lb, A.zip, B.zip, o);
+        if (list.length) out.set(sb.name, list);
+      }
+      return out;
+    };
     if (o.images && (kind === "docx" || kind === "pptx")) extrasFn = (rows) => { onStage(T.stageImages, "", 0); return this.officeImages.run(A, B, rows, o); };
-    const res = kind === "xlsx" ? await this.sheetComparer.compare(A, B, yielder, o) : await this.unitComparer.compare(kind, A, B, yielder, o, extrasFn);
+    const res = kind === "xlsx" ? await this.sheetComparer.compare(A, B, yielder, o, extrasFn) : await this.unitComparer.compare(kind, A, B, yielder, o, extrasFn);
     res.A = A; res.B = B;
     if (kind === "pdf") {
       for (const [side, D] of [[T.sideBefore, A], [T.sideAfter, B]]) {
@@ -2331,6 +3077,14 @@ class Highlighter {
   static rowHighlights(row, side, filter = "all") {
     const out = [];
     if (!Util.rowMatches(row, filter)) return out;
+    if (row.hl) {
+      if (row.whole && row.pageItem && ((row.type === "added" && side === "B") || (row.type === "deleted" && side === "A"))) {
+        if (Util.itemMatches(row.pageItem, filter)) out.push({ whole: true, cls: row.type === "added" ? "hl-add" : "hl-del", id: row.pageItem.id });
+        return out;
+      }
+      for (const h of row.hl[side] || []) if (Util.itemMatches(h.g.item, filter)) out.push({ part: "body", range: h.range, cls: "hl-" + h.type, id: h.g.item.id });
+      return out;
+    }
     if (row.type === "changed") {
       if (row.titleItem && Util.itemMatches(row.titleItem, filter)) out.push({ part: "title", range: [0, Infinity], cls: "hl-chg", id: row.titleItem.id });
       for (const g of row.diff.groups) {
@@ -2365,8 +3119,7 @@ class PageViewBase {
     this.urls = [];
   }
   head(note) {
-    const T = USER_SETTINGS.text;
-    return `<div class="cmp-head"><div>${Util.esc(Util.fmt(T.beforeHead, { name: this.pair.before.name }))}</div><div>${Util.esc(Util.fmt(T.afterHead, { name: this.pair.after.name }))}</div></div>` +
+    return Util.headHtml(this.pair) +
       (note ? `<div class="pv-note">${Util.esc(note)}</div>` : "");
   }
   get filter() { return this.ctx.filter || "all"; }
@@ -2430,7 +3183,7 @@ class PdfPageView extends PageViewBase {
     const libs = this.ctx.libs;
     const data = new Uint8Array(await file.arrayBuffer());
     return window.pdfjsLib.getDocument({
-      data, isEvalSupported: false, useSystemFonts: true,
+      data, isEvalSupported: false, useSystemFonts: true, worker: libs.pdfWorker(),
       cMapUrl: USER_SETTINGS.cmapBaseUrl, cMapPacked: true, CMapReaderFactory: libs.cmapFactoryClass(),
       standardFontDataUrl: USER_SETTINGS.standardFontBaseUrl, StandardFontDataFactory: libs.standardFontFactoryClass(),
     }).promise;
@@ -2456,13 +3209,16 @@ class PdfPageView extends PageViewBase {
     }, { root: this.el, rootMargin: USER_SETTINGS.view.pageRenderMargin });
     for (const ph of this.el.querySelectorAll(".pv-page")) this.observer.observe(ph);
   }
-  async draw(ph) {
-    if (this.destroyed) return;
+  cellInfo(ph) {
     const side = ph.dataset.side;
     const unit = (side === "A" ? this.res.A : this.res.B).units[Number(ph.dataset.unit)];
-    const row = this.res.rows[Number(ph.dataset.row)];
+    return { doc: this.docs[side], unit, sources: [{ row: this.res.rows[Number(ph.dataset.row)], side, k: null }] };
+  }
+  async draw(ph) {
+    if (this.destroyed) return;
+    const { doc, unit, sources } = this.cellInfo(ph);
     try {
-      const page = await this.docs[side].getPage(unit.page);
+      const page = await doc.getPage(unit.page);
       if (this.destroyed) return;
       const base = page.getViewport({ scale: 1 });
       const width = ph.clientWidth || 400;
@@ -2478,18 +3234,22 @@ class PdfPageView extends PageViewBase {
       ph.appendChild(canvas);
       await page.render({ canvasContext: canvas.getContext("2d"), viewport: page.getViewport({ scale: scale * dpr }) }).promise;
       if (this.destroyed) return;
-      for (const h of Highlighter.rowHighlights(row, side, this.filter)) {
-        if (h.whole) { ph.appendChild(this.box({ left: 0, top: 0, width: vp.width, height: vp.height }, h.cls + " hl-whole", h.id)); continue; }
-        for (const r of this.rects(unit.items, h.range[0], h.range[1], vp)) ph.appendChild(this.box(r, h.cls + (h.range[0] >= h.range[1] ? " hl-pin" : ""), h.id));
-      }
-      const d = row.imgDiff;
-      if (d && Util.itemMatches(d.item, this.filter)) {
-        const hs = side === "A" ? d.hA : d.hB;
-        for (const b of d.boxes) ph.appendChild(this.box({ left: b.x / d.w * vp.width, top: b.y / hs * vp.height, width: b.w / d.w * vp.width, height: b.h / hs * vp.height }, "hl-chg hl-img", d.item.id));
+      for (const { row, side, k } of sources) {
+        const pid = (id) => k === null ? id : k + ":" + id;
+        for (const h of Highlighter.rowHighlights(row, side, this.filter)) {
+          if (h.whole) { ph.appendChild(this.box({ left: 0, top: 0, width: vp.width, height: vp.height }, h.cls + " hl-whole", pid(h.id))); continue; }
+          for (const r of this.rects(unit.items, h.range[0], h.range[1], vp)) ph.appendChild(this.box(r, h.cls + (h.range[0] >= h.range[1] ? " hl-pin" : ""), pid(h.id)));
+        }
+        const d = row.imgDiff;
+        if (d && Util.itemMatches(d.item, this.filter)) {
+          const hs = side === "A" ? d.hA : d.hB;
+          for (const b of (side === "A" ? d.boxesA : d.boxesB) || d.boxes || []) ph.appendChild(this.box({ left: b.x / d.w * vp.width, top: b.y / hs * vp.height, width: b.w / d.w * vp.width, height: b.h / hs * vp.height }, "hl-chg hl-img", pid(d.item.id)));
+        }
       }
       page.cleanup();
       this.afterDraw();
     } catch (err) {
+      if (this.destroyed) return;
       console.error(err);
       ph.innerHTML = `<div class="pv-empty">${Util.esc(Util.fmt(USER_SETTINGS.text.pvFailed, { msg: err.message || err }))}</div>`;
     }
@@ -2729,7 +3489,9 @@ class SheetPageView extends PageViewBase {
       let maxR = 1, maxC = 1;
       for (const s of [sa, sb]) if (s) for (const addr of s.cells.keys()) { const [r, c] = SheetComparer.colRow(addr); maxR = Math.max(maxR, r); maxC = Math.max(maxC, c); }
       const R = Math.min(maxR, V.sheetMaxRows), Cc = Math.min(maxC, V.sheetMaxCols);
-      const changes = new Map(row.cells.map((c) => [c.addr, c]));
+      const changes = { A: new Map(), B: new Map() };
+      for (const c of row.cells) { if (c.addrA) changes.A.set(c.addrA, c); if (c.addrB) changes.B.set(c.addrB, c); }
+      const lines = row.lines || { rowsAddB: new Map(), rowsDelA: new Map(), colsAddB: new Map(), colsDelA: new Map() };
       const sheetItem = row.type !== "changed" ? row.items[0].id : "";
       const table = (sheet, side) => {
         if (!sheet) return `<div class="pv-empty">${T.pvNoPage}</div>`;
@@ -2740,14 +3502,19 @@ class SheetPageView extends PageViewBase {
           for (let c = 1; c <= Cc; c++) {
             const addr = SheetPageView.colName(c) + r;
             const cell = sheet.cells.get(addr);
-            const ch = changes.get(addr);
-            let cls = "";
+            const ch = changes[side].get(addr);
+            let cls = "", hitItem = null;
             if (ch && row.type === "changed" && Util.itemMatches(ch.item, this.filter)) {
               if (ch.type === "chg") cls = "hl-chg";
               else if (ch.type === "add" && side === "B") cls = "hl-add";
               else if (ch.type === "del" && side === "A") cls = "hl-del";
+              hitItem = ch.item;
             }
-            const attr = cls && ch.item ? ` data-item="${ch.item.id}"` : "";
+            if (!cls && row.type === "changed") {
+              const line = side === "B" ? (lines.rowsAddB.get(r) || lines.colsAddB.get(c)) : (lines.rowsDelA.get(r) || lines.colsDelA.get(c));
+              if (line && Util.itemMatches(line, this.filter)) { cls = side === "B" ? "hl-add" : "hl-del"; hitItem = line; }
+            }
+            const attr = cls && hitItem ? ` data-item="${hitItem.id}"` : "";
             const val = cell ? (ch && ch.formulaOnly ? cell.f : cell.w) : "";
             tds.push(`<td class="${cls ? "hl-cell " + cls : ""}"${attr} title="${addr}">${Util.esc(val)}</td>`);
           }
@@ -2758,7 +3525,8 @@ class SheetPageView extends PageViewBase {
         return `<div class="pv-sheet${whole}"${wattr}><table>${rows.join("")}</table></div>`;
       };
       const cut = maxR > R || maxC > Cc ? `<span class="pv-cut">${Util.esc(Util.fmt(T.pvSheetCut, { r: R, c: Cc }))}</span>` : "";
-      parts.push(`<div class="cmp-label">シート『${Util.esc(row.sheet)}』 ${cut}</div><div class="pv-row" data-items="${this.rowItemIds(row)}"><div class="pv-cell">${table(sa, "A")}</div><div class="pv-cell">${table(sb, "B")}</div></div>`);
+      const objs = (row.objects || []).filter((e) => Util.itemMatches(e.item, this.filter)).map((e) => `<div class="pv-obj"><span class="d-${e.type}" data-item="${e.item.id}">${Util.esc(e.text)}</span></div>`).join("");
+      parts.push(`<div class="cmp-label">シート『${Util.esc(row.sheet)}』 ${cut}</div><div class="pv-row" data-items="${this.rowItemIds(row)}"><div class="pv-cell">${table(sa, "A")}</div><div class="pv-cell">${table(sb, "B")}${objs ? `<div class="pv-objs">${objs}</div>` : ""}</div></div>`);
     }
     if (!rows.length) parts.push(`<div class="more">${T.noChanges}</div>`);
     this.setHtml(parts.join(""));
@@ -2786,10 +3554,275 @@ class SheetPageView extends PageViewBase {
   }
 }
 
+// ===== MULTI VIEWS =====
+const MultiRows = {
+  merge(results, nBase) {
+    const per = results.map((r) => {
+      const byA = new Map(), adds = new Map();
+      let last = -1;
+      for (const row of r.rows) {
+        if (row.a !== null) { last = row.a; byA.set(row.a, row); continue; }
+        if (!adds.has(last)) adds.set(last, []);
+        adds.get(last).push(row);
+      }
+      return { byA, adds };
+    });
+    const n = results.length + 1;
+    const out = [];
+    const flushAdds = (a) => per.forEach((p, k) => (p.adds.get(a) || []).forEach((row) => {
+      const cells = Array(n).fill(null);
+      cells[k + 1] = { idx: row.b, sources: [{ row, side: "B", k }] };
+      out.push({ cells, rows: [{ row, k }] });
+    }));
+    flushAdds(-1);
+    for (let a = 0; a < nBase; a++) {
+      const cells = Array(n).fill(null);
+      const rows = [], baseSrc = [];
+      per.forEach((p, k) => {
+        const row = p.byA.get(a);
+        if (!row) return;
+        rows.push({ row, k });
+        baseSrc.push({ row, side: "A", k });
+        if (row.b !== null) cells[k + 1] = { idx: row.b, sources: [{ row, side: "B", k }] };
+      });
+      cells[0] = { idx: a, sources: baseSrc };
+      out.push({ cells, rows });
+      flushAdds(a);
+    }
+    return out;
+  },
+  visible(merged, filter, showSame) {
+    const out = [];
+    let skipped = 0;
+    for (const m of merged) {
+      const changed = m.rows.some(({ row }) => row.type !== "same");
+      const match = filter === "all" || m.rows.some(({ row }) => Util.rowMatches(row, filter));
+      if (!match) continue;
+      if (!changed && !showSame) { skipped++; continue; }
+      if (skipped) { out.push({ skip: skipped }); skipped = 0; }
+      if (out.length >= USER_SETTINGS.view.pageRowsMax) { out.push({ more: true }); return out; }
+      out.push({ m });
+    }
+    if (skipped) out.push({ skip: skipped });
+    return out;
+  },
+  ids(m) { return m.rows.flatMap(({ row, k }) => (row.items || []).map((i) => k + ":" + i.id)).join(" "); },
+  label(m, cols, unitLabel) {
+    return m.cells.map((c, i) => c ? `${cols[i].mark}${Util.fmt(unitLabel, { n: c.idx + 1 })}` : "").filter(Boolean).join("　");
+  },
+};
+
+const MultiMixin = {
+  multiHead(note) {
+    const g = this.ctx.group;
+    return `<div class="cmp-head">${g.cols.map((c) => `<div>${Util.esc(c.label)}：${Util.esc(c.rec.name)}</div>`).join("")}</div>` +
+      `<div class="pv-note">${Util.esc(Util.fmt(USER_SETTINGS.text.multiHint, { labels: g.cols.map((c) => c.label).join("・"), pair: this.ctx.pairLabel || "" }))}${note ? "　" + Util.esc(note) : ""}</div>`;
+  },
+  colUnits() {
+    const g = this.ctx.group;
+    return [g.results[0].A.units, ...g.results.map((r) => r.B.units)];
+  },
+  colMeta() {
+    const g = this.ctx.group;
+    return g.cols.map((c) => ({ ...c, mark: (c.label || "").slice(0, 1) }));
+  },
+  prefixed(sources, part) {
+    const out = [];
+    for (const src of sources) {
+      for (const h of Highlighter.rowHighlights(src.row, src.side, this.filter)) {
+        if (part && h.part && h.part !== part) continue;
+        out.push({ ...h, id: src.k + ":" + h.id });
+      }
+    }
+    return out;
+  },
+  reveal(id) { return PageViewBase.prototype.reveal.call(this, this.ctx.group.focus + ":" + id); },
+  multiRows(unitLabel) {
+    const parts = [];
+    const cols = this.colMeta();
+    const T = USER_SETTINGS.text;
+    const merged = MultiRows.merge(this.ctx.group.results, this.colUnits()[0].length);
+    this.cellData = [];
+    for (const v of MultiRows.visible(merged, this.filter, this.ctx.showSame)) {
+      if (v.skip) { parts.push(`<div class="cmp-skip">${Util.esc(Util.fmt(T.skipSame, { unit: unitLabel.unit, n: v.skip }))}</div>`); continue; }
+      if (v.more) { parts.push(`<div class="more">${Util.esc(Util.fmt(T.rowsTruncated, { n: USER_SETTINGS.view.pageRowsMax }))}</div>`); continue; }
+      const m = v.m;
+      const cells = m.cells.map((c, ci) => {
+        if (!c) return `<div class="pv-cell"><div class="pv-empty">${T.pvNoPage}</div></div>`;
+        const id = this.cellData.push({ col: ci, idx: c.idx, sources: c.sources }) - 1;
+        return this.cellHtml(id);
+      }).join("");
+      parts.push(`<div class="cmp-label">${Util.esc(MultiRows.label(m, cols, unitLabel.fmt))}</div><div class="pv-row" data-items="${MultiRows.ids(m)}">${cells}</div>`);
+    }
+    return parts.join("");
+  },
+};
+
+class MultiPdfView extends PdfPageView {
+  cellHtml(id) { return `<div class="pv-cell"><div class="pv-page" data-cell="${id}"></div></div>`; }
+  async render() {
+    await this.ctx.libs.require("pdfjs");
+    const g = this.ctx.group;
+    const docs = await Promise.all(g.cols.map((c) => this.open(c.rec.file)));
+    this.docs = docs;
+    if (this.destroyed) { this.closeDocs(); return; }
+    this.units = this.colUnits();
+    this.setHtml(this.multiHead("") + this.multiRows({ unit: "ページ", fmt: USER_SETTINGS.messages.locPage }));
+    this.observer = new this.win.IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { this.observer.unobserve(e.target); this.draw(e.target); }
+    }, { root: this.el, rootMargin: USER_SETTINGS.view.pageRenderMargin });
+    for (const ph of this.el.querySelectorAll(".pv-page")) this.observer.observe(ph);
+  }
+  cellInfo(ph) {
+    const c = this.cellData[Number(ph.dataset.cell)];
+    return { doc: this.docs[c.col], unit: this.units[c.col][c.idx], sources: c.sources };
+  }
+}
+Object.assign(MultiPdfView.prototype, MultiMixin);
+
+class MultiPptxView extends PptxPageView {
+  cellHtml(id) { return `<div class="pv-cell" data-cell="${id}"></div>`; }
+  async render() {
+    const g = this.ctx.group;
+    this.units = this.colUnits();
+    this.setHtml(this.multiHead(USER_SETTINGS.text.pvNotePptx) + this.multiRows({ unit: "スライド", fmt: USER_SETTINGS.messages.locSlide }));
+    const decks = [g.results[0].A, ...g.results.map((r) => r.B)];
+    const renderers = decks.map((d) => new SlideRenderer(d.zip, d.size, this.urls));
+    for (const cellEl of this.el.querySelectorAll(".pv-cell[data-cell]")) {
+      const c = this.cellData[Number(cellEl.dataset.cell)];
+      const unit = this.units[c.col][c.idx];
+      const { slide, titleEls, bodyEls, picEls } = renderers[c.col].render(unit, Math.max(160, cellEl.clientWidth - 2));
+      cellEl.appendChild(slide);
+      for (const h of this.prefixed(c.sources)) {
+        if (h.whole) { slide.classList.add("hl-block", h.cls); slide.dataset.item = String(h.id); continue; }
+        Highlighter.mark(h.part === "title" ? titleEls : bodyEls, h.range[0], h.range[1], "hl " + h.cls, h.id);
+      }
+      for (const src of c.sources) for (const m of Highlighter.imageMarks(src.row, src.side, this.filter)) Highlighter.markImage(picEls[m.i], { ...m, item: { id: src.k + ":" + m.item.id } });
+    }
+    this.afterDraw();
+  }
+}
+Object.assign(MultiPptxView.prototype, MultiMixin);
+
+class MultiDocxView extends DocxPageView {
+  async render() {
+    await this.ctx.libs.require("docxPreview");
+    const g = this.ctx.group;
+    this.setHtml(this.multiHead(USER_SETTINGS.text.pvNoteDocx) + `<div class="pv-docs">${g.cols.map((c, i) => `<div class="pv-doc" data-col="${i}"></div>`).join("")}</div>`);
+    const hosts = [...this.el.querySelectorAll(".pv-doc")];
+    await Promise.all(g.cols.map((c, i) => this.renderOne(c.rec.file, hosts[i], "dc" + i)));
+    if (this.destroyed) return;
+    const units = this.colUnits();
+    const maps = hosts.map((h, i) => this.mapUnits(units[i], h));
+    g.results.forEach((res, k) => {
+      for (const row of res.rows) {
+        if (row.type === "same") continue;
+        for (const [side, col, idx] of [["A", 0, row.a], ["B", k + 1, row.b]]) {
+          if (idx === null) continue;
+          const p = maps[col].get(idx);
+          if (!p) continue;
+          for (const h of this.prefixed([{ row, side, k }])) {
+            if (h.whole) { p.classList.add("hl-block", h.cls); p.dataset.item = String(h.id); continue; }
+            Highlighter.mark([p], h.range[0], h.range[1], "hl " + h.cls, h.id);
+          }
+          const imgs = p.querySelectorAll("img");
+          for (const m of Highlighter.imageMarks(row, side, this.filter)) Highlighter.markImage(imgs[m.i], { ...m, item: { id: k + ":" + m.item.id } });
+        }
+      }
+    });
+    hosts.forEach((h) => this.fit(h));
+    this.afterDraw();
+  }
+}
+Object.assign(MultiDocxView.prototype, MultiMixin);
+
+class MultiSheetView extends SheetPageView {
+  async render() {
+    const V = USER_SETTINGS.view, T = USER_SETTINGS.text;
+    const g = this.ctx.group;
+    const books = [g.results[0].A, ...g.results.map((r) => r.B)];
+    const names = [];
+    for (const b of books) for (const s of b.sheets) if (!names.includes(s.name)) names.push(s.name);
+    const parts = [this.multiHead(T.pvNoteXlsx)];
+    for (const name of names) {
+      const rowsByK = g.results.map((r) => r.rows.find((x) => x.sheet === name) || null);
+      const any = rowsByK.some((r) => r && Util.rowMatches(r, this.filter));
+      if (!any) continue;
+      const sheets = books.map((b) => b.sheets.find((s) => s.name === name) || null);
+      let maxR = 1, maxC = 1;
+      for (const s of sheets) if (s) for (const addr of s.cells.keys()) { const [r, c] = SheetComparer.colRow(addr); maxR = Math.max(maxR, r); maxC = Math.max(maxC, c); }
+      const R = Math.min(maxR, V.sheetMaxRows), Cc = Math.min(maxC, V.sheetMaxCols);
+      const marksFor = (col) => {
+        const out = new Map();
+        const lines = [];
+        rowsByK.forEach((row, k) => {
+          if (!row) return;
+          if (col !== 0 && col !== k + 1) return;
+          const side = col === 0 ? "A" : "B";
+          if (row.type !== "changed") return;
+          for (const c of row.cells) {
+            const addr = side === "A" ? c.addrA : c.addrB;
+            if (!addr || !Util.itemMatches(c.item, this.filter)) continue;
+            const cls = c.type === "chg" ? "hl-chg" : c.type === "add" && side === "B" ? "hl-add" : c.type === "del" && side === "A" ? "hl-del" : "";
+            if (cls && !out.has(addr)) out.set(addr, { cls, id: k + ":" + c.item.id });
+          }
+          if (row.lines) lines.push({ k, side, lines: row.lines });
+        });
+        return { cells: out, lines };
+      };
+      const table = (sheet, col) => {
+        if (!sheet) return `<div class="pv-empty">${T.pvNoPage}</div>`;
+        const mk = marksFor(col);
+        const out = [`<tr><th></th>${Array.from({ length: Cc }, (_, i) => `<th>${SheetComparer.colName(i + 1)}</th>`).join("")}</tr>`];
+        for (let r = 1; r <= R; r++) {
+          const tds = [];
+          for (let c = 1; c <= Cc; c++) {
+            const addr = SheetComparer.colName(c) + r;
+            const cell = sheet.cells.get(addr);
+            let hit = mk.cells.get(addr);
+            if (!hit) {
+              for (const l of mk.lines) {
+                const it = l.side === "B" ? (l.lines.rowsAddB.get(r) || l.lines.colsAddB.get(c)) : (l.lines.rowsDelA.get(r) || l.lines.colsDelA.get(c));
+                if (it && Util.itemMatches(it, this.filter)) { hit = { cls: l.side === "B" ? "hl-add" : "hl-del", id: l.k + ":" + it.id }; break; }
+              }
+            }
+            tds.push(`<td class="${hit ? "hl-cell " + hit.cls : ""}"${hit ? ` data-item="${hit.id}"` : ""} title="${addr}">${Util.esc(cell ? cell.w : "")}</td>`);
+          }
+          out.push(`<tr><th>${r}</th>${tds.join("")}</tr>`);
+        }
+        return `<div class="pv-sheet"><table>${out.join("")}</table></div>`;
+      };
+      const objsFor = (col) => {
+        const row = col > 0 ? rowsByK[col - 1] : null;
+        const objs = row ? (row.objects || []).filter((e) => Util.itemMatches(e.item, this.filter)).map((e) => `<div class="pv-obj"><span class="d-${e.type}" data-item="${col - 1}:${e.item.id}">${Util.esc(e.text)}</span></div>`).join("") : "";
+        return objs ? `<div class="pv-objs">${objs}</div>` : "";
+      };
+      const ids = rowsByK.flatMap((row, k) => row ? row.items.map((i) => k + ":" + i.id) : []).join(" ");
+      parts.push(`<div class="cmp-label">シート『${Util.esc(name)}』</div><div class="pv-row" data-items="${ids}">${sheets.map((s, i) => `<div class="pv-cell">${table(s, i)}${objsFor(i)}</div>`).join("")}</div>`);
+    }
+    this.setHtml(parts.join(""));
+    for (const r of this.el.querySelectorAll(".pv-row")) {
+      const boxes = [...r.querySelectorAll(".pv-sheet")];
+      let lock = false;
+      for (const from of boxes) from.addEventListener("scroll", () => {
+        if (lock) return;
+        lock = true;
+        for (const to of boxes) if (to !== from) { to.scrollTop = from.scrollTop; to.scrollLeft = from.scrollLeft; }
+        this.win.requestAnimationFrame(() => { lock = false; });
+      });
+    }
+    this.afterDraw();
+  }
+}
+Object.assign(MultiSheetView.prototype, MultiMixin, { reveal: MultiMixin.reveal });
+
 // ===== PAGE VIEW FACTORY =====
 const PageViews = {
   create(ctx) {
-    const cls = { pdf: PdfPageView, docx: DocxPageView, pptx: PptxPageView, xlsx: SheetPageView }[ctx.res.kind];
+    const map = ctx.group
+      ? { pdf: MultiPdfView, docx: MultiDocxView, pptx: MultiPptxView, xlsx: MultiSheetView }
+      : { pdf: PdfPageView, docx: DocxPageView, pptx: PptxPageView, xlsx: SheetPageView };
+    const cls = map[ctx.res.kind];
     return new cls(ctx);
   },
 };
@@ -2857,6 +3890,8 @@ class DetectSettings {
       this.sw("ignoreCase", T.optCase),
       this.sw("ignoreWidth", T.optWidth),
       this.sw("images", T.optImages),
+      this.sw("textLook", T.optTextLook),
+      this.seg("imgRes", T.optImgRes, [["fast", T.optImgResFast], ["normal", T.optImgResNormal], ["fine", T.optImgResFine]]),
       `<div class="opt${this.v.images ? "" : " disabled"}"><span class="opt-label">${T.optColorTol}</span><input type="range" min="0" max="${max}" step="1" value="${this.v.colorTol}" data-opt="colorTol" aria-label="${T.optColorTol}"${this.v.images ? "" : " disabled"}><output>${this.v.colorTol}%</output></div>`,
       `<p class="note">${T.optColorHint}</p>`,
     ].join("");
@@ -2870,6 +3905,8 @@ class DetectSettings {
       v.ignoreWidth ? T.descWidthIgnore : T.descWidth,
       v.images ? Util.fmt(T.descImages, { n: v.colorTol }) : T.descNoImages,
     ];
+    if (v.images && v.textLook) parts.push(T.descTextLook);
+    if (v.images) parts.push(Util.fmt(T.descImgRes, { v: { fast: T.optImgResFast, normal: T.optImgResNormal, fine: T.optImgResFine }[v.imgRes] || T.optImgResNormal }));
     return Util.fmt(T.descPrefix, { text: parts.join("、") });
   }
 }
@@ -2908,7 +3945,8 @@ class FlickerController {
     this.timer = null;
     this.timerWin = null;
     this.ms = 0;
-    this.side = "A";
+    this.idx = 0;
+    this.labels = [];
   }
   get on() { return this.timer !== null; }
   start(ms) {
@@ -2916,17 +3954,22 @@ class FlickerController {
     this.ms = ms;
     this.el.classList.add("flicker");
     this.ind.hidden = false;
-    this.show("A");
+    this.show(0);
     this.timerWin = this.el.ownerDocument.defaultView || window;
-    this.timer = this.timerWin.setInterval(() => this.show(this.side === "A" ? "B" : "A"), ms);
+    this.timer = this.timerWin.setInterval(() => this.show((this.idx + 1) % this.count), ms);
   }
   restart() { if (this.on) this.start(this.ms); }
-  show(side) {
+  get count() { return Math.max(2, this.labels.length); }
+  setLabels(labels) {
+    this.labels = labels;
+    if (this.on) this.show(Math.min(this.idx, this.count - 1));
+  }
+  show(idx) {
     const T = USER_SETTINGS.text;
-    this.side = side;
-    this.el.dataset.show = side;
-    this.ind.dataset.side = side;
-    this.ind.textContent = Util.fmt(T.flickerShowing, { side: side === "A" ? T.sideBefore : T.sideAfter });
+    this.idx = idx;
+    this.el.dataset.show = String(idx);
+    this.ind.dataset.side = idx === 0 ? "A" : "B";
+    this.ind.textContent = Util.fmt(T.flickerShowing, { side: this.labels[idx] || (idx === 0 ? T.sideBefore : T.sideAfter) });
   }
   stop() {
     if (this.timer !== null && this.timerWin) this.timerWin.clearInterval(this.timer);
@@ -3049,6 +4092,76 @@ class AreaManager {
   destroy() { window.removeEventListener("pagehide", this.onPageHide); this.closeAll(); }
 }
 
+// ===== ZONE VIEW =====
+class ZoneView {
+  constructor(signal, prefs, onFiles, onRemove) {
+    const Z = USER_SETTINGS.zones;
+    this.prefs = prefs;
+    this.onFiles = onFiles;
+    this.onRemove = onRemove;
+    this.onChange = () => { };
+    this.el = Dom.byId("drops");
+    this.addBtn = Dom.byId("btn-add-zone");
+    this.count = Z.min;
+    this.labels = {};
+    for (const z of Z.list) this.labels[z.side] = (prefs.data.zoneLabels || {})[z.side] || z.label;
+    this.render();
+    this.el.addEventListener("change", (e) => {
+      const input = e.target.closest("input[type=file][data-side]");
+      if (!input) return;
+      this.onFiles(FileCollector.fromInput(input), input.dataset.side);
+      input.value = "";
+    }, { signal });
+    this.el.addEventListener("input", (e) => {
+      const t = e.target.closest("input.zone-name");
+      if (!t) return;
+      this.labels[t.dataset.side] = t.value;
+      this.prefs.data.zoneLabels = { ...this.labels };
+      this.prefs.save();
+      this.onChange();
+    }, { signal });
+    this.el.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-remove-zone]");
+      if (!b) return;
+      this.onRemove(b.dataset.removeZone);
+    }, { signal });
+    this.addBtn.addEventListener("click", () => { if (this.count < Z.list.length) { this.count++; this.render(); this.onChange(); } }, { signal });
+  }
+  get sides() { return USER_SETTINGS.zones.list.slice(0, this.count).map((z) => z.side); }
+  index(side) { return USER_SETTINGS.zones.list.findIndex((z) => z.side === side); }
+  mark(side) { return USER_SETTINGS.zones.marks[this.index(side)] || ""; }
+  label(side) { return this.mark(side) + " " + (this.labels[side] || ""); }
+  shrink(side) {
+    const i = this.index(side);
+    if (i < USER_SETTINGS.zones.min || i !== this.count - 1) return false;
+    this.count--;
+    this.render();
+    this.onChange();
+    return true;
+  }
+  render() {
+    const T = USER_SETTINGS.text;
+    const kinds = Object.values(USER_SETTINGS.kinds).flatMap((k) => k.exts.map((e) => "." + e)).join(",");
+    this.el.style.setProperty("--zones", String(this.count));
+    this.el.innerHTML = this.sides.map((side, i) => `<div class="drop" id="drop-${side}" data-side="${side}">
+        <div class="drop-side"><span class="zone-mark">${this.mark(side)}</span><input class="zone-name" data-side="${side}" value="${Util.esc(this.labels[side])}" aria-label="${T.zoneNameLabel}" title="${T.zoneNameLabel}"></div>
+        <div class="drop-title">${i === 0 ? T.dropTitleBase : T.dropTitle}</div>
+        <div class="row">
+          <label class="filebtn">${T.pickFiles}<input type="file" id="in-files-${side}" data-side="${side}" multiple accept="${kinds}"></label>
+          <label class="filebtn">${T.pickDir}<input type="file" id="in-dir-${side}" data-side="${side}" webkitdirectory multiple></label>
+        </div>
+        <div class="drop-count" id="count-${side}"></div>
+        ${i >= USER_SETTINGS.zones.min && i === this.count - 1 ? `<button class="mini danger-text" data-remove-zone="${side}">${T.removeZone}</button>` : ""}
+      </div>`).join("");
+    this.addBtn.hidden = this.count >= USER_SETTINGS.zones.list.length;
+    this.addBtn.textContent = Util.fmt(T.addZone, { mark: USER_SETTINGS.zones.marks[this.count] || "" });
+  }
+  setDisabled(b) {
+    for (const x of this.el.querySelectorAll("input, button")) x.disabled = b;
+    this.addBtn.disabled = b;
+  }
+}
+
 // ===== PAIR STORE =====
 class PairStore {
   constructor() {
@@ -3076,62 +4189,87 @@ class PairStore {
     for (const p of this.pairs) { s.add(p.beforeId); s.add(p.afterId); }
     return s;
   }
-  autoPair(onlyUnpaired = true) {
+  autoPair(onlyUnpaired = true, sides = ["before", "after"]) {
     if (!onlyUnpaired) this.pairs = [];
-    const used = this.pairedIds();
-    const cands = [...this.files.values()].filter((r) => r.kind && !used.has(r.id));
-    for (const p of this.matcher.match(cands)) {
-      this.pairs.push({ id: "p" + (++this.seq), beforeId: p.before.id, afterId: p.after.id, reason: p.reason });
+    for (const slot of sides.slice(1)) {
+      const used = new Set(this.pairs.filter((p) => p.slot === slot).flatMap((p) => [p.beforeId, p.afterId]));
+      const cands = [...this.files.values()]
+        .filter((r) => r.kind && !used.has(r.id) && (r.side === "before" || r.side === slot))
+        .map((r) => ({ ...r, side: r.side === "before" ? "before" : "after", rec: r }));
+      for (const m of this.matcher.match(cands)) {
+        if (slot !== "after" && m.before.rec.side === m.after.rec.side) continue;
+        this.pairs.push({ id: "p" + (++this.seq), beforeId: m.before.rec.id, afterId: m.after.rec.id, reason: m.reason, slot });
+      }
     }
     this.sortPairs();
   }
   sortPairs() {
     this.pairs.sort((a, b) => this.files.get(a.beforeId).path.localeCompare(this.files.get(b.beforeId).path, "ja"));
   }
+  groups() {
+    const m = new Map();
+    for (const p of this.pairs) {
+      if (!m.has(p.beforeId)) m.set(p.beforeId, { beforeId: p.beforeId, pairs: new Map() });
+      m.get(p.beforeId).pairs.set(p.slot, p);
+    }
+    return [...m.values()];
+  }
   countSide(side) { return [...this.files.values()].filter((r) => r.side === side).length; }
   unmatched() {
     const used = this.pairedIds();
-    const order = { before: 0, after: 1 };
-    return [...this.files.values()].filter((r) => !used.has(r.id)).sort((a, b) => (order[a.side] - order[b.side]) || a.path.localeCompare(b.path, "ja"));
+    const order = (s) => USER_SETTINGS.zones.list.findIndex((z) => z.side === s);
+    return [...this.files.values()].filter((r) => !used.has(r.id)).sort((a, b) => (order(a.side) - order(b.side)) || a.path.localeCompare(b.path, "ja"));
   }
-  assign(pairId, slot, fileId) {
-    const p = this.pairs.find((x) => x.id === pairId);
-    if (!p) return;
-    const key = slot === "before" ? "beforeId" : "afterId";
-    const otherKey = slot === "before" ? "afterId" : "beforeId";
-    const old = p[key];
-    if (old === fileId) return;
-    if (p[otherKey] === fileId) { p[otherKey] = old; p[key] = fileId; p.reason = "manual"; return; }
-    const q = this.pairs.find((x) => x !== p && (x.beforeId === fileId || x.afterId === fileId));
-    if (q) {
-      if (q.beforeId === fileId) q.beforeId = old; else q.afterId = old;
-      q.reason = "manual";
+  setGroupBefore(oldId, newId) {
+    for (const p of this.pairs) if (p.beforeId === oldId) { p.beforeId = newId; p.reason = "manual"; }
+    this.sortPairs();
+  }
+  setSlot(beforeId, slot, fileId) {
+    const p = this.pairs.find((x) => x.beforeId === beforeId && x.slot === slot);
+    if (!fileId) { if (p) this.remove(p.id); return; }
+    const other = this.pairs.find((x) => x !== p && x.slot === slot && x.afterId === fileId);
+    if (other) {
+      if (p) { other.afterId = p.afterId; other.reason = "manual"; } else this.remove(other.id);
     }
-    p[key] = fileId;
-    p.reason = "manual";
+    if (p) { p.afterId = fileId; p.reason = "manual"; }
+    else this.pairs.push({ id: "p" + (++this.seq), beforeId, afterId: fileId, reason: "manual", slot });
+    this.sortPairs();
   }
   swap(pairId) {
     const p = this.pairs.find((x) => x.id === pairId);
     if (p) { [p.beforeId, p.afterId] = [p.afterId, p.beforeId]; p.reason = "manual"; }
   }
   remove(pairId) { this.pairs = this.pairs.filter((x) => x.id !== pairId); }
+  removeGroup(beforeId) { this.pairs = this.pairs.filter((x) => x.beforeId !== beforeId); }
+  removeSide(side) {
+    for (const [id, r] of [...this.files]) {
+      if (r.side !== side) continue;
+      this.files.delete(id);
+      this.pairs = this.pairs.filter((p) => p.beforeId !== id && p.afterId !== id);
+    }
+    this.pairs = this.pairs.filter((p) => p.slot !== side);
+  }
   makePair(idA, idB) {
     const a = this.files.get(idA), b = this.files.get(idB);
     if (!a || !b || !a.kind || a.kind !== b.kind) return false;
     const [x, y] = this.matcher.orderPair(a, b);
-    this.pairs.push({ id: "p" + (++this.seq), beforeId: x.id, afterId: y.id, reason: "manual" });
+    const slot = y.side !== "before" ? y.side : x.side !== "before" ? x.side : "after";
+    const [bf, af] = y.side === "before" && x.side !== "before" ? [y, x] : [x, y];
+    this.pairs.push({ id: "p" + (++this.seq), beforeId: bf.id, afterId: af.id, reason: "manual", slot });
     this.sortPairs();
     return true;
   }
   clear() { this.files.clear(); this.pairs = []; }
-  resolved(p) { return { id: p.id, before: this.files.get(p.beforeId), after: this.files.get(p.afterId), reason: p.reason, cacheKey: p.beforeId + ">" + p.afterId }; }
+  resolved(p) { return { id: p.id, before: this.files.get(p.beforeId), after: this.files.get(p.afterId), reason: p.reason, slot: p.slot, group: p.beforeId, cacheKey: p.beforeId + ">" + p.afterId }; }
 }
 
 // ===== PAIR EDITOR VIEW =====
 class PairEditorView {
-  constructor(store, signal, onChange) {
+  constructor(store, zones, signal, onChange) {
     this.store = store;
+    this.zones = zones;
     this.onChange = onChange;
+    this.head = Dom.byId("pair-head");
     this.body = Dom.byId("pair-body");
     this.list = Dom.byId("unmatched-list");
     this.count = Dom.byId("unmatched-count");
@@ -3140,16 +4278,17 @@ class PairEditorView {
     this.startNote = Dom.byId("start-note");
     this.selected = new Set();
     this.body.addEventListener("change", (e) => {
-      const sel = e.target.closest("select[data-slot]");
+      const sel = e.target.closest("select[data-group]");
       if (!sel) return;
-      this.store.assign(sel.dataset.pair, sel.dataset.slot, sel.value);
+      if (sel.dataset.slot === "before") this.store.setGroupBefore(sel.dataset.group, sel.value);
+      else this.store.setSlot(sel.dataset.group, sel.dataset.slot, sel.value);
       this.changed();
     }, { signal });
     this.body.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-act]");
       if (!btn) return;
       if (btn.dataset.act === "swap") this.store.swap(btn.dataset.pair);
-      if (btn.dataset.act === "remove") this.store.remove(btn.dataset.pair);
+      if (btn.dataset.act === "remove") this.store.removeGroup(btn.dataset.group);
       this.changed();
     }, { signal });
     this.list.addEventListener("change", (e) => {
@@ -3175,20 +4314,26 @@ class PairEditorView {
   }
   render() {
     const T = USER_SETTINGS.text;
+    const sides = this.zones.sides;
+    const two = sides.length === 2;
     const files = [...this.store.files.values()].sort((a, b) => a.path.localeCompare(b.path, "ja"));
-    this.body.innerHTML = this.store.pairs.map((p, i) => {
-      const b = this.store.files.get(p.beforeId), a = this.store.files.get(p.afterId);
+    this.head.innerHTML = `<tr><th>#</th><th>${T.colKind}</th><th>${Util.esc(this.zones.label(sides[0]))}</th>${two ? "<th></th>" : ""}${sides.slice(1).map((s) => `<th>${Util.esc(this.zones.label(s))}</th>`).join("")}<th>${T.colReason}</th><th></th></tr>`;
+    const groups = this.store.groups().sort((x, y) => this.store.files.get(x.beforeId).path.localeCompare(this.store.files.get(y.beforeId).path, "ja"));
+    this.body.innerHTML = groups.map((g, i) => {
+      const b = this.store.files.get(g.beforeId);
       const same = files.filter((f) => f.kind === b.kind);
-      const reason = p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : T.reasonManual;
-      const sel = (slot, rec) => `<select data-pair="${p.id}" data-slot="${slot}">${same.map((f) => this.fileOption(f, rec.id)).join("")}</select>`;
+      const reasons = [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : T.reasonManual))].join("・");
+      const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same.map((f) => this.fileOption(f, selectedId)).join("")}</select>`;
+      const main = g.pairs.get("after");
+      const swap = two ? `<td>${main ? `<button class="swap" data-act="swap" data-pair="${main.id}" title="${T.swapTitle}" aria-label="${T.swapTitle}"><i class="icon i-swap"></i></button>` : ""}</td>` : "";
       return `<tr>
         <td class="num">${i + 1}</td>
         <td><span class="badge ${b.kind}">${USER_SETTINGS.kinds[b.kind].label}</span></td>
-        <td class="file">${sel("before", b)}</td>
-        <td><button class="swap" data-act="swap" data-pair="${p.id}" title="変更前と変更後を入れ替え" aria-label="入れ替え"><i class="icon i-swap"></i></button></td>
-        <td class="file">${sel("after", a)}</td>
-        <td><span class="pair-reason">${reason}</span></td>
-        <td><button class="mini danger-text" data-act="remove" data-pair="${p.id}">解除</button></td>
+        <td class="file">${sel("before", b.id, false)}</td>
+        ${swap}
+        ${sides.slice(1).map((s) => { const p = g.pairs.get(s); return `<td class="file">${sel(s, p ? p.afterId : "", !two || !p)}</td>`; }).join("")}
+        <td><span class="pair-reason">${reasons}</span></td>
+        <td><button class="mini danger-text" data-act="remove" data-group="${g.beforeId}">${T.unpair}</button></td>
       </tr>`;
     }).join("");
     const um = this.store.unmatched();
@@ -3198,11 +4343,11 @@ class PairEditorView {
       const reason = r.kind ? T.unpaired : T.unsupportedExt;
       const badge = r.kind ? `<span class="badge ${r.kind}">${USER_SETTINGS.kinds[r.kind].label}</span>` : `<span class="badge plain">${Util.esc(r.ext || "?")}</span>`;
       const cb = r.kind ? `<input type="checkbox" data-file="${r.id}"${this.selected.has(r.id) ? " checked" : ""}>` : `<input type="checkbox" disabled>`;
-      const sideTag = `<span class="side-tag">${r.side === "after" ? T.sideAfterTag : T.sideBeforeTag}</span>`;
+      const sideTag = `<span class="side-tag">${Util.esc(this.zones.label(r.side))}</span>`;
       return `<li class="${r.kind ? "" : "unsupported"}">${cb}${sideTag}${badge}<span class="name">${Util.esc(r.path)}</span><span class="reason">— ${reason}</span></li>`;
     }).join("") : `<li class="empty">${T.nothing}</li>`;
     this.updateMakeBtn();
-    const n = this.store.pairs.length;
+    const n = groups.length;
     this.startBtn.disabled = n === 0;
     this.startNote.textContent = n ? Util.fmt(T.startNote, { n }) : T.noPairs;
   }
@@ -3231,7 +4376,7 @@ class ResultView {
     this.onSelect = onSelect;
     this.libs = libs;
     this.prefs = prefs;
-    this.mode = "page";
+    this.mode = "multi";
     this.pageView = null;
     this.modeSeg = Dom.byId("mode-seg");
     this.summaryBody = Dom.byId("summary-body");
@@ -3249,13 +4394,12 @@ class ResultView {
       const tr = e.target.closest("tr[data-pair]");
       if (tr) this.onSelect(tr.dataset.pair);
     }, { signal });
-    this.modeSeg.innerHTML = [["page", T.modePage], ["text", T.modeText]]
-      .map(([k, l]) => `<button data-mode="${k}" aria-pressed="${k === this.mode}">${l}</button>`).join("");
+    this.modeSeg.innerHTML = [["multi", T.modeMulti], ["page", T.modePage], ["text", T.modeText]]
+      .map(([k, l]) => `<button data-mode="${k}">${l}</button>`).join("");
     this.modeSeg.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-mode]");
-      if (!b || b.dataset.mode === this.mode) return;
+      if (!b || b.dataset.mode === this.viewMode) return;
       this.mode = b.dataset.mode;
-      for (const x of this.modeSeg.children) x.setAttribute("aria-pressed", String(x === b));
       this.renderCompare();
     }, { signal });
     this.seg.addEventListener("click", (e) => {
@@ -3365,6 +4509,7 @@ class ResultView {
       return `<tr data-pair="${p.id}" class="${p.id === selectedId ? "selected" : ""}">
         <td><span class="state"><i class="dot ${dot}"></i>${stateLabel}</span></td>
         <td><span class="badge ${p.before.kind}">${USER_SETTINGS.kinds[p.before.kind].label}</span></td>
+        <td class="combo" title="${Util.esc((p.labels || []).join(" → "))}">${Util.esc(p.label || "")}</td>
         <td class="name">${Util.esc(p.before.path)}</td>
         <td class="name">${Util.esc(p.after.path)}</td>
         ${cells}
@@ -3372,9 +4517,23 @@ class ResultView {
       </tr>`;
     }).join("");
   }
-  showDetail(pair, res, keep = false) {
+  get group() { return this.current && this.current.group; }
+  get viewMode() { return this.mode === "multi" && !this.group ? "page" : this.mode; }
+  syncMode() {
+    const g = this.group;
+    const mode = this.viewMode;
+    for (const b of this.modeSeg.children) {
+      b.hidden = b.dataset.mode === "multi" && !g;
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    }
     const T = USER_SETTINGS.text;
-    this.current = { pair, res };
+    const labels = mode === "multi" ? g.cols.map((c) => c.label) : this.current.pair.labels || [T.sideBefore, T.sideAfter];
+    this.compareEl.style.setProperty("--cols", String(labels.length));
+    this.flicker.setLabels(labels);
+  }
+  showDetail(pair, res, keep = false, group = null) {
+    const T = USER_SETTINGS.text;
+    this.current = { pair, res, group };
     this.detail.hidden = false;
     const badge = Dom.byId("detail-badge");
     badge.className = "badge " + pair.before.kind;
@@ -3416,10 +4575,10 @@ class ResultView {
     const el = this.compareEl;
     const ratio = keep && el.scrollHeight ? el.scrollTop / el.scrollHeight : 0;
     if (this.pageView) { this.pageView.destroy(); this.pageView = null; }
-    if (this.mode === "page") return this.renderPages(ratio);
+    this.syncMode();
+    if (this.viewMode !== "text") return this.renderPages(ratio);
     const { pair, res } = this.current;
-    const T = USER_SETTINGS.text;
-    const head = `<div class="cmp-head"><div>${Util.esc(Util.fmt(T.beforeHead, { name: pair.before.name }))}</div><div>${Util.esc(Util.fmt(T.afterHead, { name: pair.after.name }))}</div></div>`;
+    const head = Util.headHtml(pair);
     el.innerHTML = `<div class="pv-root txt">${head}${res.kind === "xlsx" ? this.sheetHtml(res) : this.unitHtml(res)}</div>`;
     if (ratio) el.scrollTop = Math.round(ratio * el.scrollHeight);
   }
@@ -3427,7 +4586,8 @@ class ResultView {
     const { pair, res } = this.current;
     const T = USER_SETTINGS.text;
     this.compareEl.innerHTML = `<div class="pv-loading">${T.pvLoading}</div>`;
-    const view = PageViews.create({ el: this.compareEl, res, pair, libs: this.libs, showSame: this.showSame.checked, filter: this.filter });
+    const group = this.viewMode === "multi" ? this.group : null;
+    const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", libs: this.libs, showSame: this.showSame.checked, filter: this.filter });
     this.pageView = view;
     view.render().then(() => {
       if (ratio && this.pageView === view) this.compareEl.scrollTop = Math.round(ratio * this.compareEl.scrollHeight);
@@ -3456,7 +4616,11 @@ class ResultView {
       const label = row.loc || this.sameLabel(res.kind, ua, ub);
       const firstItem = row.items && row.items.length ? row.items[0].id : "";
       out.push(`<div class="cmp-label" data-item-row="${firstItem}" data-items="${(row.items || []).map((i) => i.id).join(" ")}">${Util.esc(label)}</div>`);
-      if (row.type === "changed") {
+      if (row.type === "changed" && (!ua || !ub)) {
+        this.activeRow = row;
+        const cell = (u, segs) => u ? `<div class="cmp-cell">${this.segHtml(segs) || this.cellFallback(u)}${this.imgNotes(row)}</div>` : `<div class="cmp-cell empty">${T.nothing}</div>`;
+        out.push(`<div class="cmp-row">${cell(ua, row.diff.left)}${cell(ub, row.diff.right)}</div>`);
+      } else if (row.type === "changed") {
         this.activeRow = row;
         const titleL = res.kind === "pptx" ? this.titleHtml(ua.title, row, "l") : "";
         const titleR = res.kind === "pptx" ? this.titleHtml(ub.title, row, "r") : "";
@@ -3512,6 +4676,17 @@ class ResultView {
       const badge = row.type === "added" ? `<span class="d-add">${T.filterAdd}</span>` : row.type === "deleted" ? `<span class="d-del">${T.filterDel}</span>` : "";
       const sheetItem = row.type !== "changed" ? row.items[0].id : "";
       out.push(`<div class="cmp-label" data-item="${sheetItem}">シート『${Util.esc(row.sheet)}』 ${badge}</div>`);
+      if (row.lines) {
+        const lineItems = [...row.lines.colsDelA.values(), ...row.lines.colsAddB.values(), ...row.lines.rowsDelA.values(), ...row.lines.rowsAddB.values()]
+          .filter((it) => Util.itemMatches(it, this.filter)).sort((x, y) => x.id - y.id);
+        for (const it of lineItems) {
+          const cell = `<span class="d-${it.type}" data-item="${it.id}">${Util.esc(it.text)}</span>`;
+          out.push(it.type === "add" ? `<div class="cmp-row"><div class="cmp-cell empty">${T.nothing}</div><div class="cmp-cell">${cell}</div></div>` : `<div class="cmp-row"><div class="cmp-cell">${cell}</div><div class="cmp-cell empty">${T.nothing}</div></div>`);
+        }
+      }
+      for (const e of (row.objects || []).filter((x) => Util.itemMatches(x.item, this.filter))) {
+        out.push(`<div class="cmp-row"><div class="cmp-cell"></div><div class="cmp-cell"><span class="d-${e.type}" data-item="${e.item.id}">${Util.esc(e.text)}</span></div></div>`);
+      }
       const cells = row.type === "changed" ? row.cells.filter((c) => Util.itemMatches(c.item, this.filter)) : row.cells;
       for (const c of cells.slice(0, max)) {
         const item = c.item ? c.item.id : "";
@@ -3521,7 +4696,7 @@ class ResultView {
         const rval = c.after ? (c.formulaOnly ? c.after.f : c.after.w) : T.emptyCell;
         const lf = c.before && c.before.f && !c.formulaOnly ? `<span class="addr">${Util.esc(c.before.f)}</span>` : "";
         const rf = c.after && c.after.f && !c.formulaOnly ? `<span class="addr">${Util.esc(c.after.f)}</span>` : "";
-        out.push(`<div class="cmp-row"><div class="cmp-cell"><span class="addr">${c.addr}</span><span class="${c.before ? lcls : ""}"${item !== "" ? ` data-item="${item}"` : ""}>${Util.esc(lval)}</span> ${lf}</div><div class="cmp-cell"><span class="addr">${c.addr}</span><span class="${c.after ? rcls : ""}"${item !== "" ? ` data-item="${item}"` : ""}>${Util.esc(rval)}</span> ${rf}</div></div>`);
+        out.push(`<div class="cmp-row"><div class="cmp-cell"><span class="addr">${c.addrA || c.addr}</span><span class="${c.before ? lcls : ""}"${item !== "" ? ` data-item="${item}"` : ""}>${Util.esc(lval)}</span> ${lf}</div><div class="cmp-cell"><span class="addr">${c.addrB || c.addr}</span><span class="${c.after ? rcls : ""}"${item !== "" ? ` data-item="${item}"` : ""}>${Util.esc(rval)}</span> ${rf}</div></div>`);
       }
       if (cells.length > max) out.push(`<div class="more">${Util.fmt(T.rowsTruncated, { n: max })}</div>`);
     }
@@ -3529,7 +4704,7 @@ class ResultView {
     return out.join("");
   }
   focusItem(id) {
-    if (this.mode === "page" && this.pageView) { this.pageView.reveal(id); return; }
+    if (this.viewMode !== "text" && this.pageView) { this.pageView.reveal(id); return; }
     const res = this.current && this.current.res;
     const els = [...this.compareEl.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)];
     let target = els.find((e) => e.closest(".cmp-cell:last-child")) || els[0];
@@ -3558,13 +4733,13 @@ class ReportExporter {
       const res = results.get(p.cacheKey);
       const { kind, unit } = ReportExporter.row(p, res);
       const est = res.estimated ? `（${T.estimated}）` : "";
-      return `<tr><td>${esc(p.before.path)}</td><td>${esc(p.after.path)}</td><td>${kind}</td><td class="n">${res.changedUnits} ${unit}${est}</td><td class="n">${res.addedUnits} ${unit}${est}</td><td class="n">${res.deletedUnits} ${unit}${est}</td><td class="n">${res.items.length}</td><td>${esc(res.warnings.join(" "))}</td></tr>`;
+      return `<tr><td>${esc(p.label || "")}</td><td>${esc(p.before.path)}</td><td>${esc(p.after.path)}</td><td>${kind}</td><td class="n">${res.changedUnits} ${unit}${est}</td><td class="n">${res.addedUnits} ${unit}${est}</td><td class="n">${res.deletedUnits} ${unit}${est}</td><td class="n">${res.items.length}</td><td>${esc(res.warnings.join(" "))}</td></tr>`;
     }).join("");
     const details = done.map((p, i) => {
       const res = results.get(p.cacheKey);
       const notes = [...res.warnings, ...res.notes].map((n) => `<p class="note">${esc(n)}</p>`).join("");
       const list = res.items.length ? `<ol>${res.items.map((it) => `<li class="${it.type}">${esc(it.text)}</li>`).join("")}</ol>` : `<p>${T.noChanges}</p>`;
-      return `<section><h3>${i + 1}. ${esc(p.before.path)} → ${esc(p.after.path)}</h3>${notes}${list}</section>`;
+      return `<section><h3>${i + 1}. ${esc(p.label ? p.label + " " : "")}${esc(p.before.path)} → ${esc(p.after.path)}</h3>${notes}${list}</section>`;
     }).join("");
     return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${T.reportTitle}</title>
 <style>
@@ -3577,7 +4752,7 @@ ol{margin:0;padding-left:28px}li{margin:2px 0;padding-left:4px}li.chg{border-lef
 </style></head><body>
 <h1>${T.reportTitle}</h1><div class="meta">${esc(Util.fmt(T.reportCreated, { date: Util.dateText() }))}</div>${[...new Set(done.map((p) => results.get(p.cacheKey).optText).filter(Boolean))].map((t) => `<div class="meta">${esc(t)}</div>`).join("")}
 <h2>${T.reportSummary}</h2>
-<table><thead><tr><th>変更前</th><th>変更後</th><th>形式</th><th>変更</th><th>追加</th><th>削除</th><th>変更箇所</th><th>注意</th></tr></thead><tbody>${summaryRows}</tbody></table>
+<table><thead><tr><th>比較</th><th>変更前</th><th>変更後</th><th>形式</th><th>変更</th><th>追加</th><th>削除</th><th>変更箇所</th><th>注意</th></tr></thead><tbody>${summaryRows}</tbody></table>
 <h2>${T.reportDetails}</h2>${details}
 </body></html>`;
   }
@@ -3589,7 +4764,7 @@ ol{margin:0;padding-left:28px}li{margin:2px 0;padding-left:4px}li.chg{border-lef
       const res = results.get(p.cacheKey);
       if (!res) continue;
       const { kind, unit } = ReportExporter.row(p, res);
-      lines.push([p.before.path, p.after.path, kind, unit, res.beforeCount, res.afterCount, res.changedUnits, res.addedUnits, res.deletedUnits, res.items.length, res.estimated ? T.estimated : "", res.warnings.join(" ")].map(cell).join(","));
+      lines.push([p.label || "", p.before.path, p.after.path, kind, unit, res.beforeCount, res.afterCount, res.changedUnits, res.addedUnits, res.deletedUnits, res.items.length, res.estimated ? T.estimated : "", res.warnings.join(" ")].map(cell).join(","));
     }
     return "﻿" + lines.join("\r\n") + "\r\n";
   }
@@ -3608,8 +4783,10 @@ class App {
     this.states = new Map();
     this.running = false;
     this.selectedPairId = null;
-    this.editor = new PairEditorView(this.store, signal, () => this.onPairsChanged());
     this.prefs = new UiPrefs();
+    this.zones = new ZoneView(signal, this.prefs, (entries, side) => this.addEntries(entries, side), (side) => this.removeZone(side));
+    this.editor = new PairEditorView(this.store, this.zones, signal, () => this.onPairsChanged());
+    this.zones.onChange = () => { this.editor.render(); this.updateCounts(); };
     this.detect = new DetectSettings(signal, () => this.onDetectChanged());
     this.view = new ResultView(signal, (id) => this.select(id), this.libs, this.prefs);
     this.areas = new AreaManager(this.prefs, (id, act) => this.onAreaChanged(id, act));
@@ -3644,24 +4821,29 @@ class App {
   }
   bind(signal) {
     const on = (el, ev, fn) => el.addEventListener(ev, fn, { signal });
-    const zones = [...document.querySelectorAll(".drop[data-side]")];
+    const zoneEls = () => [...document.querySelectorAll(".drop[data-side]")];
     const sideOf = (e) => {
       const el = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
       const zone = el && el.closest ? el.closest(".drop[data-side]") : null;
       if (zone) return zone.dataset.side;
-      const mid = zones.length === 2 ? (zones[0].getBoundingClientRect().right + zones[1].getBoundingClientRect().left) / 2 : window.innerWidth / 2;
-      return e.clientX < mid ? "before" : "after";
+      let best = "before", dist = Infinity;
+      for (const z of zoneEls()) {
+        const r = z.getBoundingClientRect();
+        const d = Math.abs(e.clientX - (r.left + r.right) / 2);
+        if (d < dist) { dist = d; best = z.dataset.side; }
+      }
+      return best;
     };
     const isFileDrag = (e) => !!e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
     let dragDepth = 0;
-    const clearOver = () => { dragDepth = 0; document.body.classList.remove("dragging"); zones.forEach((z) => z.classList.remove("over")); };
+    const clearOver = () => { dragDepth = 0; document.body.classList.remove("dragging"); zoneEls().forEach((z) => z.classList.remove("over")); };
     const hover = (e) => {
       if (!isFileDrag(e)) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = "copy";
       document.body.classList.add("dragging");
       const side = sideOf(e);
-      zones.forEach((z) => z.classList.toggle("over", z.dataset.side === side));
+      zoneEls().forEach((z) => z.classList.toggle("over", z.dataset.side === side));
     };
     on(window, "dragenter", (e) => { if (isFileDrag(e)) dragDepth++; hover(e); });
     on(window, "dragover", hover);
@@ -3678,10 +4860,7 @@ class App {
         })
         .catch((err) => { console.error(err); Dom.byId("count-" + side).textContent = USER_SETTINGS.text.dropError; });
     });
-    for (const input of document.querySelectorAll("input[type=file][data-side]")) {
-      on(input, "change", () => { this.addEntries(FileCollector.fromInput(input), input.dataset.side); input.value = ""; });
-    }
-    on(Dom.byId("btn-repair"), "click", () => { this.store.autoPair(false); this.editor.changed(); });
+    on(Dom.byId("btn-repair"), "click", () => { this.store.autoPair(false, this.zones.sides); this.editor.changed(); });
     on(Dom.byId("btn-clear"), "click", () => this.clearAll());
     on(Dom.byId("btn-start"), "click", () => this.start());
     on(Dom.byId("btn-report"), "click", () => this.exportHtml());
@@ -3697,16 +4876,26 @@ class App {
   addEntries(entries, side) {
     if (!entries.length) return;
     this.store.add(entries, side);
-    this.store.autoPair(true);
+    this.store.autoPair(true, this.zones.sides);
     Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
     this.editor.changed();
     this.updateCounts();
   }
   updateCounts() {
-    for (const side of ["before", "after"]) {
+    for (const side of this.zones.sides) {
       const n = this.store.countSide(side);
-      Dom.byId("count-" + side).textContent = n ? Util.fmt(USER_SETTINGS.text.dropCount, { n }) : "";
+      const el = Dom.byId("count-" + side);
+      if (el) el.textContent = n ? Util.fmt(USER_SETTINGS.text.dropCount, { n }) : "";
     }
+  }
+  removeZone(side) {
+    if (this.running) return;
+    for (const r of this.store.files.values()) if (r.side === side) this.service.forget(r.id);
+    this.store.removeSide(side);
+    this.zones.shrink(side);
+    Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
+    this.editor.changed();
+    this.updateCounts();
   }
   clearAll() {
     if (this.running) return;
@@ -3721,7 +4910,28 @@ class App {
     this.editor.changed();
     this.updateCounts();
   }
-  pairs() { return this.store.pairs.map((p) => this.store.resolved(p)); }
+  pairs() {
+    const sides = this.zones.sides;
+    const out = [];
+    const mark = (s) => this.zones.mark(s);
+    const groups = this.store.groups().sort((x, y) => this.store.files.get(x.beforeId).path.localeCompare(this.store.files.get(y.beforeId).path, "ja"));
+    for (const g of groups) {
+      const list = sides.slice(1).map((s) => g.pairs.get(s)).filter(Boolean);
+      for (const p of list) {
+        const r = this.store.resolved(p);
+        r.label = `${mark("before")}→${mark(p.slot)}`;
+        r.labels = [this.zones.label("before"), this.zones.label(p.slot)];
+        out.push(r);
+      }
+      for (let i = 0; i < list.length; i++) {
+        for (let j = i + 1; j < list.length; j++) {
+          const a = list[i], b = list[j];
+          out.push({ id: `x${a.id}_${b.id}`, before: this.store.files.get(a.afterId), after: this.store.files.get(b.afterId), reason: "cross", slot: b.slot, group: g.beforeId, cacheKey: a.afterId + ">" + b.afterId, label: `${mark(a.slot)}⇔${mark(b.slot)}`, labels: [this.zones.label(a.slot), this.zones.label(b.slot)] });
+        }
+      }
+    }
+    return out;
+  }
   onPairsChanged() {
     if (this.running) return;
     this.updateExportButtons();
@@ -3783,7 +4993,8 @@ class App {
     if (first) this.select(first, rerun);
   }
   setBusy(b) {
-    for (const id of ["btn-start", "btn-repair", "btn-clear", "in-files-before", "in-dir-before", "in-files-after", "in-dir-after"]) Dom.byId(id).disabled = b;
+    for (const id of ["btn-start", "btn-repair", "btn-clear"]) Dom.byId(id).disabled = b;
+    this.zones.setDisabled(b);
     if (!b) this.editor.render();
   }
   select(pairId, keep = false) {
@@ -3793,7 +5004,18 @@ class App {
     const res = this.results.get(p.cacheKey);
     this.selectedPairId = pairId;
     this.view.renderSummary(pairs, this.states, this.results, pairId);
-    if (res) this.view.showDetail(p, res, keep && this.view.current && this.view.current.pair.id === p.id);
+    if (res) this.view.showDetail(p, res, keep && this.view.current && this.view.current.pair.id === p.id, this.groupOf(p, pairs));
+  }
+  groupOf(p, pairs) {
+    const members = pairs.filter((x) => x.group === p.group && x.reason !== "cross");
+    if (members.length < 2 || members.some((x) => !this.results.has(x.cacheKey))) return null;
+    const focus = members.findIndex((x) => x.id === p.id);
+    if (focus < 0 || members.some((x) => this.results.get(x.cacheKey).kind !== this.results.get(p.cacheKey).kind)) return null;
+    return {
+      cols: [{ rec: members[0].before, label: this.zones.label("before") }, ...members.map((x) => ({ rec: x.after, label: this.zones.label(x.slot) }))],
+      results: members.map((x) => this.results.get(x.cacheKey)),
+      focus,
+    };
   }
   exportHtml() {
     const T = USER_SETTINGS.text;
