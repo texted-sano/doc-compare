@@ -14,15 +14,37 @@ function Get-OutPath([string]$file, [string]$root, [string]$outRoot) {
   return $pdf
 }
 
+function Get-Effects($seq) {
+  $list = New-Object System.Collections.ArrayList
+  if ($null -eq $seq) { return ,$list }
+  $count = $seq.Count
+  for ($k = 1; $k -le $count; $k++) { [void]$list.Add($seq.Item($k)) }
+  return ,$list
+}
+
 function Hide-ExitShapes($pres) {
   $n = 0
-  foreach ($slide in $pres.Slides) {
-    $seqs = @($slide.TimeLine.MainSequence)
-    foreach ($q in $slide.TimeLine.InteractiveSequences) { $seqs += $q }
-    foreach ($seq in $seqs) {
-      for ($k = 1; $k -le $seq.Count; $k++) {
-        $e = $seq.Item($k)
-        if ($e.Exit -eq $msoTrue -and $e.Shape.Visible -eq $msoTrue) { $e.Shape.Visible = $msoFalse; $n++ }
+  $slideCount = $pres.Slides.Count
+  for ($si = 1; $si -le $slideCount; $si++) {
+    $slide = $pres.Slides.Item($si)
+    $tl = $slide.TimeLine
+    $effects = New-Object System.Collections.ArrayList
+    $effects.AddRange((Get-Effects $tl.MainSequence))
+    $inter = $tl.InteractiveSequences
+    for ($q = 1; $q -le $inter.Count; $q++) { $effects.AddRange((Get-Effects $inter.Item($q))) }
+    $last = @{}
+    $shapes = @{}
+    foreach ($e in $effects) {
+      try {
+        $sh = $e.Shape
+        $key = [string]$sh.Id
+        $shapes[$key] = $sh
+        if ($e.Exit -eq $msoTrue) { $last[$key] = "exit" } elseif (-not $last.ContainsKey($key) -or $last[$key] -eq "exit") { $last[$key] = "show" }
+      } catch { }
+    }
+    foreach ($key in @($last.Keys)) {
+      if ($last[$key] -eq "exit") {
+        try { $shapes[$key].Visible = $msoFalse; $n++ } catch { Write-Host ("    スライド{0}の図形を外せませんでした：{1}" -f $si, $_.Exception.Message) }
       }
     }
   }
@@ -63,8 +85,9 @@ try {
         if (-not $ppt) { $ppt = New-Object -ComObject PowerPoint.Application }
         $p = $ppt.Presentations.Open($j.Src, $msoTrue, $msoFalse, $msoFalse)
         try {
-          $hidden = Hide-ExitShapes $p
-          if ($hidden -gt 0) { Write-Host ("    クリックで消える図形（付箋など） {0} 個を外して PDF にします" -f $hidden) }
+          $hidden = 0
+          try { $hidden = Hide-ExitShapes $p } catch { Write-Host ("    付箋などを外す処理でエラーが出ました：{0}" -f $_.Exception.Message) }
+          Write-Host ("    クリックで消える図形（付箋など）：{0} 個を外しました" -f $hidden)
           $p.SaveAs($j.Dst, $ppSaveAsPDF)
         } finally { $p.Close() }
       } else {
