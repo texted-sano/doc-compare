@@ -174,7 +174,7 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .libs span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 
 /* ===== LAYOUT ===== */
-.main { max-width: 1680px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.main { max-width: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
 .panel { background: var(--surface); border: 1px solid var(--line); }
 .psec-title { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px; font-size: 14px; font-weight: 600; background: var(--section-head); border-bottom: 1px solid var(--line); }
 .psec-title .spacer { flex: 1; }
@@ -675,6 +675,10 @@ const USER_SETTINGS = {
     localSearch: { x: 8, y: 3 },
     localTol: 64,
     absorbCells: 3,
+    blockSearch: { x: 16, y: 6 },
+    blockPad: 4,
+    inkTol: 0.15,
+    inkFloor: 765 * 6,
     maskPad: 2,
     mergeCells: 3,
     maxBoxes: 40,
@@ -2068,6 +2072,22 @@ class PdfFlowComparer {
     });
     return out;
   }
+  static hunkPairs(dl, il, rowOf) {
+    const flat = (lines) => {
+      const chars = [], pos = [];
+      for (const l of lines) Util.stripWs(l.text).split("").forEach((c, k) => { chars.push(c); pos.push({ page: l.page, ns: l.ns + k, len: 1 }); });
+      return { chars, pos };
+    };
+    const a = flat(dl), b = flat(il);
+    for (const blk of DiffEngine.blocks(a.chars, b.chars)) {
+      if (!blk.eq) continue;
+      for (let k = 0; k < blk.len; k++) {
+        const pa = a.pos[blk.a + k], pb = b.pos[blk.b + k];
+        const r = rowOf.A.get(pa.page);
+        if (r && r.b === pb.page) (r.linePairs = r.linePairs || []).push([pa, pb]);
+      }
+    }
+  }
   static itemAt(unit, ns) {
     const items = unit.items || [];
     let lo = 0, hi = items.length - 1;
@@ -2198,6 +2218,7 @@ class PdfFlowComparer {
       for (const la of dl) { const ra = rowOf.A.get(la.page); if (ra && !pagesB.has(ra.b)) ra.moved.A.push({ range: [la.ns, la.ns + la.len] }); }
       for (const lb of il) { const rb = rowOf.B.get(lb.page); if (rb && !pagesA.has(rb.a)) rb.moved.B.push({ range: [lb.ns, lb.ns + lb.len] }); }
     }
+    for (const [dl, il] of hunks) PdfFlowComparer.hunkPairs(dl, il, rowOf);
     const covered = { A: new Map(), B: new Map() };
     for (const g of groups) {
       for (const [side, segs] of [["A", g.segA], ["B", g.segB]]) {
@@ -2427,18 +2448,66 @@ class PdfImageDiff {
         if (ok) continue;
         let spaced = false;
         if (local) {
+          const x0 = x - x % C, y0 = y - y % C;
+          const shifts = [];
           for (const n of [g, g - 1, g + 1, g - maskP.gw, g + maskP.gw, g - maskP.gw - 1, g - maskP.gw + 1, g + maskP.gw - 1, g + maskP.gw + 1]) {
-            if (n < 0 || n >= local.has.length || !local.has[n] || still.has(local.dx[n] + "," + local.dy[n])) continue;
-            const lx = x + sign * local.dx[n], ly = y + sign * local.dy[n];
-            for (const [jx, jy] of jitter) if (test(i, lx + jx, ly + jy, localTol)) { spaced = true; break; }
-            if (spaced) break;
+            if (n < 0 || n >= local.has.length || !local.has[n]) continue;
+            for (const [jx, jy] of jitter) shifts.push([local.dx[n] + jx, local.dy[n] + jy]);
           }
+          spaced = shifts.some(([dx, dy]) => !still.has(dx + "," + dy) && PdfImageDiff.blockMatch(P, Q, x0, y0, C, sign, dx, dy, localTol));
+          if (!spaced && textP.grid[g]) spaced = PdfImageDiff.blockFound(P, Q, x0, y0, C, sign, still, localTol);
         }
         hit[g] = spaced ? PdfImageDiff.BIT_SPACE : textP.grid[g] ? PdfImageDiff.BIT_LOOK : PdfImageDiff.BIT_FIG;
       }
     }
     if (local) PdfImageDiff.absorb(hit, maskP.gw, maskP.gh);
     return hit;
+  }
+  static blockFound(P, Q, x0, y0, C, sign, still, tol) {
+    const S = USER_SETTINGS.detect.blockSearch;
+    for (let dy = -S.y; dy <= S.y; dy++) {
+      for (let dx = -S.x; dx <= S.x; dx++) {
+        if (!still.has(dx + "," + dy) && PdfImageDiff.blockMatch(P, Q, x0, y0, C, sign, dx, dy, tol)) return true;
+      }
+    }
+    return false;
+  }
+  static blockMatch(P, Q, x0, y0, C, sign, dx, dy, tol) {
+    const D = USER_SETTINGS.detect;
+    const pad = D.blockPad;
+    const bx0 = Math.max(0, x0 - pad), bx1 = Math.min(P.w, x0 + C + pad), by0 = Math.max(0, y0 - pad), by1 = Math.min(P.h, y0 + C + pad);
+    const cx1 = Math.min(P.w, x0 + C), cy1 = Math.min(P.h, y0 + C);
+    for (let y = y0; y < cy1; y++) {
+      const yq = y + sign * dy;
+      if (yq < 0 || yq >= Q.h) return false;
+      for (let x = x0; x < cx1; x++) {
+        const xq = x + sign * dx;
+        if (xq < 0 || xq >= Q.w) return false;
+        const i = (y * P.w + x) * 4, j = (yq * Q.w + xq) * 4;
+        if (Math.abs(P.data[i] - Q.data[j]) <= tol && Math.abs(P.data[i + 1] - Q.data[j + 1]) <= tol && Math.abs(P.data[i + 2] - Q.data[j + 2]) <= tol) continue;
+        if (!PdfImageDiff.near(P.data, i, Q.data, xq, yq, Q.w, Q.h, tol)) return false;
+      }
+    }
+    let inkP = 0, inkQ = 0;
+    for (let y = by0; y < by1; y++) {
+      const yq = Math.min(Q.h - 1, Math.max(0, y + sign * dy));
+      for (let x = bx0; x < bx1; x++) {
+        const xq = Math.min(Q.w - 1, Math.max(0, x + sign * dx));
+        const i = (y * P.w + x) * 4, j = (yq * Q.w + xq) * 4;
+        inkP += 765 - P.data[i] - P.data[i + 1] - P.data[i + 2];
+        inkQ += 765 - Q.data[j] - Q.data[j + 1] - Q.data[j + 2];
+      }
+    }
+    return Math.abs(inkP - inkQ) <= Math.max(inkP, inkQ, D.inkFloor) * D.inkTol;
+  }
+  static bands(list, marked) {
+    const out = [];
+    for (const b of [...list].sort((p, q) => p.y - q.y)) {
+      const last = out[out.length - 1];
+      if (last && b.y <= last.y + last.h) { const e = Math.max(last.y + last.h, b.y + b.h); last.h = e - last.y; continue; }
+      out.push({ x: 0, y: b.y, w: 0, h: b.h });
+    }
+    return out.filter((b) => !marked.some((m) => Math.min(b.y + b.h, m.y + m.h) - Math.max(b.y, m.y) > b.h * 0.5));
   }
   static absorb(hit, gw, gh) {
     const B = PdfImageDiff, max = USER_SETTINGS.detect.absorbCells;
@@ -2521,7 +2590,8 @@ class PdfImageDiff {
     const pick = (bits, m) => bits.map((v) => (v & m ? 1 : 0));
     const make = (m) => [PdfImageDiff.prototype.boxes(pick(d.bitsA, m), d.gwA, d.ghA), PdfImageDiff.prototype.boxes(pick(d.bitsB, m), d.gwB, d.ghB)];
     const [boxesA, boxesB] = make(mask & ~S);
-    const [spaceA, spaceB] = mask & S ? make(S) : [[], []];
+    const [rawA, rawB] = mask & S ? make(S) : [[], []];
+    const spaceA = PdfImageDiff.bands(rawA, boxesA), spaceB = PdfImageDiff.bands(rawB, boxesB);
     return {
       boxesA: boxesA.slice(0, D.maxBoxes), boxesB: boxesB.slice(0, D.maxBoxes),
       spaceA: spaceA.slice(0, D.maxBoxes), spaceB: spaceB.slice(0, D.maxBoxes),
