@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; worker-src blob:; connect-src https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; worker-src blob:; connect-src https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; form-action 'none'; base-uri 'none'">
 <title>ドキュメント比較</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='4' width='11' height='24' fill='none' stroke='%23000' stroke-width='2'/><rect x='18' y='4' width='11' height='24' fill='none' stroke='%23000' stroke-width='2'/><path d='M6 10h5M6 14h5M21 10h5M21 14h5' stroke='%23000' stroke-width='2'/></svg>">
 <style>
@@ -44,6 +44,12 @@
   --diff-del-ink: #7a1a1a;
   --diff-chg-bg: #fae19e;
   --diff-chg-ink: #4b3900;
+  --hl-chg-line: rgba(230, 134, 25, .95);
+  --hl-chg-fill: rgba(245, 180, 0, .28);
+  --hl-add-line: rgba(47, 125, 51, .9);
+  --hl-add-fill: rgba(60, 170, 70, .22);
+  --hl-del-line: rgba(201, 48, 58, .9);
+  --hl-del-fill: rgba(229, 72, 77, .22);
   --badge-pdf: #b3261e;
   --badge-word: #2b579a;
   --badge-excel: #217346;
@@ -275,6 +281,53 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .legend span { padding: 0 6px; }
 .more { padding: 10px 12px; color: var(--muted); font-size: 12px; }
 
+/* ===== PAGE VIEW ===== */
+.pv-note { padding: 6px 12px; font-size: 12px; background: var(--warn-soft); color: var(--on-warn-soft); border-bottom: 1px solid var(--line); }
+.pv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.pv-cell { min-width: 0; }
+.pv-page { position: relative; width: 100%; aspect-ratio: 1 / 1.414; background: #ffffff; outline: 1px solid var(--line-strong); }
+.pv-page canvas { display: block; }
+.pv-empty { display: flex; align-items: center; justify-content: center; min-height: 120px; height: 100%; color: var(--disabled-ink); border: 1px dashed var(--line-strong); }
+.hl-box { position: absolute; pointer-events: none; border: 2px solid; border-radius: 2px; }
+.hl-box.hl-chg { border-color: var(--hl-chg-line); background: var(--hl-chg-fill); }
+.hl-box.hl-add { border-color: var(--hl-add-line); background: var(--hl-add-fill); }
+.hl-box.hl-del { border-color: var(--hl-del-line); background: var(--hl-del-fill); }
+.hl-box.hl-whole { border-width: 4px; }
+span.hl { border-radius: 2px; outline: 2px solid; outline-offset: 0; }
+span.hl.hl-chg { outline-color: var(--hl-chg-line); background: var(--hl-chg-fill); }
+span.hl.hl-add { outline-color: var(--hl-add-line); background: var(--hl-add-fill); }
+span.hl.hl-del { outline-color: var(--hl-del-line); background: var(--hl-del-fill); }
+span.hl-pin { display: inline-block; width: 3px; height: 1em; vertical-align: text-bottom; margin: 0 1px; background: currentColor; }
+span.hl-pin.hl-add { background: var(--hl-add-line); }
+span.hl-pin.hl-del { background: var(--hl-del-line); }
+span.hl-pin.hl-chg { background: var(--hl-chg-line); }
+.hl-block { outline: 4px solid; outline-offset: 2px; }
+.hl-block.hl-add { outline-color: var(--hl-add-line); background: var(--hl-add-fill); }
+.hl-block.hl-del { outline-color: var(--hl-del-line); background: var(--hl-del-fill); }
+.pv-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 12px; background: var(--bg); }
+.pv-doc { min-width: 0; overflow: hidden; }
+.pv-doc [class$="-wrapper"] { background: transparent !important; padding: 0 !important; }
+.pv-doc section { box-shadow: none !important; outline: 1px solid var(--line-strong); margin: 0 auto 12px !important; color: #000; }
+.pv-slide { position: relative; background: #ffffff; color: #000; outline: 1px solid var(--line-strong); overflow: hidden; }
+.pv-shape { position: absolute; display: flex; flex-direction: column; overflow: visible; line-height: 1.2; }
+.pv-shape img { width: 100%; height: 100%; object-fit: fill; }
+.pv-shape table { border-collapse: collapse; width: 100%; }
+.pv-shape td { border: 1px solid #999; padding: 2px 4px; vertical-align: top; }
+.pv-p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pv-p.bullet::before { content: "•"; margin-right: .4em; }
+.pv-sheet { max-height: 520px; overflow: auto; background: #ffffff; color: #000; outline: 1px solid var(--line-strong); }
+.pv-sheet table { border-collapse: collapse; font-size: 12px; }
+.pv-sheet th { position: sticky; top: 0; background: #f1f1f1; color: #474747; font-weight: 500; border: 1px solid #d4d4d4; padding: 1px 6px; min-width: 28px; }
+.pv-sheet tr th:first-child { position: sticky; left: 0; z-index: 1; }
+.pv-sheet tr:first-child th { z-index: 2; }
+.pv-sheet td { border: 1px solid #e2e2e2; padding: 1px 6px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; height: 20px; }
+td.hl-cell { outline: 2px solid; outline-offset: -2px; }
+td.hl-cell.hl-chg { outline-color: var(--hl-chg-line); background: var(--hl-chg-fill); }
+td.hl-cell.hl-add { outline-color: var(--hl-add-line); background: var(--hl-add-fill); }
+td.hl-cell.hl-del { outline-color: var(--hl-del-line); background: var(--hl-del-fill); }
+.pv-cut { font-weight: 400; color: var(--muted); }
+.pv-loading { padding: 24px; color: var(--muted); }
+
 /* ===== DIALOG ===== */
 dialog { border: none; padding: 0; border-radius: var(--radius-l); box-shadow: var(--shadow-high); background: var(--surface); color: var(--ink); width: min(880px, 94vw); max-height: min(900px, 92dvh); }
 dialog::backdrop { background: var(--backdrop); }
@@ -372,6 +425,7 @@ dialog::backdrop { background: var(--backdrop); }
           <span class="title" id="detail-title"></span>
           <span class="spacer"></span>
           <div class="legend"><span class="d-chg">変更</span><span class="d-add">追加</span><span class="d-del">削除</span></div>
+          <div class="seg" id="mode-seg"></div>
           <div class="seg" id="filter-seg"></div>
           <label class="switch"><input type="checkbox" id="show-same"><span>変更のない箇所も表示</span></label>
         </div>
@@ -398,6 +452,7 @@ const USER_SETTINGS = {
     pdfjs: { label: "PDF.js", url: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js", global: "pdfjsLib" },
     xlsx: { label: "SheetJS", url: "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js", global: "XLSX" },
     jszip: { label: "JSZip", url: "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js", global: "JSZip" },
+    docxPreview: { label: "docx-preview", url: "https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js", global: "docx", after: "jszip" },
   },
   pdfWorkerUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js",
   cmapBaseUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",
@@ -454,7 +509,8 @@ const USER_SETTINGS = {
   },
   docx: { charsPerPage: 1000 },
   pdf: { scanCharsPerPage: 5, garbleRatio: 0.2, garbleMinChars: 3 },
-  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12 },
+  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
+  pptx: { defaultSize: { cx: 12192000, cy: 6858000 }, emuPerPt: 12700, titleSize: 40, subTitleSize: 24, bodySize: 22, tableSize: 14, textSize: 18 },
   text: {
     privacy: "読み込んだファイルはこのブラウザの中だけで処理します。ファイルの内容を外部へ送ることはありません（通信は解析ライブラリの読み込みだけ）。",
     libLoading: "読み込み中",
@@ -469,6 +525,15 @@ const USER_SETTINGS = {
     reasonManual: "手動",
     unsupportedExt: "対応していない形式",
     unpaired: "相手が見つかりません",
+    modePage: "ページ表示",
+    modeText: "テキスト",
+    pvLoading: "ページを表示しています…",
+    pvFailed: "ページを表示できませんでした：{msg}　「テキスト」表示に切り替えてください。",
+    pvNoteDocx: "Word のページは、ブラウザの中で再現した表示です。改ページの位置・行の折り返し・図形の配置は Word と異なることがあります。",
+    pvNotePptx: "PowerPoint のスライドは、図形の位置・文字・画像から組み立てた簡易表示です。色・図形の形・効果・アニメーションは再現していません。",
+    pvNoteXlsx: "Excel は、セルの値を表の形で表示しています。書式・罫線・グラフは再現していません。",
+    pvSheetCut: "表示は {r} 行 × {c} 列までです。",
+    pvNoPage: "（なし）",
     sideBeforeTag: "変更前",
     sideAfterTag: "変更後",
     dropCount: "{n} ファイル",
@@ -611,7 +676,8 @@ class LibraryLoader {
   init() {
     for (const [id, def] of Object.entries(USER_SETTINGS.libs)) {
       this.state[id] = "loading";
-      this.ready[id] = this.loadScript(def.url, def.global)
+      const before = def.after ? this.ready[def.after].then((ok) => { if (!ok) throw new Error(def.after); }) : Promise.resolve();
+      this.ready[id] = before.then(() => this.loadScript(def.url, def.global))
         .then(() => (id === "pdfjs" ? this.preparePdf() : null))
         .then(() => { this.state[id] = "ok"; this.render(); return true; })
         .catch(() => { this.state[id] = "error"; this.render(); return false; });
@@ -1071,6 +1137,8 @@ class TextDiff {
       merged.push(blk.eq ? { ...blk } : { eq: false, dels: blk.dels.slice(), ins: blk.ins.slice() });
     }
     const left = [], right = [], groups = [];
+    const cum = (toks) => { const c = [0]; for (const t of toks) c.push(c[c.length - 1] + t.k.length); return c; };
+    const cumA = cum(ta), cumB = cum(tb);
     let ai = 0, bi = 0;
     const flushEq = (toA, toB) => {
       if (ai < toA) { left.push({ text: ta.slice(ai, toA).map((t) => t.t).join(""), cls: "" }); ai = toA; }
@@ -1083,7 +1151,7 @@ class TextDiff {
       const fromText = ta.slice(ai, endA).map((t) => t.t).join("");
       const toText = tb.slice(bi, endB).map((t) => t.t).join("");
       const type = blk.dels.length && blk.ins.length ? "chg" : blk.dels.length ? "del" : "add";
-      const g = { type, from: fromText, to: toText };
+      const g = { type, from: fromText, to: toText, a: [cumA[ai], cumA[endA]], b: [cumB[bi], cumB[endB]] };
       const gi = groups.push(g) - 1;
       if (fromText) left.push({ text: fromText, cls: type === "chg" ? "d-chg" : "d-del", g: gi });
       else left.push({ pin: "add", g: gi });
@@ -1117,18 +1185,23 @@ class PdfExtractor {
         const page = await doc.getPage(p);
         const tc = await page.getTextContent();
         let s = "";
+        let ns = 0;
+        const items = [];
         for (const it of tc.items) {
           if (typeof it.str !== "string") continue;
-          s += it.str;
+          const fixed = PdfText.normalize(it.str);
+          if (fixed.changed) radicals = true;
+          const len = Util.stripWs(fixed.text).length;
+          if (len) items.push({ ns, len, str: fixed.text, t: it.transform, w: it.width, h: it.height });
+          ns += len;
+          s += fixed.text;
           if (it.hasEOL) s += "\n";
         }
         page.cleanup();
-        const fixed = PdfText.normalize(s);
-        if (fixed.changed) radicals = true;
-        const text = fixed.text.replace(/[ \t]+\n/g, "\n").trim();
+        const text = s.replace(/[ \t]+\n/g, "\n").trim();
         if (Util.stripWs(text).length < USER_SETTINGS.pdf.scanCharsPerPage) empty.push(p);
         else if (PdfText.looksGarbled(text)) garbled.push(p);
-        units.push({ text, key: Util.stripWs(text), page: p, idx: p - 1 });
+        units.push({ text, key: Util.stripWs(text), page: p, idx: p - 1, items });
         if (onProgress) onProgress(p, doc.numPages);
       }
     } finally {
@@ -1299,69 +1372,189 @@ class PptxExtractor {
     const pres = await ZipXml.xml(zip, "ppt/presentation.xml");
     if (!pres) throw new Error("presentation.xml");
     const rels = await ZipXml.rels(zip, "ppt/_rels/presentation.xml.rels", "ppt");
+    const sz = pres.getElementsByTagNameNS(this.P, "sldSz")[0];
+    const def = USER_SETTINGS.pptx.defaultSize;
+    const size = { cx: Number(sz && sz.getAttribute("cx")) || def.cx, cy: Number(sz && sz.getAttribute("cy")) || def.cy };
     const ids = Array.from(pres.getElementsByTagNameNS(this.P, "sldId"));
     const units = [];
+    const cache = new Map();
     let hidden = 0;
     for (const sid of ids) {
-      const rid = sid.getAttributeNS(this.R, "id");
-      const rel = rels.get(rid);
+      const rel = rels.get(sid.getAttributeNS(this.R, "id"));
       if (!rel) continue;
       const sdoc = await ZipXml.xml(zip, rel.target);
       if (!sdoc) continue;
       if (sdoc.documentElement.getAttribute("show") === "0") hidden++;
-      const { title, body } = this.slideText(sdoc);
+      const srels = await ZipXml.rels(zip, PptxExtractor.relsPath(rel.target), PptxExtractor.dir(rel.target));
+      let layoutPath = null;
+      for (const r of srels.values()) if (/\/slideLayout$/.test(r.type)) layoutPath = r.target;
+      const ph = await this.placeholders(zip, layoutPath, cache);
+      const shapes = this.slideShapes(sdoc, srels, ph);
+      const title = shapes.filter((x) => x.role === "title").map((x) => x.text).join(" ");
+      const body = shapes.filter((x) => x.role !== "title" && x.text).map((x) => x.text).join("\n");
       const n = units.length + 1;
-      units.push({ title, body, text: (title ? title + "\n" : "") + body, key: Util.stripWs(title) + "\u0001" + Util.stripWs(body), slide: n, idx: n - 1 });
+      units.push({ title, body, text: (title ? title + "\n" : "") + body, key: Util.stripWs(title) + "\u0001" + Util.stripWs(body), slide: n, idx: n - 1, shapes });
     }
-    return { kind: "pptx", units, pageCount: units.length, hidden };
+    return { kind: "pptx", units, pageCount: units.length, hidden, size, zip };
   }
-  slideText(sdoc) {
-    const titles = [], bodies = [];
-    const tree = sdoc.getElementsByTagNameNS(this.P, "spTree")[0];
-    const visit = (node) => {
-      for (const c of node.childNodes) {
-        if (c.nodeType !== 1) continue;
-        if (c.localName === "Fallback") continue;
-        if (c.namespaceURI === this.P && c.localName === "sp") {
-          const ph = c.getElementsByTagNameNS(this.P, "ph")[0];
-          const type = ph ? ph.getAttribute("type") : "";
-          if (type === "sldNum" || type === "dt" || type === "ftr") continue;
-          const tx = this.paragraphs(c);
-          if (!tx) continue;
-          if (type === "title" || type === "ctrTitle") titles.push(tx); else bodies.push(tx);
-          continue;
-        }
-        if (c.namespaceURI === this.P && c.localName === "graphicFrame") {
-          const rows = c.getElementsByTagNameNS(this.A, "tr");
-          for (const tr of rows) {
-            const cells = Array.from(tr.getElementsByTagNameNS(this.A, "tc")).map((tc) => this.paragraphs(tc).replace(/\n/g, " "));
-            if (cells.some(Boolean)) bodies.push(cells.join("\t"));
-          }
-          continue;
-        }
-        visit(c);
-      }
-    };
-    if (tree) visit(tree);
-    return { title: titles.join(" "), body: bodies.join("\n") };
+  static dir(path) { return path.split("/").slice(0, -1).join("/"); }
+  static relsPath(path) { const d = PptxExtractor.dir(path); return (d ? d + "/" : "") + "_rels/" + path.split("/").pop() + ".rels"; }
+  child(node, ns, name) {
+    for (const c of node.childNodes) if (c.nodeType === 1 && c.localName === name && c.namespaceURI === ns) return c;
+    return null;
   }
-  paragraphs(node) {
+  xfrmOf(node) {
+    const pr = this.child(node, this.P, "spPr") || this.child(node, this.P, "grpSpPr");
+    const xf = pr ? this.child(pr, this.A, "xfrm") : this.child(node, this.P, "xfrm");
+    if (!xf) return null;
+    const get = (name) => { const e = this.child(xf, this.A, name); return e ? e : null; };
+    const off = get("off"), ext = get("ext");
+    if (!off || !ext) return null;
+    const box = { x: Number(off.getAttribute("x")), y: Number(off.getAttribute("y")), cx: Number(ext.getAttribute("cx")), cy: Number(ext.getAttribute("cy")) };
+    const chOff = get("chOff"), chExt = get("chExt");
+    if (chOff && chExt) box.ch = { x: Number(chOff.getAttribute("x")), y: Number(chOff.getAttribute("y")), cx: Number(chExt.getAttribute("cx")), cy: Number(chExt.getAttribute("cy")) };
+    return box;
+  }
+  phInfo(sp) {
+    const nv = this.child(sp, this.P, "nvSpPr") || this.child(sp, this.P, "nvPicPr") || this.child(sp, this.P, "nvGraphicFramePr");
+    const nvPr = nv ? this.child(nv, this.P, "nvPr") : null;
+    const ph = nvPr ? this.child(nvPr, this.P, "ph") : null;
+    if (!ph) return null;
+    return { type: ph.getAttribute("type") || "", idx: ph.getAttribute("idx") };
+  }
+  phMap(doc) {
+    const map = { byIdx: new Map(), byType: new Map() };
+    if (!doc) return map;
+    for (const sp of doc.getElementsByTagNameNS(this.P, "sp")) {
+      const ph = this.phInfo(sp);
+      const box = ph ? this.xfrmOf(sp) : null;
+      if (!box) continue;
+      const type = ph.type || "body";
+      if (ph.idx !== null && !map.byIdx.has(ph.idx)) map.byIdx.set(ph.idx, { box, type });
+      if (!map.byType.has(type)) map.byType.set(type, box);
+    }
+    return map;
+  }
+  async placeholders(zip, layoutPath, cache) {
+    const empty = { layout: this.phMap(null), master: this.phMap(null) };
+    if (!layoutPath) return empty;
+    if (cache.has(layoutPath)) return cache.get(layoutPath);
+    const ldoc = await ZipXml.xml(zip, layoutPath);
+    const lrels = await ZipXml.rels(zip, PptxExtractor.relsPath(layoutPath), PptxExtractor.dir(layoutPath));
+    let masterPath = null;
+    for (const r of lrels.values()) if (/\/slideMaster$/.test(r.type)) masterPath = r.target;
+    let master = masterPath ? cache.get("M:" + masterPath) : null;
+    if (!master) { master = this.phMap(masterPath ? await ZipXml.xml(zip, masterPath) : null); if (masterPath) cache.set("M:" + masterPath, master); }
+    const out = { layout: this.phMap(ldoc), master };
+    cache.set(layoutPath, out);
+    return out;
+  }
+  static masterType(type) { return { ctrTitle: "title", subTitle: "body", obj: "body", "": "body" }[type] ?? type; }
+  resolveBox(sp, ph, maps) {
+    const own = this.xfrmOf(sp);
+    if (own) return own;
+    if (!ph) return null;
+    let type = ph.type;
+    if (ph.idx !== null && maps.layout.byIdx.has(ph.idx)) {
+      const hit = maps.layout.byIdx.get(ph.idx);
+      return hit.box;
+    }
+    if (maps.layout.byType.has(type || "body")) return maps.layout.byType.get(type || "body");
+    const mt = PptxExtractor.masterType(type);
+    return maps.master.byType.get(mt) || maps.master.byType.get(type) || null;
+  }
+  paraList(node, defSize) {
     const out = [];
     for (const p of node.getElementsByTagNameNS(this.A, "p")) {
       let s = "";
+      let size = null, bold = false;
       const walk = (n) => {
         for (const c of n.childNodes) {
           if (c.nodeType !== 1) continue;
           if (c.namespaceURI === this.A && c.localName === "t") s += c.textContent;
           else if (c.namespaceURI === this.A && c.localName === "br") s += "\n";
           else if (c.namespaceURI === this.A && c.localName === "fld" && /slidenum/i.test(c.getAttribute("type") || "")) continue;
-          else walk(c);
+          else if (c.namespaceURI === this.A && c.localName === "rPr") {
+            if (size === null && c.getAttribute("sz")) size = Number(c.getAttribute("sz")) / 100;
+            if (c.getAttribute("b") === "1") bold = true;
+          } else walk(c);
         }
       };
       walk(p);
-      if (s.trim()) out.push(s.trim());
+      const text = s.trim();
+      if (!text) continue;
+      const pPr = this.child(p, this.A, "pPr");
+      out.push({ text, size: size || defSize, bold, algn: pPr ? pPr.getAttribute("algn") || "" : "", lvl: pPr ? Number(pPr.getAttribute("lvl") || 0) : 0 });
     }
-    return out.join("\n");
+    return out;
+  }
+  slideShapes(sdoc, srels, maps) {
+    const C = USER_SETTINGS.pptx;
+    const shapes = [];
+    const tree = sdoc.getElementsByTagNameNS(this.P, "spTree")[0];
+    const map = (box, tf) => {
+      if (!box) return null;
+      if (!tf) return box;
+      return { x: tf.x + (box.x - tf.ch.x) * tf.kx, y: tf.y + (box.y - tf.ch.y) * tf.ky, cx: box.cx * tf.kx, cy: box.cy * tf.ky };
+    };
+    const visit = (node, tf) => {
+      for (const c of node.childNodes) {
+        if (c.nodeType !== 1 || c.namespaceURI !== this.P) {
+          if (c.nodeType === 1 && c.localName === "AlternateContent") {
+            const choice = Array.from(c.childNodes).find((x) => x.nodeType === 1 && x.localName === "Choice");
+            if (choice) visit(choice, tf);
+          }
+          continue;
+        }
+        if (c.localName === "sp") {
+          const ph = this.phInfo(c);
+          const type = ph ? ph.type : null;
+          if (type === "sldNum" || type === "dt" || type === "ftr") continue;
+          const isTitle = type === "title" || type === "ctrTitle";
+          const txBody = this.child(c, this.P, "txBody");
+          const defSize = isTitle ? C.titleSize : type === "subTitle" ? C.subTitleSize : ph ? C.bodySize : C.textSize;
+          const paras = txBody ? this.paraList(txBody, defSize) : [];
+          const bodyPr = txBody ? this.child(txBody, this.A, "bodyPr") : null;
+          const anchor = bodyPr && bodyPr.getAttribute("anchor") ? bodyPr.getAttribute("anchor") : isTitle ? "ctr" : "t";
+          const box = map(this.resolveBox(c, ph, maps), tf);
+          const text = paras.map((p) => p.text).join("\n");
+          if (!text && !box) continue;
+          shapes.push({ role: isTitle ? "title" : "text", box, paras, text, anchor, bullet: !!ph && !isTitle && type !== "subTitle" && paras.length > 1, center: type === "ctrTitle" || type === "subTitle" });
+          continue;
+        }
+        if (c.localName === "graphicFrame") {
+          const box = map(this.xfrmOf(c), tf);
+          const rows = [];
+          for (const tr of c.getElementsByTagNameNS(this.A, "tr")) {
+            const cells = Array.from(tr.getElementsByTagNameNS(this.A, "tc")).map((tc) => this.paraList(tc, C.tableSize).map((p) => p.text).join("\n").replace(/\n/g, " "));
+            if (cells.some(Boolean)) rows.push(cells);
+          }
+          if (rows.length) shapes.push({ role: "table", box, rows, text: rows.map((r) => r.join("\t")).join("\n") });
+          continue;
+        }
+        if (c.localName === "pic") {
+          const blip = c.getElementsByTagNameNS(this.A, "blip")[0];
+          const rid = blip ? blip.getAttributeNS(this.R, "embed") : null;
+          const rel = rid ? srels.get(rid) : null;
+          const box = map(this.xfrmOf(c), tf);
+          if (rel && box) shapes.push({ role: "pic", box, media: rel.target, text: "" });
+          continue;
+        }
+        if (c.localName === "grpSp") {
+          const g = this.xfrmOf(c);
+          let sub = tf;
+          if (g && g.ch && g.ch.cx && g.ch.cy) {
+            const outer = map({ x: g.x, y: g.y, cx: g.cx, cy: g.cy }, tf);
+            sub = { x: outer.x, y: outer.y, ch: g.ch, kx: outer.cx / g.ch.cx, ky: outer.cy / g.ch.cy };
+          }
+          visit(c, sub);
+          continue;
+        }
+        visit(c, tf);
+      }
+    };
+    if (tree) visit(tree, null);
+    return shapes;
   }
 }
 
@@ -1586,6 +1779,508 @@ class CompareService {
 </script>
 <script>
 "use strict";
+// ===== HIGHLIGHTER =====
+class Highlighter {
+  static textNodes(roots) {
+    const nodes = [];
+    for (const r of roots) {
+      if (!r) continue;
+      const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) nodes.push(n);
+    }
+    return nodes;
+  }
+  static isWs(ch) { return /\s/.test(ch); }
+  static span(cls, id) {
+    const s = document.createElement("span");
+    s.className = cls;
+    if (id !== undefined && id !== null && id !== "") s.dataset.item = String(id);
+    return s;
+  }
+  static mark(roots, ns, ne, cls, id) {
+    const nodes = Highlighter.textNodes(roots);
+    if (ns >= ne) return Highlighter.pin(nodes, ns, cls, id);
+    const segs = [];
+    let count = 0;
+    for (const node of nodes) {
+      const text = node.data;
+      let s = -1, e = -1;
+      for (let i = 0; i < text.length; i++) {
+        if (Highlighter.isWs(text[i])) continue;
+        if (count >= ns && count < ne) { if (s < 0) s = i; e = i + 1; }
+        count++;
+      }
+      if (s >= 0) segs.push([node, s, e]);
+      if (count >= ne) break;
+    }
+    for (const [node, s, e] of segs) {
+      const range = document.createRange();
+      range.setStart(node, s);
+      range.setEnd(node, e);
+      try { range.surroundContents(Highlighter.span(cls, id)); } catch (err) { }
+    }
+    return segs.length > 0;
+  }
+  static pin(nodes, ns, cls, id) {
+    let count = 0;
+    let last = null;
+    for (const node of nodes) {
+      const text = node.data;
+      for (let i = 0; i < text.length; i++) {
+        if (Highlighter.isWs(text[i])) continue;
+        if (count === ns) {
+          const after = node.splitText(i);
+          after.parentNode.insertBefore(Highlighter.span(cls + " hl-pin", id), after);
+          return true;
+        }
+        count++;
+        last = node;
+      }
+    }
+    if (last) { last.parentNode.insertBefore(Highlighter.span(cls + " hl-pin", id), last.nextSibling); return true; }
+    return false;
+  }
+  static rowHighlights(row, side) {
+    const out = [];
+    if (row.type === "changed") {
+      if (row.titleItem) out.push({ part: "title", range: [0, Infinity], cls: "hl-chg", id: row.titleItem.id });
+      for (const g of row.diff.groups) {
+        const range = side === "A" ? g.a : g.b;
+        const cls = g.type === "chg" ? "hl-chg" : g.type === "del" ? "hl-del" : "hl-add";
+        out.push({ part: "body", range, cls, id: g.item.id });
+      }
+    } else if (row.type === "added" && side === "B") out.push({ whole: true, cls: "hl-add", id: row.items[0].id });
+    else if (row.type === "deleted" && side === "A") out.push({ whole: true, cls: "hl-del", id: row.items[0].id });
+    return out;
+  }
+}
+
+// ===== PAGE VIEW BASE =====
+class PageViewBase {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.el = ctx.el;
+    this.res = ctx.res;
+    this.pair = ctx.pair;
+    this.destroyed = false;
+    this.pending = null;
+    this.urls = [];
+  }
+  head(note) {
+    const T = USER_SETTINGS.text;
+    return `<div class="cmp-head"><div>${Util.esc(Util.fmt(T.beforeHead, { name: this.pair.before.name }))}</div><div>${Util.esc(Util.fmt(T.afterHead, { name: this.pair.after.name }))}</div></div>` +
+      (note ? `<div class="pv-note">${Util.esc(note)}</div>` : "");
+  }
+  rowsWithSkips(unitWord) {
+    const T = USER_SETTINGS.text;
+    const out = [];
+    let skipped = 0;
+    let shown = 0;
+    for (const row of this.res.rows) {
+      if (row.type === "same" && !this.ctx.showSame) { skipped++; continue; }
+      if (skipped) { out.push({ skip: Util.fmt(T.skipSame, { unit: unitWord, n: skipped }) }); skipped = 0; }
+      if (shown >= USER_SETTINGS.view.pageRowsMax) { out.push({ more: Util.fmt(T.rowsTruncated, { n: shown }) }); return out; }
+      shown++;
+      out.push({ row });
+    }
+    if (skipped) out.push({ skip: Util.fmt(T.skipSame, { unit: unitWord, n: skipped }) });
+    return out;
+  }
+  rowLabel(row) {
+    const M = USER_SETTINGS.messages;
+    if (row.loc) return row.loc;
+    const ub = this.res.B.units[row.b];
+    return this.res.kind === "pptx" ? Util.fmt(M.locSlide, { n: ub.slide }) : Util.fmt(M.locPage, { n: ub.page });
+  }
+  rowItemIds(row) { return (row.items || []).map((i) => i.id).join(" "); }
+  findOverlay(id) { return this.el.querySelector(`[data-item="${CSS.escape(String(id))}"]`); }
+  flash(id) {
+    const els = [...this.el.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)];
+    if (!els.length) return false;
+    const target = els.find((e) => e.closest('[data-side="B"]')) || els[0];
+    target.scrollIntoView({ block: "center", behavior: "smooth" });
+    for (const e of els) { e.classList.remove("flash"); void e.offsetWidth; e.classList.add("flash"); }
+    return true;
+  }
+  reveal(id) {
+    if (this.flash(id)) return true;
+    const row = [...this.el.querySelectorAll("[data-items]")].find((r) => r.dataset.items.split(" ").includes(String(id)));
+    if (!row) return false;
+    this.pending = String(id);
+    row.scrollIntoView({ block: "start", behavior: "smooth" });
+    return true;
+  }
+  afterDraw() {
+    if (this.pending && this.findOverlay(this.pending)) { const id = this.pending; this.pending = null; setTimeout(() => this.flash(id), 50); }
+  }
+  destroy() {
+    this.destroyed = true;
+    for (const u of this.urls) URL.revokeObjectURL(u);
+    this.urls = [];
+  }
+}
+
+// ===== PDF PAGE VIEW =====
+class PdfPageView extends PageViewBase {
+  async open(file) {
+    const libs = this.ctx.libs;
+    const data = new Uint8Array(await file.arrayBuffer());
+    return window.pdfjsLib.getDocument({
+      data, isEvalSupported: false, useSystemFonts: true,
+      cMapUrl: USER_SETTINGS.cmapBaseUrl, cMapPacked: true, CMapReaderFactory: libs.cmapFactoryClass(),
+      standardFontDataUrl: USER_SETTINGS.standardFontBaseUrl, StandardFontDataFactory: libs.standardFontFactoryClass(),
+    }).promise;
+  }
+  async render() {
+    await this.ctx.libs.require("pdfjs");
+    const [A, B] = await Promise.all([this.open(this.pair.before.file), this.open(this.pair.after.file)]);
+    this.docs = { A, B };
+    if (this.destroyed) { this.closeDocs(); return; }
+    const parts = [this.head("")];
+    for (const r of this.rowsWithSkips("ページ")) {
+      if (r.skip) { parts.push(`<div class="cmp-skip">${Util.esc(r.skip)}</div>`); continue; }
+      if (r.more) { parts.push(`<div class="more">${Util.esc(r.more)}</div>`); continue; }
+      const row = r.row;
+      const cell = (side, idx) => idx === null
+        ? `<div class="pv-cell"><div class="pv-empty">${USER_SETTINGS.text.pvNoPage}</div></div>`
+        : `<div class="pv-cell"><div class="pv-page" data-side="${side}" data-unit="${idx}" data-row="${this.res.rows.indexOf(row)}"></div></div>`;
+      parts.push(`<div class="cmp-label">${Util.esc(this.rowLabel(row))}</div><div class="pv-row" data-items="${this.rowItemIds(row)}">${cell("A", row.a)}${cell("B", row.b)}</div>`);
+    }
+    this.el.innerHTML = parts.join("");
+    this.observer = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { this.observer.unobserve(e.target); this.draw(e.target); }
+    }, { root: this.el, rootMargin: USER_SETTINGS.view.pageRenderMargin });
+    for (const ph of this.el.querySelectorAll(".pv-page")) this.observer.observe(ph);
+  }
+  async draw(ph) {
+    if (this.destroyed) return;
+    const side = ph.dataset.side;
+    const unit = (side === "A" ? this.res.A : this.res.B).units[Number(ph.dataset.unit)];
+    const row = this.res.rows[Number(ph.dataset.row)];
+    try {
+      const page = await this.docs[side].getPage(unit.page);
+      if (this.destroyed) return;
+      const base = page.getViewport({ scale: 1 });
+      const width = ph.clientWidth || 400;
+      const scale = width / base.width;
+      const vp = page.getViewport({ scale });
+      const dpr = window.devicePixelRatio || 1;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(vp.width * dpr);
+      canvas.height = Math.round(vp.height * dpr);
+      canvas.style.width = vp.width + "px";
+      canvas.style.height = vp.height + "px";
+      ph.style.aspectRatio = `${base.width} / ${base.height}`;
+      ph.appendChild(canvas);
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport: page.getViewport({ scale: scale * dpr }) }).promise;
+      if (this.destroyed) return;
+      for (const h of Highlighter.rowHighlights(row, side)) {
+        if (h.whole) { ph.appendChild(this.box({ left: 0, top: 0, width: vp.width, height: vp.height }, h.cls + " hl-whole", h.id)); continue; }
+        for (const r of this.rects(unit.items, h.range[0], h.range[1], vp)) ph.appendChild(this.box(r, h.cls + (h.range[0] >= h.range[1] ? " hl-pin" : ""), h.id));
+      }
+      page.cleanup();
+      this.afterDraw();
+    } catch (err) {
+      console.error(err);
+      ph.innerHTML = `<div class="pv-empty">${Util.esc(Util.fmt(USER_SETTINGS.text.pvFailed, { msg: err.message || err }))}</div>`;
+    }
+  }
+  box(r, cls, id) {
+    const pad = USER_SETTINGS.view.boxPad;
+    const d = document.createElement("div");
+    d.className = "hl-box " + cls;
+    d.dataset.item = String(id);
+    const w = Math.max(r.width, USER_SETTINGS.view.pinWidth);
+    d.style.cssText = `left:${r.left - pad}px;top:${r.top - pad}px;width:${w + pad * 2}px;height:${r.height + pad * 2}px`;
+    return d;
+  }
+  static charIndex(str, nth) {
+    let c = 0;
+    for (let i = 0; i < str.length; i++) {
+      if (/\s/.test(str[i])) continue;
+      if (c === nth) return i;
+      c++;
+    }
+    return str.length;
+  }
+  itemRect(it, c0, c1, vp) {
+    const [a, b, c, d, e, f] = it.t;
+    const L = it.str.length || 1;
+    const fh = Math.hypot(c, d) || it.h || 10;
+    const vertical = Math.abs(b) > Math.abs(a);
+    let rect;
+    if (vertical) {
+      const len = it.h || it.w;
+      const y1 = f - len * (c0 / L), y0 = f - len * (c1 / L);
+      rect = [e - fh * 0.5, y0, e + fh * 0.5, y1];
+    } else {
+      const x0 = e + it.w * (c0 / L), x1 = e + it.w * (c1 / L);
+      rect = [x0, f - fh * 0.22, x1, f + fh * 0.92];
+    }
+    const r = vp.convertToViewportRectangle(rect);
+    return { left: Math.min(r[0], r[2]), top: Math.min(r[1], r[3]), width: Math.abs(r[2] - r[0]), height: Math.abs(r[3] - r[1]) };
+  }
+  rects(items, ns, ne, vp) {
+    const out = [];
+    if (!items || !items.length) return out;
+    if (ns >= ne) {
+      let it = items.find((x) => ns >= x.ns && ns < x.ns + x.len);
+      let ci;
+      if (it) ci = PdfPageView.charIndex(it.str, ns - it.ns);
+      else { it = [...items].reverse().find((x) => x.ns + x.len <= ns) || items[0]; ci = it.str.length; }
+      const r = this.itemRect(it, ci, ci, vp);
+      return [r];
+    }
+    for (const it of items) {
+      const s0 = Math.max(ns, it.ns), s1 = Math.min(ne, it.ns + it.len);
+      if (s1 <= s0) continue;
+      const c0 = PdfPageView.charIndex(it.str, s0 - it.ns);
+      const c1 = PdfPageView.charIndex(it.str, s1 - it.ns - 1) + 1;
+      out.push(this.itemRect(it, c0, c1, vp));
+    }
+    return out;
+  }
+  closeDocs() { if (this.docs) { for (const d of Object.values(this.docs)) d.destroy(); this.docs = null; } }
+  destroy() {
+    super.destroy();
+    if (this.observer) this.observer.disconnect();
+    this.closeDocs();
+  }
+}
+
+// ===== DOCX PAGE VIEW =====
+class DocxPageView extends PageViewBase {
+  async render() {
+    await this.ctx.libs.require("docxPreview");
+    this.el.innerHTML = this.head(USER_SETTINGS.text.pvNoteDocx) +
+      `<div class="pv-docs"><div class="pv-doc" data-side="A"></div><div class="pv-doc" data-side="B"></div></div>`;
+    const [hostA, hostB] = this.el.querySelectorAll(".pv-doc");
+    await Promise.all([this.renderOne(this.pair.before.file, hostA, "dcA"), this.renderOne(this.pair.after.file, hostB, "dcB")]);
+    if (this.destroyed) return;
+    const mapA = this.mapUnits(this.res.A.units, hostA);
+    const mapB = this.mapUnits(this.res.B.units, hostB);
+    for (const row of this.res.rows) {
+      if (row.type === "same") continue;
+      for (const [side, map, idx] of [["A", mapA, row.a], ["B", mapB, row.b]]) {
+        if (idx === null) continue;
+        const p = map.get(idx);
+        if (!p) continue;
+        for (const h of Highlighter.rowHighlights(row, side)) {
+          if (h.whole) { p.classList.add("hl-block", h.cls); p.dataset.item = String(h.id); continue; }
+          Highlighter.mark([p], h.range[0], h.range[1], "hl " + h.cls, h.id);
+        }
+      }
+    }
+    this.fit(hostA); this.fit(hostB);
+    this.afterDraw();
+  }
+  async renderOne(file, host, cls) {
+    const inner = document.createElement("div");
+    inner.className = "pv-doc-inner";
+    host.appendChild(inner);
+    await window.docx.renderAsync(file, inner, inner, {
+      className: cls, inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: false,
+      renderHeaders: true, renderFooters: true, renderFootnotes: false, renderEndnotes: false,
+      renderComments: false, renderChanges: false, useBase64URL: false, experimental: true,
+    });
+  }
+  fit(host) {
+    const inner = host.querySelector(".pv-doc-inner");
+    const sec = inner && inner.querySelector("section");
+    if (!sec) return;
+    const natural = sec.offsetWidth + 24;
+    const avail = host.clientWidth - 4;
+    if (natural > avail) inner.style.zoom = String(avail / natural);
+  }
+  mapUnits(units, host) {
+    const ps = [...host.querySelectorAll("p")].filter((p) => !p.closest("header, footer") && Util.stripWs(p.textContent));
+    const map = new Map();
+    let j = 0;
+    for (let i = 0; i < units.length; i++) {
+      const key = units[i].key;
+      for (let k = j; k < Math.min(ps.length, j + 12); k++) {
+        const pk = Util.stripWs(ps[k].textContent);
+        if (pk === key || (pk.length > 8 && key.startsWith(pk.slice(0, 8)) && Math.abs(pk.length - key.length) < 4)) {
+          map.set(i, ps[k]);
+          j = k + 1;
+          break;
+        }
+      }
+    }
+    return map;
+  }
+}
+
+// ===== PPTX PAGE VIEW =====
+class SlideRenderer {
+  constructor(zip, size, urls) { this.zip = zip; this.size = size; this.urls = urls; }
+  pct(v, total) { return (v / total * 100).toFixed(3) + "%"; }
+  render(unit, width) {
+    const C = USER_SETTINGS.pptx;
+    const { cx, cy } = this.size;
+    const k = width / (cx / C.emuPerPt);
+    const slide = document.createElement("div");
+    slide.className = "pv-slide";
+    slide.style.width = width + "px";
+    slide.style.height = (width * cy / cx) + "px";
+    const titleEls = [], bodyEls = [];
+    for (const sh of unit.shapes) {
+      const box = document.createElement("div");
+      box.className = "pv-shape pv-" + sh.role;
+      const b = sh.box || this.fallbackBox(sh);
+      box.style.left = this.pct(b.x, cx); box.style.top = this.pct(b.y, cy);
+      box.style.width = this.pct(b.cx, cx); box.style.height = this.pct(b.cy, cy);
+      if (sh.role === "pic") {
+        const img = document.createElement("img");
+        img.alt = "";
+        const f = this.zip.file(sh.media);
+        if (f) f.async("blob").then((blob) => { const u = URL.createObjectURL(blob); this.urls.push(u); img.src = u; }).catch(() => { });
+        box.appendChild(img);
+      } else if (sh.role === "table") {
+        const table = document.createElement("table");
+        for (const r of sh.rows) {
+          const tr = table.insertRow();
+          for (const cell of r) { const td = tr.insertCell(); td.textContent = cell; td.style.fontSize = (C.tableSize * k) + "px"; }
+        }
+        box.appendChild(table);
+        bodyEls.push(table);
+      } else {
+        box.style.justifyContent = { ctr: "center", b: "flex-end" }[sh.anchor] || "flex-start";
+        for (const p of sh.paras) {
+          const d = document.createElement("div");
+          d.className = "pv-p" + (sh.bullet ? " bullet" : "");
+          d.textContent = p.text;
+          d.style.fontSize = (p.size * k) + "px";
+          if (p.bold || sh.role === "title") d.style.fontWeight = "700";
+          d.style.textAlign = { ctr: "center", r: "right", just: "justify" }[p.algn] || (sh.center ? "center" : "left");
+          if (sh.bullet) d.style.marginLeft = (p.lvl * 18 * k) + "px";
+          box.appendChild(d);
+        }
+        (sh.role === "title" ? titleEls : bodyEls).push(box);
+      }
+      slide.appendChild(box);
+    }
+    return { slide, titleEls, bodyEls };
+  }
+  fallbackBox(sh) {
+    const { cx, cy } = this.size;
+    if (sh.role === "title") return { x: cx * 0.06, y: cy * 0.05, cx: cx * 0.88, cy: cy * 0.16 };
+    return { x: cx * 0.06, y: cy * 0.25, cx: cx * 0.88, cy: cy * 0.68 };
+  }
+}
+
+class PptxPageView extends PageViewBase {
+  async render() {
+    const parts = [this.head(USER_SETTINGS.text.pvNotePptx)];
+    const list = this.rowsWithSkips("スライド");
+    for (const r of list) {
+      if (r.skip) { parts.push(`<div class="cmp-skip">${Util.esc(r.skip)}</div>`); continue; }
+      if (r.more) { parts.push(`<div class="more">${Util.esc(r.more)}</div>`); continue; }
+      const row = r.row;
+      const ri = this.res.rows.indexOf(row);
+      const cell = (side, idx) => idx === null
+        ? `<div class="pv-cell"><div class="pv-empty">${USER_SETTINGS.text.pvNoPage}</div></div>`
+        : `<div class="pv-cell" data-side="${side}" data-unit="${idx}" data-row="${ri}"></div>`;
+      parts.push(`<div class="cmp-label">${Util.esc(this.rowLabel(row))}</div><div class="pv-row" data-items="${this.rowItemIds(row)}">${cell("A", row.a)}${cell("B", row.b)}</div>`);
+    }
+    this.el.innerHTML = parts.join("");
+    const renderers = { A: new SlideRenderer(this.res.A.zip, this.res.A.size, this.urls), B: new SlideRenderer(this.res.B.zip, this.res.B.size, this.urls) };
+    for (const cellEl of this.el.querySelectorAll(".pv-cell[data-side]")) {
+      const side = cellEl.dataset.side;
+      const unit = (side === "A" ? this.res.A : this.res.B).units[Number(cellEl.dataset.unit)];
+      const row = this.res.rows[Number(cellEl.dataset.row)];
+      const { slide, titleEls, bodyEls } = renderers[side].render(unit, Math.max(200, cellEl.clientWidth - 2));
+      cellEl.appendChild(slide);
+      for (const h of Highlighter.rowHighlights(row, side)) {
+        if (h.whole) { slide.classList.add("hl-block", h.cls); slide.dataset.item = String(h.id); continue; }
+        Highlighter.mark(h.part === "title" ? titleEls : bodyEls, h.range[0], h.range[1], "hl " + h.cls, h.id);
+      }
+    }
+    this.afterDraw();
+  }
+}
+
+// ===== XLSX PAGE VIEW =====
+class SheetPageView extends PageViewBase {
+  static colName(n) { let s = ""; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+  async render() {
+    const V = USER_SETTINGS.view;
+    const T = USER_SETTINGS.text;
+    const parts = [this.head(T.pvNoteXlsx)];
+    for (const row of this.res.rows) {
+      const sa = this.res.A.sheets.find((s) => s.name === row.sheet);
+      const sb = this.res.B.sheets.find((s) => s.name === row.sheet);
+      let maxR = 1, maxC = 1;
+      for (const s of [sa, sb]) if (s) for (const addr of s.cells.keys()) { const [r, c] = SheetComparer.colRow(addr); maxR = Math.max(maxR, r); maxC = Math.max(maxC, c); }
+      const R = Math.min(maxR, V.sheetMaxRows), Cc = Math.min(maxC, V.sheetMaxCols);
+      const changes = new Map(row.cells.map((c) => [c.addr, c]));
+      const sheetItem = row.type !== "changed" ? row.items[0].id : "";
+      const table = (sheet, side) => {
+        if (!sheet) return `<div class="pv-empty">${T.pvNoPage}</div>`;
+        const rows = [];
+        rows.push(`<tr><th></th>${Array.from({ length: Cc }, (_, i) => `<th>${SheetPageView.colName(i + 1)}</th>`).join("")}</tr>`);
+        for (let r = 1; r <= R; r++) {
+          const tds = [];
+          for (let c = 1; c <= Cc; c++) {
+            const addr = SheetPageView.colName(c) + r;
+            const cell = sheet.cells.get(addr);
+            const ch = changes.get(addr);
+            let cls = "";
+            if (ch && row.type === "changed") {
+              if (ch.type === "chg") cls = "hl-chg";
+              else if (ch.type === "add" && side === "B") cls = "hl-add";
+              else if (ch.type === "del" && side === "A") cls = "hl-del";
+            }
+            const attr = cls && ch.item ? ` data-item="${ch.item.id}"` : "";
+            const val = cell ? (ch && ch.formulaOnly ? cell.f : cell.w) : "";
+            tds.push(`<td class="${cls ? "hl-cell " + cls : ""}"${attr} title="${addr}">${Util.esc(val)}</td>`);
+          }
+          rows.push(`<tr><th>${r}</th>${tds.join("")}</tr>`);
+        }
+        const whole = row.type === "added" && side === "B" ? " hl-block hl-add" : row.type === "deleted" && side === "A" ? " hl-block hl-del" : "";
+        const wattr = whole ? ` data-item="${sheetItem}"` : "";
+        return `<div class="pv-sheet${whole}"${wattr}><table>${rows.join("")}</table></div>`;
+      };
+      const cut = maxR > R || maxC > Cc ? `<span class="pv-cut">${Util.esc(Util.fmt(T.pvSheetCut, { r: R, c: Cc }))}</span>` : "";
+      parts.push(`<div class="cmp-label">シート『${Util.esc(row.sheet)}』 ${cut}</div><div class="pv-row" data-items="${this.rowItemIds(row)}"><div class="pv-cell">${table(sa, "A")}</div><div class="pv-cell">${table(sb, "B")}</div></div>`);
+    }
+    if (!this.res.rows.length) parts.push(`<div class="more">${T.noChanges}</div>`);
+    this.el.innerHTML = parts.join("");
+    for (const r of this.el.querySelectorAll(".pv-row")) {
+      const [l, rt] = r.querySelectorAll(".pv-sheet");
+      if (!l || !rt) continue;
+      let lock = false;
+      const sync = (from, to) => () => { if (lock) return; lock = true; to.scrollTop = from.scrollTop; to.scrollLeft = from.scrollLeft; requestAnimationFrame(() => { lock = false; }); };
+      l.addEventListener("scroll", sync(l, rt));
+      rt.addEventListener("scroll", sync(rt, l));
+    }
+    this.afterDraw();
+  }
+  flash(id) {
+    const els = [...this.el.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)];
+    if (!els.length) return false;
+    for (const e of els) {
+      const box = e.closest(".pv-sheet");
+      if (box && e.tagName === "TD") {
+        box.scrollTop = Math.max(0, e.offsetTop - box.clientHeight / 2);
+        box.scrollLeft = Math.max(0, e.offsetLeft - box.clientWidth / 2);
+      }
+    }
+    return super.flash(id);
+  }
+}
+
+// ===== PAGE VIEW FACTORY =====
+const PageViews = {
+  create(ctx) {
+    const cls = { pdf: PdfPageView, docx: DocxPageView, pptx: PptxPageView, xlsx: SheetPageView }[ctx.res.kind];
+    return new cls(ctx);
+  },
+};
+</script>
+<script>
+"use strict";
 // ===== PAIR STORE =====
 class PairStore {
   constructor() {
@@ -1764,8 +2459,12 @@ class ProgressView {
 
 // ===== RESULT VIEW =====
 class ResultView {
-  constructor(signal, onSelect) {
+  constructor(signal, onSelect, libs) {
     this.onSelect = onSelect;
+    this.libs = libs;
+    this.mode = "page";
+    this.pageView = null;
+    this.modeSeg = document.getElementById("mode-seg");
     this.summaryBody = document.getElementById("summary-body");
     this.detail = document.getElementById("detail");
     this.listEl = document.getElementById("change-list");
@@ -1780,6 +2479,15 @@ class ResultView {
     this.summaryBody.addEventListener("click", (e) => {
       const tr = e.target.closest("tr[data-pair]");
       if (tr) this.onSelect(tr.dataset.pair);
+    }, { signal });
+    this.modeSeg.innerHTML = [["page", T.modePage], ["text", T.modeText]]
+      .map(([k, l]) => `<button data-mode="${k}" aria-pressed="${k === this.mode}">${l}</button>`).join("");
+    this.modeSeg.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-mode]");
+      if (!b || b.dataset.mode === this.mode) return;
+      this.mode = b.dataset.mode;
+      for (const x of this.modeSeg.children) x.setAttribute("aria-pressed", String(x === b));
+      this.renderCompare();
     }, { signal });
     this.seg.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-filter]");
@@ -1860,10 +2568,24 @@ class ResultView {
   }
   renderCompare() {
     if (!this.current) return;
+    if (this.pageView) { this.pageView.destroy(); this.pageView = null; }
+    if (this.mode === "page") return this.renderPages();
     const { pair, res } = this.current;
     const T = USER_SETTINGS.text;
     const head = `<div class="cmp-head"><div>${Util.esc(Util.fmt(T.beforeHead, { name: pair.before.name }))}</div><div>${Util.esc(Util.fmt(T.afterHead, { name: pair.after.name }))}</div></div>`;
     this.compareEl.innerHTML = head + (res.kind === "xlsx" ? this.sheetHtml(res) : this.unitHtml(res));
+  }
+  renderPages() {
+    const { pair, res } = this.current;
+    const T = USER_SETTINGS.text;
+    this.compareEl.innerHTML = `<div class="pv-loading">${T.pvLoading}</div>`;
+    const view = PageViews.create({ el: this.compareEl, res, pair, libs: this.libs, showSame: this.showSame.checked });
+    this.pageView = view;
+    view.render().catch((err) => {
+      console.error(err);
+      if (this.pageView !== view) return;
+      this.compareEl.innerHTML = `<div class="alert error">${Util.esc(Util.fmt(T.pvFailed, { msg: err && err.message ? err.message : String(err) }))}</div>`;
+    });
   }
   unitHtml(res) {
     const T = USER_SETTINGS.text;
@@ -1942,6 +2664,7 @@ class ResultView {
     return out.join("");
   }
   focusItem(id) {
+    if (this.mode === "page" && this.pageView) { this.pageView.reveal(id); return; }
     const els = [...this.compareEl.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)];
     let target = els.find((e) => e.closest(".cmp-cell:last-child")) || els[0];
     if (!target) target = this.compareEl.querySelector(`[data-item-row="${CSS.escape(String(id))}"]`);
@@ -2017,7 +2740,7 @@ class App {
     this.running = false;
     this.selectedPairId = null;
     this.editor = new PairEditorView(this.store, signal, () => this.onPairsChanged());
-    this.view = new ResultView(signal, (id) => this.select(id));
+    this.view = new ResultView(signal, (id) => this.select(id), this.libs);
     this.bind(signal);
     document.getElementById("privacy-text").textContent = USER_SETTINGS.text.privacy;
     this.buildHelp();
