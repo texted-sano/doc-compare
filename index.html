@@ -247,6 +247,9 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 /* ===== DETAIL ===== */
 .detail-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .detail-head .title { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.pair-nav { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; }
+.pair-nav .title-select { width: auto; min-width: 0; max-width: 46vw; font-size: 14px; font-weight: 600; padding: 4px 30px 4px 10px; }
+.pair-nav button { white-space: nowrap; }
 .detail-head .spacer { flex: 1; }
 #detail-alerts { display: flex; flex-direction: column; gap: 4px; }
 #detail-alerts:empty { display: none; }
@@ -523,7 +526,11 @@ dialog::backdrop { background: var(--backdrop); }
         <div class="area-body detail-body">
         <div class="detail-head">
           <span class="badge" id="detail-badge"></span>
-          <span class="title" id="detail-title"></span>
+          <div class="pair-nav">
+            <button class="mini" id="pair-prev"></button>
+            <select class="title-select" id="detail-title"></select>
+            <button class="mini" id="pair-next"></button>
+          </div>
           <span class="spacer"></span>
           <div class="legend"><span class="d-chg">変更</span><span class="d-add">追加</span><span class="d-del">削除</span></div>
           <div class="seg" id="combo-seg" hidden></div>
@@ -640,7 +647,7 @@ const USER_SETTINGS = {
   },
   detect: {
     storageKey: "docCompare.detect",
-    defaults: { unit: "phrase", space: "ignore", ignoreCase: false, ignoreWidth: false, images: true, textLook: true, imgRes: "normal", colorTol: 3 },
+    defaults: { unit: "char", space: "ignore", ignoreCase: false, ignoreWidth: false, images: true, textLook: false, imgRes: "normal", colorTol: 3 },
     resolutions: { fast: 600, normal: 900, fine: 1400 },
     shiftSamples: 200,
     maxShifts: 4,
@@ -717,6 +724,10 @@ const USER_SETTINGS = {
     reasonCross: "同じ組の比較",
     modeMulti: "並べて表示",
     comboMulti: "{marks} 並べて",
+    pairPrev: "◀ 前のファイル",
+    pairNext: "次のファイル ▶",
+    pairPick: "表示するファイルを選ぶ",
+    pairOption: "{n}. {name}",
     comboTitle: "表示する組み合わせ",
     listDetail: "詳細表示",
     listSimple: "簡易表示",
@@ -883,7 +894,7 @@ const USER_SETTINGS = {
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
     { title: "検出の設定", items: ["「比較の単位」で、文節ごと・1文字ごとのどちらで違いを探すかを選べます（WinMerge の文字単位の比較は「文字」）。", "空白・大文字小文字・全角半角の違いを、検出するか無視するかを選べます。", "「画像・図形も比較する」をオンにすると、PDF はページを画像にして図・写真・罫線や文字の色・太さ・書体の違いを、Word・PowerPoint・Excel は埋め込み画像（EMF/WMF を含む）の内容と位置・大きさの違いを検出します。", "画像比較は処理に時間がかかります。「細かさ」で速さと精度を選べます。急ぐときは画像比較をオフにしてください。", "「色の差の許容範囲」を大きくすると、グレーの濃淡など、わずかな色の違いを無視します。", "設定を変えると、比較済みのペアを自動で比較し直します。"] },
-    { title: "表示の調整", items: ["一覧とプレビューの境目、プレビューの下の線をドラッグすると、大きさを変えられます（ダブルクリックで元に戻ります）。", "「倍率」でページの表示倍率を変えられます。", "各エリアの右上のボタンで、折りたたむ・別ウィンドウで開くことができます。別ウィンドウを閉じると、メイン画面に戻ります。", "結果の「比較したファイルの一覧」と「比較結果の詳細」は別々に別ウィンドウにできます。一覧を別ウィンドウにして行を押すと、詳細の表示だけが切り替わります。", "「強調表示」をオフにすると、枠や色付けを消して元の見た目で確認できます。", "「煽り検版」をオンにすると、並べている各ファイルを同じ位置に重ねて順番に切り替え続けます。"] },
+    { title: "表示の調整", items: ["一覧とプレビューの境目、プレビューの下の線をドラッグすると、大きさを変えられます（ダブルクリックで元に戻ります）。", "「倍率」でページの表示倍率を変えられます。", "各エリアの右上のボタンで、折りたたむ・別ウィンドウで開くことができます。別ウィンドウを閉じると、メイン画面に戻ります。", "詳細の左上のプルダウンで表示するファイルを選べます。「◀ 前のファイル」「次のファイル ▶」で順番に切り替えられます（①→③ などの組み合わせは保ったまま切り替わります）。", "結果の「比較したファイルの一覧」と「比較結果の詳細」は別々に別ウィンドウにできます。一覧を別ウィンドウにして行を押すと、詳細の表示だけが切り替わります。", "「強調表示」をオフにすると、枠や色付けを消して元の見た目で確認できます。", "「煽り検版」をオンにすると、並べている各ファイルを同じ位置に重ねて順番に切り替え続けます。"] },
     { title: "オフラインで使う", items: ["上部の丸がすべて緑になれば、解析ライブラリの読み込みは完了です。その後はネットワークを切っても比較できます。"] },
   ],
 };
@@ -4424,6 +4435,11 @@ class ResultView {
     this.comboSeg = Dom.byId("combo-seg");
     this.listSeg = Dom.byId("list-seg");
     this.listMode = prefs.data.listMode === "simple" ? "simple" : "detail";
+    this.onNavigate = () => { };
+    this.navSel = Dom.byId("detail-title");
+    this.navPrev = Dom.byId("pair-prev");
+    this.navNext = Dom.byId("pair-next");
+    this.navKeys = [];
     this.summaryBody = Dom.byId("summary-body");
     this.detail = Dom.byId("detail");
     this.listEl = Dom.byId("change-list");
@@ -4450,6 +4466,17 @@ class ResultView {
       if (wasMulti) this.renderList();
       this.renderCompare();
     }, { signal });
+    this.navSel.title = T.pairPick;
+    this.navSel.setAttribute("aria-label", T.pairPick);
+    this.navPrev.textContent = T.pairPrev;
+    this.navNext.textContent = T.pairNext;
+    this.navSel.addEventListener("change", () => this.onNavigate(this.navSel.value), { signal });
+    const step = (d) => {
+      const i = this.navKeys.indexOf(this.navSel.value) + d;
+      if (i >= 0 && i < this.navKeys.length) this.onNavigate(this.navKeys[i]);
+    };
+    this.navPrev.addEventListener("click", () => step(-1), { signal });
+    this.navNext.addEventListener("click", () => step(1), { signal });
     this.comboSeg.title = T.comboTitle;
     this.comboSeg.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-combo]");
@@ -4614,6 +4641,14 @@ class ResultView {
     this.compareEl.style.setProperty("--cols", String(labels.length));
     this.flicker.setLabels(labels);
   }
+  setNav(entries, current) {
+    const T = USER_SETTINGS.text;
+    this.navKeys = entries.map((e) => e.key);
+    this.navSel.innerHTML = entries.map((e, i) => `<option value="${Util.esc(e.key)}"${e.key === current ? " selected" : ""}>${Util.esc(Util.fmt(T.pairOption, { n: i + 1, name: e.label }))}</option>`).join("");
+    const i = this.navKeys.indexOf(current);
+    this.navPrev.disabled = i <= 0;
+    this.navNext.disabled = i < 0 || i >= this.navKeys.length - 1;
+  }
   showDetail(pair, res, keep = false, group = null) {
     const T = USER_SETTINGS.text;
     if (pair.reason === "cross") this.multi = false;
@@ -4622,7 +4657,7 @@ class ResultView {
     const badge = Dom.byId("detail-badge");
     badge.className = "badge " + pair.before.kind;
     badge.textContent = USER_SETTINGS.kinds[pair.before.kind].label;
-    Dom.byId("detail-title").textContent = `${pair.before.name}  →  ${pair.after.name}`;
+
     this.showSame.closest(".switch").hidden = res.kind === "xlsx";
     const meta = { pdf: T.metaPdf, docx: T.metaDocx, xlsx: T.metaXlsx, pptx: T.metaPptx }[res.kind];
     Dom.byId("detail-meta").textContent = Util.fmt(meta, { a: res.beforeCount, b: res.afterCount, pa: res.paraBefore, pb: res.paraAfter }) + (res.optText ? "　" + res.optText : "");
@@ -4901,6 +4936,7 @@ class App {
     this.zones.onChange = () => { this.editor.render(); this.updateCounts(); };
     this.detect = new DetectSettings(signal, () => this.onDetectChanged());
     this.view = new ResultView(signal, (id) => this.select(id), this.libs, this.prefs);
+    this.view.onNavigate = (key) => this.navigate(key);
     this.areas = new AreaManager(this.prefs, (id, act) => this.onAreaChanged(id, act));
     this.rerunTimer = 0;
     this.rerunPending = false;
@@ -5116,7 +5152,27 @@ class App {
     const res = this.results.get(p.cacheKey);
     this.selectedPairId = pairId;
     this.view.renderSummary(pairs, this.states, this.results, pairId);
+    if (res) this.view.setNav(this.navEntries(pairs), p.group);
     if (res) this.view.showDetail(p, res, keep && this.view.current && this.view.current.pair.id === p.id, this.groupOf(p, pairs));
+  }
+  navEntries(pairs) {
+    const out = [];
+    const seen = new Set();
+    for (const p of pairs) {
+      if (seen.has(p.group) || !pairs.some((x) => x.group === p.group && this.results.has(x.cacheKey))) continue;
+      seen.add(p.group);
+      const afters = [...new Set(pairs.filter((x) => x.group === p.group && x.reason !== "cross").map((x) => x.after.name))];
+      out.push({ key: p.group, label: `${p.before.path} → ${afters.join(" / ")}` });
+    }
+    return out;
+  }
+  navigate(groupKey) {
+    const pairs = this.pairs();
+    const cur = pairs.find((x) => x.id === this.selectedPairId);
+    const list = pairs.filter((x) => x.group === groupKey && this.results.has(x.cacheKey));
+    if (!list.length) return;
+    const same = cur && list.find((x) => x.reason === cur.reason && x.slot === cur.slot && (x.reason !== "cross" || x.label === cur.label));
+    this.select((same || list[0]).id);
   }
   groupOf(p, pairs) {
     const members = pairs.filter((x) => x.group === p.group && x.reason !== "cross");
