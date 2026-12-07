@@ -63,7 +63,7 @@
   --backdrop: rgba(0, 0, 0, .5);
   --h-control: 32px;
   --topbar-h: 48px;
-  --detail-h: min(80vh, 980px);
+  --detail-h: max(360px, calc(100vh - 200px));
   --list-w: 400px;
   --font: "Figtree", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --num-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -251,6 +251,10 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .pair-nav .title-select { width: auto; min-width: 0; max-width: 46vw; font-size: 14px; font-weight: 600; padding: 4px 30px 4px 10px; }
 .pair-nav button { white-space: nowrap; }
 .detail-head .spacer { flex: 1; }
+.meta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.meta-row .spacer { flex: 1; }
+.legend .d-del { text-decoration: none; }
+#detail { scroll-margin-top: var(--topbar-h); }
 #detail-alerts { display: flex; flex-direction: column; gap: 4px; }
 #detail-alerts:empty { display: none; }
 .alert { padding: 8px 12px; background: var(--warn-soft); color: var(--on-warn-soft); font-size: 12px; }
@@ -527,18 +531,21 @@ dialog::backdrop { background: var(--backdrop); }
         <div class="detail-head">
           <span class="badge" id="detail-badge"></span>
           <div class="pair-nav">
-            <button class="mini" id="pair-prev"></button>
             <select class="title-select" id="detail-title"></select>
+            <button class="mini" id="pair-prev"></button>
             <button class="mini" id="pair-next"></button>
           </div>
           <span class="spacer"></span>
-          <div class="legend"><span class="d-chg">変更</span><span class="d-add">追加</span><span class="d-del">削除</span></div>
           <div class="seg" id="combo-seg" hidden></div>
           <div class="seg" id="mode-seg"></div>
           <div class="seg" id="filter-seg"></div>
           <label class="switch"><input type="checkbox" id="show-same"><span>変更のない箇所も表示</span></label>
         </div>
-        <div class="meta" id="detail-meta"></div>
+        <div class="meta-row">
+          <div class="meta" id="detail-meta"></div>
+          <span class="spacer"></span>
+          <div class="legend"><span class="d-chg">変更</span><span class="d-add">追加</span><span class="d-del">削除</span></div>
+        </div>
         <div id="detail-alerts"></div>
         <div class="detail-grid" id="detail-grid">
           <div class="area" id="area-list" data-area="list">
@@ -554,6 +561,7 @@ dialog::backdrop { background: var(--backdrop); }
               <label class="switch"><input type="checkbox" id="flicker-toggle"><span>煽り検版</span></label>
               <select class="compact" id="flicker-speed" title="切り替えの速さ" aria-label="切り替えの速さ"></select>
               <span class="flicker-ind" id="flicker-ind" hidden></span>
+              <label class="switch"><input type="checkbox" id="fit-toggle"><span>常に全体表示</span></label>
               <span class="bar-label">倍率</span><select class="compact" id="zoom-select" aria-label="表示倍率"></select>
             </div>
             <div class="compare" id="compare"></div>
@@ -665,7 +673,7 @@ const USER_SETTINGS = {
   },
   docx: { charsPerPage: 1000 },
   pdf: { scanCharsPerPage: 5, garbleRatio: 0.2, garbleMinChars: 3 },
-  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
+  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
   ui: {
     storageKey: "docCompare.ui",
     listW: { min: 180, def: 400, minPreview: 280 },
@@ -724,6 +732,7 @@ const USER_SETTINGS = {
     reasonCross: "同じ組の比較",
     modeMulti: "並べて表示",
     comboMulti: "{marks} 並べて",
+    zoomFitAll: "全体（{p}%）",
     pairPrev: "◀ 前のファイル",
     pairNext: "次のファイル ▶",
     pairPick: "表示するファイルを選ぶ",
@@ -894,7 +903,7 @@ const USER_SETTINGS = {
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
     { title: "検出の設定", items: ["「比較の単位」で、文節ごと・1文字ごとのどちらで違いを探すかを選べます（WinMerge の文字単位の比較は「文字」）。", "空白・大文字小文字・全角半角の違いを、検出するか無視するかを選べます。", "「画像・図形も比較する」をオンにすると、PDF はページを画像にして図・写真・罫線や文字の色・太さ・書体の違いを、Word・PowerPoint・Excel は埋め込み画像（EMF/WMF を含む）の内容と位置・大きさの違いを検出します。", "画像比較は処理に時間がかかります。「細かさ」で速さと精度を選べます。急ぐときは画像比較をオフにしてください。", "「色の差の許容範囲」を大きくすると、グレーの濃淡など、わずかな色の違いを無視します。", "設定を変えると、比較済みのペアを自動で比較し直します。"] },
-    { title: "表示の調整", items: ["一覧とプレビューの境目、プレビューの下の線をドラッグすると、大きさを変えられます（ダブルクリックで元に戻ります）。", "「倍率」でページの表示倍率を変えられます。", "各エリアの右上のボタンで、折りたたむ・別ウィンドウで開くことができます。別ウィンドウを閉じると、メイン画面に戻ります。", "詳細の左上のプルダウンで表示するファイルを選べます。「◀ 前のファイル」「次のファイル ▶」で順番に切り替えられます（①→③ などの組み合わせは保ったまま切り替わります）。", "結果の「比較したファイルの一覧」と「比較結果の詳細」は別々に別ウィンドウにできます。一覧を別ウィンドウにして行を押すと、詳細の表示だけが切り替わります。", "「強調表示」をオフにすると、枠や色付けを消して元の見た目で確認できます。", "「煽り検版」をオンにすると、並べている各ファイルを同じ位置に重ねて順番に切り替え続けます。"] },
+    { title: "表示の調整", items: ["一覧とプレビューの境目、プレビューの下の線をドラッグすると、大きさを変えられます（ダブルクリックで元に戻ります）。", "「常に全体表示」がオンのときは、ページやスライドの全体がプレビューに収まる大きさで表示します。「倍率」を変えるとオフになり、以後は選んだ倍率で全ページを表示します。", "各エリアの右上のボタンで、折りたたむ・別ウィンドウで開くことができます。別ウィンドウを閉じると、メイン画面に戻ります。", "詳細の左上のプルダウンで表示するファイルを選べます。「◀ 前のファイル」「次のファイル ▶」で順番に切り替えられます（①→③ などの組み合わせは保ったまま切り替わります）。", "結果の「比較したファイルの一覧」と「比較結果の詳細」は別々に別ウィンドウにできます。一覧を別ウィンドウにして行を押すと、詳細の表示だけが切り替わります。", "「強調表示」をオフにすると、枠や色付けを消して元の見た目で確認できます。", "「煽り検版」をオンにすると、並べている各ファイルを同じ位置に重ねて順番に切り替え続けます。"] },
     { title: "オフラインで使う", items: ["上部の丸がすべて緑になれば、解析ライブラリの読み込みは完了です。その後はネットワークを切っても比較できます。"] },
   ],
 };
@@ -3175,6 +3184,21 @@ class PageViewBase {
       (note ? `<div class="pv-note">${Util.esc(note)}</div>` : "");
   }
   get filter() { return this.ctx.filter || "all"; }
+  applyFit(aspect, cols = 2) {
+    if (!this.ctx.fit || !aspect || !this.el.clientWidth) return;
+    const V = USER_SETTINGS.view;
+    const W = this.el.clientWidth - V.fitScrollbar;
+    const availH = this.el.clientHeight - V.fitReserve;
+    const pad = V.fitPadX + V.fitGap * (cols - 1);
+    const z = Math.max(V.fitMin, Math.min(1, (availH * cols / aspect + pad) / W));
+    this.el.style.setProperty("--zoom", String(z));
+    if (this.ctx.onFit) this.ctx.onFit(z);
+  }
+  async pdfAspect(doc, pageNo) {
+    const page = await doc.getPage(pageNo);
+    const vp = page.getViewport({ scale: 1 });
+    return vp.height / vp.width;
+  }
   get win() { return this.el.ownerDocument.defaultView || window; }
   setHtml(html) { this.el.innerHTML = `<div class="pv-root">${html}</div>`; }
   rowsWithSkips(unitWord) {
@@ -3245,6 +3269,12 @@ class PdfPageView extends PageViewBase {
     const [A, B] = await Promise.all([this.open(this.pair.before.file), this.open(this.pair.after.file)]);
     this.docs = { A, B };
     if (this.destroyed) { this.closeDocs(); return; }
+    if (this.ctx.fit) {
+      const first = this.res.rows.find((r) => r.b !== null) || this.res.rows[0];
+      const aspect = first ? (first.b !== null ? await this.pdfAspect(B, this.res.B.units[first.b].page) : await this.pdfAspect(A, this.res.A.units[first.a].page)) : 0;
+      if (this.destroyed) return;
+      this.applyFit(aspect, 2);
+    }
     const parts = [this.head("")];
     for (const r of this.rowsWithSkips("ページ")) {
       if (r.skip) { parts.push(`<div class="cmp-skip">${Util.esc(r.skip)}</div>`); continue; }
@@ -3378,6 +3408,7 @@ class DocxPageView extends PageViewBase {
     const [hostA, hostB] = this.el.querySelectorAll(".pv-doc");
     await Promise.all([this.renderOne(this.pair.before.file, hostA, "dcA"), this.renderOne(this.pair.after.file, hostB, "dcB")]);
     if (this.destroyed) return;
+    this.applyFit(this.docAspect(hostB), 2);
     const mapA = this.mapUnits(this.res.A.units, hostA);
     const mapB = this.mapUnits(this.res.B.units, hostB);
     for (const row of this.res.rows) {
@@ -3397,6 +3428,10 @@ class DocxPageView extends PageViewBase {
     this.fit(hostA); this.fit(hostB);
     this.afterDraw();
   }
+  docAspect(host) {
+    const sec = host.querySelector(".pv-doc-inner section");
+    return sec && sec.offsetWidth ? sec.offsetHeight / sec.offsetWidth : 0;
+  }
   async renderOne(file, host, cls) {
     const inner = document.createElement("div");
     inner.className = "pv-doc-inner";
@@ -3411,6 +3446,7 @@ class DocxPageView extends PageViewBase {
     const inner = host.querySelector(".pv-doc-inner");
     const sec = inner && inner.querySelector("section");
     if (!sec) return;
+    inner.style.zoom = "";
     const natural = sec.offsetWidth + 24;
     const avail = host.clientWidth - 4;
     if (natural > avail) inner.style.zoom = String(avail / natural);
@@ -3497,6 +3533,7 @@ class SlideRenderer {
 
 class PptxPageView extends PageViewBase {
   async render() {
+    this.applyFit(this.res.B.size.cy / this.res.B.size.cx, 2);
     const parts = [this.head(USER_SETTINGS.text.pvNotePptx)];
     const list = this.rowsWithSkips("スライド");
     for (const r of list) {
@@ -3719,6 +3756,11 @@ class MultiPdfView extends PdfPageView {
     this.docs = docs;
     if (this.destroyed) { this.closeDocs(); return; }
     this.units = this.colUnits();
+    if (this.ctx.fit && this.units[0].length) {
+      const aspect = await this.pdfAspect(docs[0], this.units[0][0].page);
+      if (this.destroyed) return;
+      this.applyFit(aspect, g.cols.length);
+    }
     this.setHtml(this.multiHead("") + this.multiRows({ unit: "ページ", fmt: USER_SETTINGS.messages.locPage }));
     this.observer = new this.win.IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) { this.observer.unobserve(e.target); this.draw(e.target); }
@@ -3737,6 +3779,7 @@ class MultiPptxView extends PptxPageView {
   async render() {
     const g = this.ctx.group;
     this.units = this.colUnits();
+    this.applyFit(g.results[0].A.size.cy / g.results[0].A.size.cx, g.cols.length);
     this.setHtml(this.multiHead(USER_SETTINGS.text.pvNotePptx) + this.multiRows({ unit: "スライド", fmt: USER_SETTINGS.messages.locSlide }));
     const decks = [g.results[0].A, ...g.results.map((r) => r.B)];
     const renderers = decks.map((d) => new SlideRenderer(d.zip, d.size, this.urls));
@@ -3764,6 +3807,7 @@ class MultiDocxView extends DocxPageView {
     const hosts = [...this.el.querySelectorAll(".pv-doc")];
     await Promise.all(g.cols.map((c, i) => this.renderOne(c.rec.file, hosts[i], "dc" + i)));
     if (this.destroyed) return;
+    this.applyFit(this.docAspect(hosts[0]), g.cols.length);
     const units = this.colUnits();
     const maps = hosts.map((h, i) => this.mapUnits(units[i], h));
     g.results.forEach((res, k) => {
@@ -4453,7 +4497,9 @@ class ResultView {
       .map(([k, l]) => `<button data-filter="${k}" aria-pressed="${k === "all"}">${l}</button>`).join("");
     this.summaryBody.addEventListener("click", (e) => {
       const tr = e.target.closest("tr[data-pair]");
-      if (tr) this.onSelect(tr.dataset.pair);
+      if (!tr) return;
+      this.onSelect(tr.dataset.pair);
+      this.scrollToDetail();
     }, { signal });
     this.modeSeg.innerHTML = [["page", T.modePage], ["text", T.modeText]]
       .map(([k, l]) => `<button data-mode="${k}">${l}</button>`).join("");
@@ -4535,15 +4581,36 @@ class ResultView {
     applyHl();
     this.hlToggle.addEventListener("change", () => { P.hl = this.hlToggle.checked; this.prefs.save(); applyHl(); }, { signal });
     this.zoomSel = Dom.byId("zoom-select");
+    this.fitToggle = Dom.byId("fit-toggle");
     if (!U.zoomLevels.includes(P.zoom)) P.zoom = 1;
-    this.zoomSel.innerHTML = U.zoomLevels.map((z) => `<option value="${z}"${z === P.zoom ? " selected" : ""}>${z === 1 ? T.zoomFit : Math.round(z * 100) + "%"}</option>`).join("");
+    if (P.fitAll === undefined) P.fitAll = true;
+    this.fitToggle.checked = P.fitAll;
+    this.zoomSel.innerHTML = `<option value="fit">${Util.fmt(T.zoomFitAll, { p: 100 })}</option>` +
+      U.zoomLevels.map((z) => `<option value="${z}">${z === 1 ? T.zoomFit : Math.round(z * 100) + "%"}</option>`).join("");
+    this.syncZoomUi();
     this.compareEl.style.setProperty("--zoom", String(P.zoom));
     this.zoomSel.addEventListener("change", () => {
-      P.zoom = Number(this.zoomSel.value);
+      if (this.zoomSel.value === "fit") P.fitAll = true;
+      else { P.fitAll = false; P.zoom = Number(this.zoomSel.value); }
       this.prefs.save();
-      this.compareEl.style.setProperty("--zoom", String(P.zoom));
+      this.syncZoomUi();
       this.renderCompare(true);
     }, { signal });
+    this.fitToggle.addEventListener("change", () => {
+      P.fitAll = this.fitToggle.checked;
+      this.prefs.save();
+      this.syncZoomUi();
+      this.renderCompare(true);
+    }, { signal });
+    this.resizeTimer = 0;
+    this.onResize = () => {
+      if (!this.current) return;
+      this.fitGridHeight();
+      if (!P.fitAll) return;
+      clearTimeout(this.resizeTimer);
+      this.resizeTimer = setTimeout(() => this.renderCompare(true), USER_SETTINGS.view.fitResizeMs);
+    };
+    window.addEventListener("resize", this.onResize, { signal });
     this.flickerToggle = Dom.byId("flicker-toggle");
     this.flickerSpeed = Dom.byId("flicker-speed");
     this.flickerSpeed.innerHTML = U.flickerSpeeds.map((f) => `<option value="${f.ms}"${f.ms === P.flickerMs ? " selected" : ""}>${f.label}</option>`).join("");
@@ -4580,7 +4647,7 @@ class ResultView {
       onReset: () => { P.listW = U.listW.def; grid.style.setProperty("--list-w", P.listW + "px"); },
       onEnd: () => {
         this.prefs.save();
-        if (P.listW !== widthAtStart && this.mode === "page") this.renderCompare(true);
+        if (P.listW !== widthAtStart && this.viewMode !== "text") this.renderCompare(true);
         widthAtStart = P.listW;
       },
     }, signal);
@@ -4588,9 +4655,33 @@ class ResultView {
       onStart: () => grid.offsetHeight,
       onMove: (e, s, h0) => setH(h0 + e.clientY - s.clientY),
       onKey: (k) => { if (k === "ArrowUp") { setH(grid.offsetHeight - U.splitStep); return true; } if (k === "ArrowDown") { setH(grid.offsetHeight + U.splitStep); return true; } return false; },
-      onReset: () => { P.detailH = 0; grid.style.removeProperty("--detail-h"); },
-      onEnd: () => this.prefs.save(),
+      onReset: () => { P.detailH = 0; grid.style.removeProperty("--detail-h"); this.fitGridHeight(); this.renderCompare(true); },
+      onEnd: () => { this.prefs.save(); if (P.fitAll && this.viewMode !== "text") this.renderCompare(true); },
     }, signal);
+  }
+  syncZoomUi() {
+    const P = this.prefs.data;
+    this.fitToggle.checked = P.fitAll;
+    this.zoomSel.value = P.fitAll ? "fit" : String(P.zoom);
+    this.zoomSel.options[0].hidden = !P.fitAll;
+  }
+  onFit(z) {
+    this.zoomSel.options[0].textContent = Util.fmt(USER_SETTINGS.text.zoomFitAll, { p: Math.round(z * 100) });
+  }
+  fitGridHeight() {
+    const grid = Dom.byId("detail-grid");
+    const d = this.detail;
+    if (!grid || this.prefs.data.detailH || d.hidden || d.ownerDocument.body.classList.contains("popup")) return;
+    const win = d.ownerDocument.defaultView || window;
+    const top = parseFloat(getComputedStyle(d.ownerDocument.documentElement).getPropertyValue("--topbar-h")) || 0;
+    const above = grid.getBoundingClientRect().top - d.getBoundingClientRect().top;
+    const h = Math.max(USER_SETTINGS.ui.detailH.min, Math.round(win.innerHeight - top - above - USER_SETTINGS.view.fitBottom));
+    grid.style.setProperty("--detail-h", h + "px");
+  }
+  scrollToDetail() {
+    const d = this.detail;
+    if (d.hidden || d.ownerDocument.body.classList.contains("popup")) return;
+    d.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   onAreaMoved() {
     this.flicker.restart();
@@ -4722,6 +4813,9 @@ class ResultView {
     const el = this.compareEl;
     const ratio = keep && el.scrollHeight ? el.scrollTop / el.scrollHeight : 0;
     if (this.pageView) { this.pageView.destroy(); this.pageView = null; }
+    this.compareEl.style.setProperty("--zoom", String(this.prefs.data.fitAll ? 1 : this.prefs.data.zoom));
+    this.fitGridHeight();
+    this.onFit(1);
     this.syncMode();
     if (this.viewMode !== "text") return this.renderPages(ratio);
     const { pair, res } = this.current;
@@ -4734,7 +4828,8 @@ class ResultView {
     const T = USER_SETTINGS.text;
     this.compareEl.innerHTML = `<div class="pv-loading">${T.pvLoading}</div>`;
     const group = this.viewMode === "multi" ? this.group : null;
-    const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", libs: this.libs, showSame: this.showSame.checked, filter: this.filter });
+    const fit = this.prefs.data.fitAll && res.kind !== "xlsx";
+    const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", fit, onFit: (z) => this.onFit(z), libs: this.libs, showSame: this.showSame.checked, filter: this.filter });
     this.pageView = view;
     view.render().then(() => {
       if (ratio && this.pageView === view) this.compareEl.scrollTop = Math.round(ratio * this.compareEl.scrollHeight);
