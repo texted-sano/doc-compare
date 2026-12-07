@@ -291,6 +291,10 @@ button.bar-btn:hover:not(:disabled) { background: var(--control-hover); color: v
 .splitter-h::before { content: ""; width: 56px; height: 4px; border-radius: 999px; background: var(--line-strong); }
 .splitter-h:hover::before, .splitter-h.active::before, .splitter-h:focus-visible::before { background: var(--accent); }
 .splitter-h:focus-visible { outline: none; }
+.zoom-ctl { display: inline-flex; align-items: center; gap: 4px; }
+.zoom-btn { min-width: 28px; min-height: 28px; padding: 0 6px; font-size: 14px; line-height: 1; }
+#zoom-range { width: 110px; accent-color: var(--accent); }
+.zoom-val { min-width: 3.2em; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
 select.compact { width: auto; min-height: 28px; font-size: 12px; font-weight: 500; padding: 2px 26px 2px 8px; }
 .flicker-ind { min-width: 4.5em; text-align: center; padding: 2px 10px; border-radius: 999px; font-weight: 700; }
 .flicker-ind[data-side="A"] { background: var(--diff-del-bg); color: var(--diff-del-ink); }
@@ -568,7 +572,7 @@ dialog::backdrop { background: var(--backdrop); }
               <select class="compact" id="flicker-speed" title="切り替えの速さ" aria-label="切り替えの速さ"></select>
               <span class="flicker-ind" id="flicker-ind" hidden></span>
               <label class="switch"><input type="checkbox" id="fit-toggle"><span>常に全体表示</span></label>
-              <span class="bar-label">倍率</span><select class="compact" id="zoom-select" aria-label="表示倍率"></select>
+              <span class="zoom-ctl"><span class="bar-label">倍率</span><button type="button" class="zoom-btn" id="zoom-out" aria-label="縮小" title="縮小">−</button><input type="range" id="zoom-range" aria-label="表示倍率"><button type="button" class="zoom-btn" id="zoom-in" aria-label="拡大" title="拡大">＋</button><span class="zoom-val" id="zoom-val">100%</span></span>
             </div>
             <div class="compare" id="compare"></div>
           </div>
@@ -687,13 +691,13 @@ const USER_SETTINGS = {
   },
   docx: { charsPerPage: 1000 },
   pdf: { scanCharsPerPage: 5, garbleRatio: 0.2, garbleMinChars: 3 },
-  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
+  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
   ui: {
     storageKey: "docCompare.ui",
     listW: { min: 180, def: 400, minPreview: 280 },
     detailH: { min: 240, max: 4000 },
     splitStep: 24,
-    zoomLevels: [0.5, 0.75, 1, 1.25, 1.5, 2, 3],
+    zoom: { min: 0.2, max: 3, step: 0.05, button: 0.1 },
     flickerSpeeds: [{ ms: 400, label: "速い" }, { ms: 800, label: "普通" }, { ms: 1500, label: "ゆっくり" }],
     flickerDefault: 800,
     rerunDelay: 350,
@@ -746,7 +750,7 @@ const USER_SETTINGS = {
     reasonCross: "同じ組の比較",
     modeMulti: "並べて表示",
     comboMulti: "{marks} 並べて",
-    zoomFitAll: "全体（{p}%）",
+    zoomPercent: "{p}%",
     pairPrev: "◀ 前のファイル",
     pairNext: "次のファイル ▶",
     pairPick: "表示するファイルを選ぶ",
@@ -812,7 +816,6 @@ const USER_SETTINGS = {
     areaAttach: "メイン画面に戻す",
     areaDetached: "別ウィンドウで表示中",
     popupBlocked: "別ウィンドウを開けませんでした。ブラウザでこのページのポップアップを許可してください。",
-    zoomFit: "100%（幅に合わせる）",
     flickerShowing: "{side}",
     optNote: "WinMerge の比較オプションに相当します。変えると、比較済みの結果をこの設定で比較し直します。",
     optUnit: "比較の単位",
@@ -3416,9 +3419,12 @@ class PageViewBase {
   get filter() { return this.ctx.filter || "all"; }
   applyFit(aspect, cols = 2) {
     if (!this.ctx.fit || !aspect || !this.el.clientWidth) return;
+    this.fitArgs = [aspect, cols];
     const V = USER_SETTINGS.view;
+    const row = this.el.querySelector(".pv-row, .pv-docs");
+    const reserve = row ? row.getBoundingClientRect().top - this.el.getBoundingClientRect().top + this.el.scrollTop + V.fitRowPad : V.fitReserve;
     const W = this.el.clientWidth - V.fitScrollbar;
-    const availH = this.el.clientHeight - V.fitReserve;
+    const availH = this.el.clientHeight - reserve;
     const pad = V.fitPadX + V.fitGap * (cols - 1);
     const z = Math.max(V.fitMin, Math.min(1, (availH * cols / aspect + pad) / W));
     this.el.style.setProperty("--zoom", String(z));
@@ -3430,7 +3436,10 @@ class PageViewBase {
     return vp.height / vp.width;
   }
   get win() { return this.el.ownerDocument.defaultView || window; }
-  setHtml(html) { this.el.innerHTML = `<div class="pv-root">${html}</div>`; }
+  setHtml(html) {
+    this.el.innerHTML = `<div class="pv-root">${html}</div>`;
+    if (this.fitArgs) this.applyFit(...this.fitArgs);
+  }
   rowsWithSkips(unitWord) {
     const T = USER_SETTINGS.text;
     const out = [];
@@ -4814,22 +4823,33 @@ class ResultView {
     const applyHl = () => this.compareEl.classList.toggle("no-hl", !this.hlToggle.checked);
     applyHl();
     this.hlToggle.addEventListener("change", () => { P.hl = this.hlToggle.checked; this.prefs.save(); applyHl(); }, { signal });
-    this.zoomSel = Dom.byId("zoom-select");
+    this.zoomRange = Dom.byId("zoom-range");
+    this.zoomVal = Dom.byId("zoom-val");
     this.fitToggle = Dom.byId("fit-toggle");
-    if (!U.zoomLevels.includes(P.zoom)) P.zoom = 1;
+    const Z = U.zoom;
+    Object.assign(this.zoomRange, { min: String(Z.min), max: String(Z.max), step: String(Z.step) });
+    const clampZoom = (z) => Math.min(Z.max, Math.max(Z.min, Math.round(z / Z.step) * Z.step));
+    if (!(P.zoom >= Z.min && P.zoom <= Z.max)) P.zoom = 1;
     if (P.fitAll === undefined) P.fitAll = true;
     this.fitToggle.checked = P.fitAll;
-    this.zoomSel.innerHTML = `<option value="fit">${Util.fmt(T.zoomFitAll, { p: 100 })}</option>` +
-      U.zoomLevels.map((z) => `<option value="${z}">${z === 1 ? T.zoomFit : Math.round(z * 100) + "%"}</option>`).join("");
+    this.shownZoom = P.zoom;
     this.syncZoomUi();
     this.compareEl.style.setProperty("--zoom", String(P.zoom));
-    this.zoomSel.addEventListener("change", () => {
-      if (this.zoomSel.value === "fit") P.fitAll = true;
-      else { P.fitAll = false; P.zoom = Number(this.zoomSel.value); }
+    const setZoom = (z) => {
+      P.fitAll = false;
+      P.zoom = clampZoom(z);
       this.prefs.save();
+      this.shownZoom = P.zoom;
       this.syncZoomUi();
       this.renderCompare(true);
+    };
+    this.zoomRange.addEventListener("input", () => {
+      this.compareEl.style.setProperty("--zoom", this.zoomRange.value);
+      this.zoomVal.textContent = Util.fmt(T.zoomPercent, { p: Math.round(Number(this.zoomRange.value) * 100) });
     }, { signal });
+    this.zoomRange.addEventListener("change", () => setZoom(Number(this.zoomRange.value)), { signal });
+    Dom.byId("zoom-out").addEventListener("click", () => setZoom(this.shownZoom - Z.button), { signal });
+    Dom.byId("zoom-in").addEventListener("click", () => setZoom(this.shownZoom + Z.button), { signal });
     this.fitToggle.addEventListener("change", () => {
       P.fitAll = this.fitToggle.checked;
       this.prefs.save();
@@ -4896,11 +4916,12 @@ class ResultView {
   syncZoomUi() {
     const P = this.prefs.data;
     this.fitToggle.checked = P.fitAll;
-    this.zoomSel.value = P.fitAll ? "fit" : String(P.zoom);
-    this.zoomSel.options[0].hidden = !P.fitAll;
+    this.zoomRange.value = String(this.shownZoom);
+    this.zoomVal.textContent = Util.fmt(USER_SETTINGS.text.zoomPercent, { p: Math.round(this.shownZoom * 100) });
   }
   onFit(z) {
-    this.zoomSel.options[0].textContent = Util.fmt(USER_SETTINGS.text.zoomFitAll, { p: Math.round(z * 100) });
+    this.shownZoom = z;
+    this.syncZoomUi();
   }
   fitGridHeight() {
     const grid = Dom.byId("detail-grid");
@@ -5049,7 +5070,7 @@ class ResultView {
     if (this.pageView) { this.pageView.destroy(); this.pageView = null; }
     this.compareEl.style.setProperty("--zoom", String(this.prefs.data.fitAll ? 1 : this.prefs.data.zoom));
     this.fitGridHeight();
-    this.onFit(1);
+    this.onFit(this.prefs.data.fitAll ? 1 : this.prefs.data.zoom);
     this.syncMode();
     if (this.viewMode !== "text") return this.renderPages(ratio);
     const { pair, res } = this.current;
