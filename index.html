@@ -294,6 +294,12 @@ select.compact { width: auto; min-height: 28px; font-size: 12px; font-weight: 50
 .change-list li:hover { background: var(--control); }
 .change-list li.active { background: var(--accent); color: var(--on-accent); }
 .change-list li .mark { width: 8px; height: 8px; margin-top: 6px; border-radius: 2px; }
+.change-list li .tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 999px; background: var(--control); color: var(--ink); font-size: 11px; font-weight: 600; }
+.change-list li.simple { grid-template-columns: minmax(5em, auto) 1fr; gap: 10px; align-items: center; padding: 6px 12px; }
+.change-list li.simple .loc { font-weight: 600; }
+.change-list li.simple .kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.change-list li.simple .kinds span { padding: 1px 8px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+.change-list li.simple.active .kinds span { outline: 1px solid var(--on-accent); }
 .change-list .empty { padding: 16px; color: var(--muted); }
 .mark.chg { background: var(--lamp); }
 .mark.add { background: var(--ok); }
@@ -496,6 +502,7 @@ dialog::backdrop { background: var(--backdrop); }
           <span class="title" id="detail-title"></span>
           <span class="spacer"></span>
           <div class="legend"><span class="d-chg">変更</span><span class="d-add">追加</span><span class="d-del">削除</span></div>
+          <div class="seg" id="combo-seg" hidden></div>
           <div class="seg" id="mode-seg"></div>
           <div class="seg" id="filter-seg"></div>
           <label class="switch"><input type="checkbox" id="show-same"><span>変更のない箇所も表示</span></label>
@@ -504,7 +511,7 @@ dialog::backdrop { background: var(--backdrop); }
         <div id="detail-alerts"></div>
         <div class="detail-grid" id="detail-grid">
           <div class="area" id="area-list" data-area="list">
-            <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="spacer"></span></div>
+            <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="spacer"></span><div class="seg" id="list-seg"></div></div>
             <div class="change-list" id="change-list"></div>
           </div>
           <div class="splitter-v" id="split-v" role="separator" aria-orientation="vertical" tabindex="0" title="ドラッグで一覧とプレビューの幅を変更（ダブルクリックで元に戻す）"></div>
@@ -682,7 +689,14 @@ const USER_SETTINGS = {
     unpair: "解除",
     reasonCross: "同じ組の比較",
     modeMulti: "並べて表示",
-    multiHint: "左から {labels} を並べています。一覧は「{pair}」の変更箇所です。",
+    comboMulti: "{marks} 並べて",
+    comboTitle: "表示する組み合わせ",
+    listDetail: "詳細表示",
+    listSimple: "簡易表示",
+    kindChg: "変更",
+    kindAdd: "追加",
+    kindDel: "削除",
+    multiHint: "左から {labels} を並べています。一覧には各組み合わせの変更箇所をまとめて表示しています。",
     sideBeforeTag: "変更前",
     sideAfterTag: "変更後",
     dropCount: "{n} ファイル",
@@ -839,7 +853,7 @@ const USER_SETTINGS = {
   help: [
     { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF です。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
     { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "欄でファイルを選び直す・入れ替える・解除することができます。未対応ファイルから2つ選んで、新しいペアも作れます。"] },
-    { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは「並べて表示」で①②③…を横に並べて表示します。一覧は選んだ組（①→②など）の変更箇所です。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
+    { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
     { title: "検出の設定", items: ["「比較の単位」で、文節ごと・1文字ごとのどちらで違いを探すかを選べます（WinMerge の文字単位の比較は「文字」）。", "空白・大文字小文字・全角半角の違いを、検出するか無視するかを選べます。", "「画像・図形も比較する」をオンにすると、PDF はページを画像にして図・写真・罫線や文字の色・太さ・書体の違いを、Word・PowerPoint・Excel は埋め込み画像（EMF/WMF を含む）の内容と位置・大きさの違いを検出します。", "画像比較は処理に時間がかかります。「細かさ」で速さと精度を選べます。急ぐときは画像比較をオフにしてください。", "「色の差の許容範囲」を大きくすると、グレーの濃淡など、わずかな色の違いを無視します。", "設定を変えると、比較済みのペアを自動で比較し直します。"] },
     { title: "表示の調整", items: ["一覧とプレビューの境目、プレビューの下の線をドラッグすると、大きさを変えられます（ダブルクリックで元に戻ります）。", "「倍率」でページの表示倍率を変えられます。", "各エリアの右上のボタンで、折りたたむ・別ウィンドウで開くことができます。別ウィンドウを閉じると、メイン画面に戻ります。", "「強調表示」をオフにすると、枠や色付けを消して元の見た目で確認できます。", "「煽り検版」をオンにすると、並べている各ファイルを同じ位置に重ねて順番に切り替え続けます。"] },
@@ -3636,7 +3650,7 @@ const MultiMixin = {
     }
     return out;
   },
-  reveal(id) { return PageViewBase.prototype.reveal.call(this, this.ctx.group.focus + ":" + id); },
+  reveal(id) { return PageViewBase.prototype.reveal.call(this, id); },
   multiRows(unitLabel) {
     const parts = [];
     const cols = this.colMeta();
@@ -4376,9 +4390,13 @@ class ResultView {
     this.onSelect = onSelect;
     this.libs = libs;
     this.prefs = prefs;
-    this.mode = "multi";
+    this.mode = "page";
+    this.multi = true;
     this.pageView = null;
     this.modeSeg = Dom.byId("mode-seg");
+    this.comboSeg = Dom.byId("combo-seg");
+    this.listSeg = Dom.byId("list-seg");
+    this.listMode = prefs.data.listMode === "simple" ? "simple" : "detail";
     this.summaryBody = Dom.byId("summary-body");
     this.detail = Dom.byId("detail");
     this.listEl = Dom.byId("change-list");
@@ -4394,13 +4412,45 @@ class ResultView {
       const tr = e.target.closest("tr[data-pair]");
       if (tr) this.onSelect(tr.dataset.pair);
     }, { signal });
-    this.modeSeg.innerHTML = [["multi", T.modeMulti], ["page", T.modePage], ["text", T.modeText]]
+    this.modeSeg.innerHTML = [["page", T.modePage], ["text", T.modeText]]
       .map(([k, l]) => `<button data-mode="${k}">${l}</button>`).join("");
     this.modeSeg.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-mode]");
-      if (!b || b.dataset.mode === this.viewMode) return;
+      if (!b || (b.dataset.mode === this.mode && this.viewMode !== "multi")) return;
+      const wasMulti = this.viewMode === "multi";
       this.mode = b.dataset.mode;
+      this.multi = false;
+      if (wasMulti) this.renderList();
       this.renderCompare();
+    }, { signal });
+    this.comboSeg.title = T.comboTitle;
+    this.comboSeg.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-combo]");
+      if (!b || !this.current) return;
+      const key = b.dataset.combo;
+      if (key === "multi") {
+        if (this.viewMode === "multi") return;
+        this.multi = true;
+        this.mode = "page";
+        this.renderList();
+        this.renderCompare();
+        return;
+      }
+      if (key === this.current.pair.id && this.viewMode !== "multi") return;
+      this.multi = false;
+      if (key === this.current.pair.id) { this.renderList(); this.renderCompare(); return; }
+      this.onSelect(key);
+    }, { signal });
+    this.listSeg.innerHTML = [["detail", T.listDetail], ["simple", T.listSimple]]
+      .map(([k, l]) => `<button data-list="${k}" aria-pressed="${k === this.listMode}">${l}</button>`).join("");
+    this.listSeg.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-list]");
+      if (!b || b.dataset.list === this.listMode) return;
+      this.listMode = b.dataset.list;
+      this.prefs.data.listMode = this.listMode;
+      this.prefs.save();
+      for (const x of this.listSeg.children) x.setAttribute("aria-pressed", String(x === b));
+      this.renderList();
     }, { signal });
     this.seg.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-filter]");
@@ -4414,9 +4464,10 @@ class ResultView {
     this.listEl.addEventListener("click", (e) => {
       const li = e.target.closest("li[data-item]");
       if (!li) return;
+      const kind = e.target.closest("[data-item]");
       for (const x of this.listEl.querySelectorAll("li.active")) x.classList.remove("active");
       li.classList.add("active");
-      this.focusItem(li.dataset.item);
+      this.focusItem(kind.dataset.item);
     }, { signal });
     this.flicker = new FlickerController(this.compareEl, Dom.byId("flicker-ind"));
     this.initPreviewControls(signal);
@@ -4518,13 +4569,18 @@ class ResultView {
     }).join("");
   }
   get group() { return this.current && this.current.group; }
-  get viewMode() { return this.mode === "multi" && !this.group ? "page" : this.mode; }
+  get viewMode() { return this.multi && this.group ? "multi" : this.mode; }
   syncMode() {
     const g = this.group;
     const mode = this.viewMode;
-    for (const b of this.modeSeg.children) {
-      b.hidden = b.dataset.mode === "multi" && !g;
-      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    for (const b of this.modeSeg.children) b.setAttribute("aria-pressed", String(mode !== "multi" && b.dataset.mode === mode));
+    this.comboSeg.hidden = !g;
+    if (g) {
+      const T0 = USER_SETTINGS.text;
+      const marks = g.cols.map((c) => (c.label || "").slice(0, 1)).join("");
+      const list = [{ id: "multi", label: Util.fmt(T0.comboMulti, { marks }) }, ...g.combos];
+      const active = mode === "multi" ? "multi" : this.current.pair.id;
+      this.comboSeg.innerHTML = list.map((c) => `<button data-combo="${Util.esc(c.id)}" aria-pressed="${c.id === active}">${Util.esc(c.label)}</button>`).join("");
     }
     const T = USER_SETTINGS.text;
     const labels = mode === "multi" ? g.cols.map((c) => c.label) : this.current.pair.labels || [T.sideBefore, T.sideAfter];
@@ -4533,6 +4589,7 @@ class ResultView {
   }
   showDetail(pair, res, keep = false, group = null) {
     const T = USER_SETTINGS.text;
+    if (pair.reason === "cross") this.multi = false;
     this.current = { pair, res, group };
     this.detail.hidden = false;
     const badge = Dom.byId("detail-badge");
@@ -4552,14 +4609,42 @@ class ResultView {
       this.compareEl.scrollTop = 0;
     }
   }
+  listItems() {
+    const { res } = this.current;
+    const g = this.group;
+    const all = this.viewMode === "multi"
+      ? g.results.flatMap((r, k) => r.items.map((it) => ({ id: k + ":" + it.id, type: it.type, text: it.text, tag: g.labels[k] })))
+      : res.items.map((it) => ({ id: String(it.id), type: it.type, text: it.text, tag: "" }));
+    return this.filter === "all" ? all : all.filter((it) => it.type === this.filter);
+  }
+  static locOf(text) {
+    const s = /^シート『[^』]*』/.exec(text);
+    if (s) return s[0];
+    const i = text.indexOf("：");
+    return i > 0 ? text.slice(0, i) : text;
+  }
+  simpleHtml(items) {
+    const T = USER_SETTINGS.text;
+    const groups = new Map();
+    for (const it of items) {
+      const key = (it.tag ? it.tag + " " : "") + ResultView.locOf(it.text);
+      if (!groups.has(key)) groups.set(key, { tag: it.tag, loc: ResultView.locOf(it.text), first: it.id, kinds: new Map() });
+      const g = groups.get(key);
+      if (!g.kinds.has(it.type)) g.kinds.set(it.type, { id: it.id, n: 0 });
+      g.kinds.get(it.type).n++;
+    }
+    const names = { chg: T.kindChg, add: T.kindAdd, del: T.kindDel };
+    return `<ol>${[...groups.values()].map((g) => `<li class="simple" data-item="${g.first}"><span class="loc">${g.tag ? `<span class="tag">${Util.esc(g.tag)}</span>` : ""}${Util.esc(g.loc)}</span><span class="kinds">${["chg", "add", "del"].filter((t) => g.kinds.has(t)).map((t) => `<span class="d-${t}" data-item="${g.kinds.get(t).id}">${names[t]}${g.kinds.get(t).n > 1 ? " ×" + g.kinds.get(t).n : ""}</span>`).join("")}</span></li>`).join("")}</ol>`;
+  }
   renderList() {
     if (!this.current) return;
     const T = USER_SETTINGS.text;
-    const { res } = this.current;
-    const items = this.filter === "all" ? res.items : res.items.filter((it) => it.type === this.filter);
+    const items = this.listItems();
     if (!items.length) { this.listEl.innerHTML = `<div class="empty">${T.noChanges}</div>`; return; }
     const max = USER_SETTINGS.view.maxListItems;
-    this.listEl.innerHTML = `<ol>${items.slice(0, max).map((it) => `<li data-item="${it.id}"><span class="mark ${it.type}"></span><span>${Util.esc(it.text)}</span></li>`).join("")}</ol>` +
+    const shown = items.slice(0, max);
+    this.listEl.innerHTML = (this.listMode === "simple" ? this.simpleHtml(shown)
+      : `<ol>${shown.map((it) => `<li data-item="${it.id}"><span class="mark ${it.type}"></span><span>${it.tag ? `<span class="tag">${Util.esc(it.tag)}</span>` : ""}${Util.esc(it.text)}</span></li>`).join("")}</ol>`) +
       (items.length > max ? `<div class="more">${Util.fmt(T.listTruncated, { n: max })}</div>` : "");
   }
   segHtml(segs) {
@@ -5010,10 +5095,13 @@ class App {
     const members = pairs.filter((x) => x.group === p.group && x.reason !== "cross");
     if (members.length < 2 || members.some((x) => !this.results.has(x.cacheKey))) return null;
     const focus = members.findIndex((x) => x.id === p.id);
-    if (focus < 0 || members.some((x) => this.results.get(x.cacheKey).kind !== this.results.get(p.cacheKey).kind)) return null;
+    if (members.some((x) => this.results.get(x.cacheKey).kind !== this.results.get(p.cacheKey).kind)) return null;
+    const combos = pairs.filter((x) => x.group === p.group && this.results.has(x.cacheKey)).map((x) => ({ id: x.id, label: x.label || "" }));
     return {
       cols: [{ rec: members[0].before, label: this.zones.label("before") }, ...members.map((x) => ({ rec: x.after, label: this.zones.label(x.slot) }))],
       results: members.map((x) => this.results.get(x.cacheKey)),
+      labels: members.map((x) => x.label || ""),
+      combos,
       focus,
     };
   }
