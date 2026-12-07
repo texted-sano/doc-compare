@@ -248,8 +248,42 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .alert { padding: 8px 12px; background: var(--warn-soft); color: var(--on-warn-soft); font-size: 12px; }
 .alert.error { background: var(--danger-soft); color: var(--danger); }
 .meta { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
-.detail-grid { display: grid; grid-template-columns: var(--list-w) minmax(0, 1fr); height: var(--detail-h); border: 1px solid var(--line); }
-.change-list { overflow: auto; border-right: 1px solid var(--line); }
+.detail-grid { display: grid; grid-template-columns: var(--list-w) 6px minmax(0, 1fr); height: var(--detail-h); border: 1px solid var(--line); }
+.detail-grid.list-min { grid-template-columns: 38px 0 minmax(0, 1fr); }
+.detail-grid.preview-min { grid-template-columns: minmax(0, 1fr) 0 38px; }
+.detail-grid.list-min.preview-min { grid-template-columns: 38px 0 38px; }
+.detail-grid.list-min .splitter-v, .detail-grid.preview-min .splitter-v { pointer-events: none; }
+.area { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
+.area > .change-list, .area > .compare { flex: 1 1 auto; min-height: 0; }
+.area-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 38px; padding: 3px 6px 3px 12px; background: var(--section-head); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; }
+.area-bar .spacer { flex: 1; }
+.area-bar .switch { font-size: 12px; font-weight: 500; }
+.area-bar .bar-label { font-weight: 500; color: var(--muted); }
+.area-tools { display: inline-flex; gap: 2px; margin-left: auto; padding-left: 4px; }
+button.bar-btn { min-height: 28px; width: 28px; padding: 0; background: transparent; color: var(--muted); }
+button.bar-btn:hover:not(:disabled) { background: var(--control-hover); color: var(--ink); }
+.i-collapse { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E"); transition: transform .15s; }
+.i-detach { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E"); }
+.collapsed > .psec-title .i-collapse, .collapsed > .area-bar .i-collapse { transform: rotate(180deg); }
+.detached > .psec-title .i-detach, .detached > .area-bar .i-detach { transform: rotate(180deg); }
+.panel.collapsed > .psec-body { display: none; }
+.panel.collapsed > .psec-title { border-bottom: none; }
+.area.collapsed > :not(.area-bar) { display: none; }
+.detail-grid > .area.collapsed > .area-bar, .detail-grid > .area-ph > .area-bar { writing-mode: vertical-rl; flex: 1; flex-wrap: nowrap; justify-content: flex-start; padding: 10px 0; border-bottom: none; }
+.detail-grid > .area.collapsed > .area-bar > :not(.area-title):not(.area-tools) { display: none; }
+.area-ph .note { font-weight: 400; }
+.area-ph .psec-title .note { margin-left: 4px; }
+.splitter-v { cursor: col-resize; background: var(--line); touch-action: none; }
+.splitter-v:hover, .splitter-v.active, .splitter-v:focus-visible { background: var(--line-strong); outline: none; }
+.splitter-h { height: 10px; cursor: row-resize; touch-action: none; display: flex; align-items: center; justify-content: center; }
+.splitter-h::before { content: ""; width: 56px; height: 4px; border-radius: 999px; background: var(--line-strong); }
+.splitter-h:hover::before, .splitter-h.active::before, .splitter-h:focus-visible::before { background: var(--accent); }
+.splitter-h:focus-visible { outline: none; }
+select.compact { width: auto; min-height: 28px; font-size: 12px; font-weight: 500; padding: 2px 26px 2px 8px; }
+.flicker-ind { min-width: 4.5em; text-align: center; padding: 2px 10px; border-radius: 999px; font-weight: 700; }
+.flicker-ind[data-side="A"] { background: var(--diff-del-bg); color: var(--diff-del-ink); }
+.flicker-ind[data-side="B"] { background: var(--diff-add-bg); color: var(--diff-add-ink); }
+.change-list { overflow: auto; }
 .change-list ol { list-style: none; margin: 0; padding: 0; }
 .change-list li { display: grid; grid-template-columns: 8px 1fr; gap: 8px; align-items: start; padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; overflow-wrap: anywhere; }
 .change-list li:hover { background: var(--control); }
@@ -284,6 +318,44 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .legend { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); }
 .legend span { padding: 0 6px; }
 .more { padding: 10px 12px; color: var(--muted); font-size: 12px; }
+
+/* ===== DETECT OPTIONS ===== */
+.opts { border: 1px solid var(--line); }
+.opts-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 10px; background: var(--section-head); border-bottom: 1px solid var(--line); font-weight: 600; }
+.opts-head .spacer { flex: 1; }
+.opts-head .note { font-weight: 400; }
+.opts-body { padding: 12px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
+.opt { display: inline-flex; align-items: center; gap: 8px; }
+.opt-label { font-size: 12px; color: var(--muted); }
+.opt input[type="range"] { width: 180px; accent-color: var(--accent); }
+.opt output { min-width: 3em; font-variant-numeric: tabular-nums; font-weight: 600; }
+.opts-body .note { flex-basis: 100%; }
+.opt.disabled { opacity: .45; }
+
+/* ===== VIEW STATES ===== */
+.pv-root { width: calc(100% * var(--zoom, 1)); margin: 0 auto; }
+.pv-root.txt { width: auto; font-size: calc(13px * var(--zoom, 1)); }
+.compare.no-hl .hl-box, .compare.no-hl span.hl-pin, .compare.no-hl .d-pin { display: none; }
+.compare.no-hl span.hl, .compare.no-hl .hl-block, .compare.no-hl td.hl-cell, .compare.no-hl .hl-img { outline: none; background: none; }
+.compare.no-hl :is(.d-add, .d-del, .d-chg) { background: none; color: inherit; text-decoration: none; }
+.compare.no-hl .cmp-cell.whole-add, .compare.no-hl .cmp-cell.whole-del { background: none; }
+.compare.flicker :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) { grid-template-columns: minmax(0, 1fr); }
+.compare.flicker :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) > * { grid-area: 1 / 1; border-left: none; }
+.compare.flicker[data-show="A"] :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) > :nth-child(2) { visibility: hidden; }
+.compare.flicker[data-show="B"] :is(.pv-row, .cmp-row, .pv-docs, .cmp-head) > :nth-child(1) { visibility: hidden; }
+.hl-box.hl-img { border-style: dashed; background: transparent; }
+.pv-shape.hl-img, img.hl-img { outline: 3px solid; outline-offset: 1px; }
+.hl-img.hl-chg { outline-color: var(--hl-chg-line); }
+.hl-img.hl-add { outline-color: var(--hl-add-line); }
+.hl-img.hl-del { outline-color: var(--hl-del-line); }
+.img-note { display: table; margin-top: 6px; padding: 0 4px; font-size: .92em; }
+
+/* ===== POPUP ===== */
+body.popup { min-height: 100vh; }
+body.popup > .area { height: 100vh; }
+body.popup > .panel { min-height: 100vh; border: none; }
+body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .psec-title [data-act="collapse"] { display: none; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; max-width: min(640px, 92vw); padding: 10px 16px; border-radius: var(--radius-s); background: var(--accent); color: var(--on-accent); font-size: 12px; }
 
 /* ===== PAGE VIEW ===== */
 .pv-note { padding: 6px 12px; font-size: 12px; background: var(--warn-soft); color: var(--on-warn-soft); border-bottom: 1px solid var(--line); }
@@ -320,7 +392,7 @@ span.hl-pin.hl-chg { background: var(--hl-chg-line); }
 .pv-p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .pv-p.bullet::before { content: "•"; margin-right: .4em; }
 .pv-sheet { max-height: 520px; overflow: auto; background: #ffffff; color: #000; outline: 1px solid var(--line-strong); }
-.pv-sheet table { border-collapse: collapse; font-size: 12px; }
+.pv-sheet table { border-collapse: collapse; font-size: calc(12px * var(--zoom, 1)); }
 .pv-sheet th { position: sticky; top: 0; background: #f1f1f1; color: #474747; font-weight: 500; border: 1px solid #d4d4d4; padding: 1px 6px; min-width: 28px; }
 .pv-sheet tr th:first-child { position: sticky; left: 0; z-index: 1; }
 .pv-sheet tr:first-child th { z-index: 2; }
@@ -343,8 +415,9 @@ dialog::backdrop { background: var(--backdrop); }
 .help-sec li { margin: 2px 0; }
 
 @media (max-width: 900px) {
-  .detail-grid { grid-template-columns: 1fr; height: auto; }
-  .change-list { max-height: 40vh; border-right: none; border-bottom: 1px solid var(--line); }
+  .detail-grid, .detail-grid.list-min, .detail-grid.preview-min { grid-template-columns: 1fr; height: auto; }
+  .splitter-v, .splitter-h { display: none; }
+  .change-list { max-height: 40vh; border-bottom: 1px solid var(--line); }
   .compare { max-height: 70vh; }
 }
 </style>
@@ -360,7 +433,7 @@ dialog::backdrop { background: var(--backdrop); }
 </header>
 
 <main class="main">
-  <section class="panel" id="sec-files">
+  <section class="panel" id="sec-files" data-area="files">
     <div class="psec-title"><span class="num">1</span><span>ファイルを読み込む</span></div>
     <div class="psec-body">
       <div class="drops">
@@ -389,7 +462,7 @@ dialog::backdrop { background: var(--backdrop); }
     </div>
   </section>
 
-  <section class="panel" id="sec-pairs" hidden>
+  <section class="panel" id="sec-pairs" data-area="pairs" hidden>
     <div class="psec-title">
       <span class="num">2</span><span>ペアを確認する</span><span class="spacer"></span>
       <button class="mini" id="btn-repair">ペアを自動判定し直す</button>
@@ -405,6 +478,10 @@ dialog::backdrop { background: var(--backdrop); }
         <div class="unmatched-head"><span>未対応ファイル</span><span class="badge plain" id="unmatched-count">0</span><span class="spacer"></span><button class="mini" id="btn-make-pair" disabled>選んだ2つでペアを作る</button></div>
         <ul id="unmatched-list"></ul>
       </div>
+      <div class="opts" id="opts">
+        <div class="opts-head"><span>検出の設定</span><span class="note" id="opts-note"></span><span class="spacer"></span><button class="mini" id="btn-opts-reset">初期値に戻す</button></div>
+        <div class="opts-body" id="opts-body"></div>
+      </div>
       <div class="start-row">
         <span class="note" id="start-note"></span>
         <button class="primary big" id="btn-start" disabled>比較を開始</button>
@@ -412,7 +489,7 @@ dialog::backdrop { background: var(--backdrop); }
     </div>
   </section>
 
-  <section class="panel" id="sec-result" hidden>
+  <section class="panel" id="sec-result" data-area="result" hidden>
     <div class="psec-title"><span class="num">3</span><span>結果</span></div>
     <div class="psec-body">
       <div class="status" id="status">
@@ -435,14 +512,32 @@ dialog::backdrop { background: var(--backdrop); }
         </div>
         <div class="meta" id="detail-meta"></div>
         <div id="detail-alerts"></div>
-        <div class="detail-grid">
-          <div class="change-list" id="change-list"></div>
-          <div class="compare" id="compare"></div>
+        <div class="detail-grid" id="detail-grid">
+          <div class="area" id="area-list" data-area="list">
+            <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="spacer"></span></div>
+            <div class="change-list" id="change-list"></div>
+          </div>
+          <div class="splitter-v" id="split-v" role="separator" aria-orientation="vertical" tabindex="0" title="ドラッグで一覧とプレビューの幅を変更（ダブルクリックで元に戻す）"></div>
+          <div class="area" id="area-preview" data-area="preview">
+            <div class="area-bar">
+              <span class="area-title">プレビュー</span>
+              <span class="spacer"></span>
+              <label class="switch"><input type="checkbox" id="hl-toggle" checked><span>強調表示</span></label>
+              <label class="switch"><input type="checkbox" id="flicker-toggle"><span>煽り検版</span></label>
+              <select class="compact" id="flicker-speed" title="切り替えの速さ" aria-label="切り替えの速さ"></select>
+              <span class="flicker-ind" id="flicker-ind" hidden></span>
+              <span class="bar-label">倍率</span><select class="compact" id="zoom-select" aria-label="表示倍率"></select>
+            </div>
+            <div class="compare" id="compare"></div>
+          </div>
         </div>
+        <div class="splitter-h" id="split-h" role="separator" aria-orientation="horizontal" tabindex="0" title="ドラッグでプレビューの高さを変更（ダブルクリックで元に戻す）"></div>
       </div>
     </div>
   </section>
 </main>
+
+<div class="toast" id="toast" role="status" hidden></div>
 
 <dialog id="dlg-help">
   <div class="dlg-head"><h2>ツールの使い方</h2><button id="btn-help-close">閉じる</button></div>
@@ -511,9 +606,39 @@ const USER_SETTINGS = {
     quoteMaxLen: 40,
     headMaxLen: 24,
   },
+  detect: {
+    storageKey: "docCompare.detect",
+    defaults: { unit: "phrase", space: "ignore", ignoreCase: false, ignoreWidth: false, images: true, colorTol: 3 },
+    colorTolMax: 50,
+    pdfRenderWidth: 900,
+    cell: 6,
+    maskPad: 2,
+    mergeCells: 2,
+    maxBoxes: 40,
+    imageMaxSide: 384,
+    aspectTol: 0.02,
+  },
   docx: { charsPerPage: 1000 },
   pdf: { scanCharsPerPage: 5, garbleRatio: 0.2, garbleMinChars: 3 },
   view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
+  ui: {
+    storageKey: "docCompare.ui",
+    listW: { min: 180, def: 400, minPreview: 280 },
+    detailH: { min: 240, max: 4000 },
+    splitStep: 24,
+    zoomLevels: [0.5, 0.75, 1, 1.25, 1.5, 2, 3],
+    flickerSpeeds: [{ ms: 400, label: "速い" }, { ms: 800, label: "普通" }, { ms: 1500, label: "ゆっくり" }],
+    flickerDefault: 800,
+    rerunDelay: 350,
+    toastMs: 5000,
+    areas: {
+      files: { title: "ファイルを読み込む", w: 1100, h: 640 },
+      pairs: { title: "ペアを確認する", w: 1200, h: 820 },
+      result: { title: "結果", w: 1400, h: 1000 },
+      list: { title: "変更箇所の一覧", w: 520, h: 900 },
+      preview: { title: "プレビュー", w: 1300, h: 1000 },
+    },
+  },
   pptx: { defaultSize: { cx: 12192000, cy: 6858000 }, emuPerPt: 12700, titleSize: 40, subTitleSize: 24, bodySize: 22, tableSize: 14, textSize: 18 },
   text: {
     privacy: "読み込んだファイルはこのブラウザの中だけで処理します。ファイルの内容を外部へ送ることはありません（通信は解析ライブラリの読み込みだけ）。",
@@ -555,6 +680,8 @@ const USER_SETTINGS = {
     stageReadAfter: "変更後を読み込み中",
     stageCompare: "比較中",
     stagePage: "{done}/{total} ページ",
+    stageImages: "画像を比較中",
+    imageOnly: "（画像）",
     estimated: "推定",
     noChanges: "変更はありません。",
     filterAll: "すべて",
@@ -571,6 +698,8 @@ const USER_SETTINGS = {
     afterHead: "変更後：{name}",
     scanAll: "画像だけのスキャンPDFの可能性があります（{side}）。テキストを抽出できないため比較できません（OCRは対象外です）。",
     scanSome: "{side}にテキストのないページがあります：{pages}。画像だけのページは比較できません。",
+    scanAllImg: "画像だけのスキャンPDFの可能性があります（{side}）。テキストを抽出できないため、ページを画像として比較しています（文字の読み取り＝OCRは行いません）。",
+    scanSomeImg: "{side}にテキストのないページがあります：{pages}。これらのページは画像として比較しています。",
     garbled: "{side}に文字化けの可能性があるページがあります：{pages}。PDFの埋め込みフォントに文字の対応表が入っていないため、正しい文字を取り出せません。元のファイルから「フォントを埋め込んだ、テキスト付きのPDF」で書き出し直すと直ることがあります。",
     radicalNote: "PDFから取り出した康熙部首などの字形（例：⾒）は、通常の漢字（見）に直して比較しています。",
     sideBefore: "変更前",
@@ -581,6 +710,37 @@ const USER_SETTINGS = {
     docxEstimateNote: "Word のページ数・ページ番号は推定です。",
     pptxHidden: "非表示のスライドも比較に含めています。",
     errorRead: "読み込めませんでした：{msg}",
+    areaCollapse: "折りたたむ",
+    areaExpand: "開く",
+    areaDetach: "別ウィンドウで開く",
+    areaAttach: "メイン画面に戻す",
+    areaDetached: "別ウィンドウで表示中",
+    popupBlocked: "別ウィンドウを開けませんでした。ブラウザでこのページのポップアップを許可してください。",
+    zoomFit: "100%（幅に合わせる）",
+    flickerShowing: "{side}",
+    optNote: "WinMerge の比較オプションに相当します。変えると、比較済みの結果をこの設定で比較し直します。",
+    optUnit: "比較の単位",
+    optUnitPhrase: "文節",
+    optUnitChar: "文字",
+    optSpace: "空白の違い",
+    optSpaceIgnore: "無視",
+    optSpaceDetect: "検出",
+    optCase: "大文字・小文字を区別しない",
+    optWidth: "全角・半角を区別しない",
+    optImages: "画像・図形も比較する",
+    optColorTol: "色の差の許容範囲",
+    optColorHint: "0% はわずかな色の違いも検出します。グレーの画像が少し濃く・薄くなった程度の違いを無視したいときは 10〜20% にします。",
+    descUnitPhrase: "文節単位",
+    descUnitChar: "文字単位",
+    descSpaceIgnore: "空白は無視",
+    descSpaceDetect: "空白も検出",
+    descCaseIgnore: "大文字・小文字を区別しない",
+    descCase: "大文字・小文字を区別",
+    descWidthIgnore: "全角・半角を区別しない",
+    descWidth: "全角・半角を区別",
+    descImages: "画像も比較（色の差 {n}% まで許容）",
+    descNoImages: "画像は比較しない",
+    descPrefix: "検出の設定：{text}",
     metaPdf: "ページ数：変更前 {a} / 変更後 {b}",
     metaDocx: "推定ページ数：変更前 {a} / 変更後 {b}　段落数：変更前 {pa} / 変更後 {pb}",
     metaXlsx: "シート数：変更前 {a} / 変更後 {b}",
@@ -613,6 +773,13 @@ const USER_SETTINGS = {
     formulaChange: "シート『{sheet}』 {addr}：数式が {from} → {to} に変更（値は {value}）",
     sheetAdd: "シート『{sheet}』が追加されました（値のあるセル {n} 個）",
     sheetDel: "シート『{sheet}』が削除されました（値のあるセル {n} 個）",
+    imgPdf: "{loc}：画像・図形などに違いがあります（{n} か所）",
+    imgChange: "{loc}：画像が変更されました（{n} 枚）",
+    imgAdd: "{loc}：画像が追加されました（{n} 枚）",
+    imgDel: "{loc}：画像が削除されました（{n} 枚）",
+    imgParaAdd: "{loc}：画像の段落が追加されました",
+    imgParaDel: "{loc}：画像の段落が削除されました",
+    spaceChange: "{loc}：空白が変更されました（『{ctx}』の付近）",
     locPage: "p.{n}",
     locPageBefore: "変更前p.{n}",
     locPageEst: "p.{n}（推定）",
@@ -624,7 +791,9 @@ const USER_SETTINGS = {
     { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "欄でファイルを選び直す・入れ替える・解除することができます。未対応ファイルから2つ選んで、新しいペアも作れます。"] },
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "PDF はページ単位、Word は段落単位、Excel はセル単位、PowerPoint はスライド単位で比較します。文章は文節に近い単位で比べます。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
-    { title: "オフラインで使う", items: ["上部の3つの丸がすべて緑になれば、解析ライブラリの読み込みは完了です。その後はネットワークを切っても比較できます。"] },
+    { title: "検出の設定", items: ["「比較の単位」で、文節ごと・1文字ごとのどちらで違いを探すかを選べます（WinMerge の文字単位の比較は「文字」）。", "空白・大文字小文字・全角半角の違いを、検出するか無視するかを選べます。", "「画像・図形も比較する」をオンにすると、PDF はページを画像にして文字以外の部分（図・写真・罫線など）の違いを、Word・PowerPoint は埋め込み画像の違いを検出します。", "「色の差の許容範囲」を大きくすると、グレーの濃淡など、わずかな色の違いを無視します。", "設定を変えると、比較済みのペアを自動で比較し直します。"] },
+    { title: "表示の調整", items: ["一覧とプレビューの境目、プレビューの下の線をドラッグすると、大きさを変えられます（ダブルクリックで元に戻ります）。", "「倍率」でページの表示倍率を変えられます。", "各エリアの右上のボタンで、折りたたむ・別ウィンドウで開くことができます。別ウィンドウを閉じると、メイン画面に戻ります。", "「強調表示」をオフにすると、枠や色付けを消して元の見た目で確認できます。", "「煽り検版」をオンにすると、変更前と変更後を同じ位置に重ねて自動で切り替え続けます。"] },
+    { title: "オフラインで使う", items: ["上部の丸がすべて緑になれば、解析ライブラリの読み込みは完了です。その後はネットワークを切っても比較できます。"] },
   ],
 };
 
@@ -960,6 +1129,34 @@ class Tokenizer {
     if (lead && tokens.length === 0) tokens.push({ t: lead, k: "", word: false });
     return tokens;
   }
+  tokenizeChars(text) {
+    const tokens = [];
+    let lead = "";
+    for (const ch of String(text)) {
+      if (/\s/.test(ch)) {
+        if (tokens.length) tokens[tokens.length - 1].t += ch; else lead += ch;
+        continue;
+      }
+      tokens.push({ t: lead + ch, k: ch, word: true });
+      lead = "";
+    }
+    if (lead && tokens.length === 0) tokens.push({ t: lead, k: "", word: false });
+    return tokens;
+  }
+}
+
+// ===== NORMALIZER =====
+class Normalizer {
+  static key(s, o) {
+    let x = String(s ?? "");
+    if (!o) return Util.stripWs(x);
+    if (o.space !== "detect") x = Util.stripWs(x);
+    if (o.ignoreWidth) x = x.normalize("NFKC");
+    if (o.ignoreCase) x = x.toLowerCase();
+    if (o.space !== "detect" && o.ignoreWidth) x = Util.stripWs(x);
+    return x;
+  }
+  static eq(a, b, o) { return a === b || Normalizer.key(a, o) === Normalizer.key(b, o); }
 }
 
 // ===== DIFF ENGINE =====
@@ -1076,8 +1273,9 @@ class Similarity {
 // ===== UNIT ALIGNER =====
 class UnitAligner {
   constructor() { this.sim = new Similarity(); }
-  async align(A, B, { forced, yielder }) {
-    const blocks = DiffEngine.blocks(A.map((u) => u.key), B.map((u) => u.key));
+  async align(A, B, { forced, yielder, keyOf }) {
+    this.keyOf = keyOf || ((u) => u.key);
+    const blocks = DiffEngine.blocks(A.map(this.keyOf), B.map(this.keyOf));
     const rows = [];
     for (const blk of blocks) {
       if (blk.eq) {
@@ -1096,7 +1294,11 @@ class UnitAligner {
     }
     return rows;
   }
-  sigOf(u) { if (!u._sig) u._sig = this.sim.signature(u.key); return u._sig; }
+  sigOf(u) {
+    const k = this.keyOf(u);
+    if (!u._sig || u._sigKey !== k) { u._sig = this.sim.signature(k); u._sigKey = k; }
+    return u._sig;
+  }
   async pairHunk(dels, ins, A, B, forced, yielder) {
     const d = dels.length, a = ins.length;
     if (!d || !a) return [];
@@ -1138,14 +1340,17 @@ class UnitAligner {
 // ===== TEXT DIFF =====
 class TextDiff {
   constructor(tokenizer) { this.tokenizer = tokenizer; }
-  compare(textA, textB) {
-    const ta = this.tokenizer.tokenize(textA), tb = this.tokenizer.tokenize(textB);
-    const blocks = DiffEngine.blocks(ta.map((t) => t.k), tb.map((t) => t.k));
+  compare(textA, textB, o = null) {
+    const byChar = !!o && o.unit === "char";
+    const tok = (s) => byChar ? this.tokenizer.tokenizeChars(s) : this.tokenizer.tokenize(s);
+    const ta = tok(textA), tb = tok(textB);
+    const keyOf = o ? (t) => Normalizer.key(o.space === "detect" ? t.t : t.k, o) : (t) => t.k;
+    const blocks = DiffEngine.blocks(ta.map(keyOf), tb.map(keyOf));
     const merged = [];
     for (const blk of blocks) {
       const prev = merged[merged.length - 1];
       const prev2 = merged[merged.length - 2];
-      if (!blk.eq && prev && prev.eq && prev2 && !prev2.eq && prev.len === 1 && ta[prev.a].k.length <= USER_SETTINGS.diff.mergeGapMaxKeyLen) {
+      if (!byChar && !blk.eq && prev && prev.eq && prev2 && !prev2.eq && prev.len === 1 && ta[prev.a].k.length <= USER_SETTINGS.diff.mergeGapMaxKeyLen) {
         prev2.dels.push(prev.a, ...blk.dels);
         prev2.ins.push(prev.b, ...blk.ins);
         merged.pop();
@@ -1278,7 +1483,12 @@ class ZipXml {
 }
 
 class DocxExtractor {
-  constructor(libs) { this.libs = libs; this.W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"; }
+  constructor(libs) {
+    this.libs = libs;
+    this.W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+    this.A = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    this.R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  }
   async extract(file) {
     await this.libs.require("jszip");
     const zip = await ZipXml.load(file);
@@ -1287,10 +1497,18 @@ class DocxExtractor {
     for (const r of rootRels.values()) if (/\/officeDocument$/.test(r.type)) mainPath = r.target;
     const doc = await ZipXml.xml(zip, mainPath);
     if (!doc) throw new Error("document.xml");
+    this.rels = await ZipXml.rels(zip, PptxExtractor.relsPath(mainPath), PptxExtractor.dir(mainPath));
     const body = doc.getElementsByTagNameNS(this.W, "body")[0];
     const paras = [];
     this.walk(body, paras);
-    return this.paginate(paras);
+    const out = this.paginate(paras);
+    out.zip = zip;
+    this.rels = null;
+    return out;
+  }
+  imagePath(rid) {
+    const rel = rid && this.rels ? this.rels.get(rid) : null;
+    return rel && /\/image$/.test(rel.type) ? rel.target : null;
   }
   isW(node, name) { return node.nodeType === 1 && node.localName === name && node.namespaceURI === this.W; }
   walk(node, paras) {
@@ -1302,13 +1520,23 @@ class DocxExtractor {
     }
   }
   paragraph(p, paras) {
-    const st = { text: "", breakBeforeExplicit: false, breakAfterExplicit: 0, renderedBefore: 0, renderedAfter: 0, nested: [], sectionBreak: false };
+    const st = { text: "", breakBeforeExplicit: false, breakAfterExplicit: 0, renderedBefore: 0, renderedAfter: 0, nested: [], sectionBreak: false, images: [] };
     const gather = (node) => {
       for (const c of node.childNodes) {
         if (c.nodeType !== 1) continue;
         const ln = c.localName;
         if (ln === "Fallback" || ln === "delText" || ln === "instrText") continue;
         if (ln === "txbxContent") { st.nested.push(c); continue; }
+        if (ln === "blip" && c.namespaceURI === this.A) {
+          const path = this.imagePath(c.getAttributeNS(this.R, "embed"));
+          if (path) st.images.push(path);
+          continue;
+        }
+        if (ln === "imagedata") {
+          const path = this.imagePath(c.getAttributeNS(this.R, "id"));
+          if (path) st.images.push(path);
+          continue;
+        }
         if (c.namespaceURI === this.W) {
           if (ln === "pPr") { this.pPr(c, st); continue; }
           if (ln === "rPr") continue;
@@ -1361,18 +1589,18 @@ class DocxExtractor {
       if (seenText && method === "rendered") page += p.renderedBefore;
       if (seenText && method === "explicit" && p.breakBeforeExplicit) page++;
       const key = Util.stripWs(p.text);
-      if (key) {
+      if (key || p.images.length) {
         const unitPage = method === "chars" ? 1 + Math.floor(chars / cpp) : page;
-        units.push({ text: p.text.trim(), key, page: unitPage, idx: units.length });
+        units.push({ text: p.text.trim(), key, page: unitPage, idx: units.length, images: p.images });
         chars += key.length;
-        seenText = true;
+        if (key) seenText = true;
       }
       if (method === "rendered") page += p.renderedAfter;
       if (method === "explicit") page += p.breakAfterExplicit + (p.sectionBreak ? 1 : 0);
     }
     const lastUnitPage = units.length ? units[units.length - 1].page : 1;
     const pageCount = method === "chars" ? lastUnitPage : Math.max(lastUnitPage, page);
-    return { kind: "docx", units, pageCount, method, paraCount: units.length };
+    return { kind: "docx", units, pageCount, method, paraCount: units.filter((u) => u.key).length };
   }
 }
 
@@ -1410,7 +1638,8 @@ class PptxExtractor {
       const title = shapes.filter((x) => x.role === "title").map((x) => x.text).join(" ");
       const body = shapes.filter((x) => x.role !== "title" && x.text).map((x) => x.text).join("\n");
       const n = units.length + 1;
-      units.push({ title, body, text: (title ? title + "\n" : "") + body, key: Util.stripWs(title) + "\u0001" + Util.stripWs(body), slide: n, idx: n - 1, shapes });
+      const images = shapes.filter((x) => x.role === "pic").map((x) => x.media);
+      units.push({ title, body, text: (title ? title + "\n" : "") + body, key: Util.stripWs(title) + "\u0001" + Util.stripWs(body), slide: n, idx: n - 1, shapes, images });
     }
     return { kind: "pptx", units, pageCount: units.length, hidden, size, zip };
   }
@@ -1597,7 +1826,197 @@ class XlsxExtractor {
   }
 }
 
+// ===== IMAGE DIFF =====
+class PixelDiff {
+  static threshold(o) { return Math.round(Math.max(0, Math.min(100, Number(o.colorTol) || 0)) / 100 * 255); }
+  static differs(da, db, i, thr) {
+    return Math.abs(da[i] - db[i]) > thr || Math.abs(da[i + 1] - db[i + 1]) > thr || Math.abs(da[i + 2] - db[i + 2]) > thr;
+  }
+  static canvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    return { c, ctx };
+  }
+}
+
+class PdfImageDiff {
+  constructor(libs) { this.libs = libs; }
+  async open(file) {
+    const libs = this.libs;
+    const data = new Uint8Array(await file.arrayBuffer());
+    return window.pdfjsLib.getDocument({
+      data, isEvalSupported: false, useSystemFonts: true,
+      cMapUrl: USER_SETTINGS.cmapBaseUrl, cMapPacked: true, CMapReaderFactory: libs.cmapFactoryClass(),
+      standardFontDataUrl: USER_SETTINGS.standardFontBaseUrl, StandardFontDataFactory: libs.standardFontFactoryClass(),
+    }).promise;
+  }
+  async run(pair, A, B, rows, o, onProgress) {
+    const out = new Map();
+    const targets = rows.filter((r) => r.a !== null && r.b !== null);
+    if (!targets.length) return out;
+    await this.libs.require("pdfjs");
+    const [da, db] = await Promise.all([this.open(pair.before.file), this.open(pair.after.file)]);
+    try {
+      for (let i = 0; i < targets.length; i++) {
+        const r = targets[i];
+        const res = await this.comparePages(da, db, A.units[r.a], B.units[r.b], o);
+        if (res.boxes.length) out.set(r, { pdf: res });
+        if (onProgress) onProgress(i + 1, targets.length);
+        await Yielder.tick();
+      }
+    } finally {
+      await Promise.all([da.destroy(), db.destroy()]);
+    }
+    return out;
+  }
+  async raster(doc, unit) {
+    const page = await doc.getPage(unit.page);
+    const base = page.getViewport({ scale: 1 });
+    const W = USER_SETTINGS.detect.pdfRenderWidth;
+    const vp = page.getViewport({ scale: W / base.width });
+    const H = Math.max(1, Math.round(vp.height));
+    const { ctx } = PixelDiff.canvas(W, H);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    const data = ctx.getImageData(0, 0, W, H).data;
+    page.cleanup();
+    return { data, w: W, h: H, vp };
+  }
+  mask(grid, gw, gh, items, vp) {
+    const D = USER_SETTINGS.detect;
+    for (const it of items || []) {
+      const r = PdfPageView.prototype.itemRect(it, 0, it.str.length, vp);
+      const x0 = Math.max(0, Math.floor((r.left - D.maskPad) / D.cell)), x1 = Math.min(gw - 1, Math.floor((r.left + r.width + D.maskPad) / D.cell));
+      const y0 = Math.max(0, Math.floor((r.top - D.maskPad) / D.cell)), y1 = Math.min(gh - 1, Math.floor((r.top + r.height + D.maskPad) / D.cell));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) grid[y * gw + x] = 1;
+    }
+  }
+  async comparePages(da, db, ua, ub, o) {
+    const D = USER_SETTINGS.detect;
+    const [ra, rb] = [await this.raster(da, ua), await this.raster(db, ub)];
+    const w = ra.w, h = Math.min(ra.h, rb.h), C = D.cell;
+    const gw = Math.ceil(w / C), gh = Math.ceil(h / C);
+    const masked = new Uint8Array(gw * gh);
+    this.mask(masked, gw, gh, ua.items, ra.vp);
+    this.mask(masked, gw, gh, ub.items, rb.vp);
+    const hit = new Uint8Array(gw * gh);
+    const thr = PixelDiff.threshold(o);
+    for (let y = 0; y < h; y++) {
+      const gy = (y / C) | 0;
+      for (let x = 0; x < w; x++) {
+        const g = gy * gw + ((x / C) | 0);
+        if (masked[g] || hit[g]) continue;
+        const i = (y * w + x) * 4;
+        if (PixelDiff.differs(ra.data, rb.data, i, thr)) hit[g] = 1;
+      }
+    }
+    const boxes = this.components(hit, gw, gh).map((b) => ({ x: b.x0 * C, y: b.y0 * C, w: (b.x1 - b.x0 + 1) * C, h: (b.y1 - b.y0 + 1) * C }));
+    boxes.sort((p, q) => q.w * q.h - p.w * p.h);
+    return { boxes: boxes.slice(0, D.maxBoxes), count: boxes.length, w, hA: ra.h, hB: rb.h };
+  }
+  components(hit, gw, gh) {
+    const m = USER_SETTINGS.detect.mergeCells;
+    const seen = new Uint8Array(gw * gh);
+    const out = [];
+    for (let s = 0; s < hit.length; s++) {
+      if (!hit[s] || seen[s]) continue;
+      const stack = [s];
+      seen[s] = 1;
+      const b = { x0: gw, y0: gh, x1: 0, y1: 0 };
+      while (stack.length) {
+        const g = stack.pop();
+        const gx = g % gw, gy = (g / gw) | 0;
+        if (gx < b.x0) b.x0 = gx; if (gx > b.x1) b.x1 = gx;
+        if (gy < b.y0) b.y0 = gy; if (gy > b.y1) b.y1 = gy;
+        for (let dy = -m; dy <= m; dy++) {
+          const ny = gy + dy;
+          if (ny < 0 || ny >= gh) continue;
+          for (let dx = -m; dx <= m; dx++) {
+            const nx = gx + dx;
+            if (nx < 0 || nx >= gw) continue;
+            const n = ny * gw + nx;
+            if (hit[n] && !seen[n]) { seen[n] = 1; stack.push(n); }
+          }
+        }
+      }
+      out.push(b);
+    }
+    return out;
+  }
+}
+
+class OfficeImageDiff {
+  static list(u) { return (u && u.images) || []; }
+  async run(A, B, rows, o) {
+    const out = new Map();
+    for (const r of rows) {
+      if (r.a === null || r.b === null) continue;
+      const la = OfficeImageDiff.list(A.units[r.a]), lb = OfficeImageDiff.list(B.units[r.b]);
+      if (!la.length && !lb.length) continue;
+      const n = Math.min(la.length, lb.length);
+      const chg = [];
+      for (let i = 0; i < n; i++) if (!(await this.same(A.zip, la[i], B.zip, lb[i], o))) chg.push(i);
+      const add = [], del = [];
+      for (let i = n; i < lb.length; i++) add.push(i);
+      for (let i = n; i < la.length; i++) del.push(i);
+      if (chg.length || add.length || del.length) out.set(r, { office: { chg, add, del } });
+      await Yielder.tick();
+    }
+    return out;
+  }
+  static bytesEqual(a, b) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  async same(zipA, pathA, zipB, pathB, o) {
+    const fa = zipA && zipA.file(pathA), fb = zipB && zipB.file(pathB);
+    if (!fa || !fb) return !fa && !fb;
+    const [ba, bb] = await Promise.all([fa.async("uint8array"), fb.async("uint8array")]);
+    if (OfficeImageDiff.bytesEqual(ba, bb)) return true;
+    let ia, ib;
+    try { [ia, ib] = await Promise.all([createImageBitmap(new Blob([ba])), createImageBitmap(new Blob([bb]))]); } catch (err) { return false; }
+    try {
+      const D = USER_SETTINGS.detect;
+      if (Math.abs(ia.width / ia.height - ib.width / ib.height) > D.aspectTol * (ia.width / ia.height)) return false;
+      const s = Math.min(1, D.imageMaxSide / Math.max(ia.width, ia.height));
+      const W = Math.max(1, Math.round(ia.width * s)), H = Math.max(1, Math.round(ia.height * s));
+      const ca = PixelDiff.canvas(W, H), cb = PixelDiff.canvas(W, H);
+      ca.ctx.drawImage(ia, 0, 0, W, H);
+      cb.ctx.drawImage(ib, 0, 0, W, H);
+      const da = ca.ctx.getImageData(0, 0, W, H).data, db = cb.ctx.getImageData(0, 0, W, H).data;
+      const thr = PixelDiff.threshold(o);
+      for (let i = 0; i < da.length; i += 4) if (PixelDiff.differs(da, db, i, thr)) return false;
+      return true;
+    } finally {
+      ia.close(); ib.close();
+    }
+  }
+}
+
 // ===== COMPARERS =====
+// ===== DOM / STORAGE =====
+const Dom = {
+  docs: new Set(),
+  byId(id) {
+    const el = document.getElementById(id);
+    if (el) return el;
+    for (const d of Dom.docs) { const x = d.getElementById(id); if (x) return x; }
+    return null;
+  },
+};
+
+const Store = {
+  load(key) {
+    try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v && typeof v === "object" ? v : {}; } catch (err) { return {}; }
+  },
+  save(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { }
+  },
+};
+
 class Narrator {
   static msg(key, vars) { return Util.fmt(USER_SETTINGS.messages[key], vars); }
   static q(s) { return Util.quote(s); }
@@ -1606,9 +2025,19 @@ class Narrator {
 
 class UnitComparer {
   constructor(tokenizer) { this.aligner = new UnitAligner(); this.textDiff = new TextDiff(tokenizer); }
-  async compare(kind, A, B, yielder) {
+  unitKey(kind, u, o) {
+    const base = kind === "pptx" ? Normalizer.key(u.title, o) + "\u0001" + Normalizer.key(u.body, o) : Normalizer.key(u.text, o);
+    const n = o && o.images && u.images ? u.images.length : 0;
+    return n ? base + "\u0002" + n : base;
+  }
+  static imageOnly(u) { return !u.key && !!(u.images && u.images.length); }
+  async compare(kind, A, B, yielder, o = USER_SETTINGS.detect.defaults, extrasFn = null) {
     const forced = kind !== "docx";
-    const rows = await this.aligner.align(A.units, B.units, { forced, yielder });
+    const pick = (D) => D.units.map((u, i) => i).filter((i) => o.images || !UnitComparer.imageOnly(D.units[i]));
+    const ia = pick(A), ib = pick(B);
+    const rows = await this.aligner.align(ia.map((i) => A.units[i]), ib.map((i) => B.units[i]), { forced, yielder, keyOf: (u) => this.unitKey(kind, u, o) });
+    for (const r of rows) { if (r.a !== null) r.a = ia[r.a]; if (r.b !== null) r.b = ib[r.b]; }
+    const extras = extrasFn ? await extrasFn(rows) : new Map();
     const items = [];
     const M = USER_SETTINGS.messages;
     let lastAfterPage = 1;
@@ -1620,6 +2049,8 @@ class UnitComparer {
     const pagesTouched = new Set();
     for (const row of rows) {
       if (row.b !== null && kind === "docx") lastAfterPage = B.units[row.b].page;
+      const extra = extras.get(row);
+      if (row.type === "same" && extra) row.type = "changed";
       if (row.type === "same") continue;
       row.loc = loc(row);
       row.items = [];
@@ -1629,17 +2060,22 @@ class UnitComparer {
         const ua = A.units[row.a], ub = B.units[row.b];
         if (kind === "pptx") {
           row.titleDiff = null;
-          if (Util.stripWs(ua.title) !== Util.stripWs(ub.title)) {
+          if (!Normalizer.eq(ua.title, ub.title, o)) {
             row.titleItem = push({ type: "chg", text: Narrator.msg("slideTitle", { loc: row.loc, from: Narrator.q(ua.title) || USER_SETTINGS.text.nothing, to: Narrator.q(ub.title) || USER_SETTINGS.text.nothing }) });
           }
-          row.diff = this.textDiff.compare(ua.body, ub.body);
+          row.diff = this.textDiff.compare(ua.body, ub.body, o);
         } else {
-          row.diff = this.textDiff.compare(ua.text, ub.text);
+          row.diff = this.textDiff.compare(ua.text, ub.text, o);
         }
         row.diff.groups.forEach((g) => {
+          if (g.type === "chg" && Util.stripWs(g.from) === Util.stripWs(g.to)) {
+            g.item = push({ type: "chg", text: Narrator.msg("spaceChange", { loc: row.loc, ctx: Narrator.q(g.to || g.from) }) });
+            return;
+          }
           const key = g.type === "chg" ? "change" : g.type === "add" ? "tokenAdd" : "tokenDel";
           g.item = push({ type: g.type, text: Narrator.msg(key, { loc: row.loc, from: Narrator.q(g.from), to: Narrator.q(g.to) }) });
         });
+        if (extra) this.pushExtra(row, extra, push);
         if (!row.items.length) {
           push({ type: "chg", text: Narrator.msg("change", { loc: row.loc, from: Narrator.q(ua.text), to: Narrator.q(ub.text) }) });
         }
@@ -1668,8 +2104,36 @@ class UnitComparer {
     }
     return res;
   }
+  pushExtra(row, extra, push) {
+    row.imgItems = [];
+    if (extra.pdf) {
+      const item = push({ type: "chg", img: true, text: Narrator.msg("imgPdf", { loc: row.loc, n: extra.pdf.count }) });
+      row.imgDiff = { ...extra.pdf, item };
+      row.imgItems.push(item);
+    }
+    if (extra.office) {
+      const { chg, add, del } = extra.office;
+      row.imgMarks = [];
+      if (chg.length) {
+        const item = push({ type: "chg", img: true, text: Narrator.msg("imgChange", { loc: row.loc, n: chg.length }) });
+        row.imgItems.push(item);
+        for (const i of chg) row.imgMarks.push({ side: "A", i, cls: "hl-chg", item }, { side: "B", i, cls: "hl-chg", item });
+      }
+      if (add.length) {
+        const item = push({ type: "add", img: true, text: Narrator.msg("imgAdd", { loc: row.loc, n: add.length }) });
+        row.imgItems.push(item);
+        for (const i of add) row.imgMarks.push({ side: "B", i, cls: "hl-add", item });
+      }
+      if (del.length) {
+        const item = push({ type: "del", img: true, text: Narrator.msg("imgDel", { loc: row.loc, n: del.length }) });
+        row.imgItems.push(item);
+        for (const i of del) row.imgMarks.push({ side: "A", i, cls: "hl-del", item });
+      }
+    }
+  }
   wholeMessage(kind, type, loc, u) {
     const add = type === "add";
+    if (kind === "docx" && UnitComparer.imageOnly(u)) return Narrator.msg(add ? "imgParaAdd" : "imgParaDel", { loc });
     if (kind === "docx") return Narrator.msg(add ? "paraAdd" : "paraDel", { loc, head: Narrator.head(u.text) });
     if (kind === "pdf") {
       if (!u.key) return Narrator.msg(add ? "pageAddEmpty" : "pageDelEmpty", { loc });
@@ -1692,7 +2156,7 @@ class SheetComparer {
   static sortAddrs(addrs) {
     return addrs.sort((x, y) => { const [rx, cx] = SheetComparer.colRow(x), [ry, cy] = SheetComparer.colRow(y); return rx - ry || cx - cy; });
   }
-  async compare(A, B, yielder) {
+  async compare(A, B, yielder, o = USER_SETTINGS.detect.defaults) {
     const items = [];
     const rows = [];
     const T = USER_SETTINGS.text;
@@ -1715,10 +2179,11 @@ class SheetComparer {
         const ca = sa.cells.get(addr), cb = sb.cells.get(addr);
         const va = ca ? ca.v : "", vb = cb ? cb.v : "";
         const fa = ca ? ca.f : "", fb = cb ? cb.f : "";
-        if (va === vb && fa === fb) continue;
+        const sameV = Normalizer.eq(va, vb, o), sameF = Normalizer.eq(fa, fb, o);
+        if (sameV && sameF) continue;
         const type = !ca ? "add" : !cb ? "del" : "chg";
         const cell = { addr, type, before: ca || null, after: cb || null };
-        if (va === vb && fa !== fb) {
+        if (sameV && !sameF) {
           cell.formulaOnly = true;
           push(row, { type: "chg", text: Narrator.msg("formulaChange", { sheet: sb.name, addr, from: fa || T.emptyCell, to: fb || T.emptyCell, value: Narrator.q(cb ? cb.w : "") }) , cell });
         } else {
@@ -1750,6 +2215,8 @@ class CompareService {
     this.extractors = { pdf: new PdfExtractor(libs), docx: new DocxExtractor(libs), pptx: new PptxExtractor(libs), xlsx: new XlsxExtractor(libs) };
     this.unitComparer = new UnitComparer(this.tokenizer);
     this.sheetComparer = new SheetComparer();
+    this.pdfImages = new PdfImageDiff(libs);
+    this.officeImages = new OfficeImageDiff();
     this.cache = new Map();
   }
   async extract(rec, onProgress) {
@@ -1759,7 +2226,7 @@ class CompareService {
     return data;
   }
   forget(id) { this.cache.delete(id); }
-  async run(pair, onStage) {
+  async run(pair, onStage, o = USER_SETTINGS.detect.defaults) {
     const T = USER_SETTINGS.text;
     const yielder = new Yielder();
     const kind = pair.before.kind;
@@ -1770,12 +2237,15 @@ class CompareService {
     const B = await this.extract(pair.after, pageCb(T.stageReadAfter));
     onStage(T.stageCompare, "", 0);
     await Yielder.tick();
-    const res = kind === "xlsx" ? await this.sheetComparer.compare(A, B, yielder) : await this.unitComparer.compare(kind, A, B, yielder);
+    let extrasFn = null;
+    if (o.images && kind === "pdf") extrasFn = (rows) => this.pdfImages.run(pair, A, B, rows, o, (done, total) => onStage(T.stageImages, Util.fmt(T.stagePage, { done, total }), done / total));
+    if (o.images && (kind === "docx" || kind === "pptx")) extrasFn = (rows) => { onStage(T.stageImages, "", 0); return this.officeImages.run(A, B, rows, o); };
+    const res = kind === "xlsx" ? await this.sheetComparer.compare(A, B, yielder, o) : await this.unitComparer.compare(kind, A, B, yielder, o, extrasFn);
     res.A = A; res.B = B;
     if (kind === "pdf") {
       for (const [side, D] of [[T.sideBefore, A], [T.sideAfter, B]]) {
-        if (D.pageCount && D.emptyPages.length === D.pageCount) res.warnings.push(Util.fmt(T.scanAll, { side }));
-        else if (D.emptyPages.length) res.warnings.push(Util.fmt(T.scanSome, { side, pages: D.emptyPages.map((p) => "p." + p).join("、") }));
+        if (D.pageCount && D.emptyPages.length === D.pageCount) res.warnings.push(Util.fmt(o.images ? T.scanAllImg : T.scanAll, { side }));
+        else if (D.emptyPages.length) res.warnings.push(Util.fmt(o.images ? T.scanSomeImg : T.scanSome, { side, pages: D.emptyPages.map((p) => "p." + p).join("、") }));
         if (D.garbledPages.length) res.warnings.push(Util.fmt(T.garbled, { side, pages: D.garbledPages.map((p) => "p." + p).join("、") }));
       }
       if (A.radicals || B.radicals) res.notes.push(T.radicalNote);
@@ -1802,7 +2272,7 @@ class Highlighter {
     const nodes = [];
     for (const r of roots) {
       if (!r) continue;
-      const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
+      const w = r.ownerDocument.createTreeWalker(r, NodeFilter.SHOW_TEXT);
       let n;
       while ((n = w.nextNode())) nodes.push(n);
     }
@@ -1832,7 +2302,7 @@ class Highlighter {
       if (count >= ne) break;
     }
     for (const [node, s, e] of segs) {
-      const range = document.createRange();
+      const range = node.ownerDocument.createRange();
       range.setStart(node, s);
       range.setEnd(node, e);
       try { range.surroundContents(Highlighter.span(cls, id)); } catch (err) { }
@@ -1873,6 +2343,14 @@ class Highlighter {
     else if (row.type === "deleted" && side === "A") out.push({ whole: true, cls: "hl-del", id: row.items[0].id });
     return out;
   }
+  static imageMarks(row, side, filter = "all") {
+    return (row.imgMarks || []).filter((m) => m.side === side && Util.itemMatches(m.item, filter));
+  }
+  static markImage(el, m) {
+    if (!el) return;
+    el.classList.add("hl-img", m.cls);
+    el.dataset.item = String(m.item.id);
+  }
 }
 
 // ===== PAGE VIEW BASE =====
@@ -1892,6 +2370,8 @@ class PageViewBase {
       (note ? `<div class="pv-note">${Util.esc(note)}</div>` : "");
   }
   get filter() { return this.ctx.filter || "all"; }
+  get win() { return this.el.ownerDocument.defaultView || window; }
+  setHtml(html) { this.el.innerHTML = `<div class="pv-root">${html}</div>`; }
   rowsWithSkips(unitWord) {
     const T = USER_SETTINGS.text;
     const out = [];
@@ -1970,8 +2450,8 @@ class PdfPageView extends PageViewBase {
         : `<div class="pv-cell"><div class="pv-page" data-side="${side}" data-unit="${idx}" data-row="${this.res.rows.indexOf(row)}"></div></div>`;
       parts.push(`<div class="cmp-label">${Util.esc(this.rowLabel(row))}</div><div class="pv-row" data-items="${this.rowItemIds(row)}">${cell("A", row.a)}${cell("B", row.b)}</div>`);
     }
-    this.el.innerHTML = parts.join("");
-    this.observer = new IntersectionObserver((entries) => {
+    this.setHtml(parts.join(""));
+    this.observer = new this.win.IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) { this.observer.unobserve(e.target); this.draw(e.target); }
     }, { root: this.el, rootMargin: USER_SETTINGS.view.pageRenderMargin });
     for (const ph of this.el.querySelectorAll(".pv-page")) this.observer.observe(ph);
@@ -1988,7 +2468,7 @@ class PdfPageView extends PageViewBase {
       const width = ph.clientWidth || 400;
       const scale = width / base.width;
       const vp = page.getViewport({ scale });
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = this.win.devicePixelRatio || 1;
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(vp.width * dpr);
       canvas.height = Math.round(vp.height * dpr);
@@ -2001,6 +2481,11 @@ class PdfPageView extends PageViewBase {
       for (const h of Highlighter.rowHighlights(row, side, this.filter)) {
         if (h.whole) { ph.appendChild(this.box({ left: 0, top: 0, width: vp.width, height: vp.height }, h.cls + " hl-whole", h.id)); continue; }
         for (const r of this.rects(unit.items, h.range[0], h.range[1], vp)) ph.appendChild(this.box(r, h.cls + (h.range[0] >= h.range[1] ? " hl-pin" : ""), h.id));
+      }
+      const d = row.imgDiff;
+      if (d && Util.itemMatches(d.item, this.filter)) {
+        const hs = side === "A" ? d.hA : d.hB;
+        for (const b of d.boxes) ph.appendChild(this.box({ left: b.x / d.w * vp.width, top: b.y / hs * vp.height, width: b.w / d.w * vp.width, height: b.h / hs * vp.height }, "hl-chg hl-img", d.item.id));
       }
       page.cleanup();
       this.afterDraw();
@@ -2076,8 +2561,8 @@ class PdfPageView extends PageViewBase {
 class DocxPageView extends PageViewBase {
   async render() {
     await this.ctx.libs.require("docxPreview");
-    this.el.innerHTML = this.head(USER_SETTINGS.text.pvNoteDocx) +
-      `<div class="pv-docs"><div class="pv-doc" data-side="A"></div><div class="pv-doc" data-side="B"></div></div>`;
+    this.setHtml(this.head(USER_SETTINGS.text.pvNoteDocx) +
+      `<div class="pv-docs"><div class="pv-doc" data-side="A"></div><div class="pv-doc" data-side="B"></div></div>`);
     const [hostA, hostB] = this.el.querySelectorAll(".pv-doc");
     await Promise.all([this.renderOne(this.pair.before.file, hostA, "dcA"), this.renderOne(this.pair.after.file, hostB, "dcB")]);
     if (this.destroyed) return;
@@ -2093,6 +2578,8 @@ class DocxPageView extends PageViewBase {
           if (h.whole) { p.classList.add("hl-block", h.cls); p.dataset.item = String(h.id); continue; }
           Highlighter.mark([p], h.range[0], h.range[1], "hl " + h.cls, h.id);
         }
+        const imgs = p.querySelectorAll("img");
+        for (const m of Highlighter.imageMarks(row, side, this.filter)) Highlighter.markImage(imgs[m.i], m);
       }
     }
     this.fit(hostA); this.fit(hostB);
@@ -2117,13 +2604,15 @@ class DocxPageView extends PageViewBase {
     if (natural > avail) inner.style.zoom = String(avail / natural);
   }
   mapUnits(units, host) {
-    const ps = [...host.querySelectorAll("p")].filter((p) => !p.closest("header, footer") && Util.stripWs(p.textContent));
+    const ps = [...host.querySelectorAll("p")].filter((p) => !p.closest("header, footer") && (Util.stripWs(p.textContent) || p.querySelector("img")));
     const map = new Map();
     let j = 0;
     for (let i = 0; i < units.length; i++) {
       const key = units[i].key;
       for (let k = j; k < Math.min(ps.length, j + 12); k++) {
         const pk = Util.stripWs(ps[k].textContent);
+        if (!key && !pk && ps[k].querySelector("img")) { map.set(i, ps[k]); j = k + 1; break; }
+        if (!key) continue;
         if (pk === key || (pk.length > 8 && key.startsWith(pk.slice(0, 8)) && Math.abs(pk.length - key.length) < 4)) {
           map.set(i, ps[k]);
           j = k + 1;
@@ -2147,7 +2636,7 @@ class SlideRenderer {
     slide.className = "pv-slide";
     slide.style.width = width + "px";
     slide.style.height = (width * cy / cx) + "px";
-    const titleEls = [], bodyEls = [];
+    const titleEls = [], bodyEls = [], picEls = [];
     for (const sh of unit.shapes) {
       const box = document.createElement("div");
       box.className = "pv-shape pv-" + sh.role;
@@ -2160,6 +2649,7 @@ class SlideRenderer {
         const f = this.zip.file(sh.media);
         if (f) f.async("blob").then((blob) => { const u = URL.createObjectURL(blob); this.urls.push(u); img.src = u; }).catch(() => { });
         box.appendChild(img);
+        picEls.push(box);
       } else if (sh.role === "table") {
         const table = document.createElement("table");
         for (const r of sh.rows) {
@@ -2184,7 +2674,7 @@ class SlideRenderer {
       }
       slide.appendChild(box);
     }
-    return { slide, titleEls, bodyEls };
+    return { slide, titleEls, bodyEls, picEls };
   }
   fallbackBox(sh) {
     const { cx, cy } = this.size;
@@ -2207,18 +2697,19 @@ class PptxPageView extends PageViewBase {
         : `<div class="pv-cell" data-side="${side}" data-unit="${idx}" data-row="${ri}"></div>`;
       parts.push(`<div class="cmp-label">${Util.esc(this.rowLabel(row))}</div><div class="pv-row" data-items="${this.rowItemIds(row)}">${cell("A", row.a)}${cell("B", row.b)}</div>`);
     }
-    this.el.innerHTML = parts.join("");
+    this.setHtml(parts.join(""));
     const renderers = { A: new SlideRenderer(this.res.A.zip, this.res.A.size, this.urls), B: new SlideRenderer(this.res.B.zip, this.res.B.size, this.urls) };
     for (const cellEl of this.el.querySelectorAll(".pv-cell[data-side]")) {
       const side = cellEl.dataset.side;
       const unit = (side === "A" ? this.res.A : this.res.B).units[Number(cellEl.dataset.unit)];
       const row = this.res.rows[Number(cellEl.dataset.row)];
-      const { slide, titleEls, bodyEls } = renderers[side].render(unit, Math.max(200, cellEl.clientWidth - 2));
+      const { slide, titleEls, bodyEls, picEls } = renderers[side].render(unit, Math.max(200, cellEl.clientWidth - 2));
       cellEl.appendChild(slide);
       for (const h of Highlighter.rowHighlights(row, side, this.filter)) {
         if (h.whole) { slide.classList.add("hl-block", h.cls); slide.dataset.item = String(h.id); continue; }
         Highlighter.mark(h.part === "title" ? titleEls : bodyEls, h.range[0], h.range[1], "hl " + h.cls, h.id);
       }
+      for (const m of Highlighter.imageMarks(row, side, this.filter)) Highlighter.markImage(picEls[m.i], m);
     }
     this.afterDraw();
   }
@@ -2270,12 +2761,12 @@ class SheetPageView extends PageViewBase {
       parts.push(`<div class="cmp-label">シート『${Util.esc(row.sheet)}』 ${cut}</div><div class="pv-row" data-items="${this.rowItemIds(row)}"><div class="pv-cell">${table(sa, "A")}</div><div class="pv-cell">${table(sb, "B")}</div></div>`);
     }
     if (!rows.length) parts.push(`<div class="more">${T.noChanges}</div>`);
-    this.el.innerHTML = parts.join("");
+    this.setHtml(parts.join(""));
     for (const r of this.el.querySelectorAll(".pv-row")) {
       const [l, rt] = r.querySelectorAll(".pv-sheet");
       if (!l || !rt) continue;
       let lock = false;
-      const sync = (from, to) => () => { if (lock) return; lock = true; to.scrollTop = from.scrollTop; to.scrollLeft = from.scrollLeft; requestAnimationFrame(() => { lock = false; }); };
+      const sync = (from, to) => () => { if (lock) return; lock = true; to.scrollTop = from.scrollTop; to.scrollLeft = from.scrollLeft; this.win.requestAnimationFrame(() => { lock = false; }); };
       l.addEventListener("scroll", sync(l, rt));
       rt.addEventListener("scroll", sync(rt, l));
     }
@@ -2305,6 +2796,259 @@ const PageViews = {
 </script>
 <script>
 "use strict";
+// ===== UI PREFS =====
+class UiPrefs {
+  constructor() {
+    const U = USER_SETTINGS.ui;
+    this.data = { listW: U.listW.def, detailH: 0, zoom: 1, hl: true, flickerMs: U.flickerDefault, collapsed: {}, ...Store.load(U.storageKey) };
+  }
+  save() { Store.save(USER_SETTINGS.ui.storageKey, this.data); }
+}
+
+// ===== DETECT SETTINGS =====
+class DetectSettings {
+  constructor(signal, onChange) {
+    const D = USER_SETTINGS.detect;
+    this.onChange = onChange;
+    this.v = { ...D.defaults, ...Store.load(D.storageKey) };
+    this.body = Dom.byId("opts-body");
+    Dom.byId("opts-note").textContent = USER_SETTINGS.text.optNote;
+    this.render();
+    this.body.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-v]");
+      if (b) this.set(b.parentElement.dataset.opt, b.dataset.v);
+    }, { signal });
+    this.body.addEventListener("change", (e) => {
+      const t = e.target;
+      if (!t.dataset || !t.dataset.opt) return;
+      this.set(t.dataset.opt, t.type === "checkbox" ? t.checked : Number(t.value));
+    }, { signal });
+    this.body.addEventListener("input", (e) => {
+      if (e.target.type === "range") e.target.nextElementSibling.textContent = e.target.value + "%";
+    }, { signal });
+    Dom.byId("btn-opts-reset").addEventListener("click", () => {
+      this.v = { ...D.defaults };
+      this.render();
+      this.save();
+      this.onChange();
+    }, { signal });
+  }
+  get values() { return { ...this.v }; }
+  set(key, value) {
+    if (!(key in this.v) || this.v[key] === value) return;
+    this.v[key] = value;
+    this.render();
+    this.save();
+    this.onChange();
+  }
+  save() { Store.save(USER_SETTINGS.detect.storageKey, this.v); }
+  seg(key, label, opts) {
+    return `<div class="opt"><span class="opt-label">${label}</span><div class="seg" data-opt="${key}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${this.v[key] === v}">${l}</button>`).join("")}</div></div>`;
+  }
+  sw(key, label) {
+    return `<label class="switch"><input type="checkbox" data-opt="${key}"${this.v[key] ? " checked" : ""}><span>${label}</span></label>`;
+  }
+  render() {
+    const T = USER_SETTINGS.text;
+    const max = USER_SETTINGS.detect.colorTolMax;
+    this.body.innerHTML = [
+      this.seg("unit", T.optUnit, [["phrase", T.optUnitPhrase], ["char", T.optUnitChar]]),
+      this.seg("space", T.optSpace, [["ignore", T.optSpaceIgnore], ["detect", T.optSpaceDetect]]),
+      this.sw("ignoreCase", T.optCase),
+      this.sw("ignoreWidth", T.optWidth),
+      this.sw("images", T.optImages),
+      `<div class="opt${this.v.images ? "" : " disabled"}"><span class="opt-label">${T.optColorTol}</span><input type="range" min="0" max="${max}" step="1" value="${this.v.colorTol}" data-opt="colorTol" aria-label="${T.optColorTol}"${this.v.images ? "" : " disabled"}><output>${this.v.colorTol}%</output></div>`,
+      `<p class="note">${T.optColorHint}</p>`,
+    ].join("");
+  }
+  describe(v = this.v) {
+    const T = USER_SETTINGS.text;
+    const parts = [
+      v.unit === "char" ? T.descUnitChar : T.descUnitPhrase,
+      v.space === "detect" ? T.descSpaceDetect : T.descSpaceIgnore,
+      v.ignoreCase ? T.descCaseIgnore : T.descCase,
+      v.ignoreWidth ? T.descWidthIgnore : T.descWidth,
+      v.images ? Util.fmt(T.descImages, { n: v.colorTol }) : T.descNoImages,
+    ];
+    return Util.fmt(T.descPrefix, { text: parts.join("、") });
+  }
+}
+
+// ===== SPLITTER =====
+class Splitter {
+  static bind(handle, { onStart, onMove, onKey, onReset, onEnd }, signal) {
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      handle.classList.add("active");
+      const base = onStart();
+      const move = (ev) => onMove(ev, e, base);
+      const end = () => {
+        handle.classList.remove("active");
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", end);
+        handle.removeEventListener("pointercancel", end);
+        onEnd();
+      };
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", end);
+      handle.addEventListener("pointercancel", end);
+    }, { signal });
+    handle.addEventListener("keydown", (e) => { if (onKey(e.key)) { e.preventDefault(); onEnd(); } }, { signal });
+    handle.addEventListener("dblclick", () => { onReset(); onEnd(); }, { signal });
+  }
+}
+
+// ===== FLICKER =====
+class FlickerController {
+  constructor(el, indicator) {
+    this.el = el;
+    this.ind = indicator;
+    this.timer = null;
+    this.timerWin = null;
+    this.ms = 0;
+    this.side = "A";
+  }
+  get on() { return this.timer !== null; }
+  start(ms) {
+    this.stop();
+    this.ms = ms;
+    this.el.classList.add("flicker");
+    this.ind.hidden = false;
+    this.show("A");
+    this.timerWin = this.el.ownerDocument.defaultView || window;
+    this.timer = this.timerWin.setInterval(() => this.show(this.side === "A" ? "B" : "A"), ms);
+  }
+  restart() { if (this.on) this.start(this.ms); }
+  show(side) {
+    const T = USER_SETTINGS.text;
+    this.side = side;
+    this.el.dataset.show = side;
+    this.ind.dataset.side = side;
+    this.ind.textContent = Util.fmt(T.flickerShowing, { side: side === "A" ? T.sideBefore : T.sideAfter });
+  }
+  stop() {
+    if (this.timer !== null && this.timerWin) this.timerWin.clearInterval(this.timer);
+    this.timer = null;
+    this.el.classList.remove("flicker");
+    delete this.el.dataset.show;
+    this.ind.hidden = true;
+  }
+}
+
+// ===== AREA MANAGER =====
+class AreaManager {
+  constructor(prefs, onChange) {
+    this.prefs = prefs;
+    this.onChange = onChange;
+    this.els = new Map();
+    this.popups = new Map();
+    for (const el of document.querySelectorAll("[data-area]")) this.decorate(el);
+    const saved = prefs.data.collapsed || {};
+    for (const id of Object.keys(saved)) if (saved[id] && this.els.has(id)) this.setCollapsed(id, true, false);
+    this.onPageHide = () => this.closeAll();
+    window.addEventListener("pagehide", this.onPageHide);
+  }
+  bar(el) { return el.querySelector(":scope > .psec-title, :scope > .area-bar"); }
+  decorate(el) {
+    const T = USER_SETTINGS.text;
+    const id = el.dataset.area;
+    this.els.set(id, el);
+    const tools = document.createElement("span");
+    tools.className = "area-tools";
+    tools.innerHTML = `<button class="bar-btn" data-act="collapse" title="${T.areaCollapse}" aria-label="${T.areaCollapse}" aria-expanded="true"><i class="icon i-collapse"></i></button><button class="bar-btn" data-act="detach" title="${T.areaDetach}" aria-label="${T.areaDetach}"><i class="icon i-detach"></i></button>`;
+    this.bar(el).appendChild(tools);
+    tools.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-act]");
+      if (!b) return;
+      if (b.dataset.act === "collapse") this.setCollapsed(id, !this.isCollapsed(id), true);
+      else this.toggleDetach(id);
+    });
+  }
+  isCollapsed(id) { return this.els.get(id).classList.contains("collapsed"); }
+  isMin(id) { return this.els.has(id) && (this.isCollapsed(id) || this.popups.has(id)); }
+  setCollapsed(id, on, notify) {
+    const T = USER_SETTINGS.text;
+    const el = this.els.get(id);
+    el.classList.toggle("collapsed", on);
+    const btn = el.querySelector(':scope > .psec-title [data-act="collapse"], :scope > .area-bar [data-act="collapse"]');
+    btn.title = on ? T.areaExpand : T.areaCollapse;
+    btn.setAttribute("aria-label", btn.title);
+    btn.setAttribute("aria-expanded", String(!on));
+    this.prefs.data.collapsed = { ...(this.prefs.data.collapsed || {}), [id]: on };
+    this.prefs.save();
+    this.layout();
+    if (notify) this.onChange(id, "collapse");
+  }
+  layout() {
+    const grid = Dom.byId("detail-grid");
+    if (!grid) return;
+    grid.classList.toggle("list-min", this.isMin("list"));
+    grid.classList.toggle("preview-min", this.isMin("preview"));
+  }
+  toggleDetach(id) { if (this.popups.has(id)) this.attach(id); else this.detach(id); }
+  detach(id) {
+    const cfg = USER_SETTINGS.ui.areas[id];
+    const el = this.els.get(id);
+    const win = window.open("", "doccompare_" + id, `popup=yes,width=${cfg.w},height=${cfg.h}`);
+    if (!win) { this.onChange(id, "blocked"); return; }
+    const d = win.document;
+    d.documentElement.lang = "ja";
+    d.head.replaceChildren();
+    d.body.replaceChildren();
+    for (const st of document.querySelectorAll("head style")) {
+      const s = d.createElement("style");
+      s.textContent = st.textContent;
+      d.head.appendChild(s);
+    }
+    d.title = `${cfg.title} — ${document.title}`;
+    d.body.className = "popup";
+    const ph = this.placeholder(id, el);
+    el.replaceWith(ph);
+    d.body.appendChild(el);
+    el.classList.add("detached");
+    this.popups.set(id, { win, doc: d, ph });
+    Dom.docs.add(d);
+    win.addEventListener("pagehide", () => this.attach(id, true));
+    this.setDetachBtn(id);
+    this.layout();
+    this.onChange(id, "detach");
+    win.focus();
+  }
+  placeholder(id, el) {
+    const T = USER_SETTINGS.text;
+    const cfg = USER_SETTINGS.ui.areas[id];
+    const section = el.classList.contains("panel");
+    const ph = document.createElement(section ? "section" : "div");
+    ph.className = section ? "panel area-ph" : "area area-ph";
+    ph.innerHTML = `<div class="${section ? "psec-title" : "area-bar"}"><span class="area-title">${Util.esc(cfg.title)}</span><span class="note">${T.areaDetached}</span><span class="spacer"></span><button class="mini" data-act="attach">${T.areaAttach}</button></div>`;
+    ph.querySelector("button").addEventListener("click", () => this.attach(id));
+    return ph;
+  }
+  attach(id, fromPopup = false) {
+    const rec = this.popups.get(id);
+    if (!rec) return;
+    this.popups.delete(id);
+    const el = this.els.get(id);
+    rec.ph.replaceWith(el);
+    el.classList.remove("detached");
+    Dom.docs.delete(rec.doc);
+    if (!fromPopup && !rec.win.closed) rec.win.close();
+    this.setDetachBtn(id);
+    this.layout();
+    this.onChange(id, "attach");
+  }
+  setDetachBtn(id) {
+    const T = USER_SETTINGS.text;
+    const btn = this.els.get(id).querySelector(':scope > .psec-title [data-act="detach"], :scope > .area-bar [data-act="detach"]');
+    btn.title = this.popups.has(id) ? T.areaAttach : T.areaDetach;
+    btn.setAttribute("aria-label", btn.title);
+  }
+  closeAll() { for (const id of [...this.popups.keys()]) this.attach(id); }
+  destroy() { window.removeEventListener("pagehide", this.onPageHide); this.closeAll(); }
+}
+
 // ===== PAIR STORE =====
 class PairStore {
   constructor() {
@@ -2388,12 +3132,12 @@ class PairEditorView {
   constructor(store, signal, onChange) {
     this.store = store;
     this.onChange = onChange;
-    this.body = document.getElementById("pair-body");
-    this.list = document.getElementById("unmatched-list");
-    this.count = document.getElementById("unmatched-count");
-    this.makeBtn = document.getElementById("btn-make-pair");
-    this.startBtn = document.getElementById("btn-start");
-    this.startNote = document.getElementById("start-note");
+    this.body = Dom.byId("pair-body");
+    this.list = Dom.byId("unmatched-list");
+    this.count = Dom.byId("unmatched-count");
+    this.makeBtn = Dom.byId("btn-make-pair");
+    this.startBtn = Dom.byId("btn-start");
+    this.startNote = Dom.byId("start-note");
     this.selected = new Set();
     this.body.addEventListener("change", (e) => {
       const sel = e.target.closest("select[data-slot]");
@@ -2467,10 +3211,10 @@ class PairEditorView {
 // ===== PROGRESS VIEW =====
 class ProgressView {
   constructor() {
-    this.root = document.getElementById("status");
-    this.text = document.getElementById("status-text");
-    this.pct = document.getElementById("status-pct");
-    this.bar = document.getElementById("status-bar");
+    this.root = Dom.byId("status");
+    this.text = Dom.byId("status-text");
+    this.pct = Dom.byId("status-pct");
+    this.bar = Dom.byId("status-bar");
   }
   set(text, ratio, done = false) {
     const p = Math.max(0, Math.min(1, ratio));
@@ -2483,18 +3227,19 @@ class ProgressView {
 
 // ===== RESULT VIEW =====
 class ResultView {
-  constructor(signal, onSelect, libs) {
+  constructor(signal, onSelect, libs, prefs) {
     this.onSelect = onSelect;
     this.libs = libs;
+    this.prefs = prefs;
     this.mode = "page";
     this.pageView = null;
-    this.modeSeg = document.getElementById("mode-seg");
-    this.summaryBody = document.getElementById("summary-body");
-    this.detail = document.getElementById("detail");
-    this.listEl = document.getElementById("change-list");
-    this.compareEl = document.getElementById("compare");
-    this.showSame = document.getElementById("show-same");
-    this.seg = document.getElementById("filter-seg");
+    this.modeSeg = Dom.byId("mode-seg");
+    this.summaryBody = Dom.byId("summary-body");
+    this.detail = Dom.byId("detail");
+    this.listEl = Dom.byId("change-list");
+    this.compareEl = Dom.byId("compare");
+    this.showSame = Dom.byId("show-same");
+    this.seg = Dom.byId("filter-seg");
     this.filter = "all";
     this.current = null;
     const T = USER_SETTINGS.text;
@@ -2529,6 +3274,78 @@ class ResultView {
       li.classList.add("active");
       this.focusItem(li.dataset.item);
     }, { signal });
+    this.flicker = new FlickerController(this.compareEl, Dom.byId("flicker-ind"));
+    this.initPreviewControls(signal);
+    this.initSplitters(signal);
+  }
+  initPreviewControls(signal) {
+    const T = USER_SETTINGS.text, U = USER_SETTINGS.ui, P = this.prefs.data;
+    this.hlToggle = Dom.byId("hl-toggle");
+    this.hlToggle.checked = P.hl !== false;
+    const applyHl = () => this.compareEl.classList.toggle("no-hl", !this.hlToggle.checked);
+    applyHl();
+    this.hlToggle.addEventListener("change", () => { P.hl = this.hlToggle.checked; this.prefs.save(); applyHl(); }, { signal });
+    this.zoomSel = Dom.byId("zoom-select");
+    if (!U.zoomLevels.includes(P.zoom)) P.zoom = 1;
+    this.zoomSel.innerHTML = U.zoomLevels.map((z) => `<option value="${z}"${z === P.zoom ? " selected" : ""}>${z === 1 ? T.zoomFit : Math.round(z * 100) + "%"}</option>`).join("");
+    this.compareEl.style.setProperty("--zoom", String(P.zoom));
+    this.zoomSel.addEventListener("change", () => {
+      P.zoom = Number(this.zoomSel.value);
+      this.prefs.save();
+      this.compareEl.style.setProperty("--zoom", String(P.zoom));
+      this.renderCompare(true);
+    }, { signal });
+    this.flickerToggle = Dom.byId("flicker-toggle");
+    this.flickerSpeed = Dom.byId("flicker-speed");
+    this.flickerSpeed.innerHTML = U.flickerSpeeds.map((f) => `<option value="${f.ms}"${f.ms === P.flickerMs ? " selected" : ""}>${f.label}</option>`).join("");
+    this.flickerToggle.addEventListener("change", () => {
+      if (this.flickerToggle.checked) this.flicker.start(Number(this.flickerSpeed.value)); else this.flicker.stop();
+      this.renderCompare(true);
+    }, { signal });
+    this.flickerSpeed.addEventListener("change", () => {
+      P.flickerMs = Number(this.flickerSpeed.value);
+      this.prefs.save();
+      if (this.flicker.on) this.flicker.start(P.flickerMs);
+    }, { signal });
+  }
+  initSplitters(signal) {
+    const U = USER_SETTINGS.ui, P = this.prefs.data;
+    const grid = Dom.byId("detail-grid");
+    const setW = (w) => {
+      const r = grid.getBoundingClientRect();
+      const max = Math.max(U.listW.min, r.width - U.listW.minPreview);
+      P.listW = Math.round(Math.max(U.listW.min, Math.min(max, w)));
+      grid.style.setProperty("--list-w", P.listW + "px");
+    };
+    const setH = (h) => {
+      P.detailH = Math.round(Math.max(U.detailH.min, Math.min(U.detailH.max, h)));
+      grid.style.setProperty("--detail-h", P.detailH + "px");
+    };
+    if (P.listW) grid.style.setProperty("--list-w", P.listW + "px");
+    if (P.detailH) grid.style.setProperty("--detail-h", P.detailH + "px");
+    let widthAtStart = P.listW;
+    Splitter.bind(Dom.byId("split-v"), {
+      onStart: () => grid.querySelector("#area-list").getBoundingClientRect().width,
+      onMove: (e, s, w0) => setW(w0 + e.clientX - s.clientX),
+      onKey: (k) => { if (k === "ArrowLeft") { setW(P.listW - U.splitStep); return true; } if (k === "ArrowRight") { setW(P.listW + U.splitStep); return true; } return false; },
+      onReset: () => { P.listW = U.listW.def; grid.style.setProperty("--list-w", P.listW + "px"); },
+      onEnd: () => {
+        this.prefs.save();
+        if (P.listW !== widthAtStart && this.mode === "page") this.renderCompare(true);
+        widthAtStart = P.listW;
+      },
+    }, signal);
+    Splitter.bind(Dom.byId("split-h"), {
+      onStart: () => grid.offsetHeight,
+      onMove: (e, s, h0) => setH(h0 + e.clientY - s.clientY),
+      onKey: (k) => { if (k === "ArrowUp") { setH(grid.offsetHeight - U.splitStep); return true; } if (k === "ArrowDown") { setH(grid.offsetHeight + U.splitStep); return true; } return false; },
+      onReset: () => { P.detailH = 0; grid.style.removeProperty("--detail-h"); },
+      onEnd: () => this.prefs.save(),
+    }, signal);
+  }
+  onAreaMoved() {
+    this.flicker.restart();
+    this.renderCompare(true);
   }
   unitCell(res, value, unitWord) {
     return `${value}<span class="est">${unitWord}${res.estimated ? "（" + USER_SETTINGS.text.estimated + "）" : ""}</span>`;
@@ -2555,24 +3372,26 @@ class ResultView {
       </tr>`;
     }).join("");
   }
-  showDetail(pair, res) {
+  showDetail(pair, res, keep = false) {
     const T = USER_SETTINGS.text;
     this.current = { pair, res };
     this.detail.hidden = false;
-    const badge = document.getElementById("detail-badge");
+    const badge = Dom.byId("detail-badge");
     badge.className = "badge " + pair.before.kind;
     badge.textContent = USER_SETTINGS.kinds[pair.before.kind].label;
-    document.getElementById("detail-title").textContent = `${pair.before.name}  →  ${pair.after.name}`;
+    Dom.byId("detail-title").textContent = `${pair.before.name}  →  ${pair.after.name}`;
     this.showSame.closest(".switch").hidden = res.kind === "xlsx";
     const meta = { pdf: T.metaPdf, docx: T.metaDocx, xlsx: T.metaXlsx, pptx: T.metaPptx }[res.kind];
-    document.getElementById("detail-meta").textContent = Util.fmt(meta, { a: res.beforeCount, b: res.afterCount, pa: res.paraBefore, pb: res.paraAfter });
-    document.getElementById("detail-alerts").innerHTML =
+    Dom.byId("detail-meta").textContent = Util.fmt(meta, { a: res.beforeCount, b: res.afterCount, pa: res.paraBefore, pb: res.paraAfter }) + (res.optText ? "　" + res.optText : "");
+    Dom.byId("detail-alerts").innerHTML =
       res.warnings.map((w) => `<div class="alert error">${Util.esc(w)}</div>`).join("") +
       res.notes.map((w) => `<div class="alert">${Util.esc(w)}</div>`).join("");
     this.renderList();
-    this.renderCompare();
-    this.listEl.scrollTop = 0;
-    this.compareEl.scrollTop = 0;
+    this.renderCompare(keep);
+    if (!keep) {
+      this.listEl.scrollTop = 0;
+      this.compareEl.scrollTop = 0;
+    }
   }
   renderList() {
     if (!this.current) return;
@@ -2592,22 +3411,27 @@ class ResultView {
       return `<span class="${s.cls}" data-item="${this.groupItem(s.g)}">${Util.esc(s.text)}</span>`;
     }).join("");
   }
-  renderCompare() {
+  renderCompare(keep = false) {
     if (!this.current) return;
+    const el = this.compareEl;
+    const ratio = keep && el.scrollHeight ? el.scrollTop / el.scrollHeight : 0;
     if (this.pageView) { this.pageView.destroy(); this.pageView = null; }
-    if (this.mode === "page") return this.renderPages();
+    if (this.mode === "page") return this.renderPages(ratio);
     const { pair, res } = this.current;
     const T = USER_SETTINGS.text;
     const head = `<div class="cmp-head"><div>${Util.esc(Util.fmt(T.beforeHead, { name: pair.before.name }))}</div><div>${Util.esc(Util.fmt(T.afterHead, { name: pair.after.name }))}</div></div>`;
-    this.compareEl.innerHTML = head + (res.kind === "xlsx" ? this.sheetHtml(res) : this.unitHtml(res));
+    el.innerHTML = `<div class="pv-root txt">${head}${res.kind === "xlsx" ? this.sheetHtml(res) : this.unitHtml(res)}</div>`;
+    if (ratio) el.scrollTop = Math.round(ratio * el.scrollHeight);
   }
-  renderPages() {
+  renderPages(ratio = 0) {
     const { pair, res } = this.current;
     const T = USER_SETTINGS.text;
     this.compareEl.innerHTML = `<div class="pv-loading">${T.pvLoading}</div>`;
     const view = PageViews.create({ el: this.compareEl, res, pair, libs: this.libs, showSame: this.showSame.checked, filter: this.filter });
     this.pageView = view;
-    view.render().catch((err) => {
+    view.render().then(() => {
+      if (ratio && this.pageView === view) this.compareEl.scrollTop = Math.round(ratio * this.compareEl.scrollHeight);
+    }).catch((err) => {
       console.error(err);
       if (this.pageView !== view) return;
       this.compareEl.innerHTML = `<div class="alert error">${Util.esc(Util.fmt(T.pvFailed, { msg: err && err.message ? err.message : String(err) }))}</div>`;
@@ -2636,7 +3460,8 @@ class ResultView {
         this.activeRow = row;
         const titleL = res.kind === "pptx" ? this.titleHtml(ua.title, row, "l") : "";
         const titleR = res.kind === "pptx" ? this.titleHtml(ub.title, row, "r") : "";
-        out.push(`<div class="cmp-row"><div class="cmp-cell">${titleL}${this.segHtml(row.diff.left) || this.emptyText()}</div><div class="cmp-cell">${titleR}${this.segHtml(row.diff.right) || this.emptyText()}</div></div>`);
+        const notes = this.imgNotes(row);
+        out.push(`<div class="cmp-row"><div class="cmp-cell">${titleL}${this.segHtml(row.diff.left) || this.cellFallback(ua)}${notes}</div><div class="cmp-cell">${titleR}${this.segHtml(row.diff.right) || this.cellFallback(ub)}${notes}</div></div>`);
       } else if (row.type === "added") {
         out.push(`<div class="cmp-row"><div class="cmp-cell empty">${T.nothing}</div><div class="cmp-cell whole-add" data-item="${firstItem}">${this.plainUnit(res.kind, ub)}</div></div>`);
       } else if (row.type === "deleted") {
@@ -2657,10 +3482,20 @@ class ResultView {
     return `<span class="title-line"><span class="${cls}"${attr}>${Util.esc(title || USER_SETTINGS.text.nothing)}</span></span>`;
   }
   emptyText() { return `<span class="empty-text">${USER_SETTINGS.text.emptyText}</span>`; }
+  cellFallback(u) {
+    if (u && !u.text && u.images && u.images.length) return `<span class="empty-text">${USER_SETTINGS.text.imageOnly}</span>`;
+    return this.emptyText();
+  }
+  imgNotes(row) {
+    return (row.imgItems || []).filter((it) => Util.itemMatches(it, this.filter))
+      .map((it) => `<span class="img-note d-${it.type}" data-item="${it.id}">${Util.esc(it.text)}</span>`).join("");
+  }
   plainUnit(kind, u) {
     if (!u) return "";
-    if (kind === "pptx") return (u.title ? `<span class="title-line">${Util.esc(u.title)}</span>` : "") + Util.esc(u.body || (u.title ? "" : USER_SETTINGS.text.emptyText));
-    return Util.esc(u.text || USER_SETTINGS.text.emptyText);
+    const T = USER_SETTINGS.text;
+    if (kind === "pptx") return (u.title ? `<span class="title-line">${Util.esc(u.title)}</span>` : "") + Util.esc(u.body || (u.title ? "" : T.emptyText));
+    if (!u.text && u.images && u.images.length) return Util.esc(T.imageOnly);
+    return Util.esc(u.text || T.emptyText);
   }
   sameLabel(kind, ua, ub) {
     const M = USER_SETTINGS.messages;
@@ -2740,7 +3575,7 @@ ol{margin:0;padding-left:28px}li{margin:2px 0;padding-left:4px}li.chg{border-lef
 .note{color:#4b3900;background:#fae19e;padding:4px 8px;margin:4px 0}.meta{color:#474747}
 @media print{body{margin:0}section{break-inside:auto}}
 </style></head><body>
-<h1>${T.reportTitle}</h1><div class="meta">${esc(Util.fmt(T.reportCreated, { date: Util.dateText() }))}</div>
+<h1>${T.reportTitle}</h1><div class="meta">${esc(Util.fmt(T.reportCreated, { date: Util.dateText() }))}</div>${[...new Set(done.map((p) => results.get(p.cacheKey).optText).filter(Boolean))].map((t) => `<div class="meta">${esc(t)}</div>`).join("")}
 <h2>${T.reportSummary}</h2>
 <table><thead><tr><th>変更前</th><th>変更後</th><th>形式</th><th>変更</th><th>追加</th><th>削除</th><th>変更箇所</th><th>注意</th></tr></thead><tbody>${summaryRows}</tbody></table>
 <h2>${T.reportDetails}</h2>${details}
@@ -2765,7 +3600,7 @@ class App {
   constructor() {
     this.abort = new AbortController();
     const signal = this.abort.signal;
-    this.libs = new LibraryLoader(document.getElementById("lib-status"));
+    this.libs = new LibraryLoader(Dom.byId("lib-status"));
     this.service = new CompareService(this.libs);
     this.store = new PairStore();
     this.progress = new ProgressView();
@@ -2774,13 +3609,39 @@ class App {
     this.running = false;
     this.selectedPairId = null;
     this.editor = new PairEditorView(this.store, signal, () => this.onPairsChanged());
-    this.view = new ResultView(signal, (id) => this.select(id), this.libs);
+    this.prefs = new UiPrefs();
+    this.detect = new DetectSettings(signal, () => this.onDetectChanged());
+    this.view = new ResultView(signal, (id) => this.select(id), this.libs, this.prefs);
+    this.areas = new AreaManager(this.prefs, (id, act) => this.onAreaChanged(id, act));
+    this.rerunTimer = 0;
+    this.rerunPending = false;
+    this.toastTimer = 0;
     this.bind(signal);
-    document.getElementById("privacy-text").textContent = USER_SETTINGS.text.privacy;
+    Dom.byId("privacy-text").textContent = USER_SETTINGS.text.privacy;
     this.buildHelp();
     this.libs.init();
   }
-  destroy() { this.abort.abort(); }
+  destroy() { this.abort.abort(); this.areas.destroy(); this.view.flicker.stop(); }
+  toast(msg) {
+    const el = Dom.byId("toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => { el.hidden = true; }, USER_SETTINGS.ui.toastMs);
+  }
+  onAreaChanged(id, act) {
+    if (act === "blocked") { this.toast(USER_SETTINGS.text.popupBlocked); return; }
+    if (id === "list" || id === "preview" || id === "result") this.view.onAreaMoved();
+  }
+  onDetectChanged() {
+    const had = this.results.size > 0;
+    if (this.running) { this.rerunPending = true; return; }
+    this.results.clear();
+    this.updateExportButtons();
+    if (!had) return;
+    clearTimeout(this.rerunTimer);
+    this.rerunTimer = setTimeout(() => this.start(true), USER_SETTINGS.ui.rerunDelay);
+  }
   bind(signal) {
     const on = (el, ev, fn) => el.addEventListener(ev, fn, { signal });
     const zones = [...document.querySelectorAll(".drop[data-side]")];
@@ -2813,38 +3674,38 @@ class App {
       FileCollector.fromDataTransfer(e.dataTransfer)
         .then(({ entries, skippedDirs }) => {
           this.addEntries(entries, side);
-          if (skippedDirs) document.getElementById("count-" + side).textContent = USER_SETTINGS.text.dropDirError;
+          if (skippedDirs) Dom.byId("count-" + side).textContent = USER_SETTINGS.text.dropDirError;
         })
-        .catch((err) => { console.error(err); document.getElementById("count-" + side).textContent = USER_SETTINGS.text.dropError; });
+        .catch((err) => { console.error(err); Dom.byId("count-" + side).textContent = USER_SETTINGS.text.dropError; });
     });
     for (const input of document.querySelectorAll("input[type=file][data-side]")) {
       on(input, "change", () => { this.addEntries(FileCollector.fromInput(input), input.dataset.side); input.value = ""; });
     }
-    on(document.getElementById("btn-repair"), "click", () => { this.store.autoPair(false); this.editor.changed(); });
-    on(document.getElementById("btn-clear"), "click", () => this.clearAll());
-    on(document.getElementById("btn-start"), "click", () => this.start());
-    on(document.getElementById("btn-report"), "click", () => this.exportHtml());
-    on(document.getElementById("btn-csv"), "click", () => this.exportCsv());
-    const dlg = document.getElementById("dlg-help");
-    on(document.getElementById("btn-help"), "click", () => dlg.showModal());
-    on(document.getElementById("btn-help-close"), "click", () => dlg.close());
+    on(Dom.byId("btn-repair"), "click", () => { this.store.autoPair(false); this.editor.changed(); });
+    on(Dom.byId("btn-clear"), "click", () => this.clearAll());
+    on(Dom.byId("btn-start"), "click", () => this.start());
+    on(Dom.byId("btn-report"), "click", () => this.exportHtml());
+    on(Dom.byId("btn-csv"), "click", () => this.exportCsv());
+    const dlg = Dom.byId("dlg-help");
+    on(Dom.byId("btn-help"), "click", () => dlg.showModal());
+    on(Dom.byId("btn-help-close"), "click", () => dlg.close());
     on(dlg, "click", (e) => { if (e.target === dlg) dlg.close(); });
   }
   buildHelp() {
-    document.getElementById("help-body").innerHTML = USER_SETTINGS.help.map((sec, i) => `<div class="help-sec"><h3><span class="psec-title-num">${i + 1}.</span>${Util.esc(sec.title)}</h3><ul>${sec.items.map((t) => `<li>${Util.esc(t)}</li>`).join("")}</ul></div>`).join("");
+    Dom.byId("help-body").innerHTML = USER_SETTINGS.help.map((sec, i) => `<div class="help-sec"><h3><span class="psec-title-num">${i + 1}.</span>${Util.esc(sec.title)}</h3><ul>${sec.items.map((t) => `<li>${Util.esc(t)}</li>`).join("")}</ul></div>`).join("");
   }
   addEntries(entries, side) {
     if (!entries.length) return;
     this.store.add(entries, side);
     this.store.autoPair(true);
-    document.getElementById("sec-pairs").hidden = this.store.files.size === 0;
+    Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
     this.editor.changed();
     this.updateCounts();
   }
   updateCounts() {
     for (const side of ["before", "after"]) {
       const n = this.store.countSide(side);
-      document.getElementById("count-" + side).textContent = n ? Util.fmt(USER_SETTINGS.text.dropCount, { n }) : "";
+      Dom.byId("count-" + side).textContent = n ? Util.fmt(USER_SETTINGS.text.dropCount, { n }) : "";
     }
   }
   clearAll() {
@@ -2854,8 +3715,8 @@ class App {
     this.results.clear();
     this.states.clear();
     this.selectedPairId = null;
-    document.getElementById("sec-pairs").hidden = true;
-    document.getElementById("sec-result").hidden = true;
+    Dom.byId("sec-pairs").hidden = true;
+    Dom.byId("sec-result").hidden = true;
     this.view.detail.hidden = true;
     this.editor.changed();
     this.updateCounts();
@@ -2867,10 +3728,10 @@ class App {
   }
   updateExportButtons() {
     const has = this.pairs().some((p) => this.results.has(p.cacheKey));
-    document.getElementById("btn-report").disabled = !has || this.running;
-    document.getElementById("btn-csv").disabled = !has || this.running;
+    Dom.byId("btn-report").disabled = !has || this.running;
+    Dom.byId("btn-csv").disabled = !has || this.running;
   }
-  async start() {
+  async start(rerun = false) {
     if (this.running) return;
     const T = USER_SETTINGS.text;
     const pairs = this.pairs();
@@ -2879,22 +3740,25 @@ class App {
     this.setBusy(true);
     this.states.clear();
     for (const p of pairs) this.states.set(p.id, { state: this.results.has(p.cacheKey) ? "done" : "wait" });
-    document.getElementById("sec-result").hidden = false;
+    Dom.byId("sec-result").hidden = false;
     this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
-    document.getElementById("sec-result").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!rerun) Dom.byId("sec-result").scrollIntoView({ behavior: "smooth", block: "start" });
+    const opts = this.detect.values;
+    const optText = this.detect.describe(opts);
     const n = pairs.length;
     for (let i = 0; i < n; i++) {
       const p = pairs[i];
       if (this.results.has(p.cacheKey)) continue;
       this.states.set(p.id, { state: "run" });
       this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
-      const stageWeights = { [T.stageReadBefore]: [0, .4], [T.stageReadAfter]: [.4, .4], [T.stageCompare]: [.8, .2] };
+      const stageWeights = { [T.stageReadBefore]: [0, .35], [T.stageReadAfter]: [.35, .35], [T.stageCompare]: [.7, .05], [T.stageImages]: [.75, .25] };
       try {
         const res = await this.service.run(p, (stage, detail, frac) => {
           const [base, w] = stageWeights[stage] || [0, 1];
           const label = detail ? `${stage}（${detail}）` : stage;
           this.progress.set(Util.fmt(T.statusRun, { i: i + 1, n, name: p.before.name, stage: label }), (i + base + w * (frac || 0)) / n);
-        });
+        }, opts);
+        res.optText = optText;
         this.results.set(p.cacheKey, res);
         this.states.set(p.id, { state: "done" });
       } catch (err) {
@@ -2909,21 +3773,27 @@ class App {
     this.running = false;
     this.setBusy(false);
     this.updateExportButtons();
+    if (this.rerunPending) {
+      this.rerunPending = false;
+      this.results.clear();
+      this.start(true);
+      return;
+    }
     const first = this.selectedPairId && pairs.some((p) => p.id === this.selectedPairId) ? this.selectedPairId : (pairs.find((p) => this.results.has(p.cacheKey)) || {}).id;
-    if (first) this.select(first);
+    if (first) this.select(first, rerun);
   }
   setBusy(b) {
-    for (const id of ["btn-start", "btn-repair", "btn-clear", "in-files-before", "in-dir-before", "in-files-after", "in-dir-after"]) document.getElementById(id).disabled = b;
+    for (const id of ["btn-start", "btn-repair", "btn-clear", "in-files-before", "in-dir-before", "in-files-after", "in-dir-after"]) Dom.byId(id).disabled = b;
     if (!b) this.editor.render();
   }
-  select(pairId) {
+  select(pairId, keep = false) {
     const pairs = this.pairs();
     const p = pairs.find((x) => x.id === pairId);
     if (!p) return;
     const res = this.results.get(p.cacheKey);
     this.selectedPairId = pairId;
     this.view.renderSummary(pairs, this.states, this.results, pairId);
-    if (res) this.view.showDetail(p, res);
+    if (res) this.view.showDetail(p, res, keep && this.view.current && this.view.current.pair.id === p.id);
   }
   exportHtml() {
     const T = USER_SETTINGS.text;
