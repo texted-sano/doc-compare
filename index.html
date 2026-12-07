@@ -44,6 +44,7 @@
   --diff-del-ink: #7a1a1a;
   --diff-chg-bg: #fae19e;
   --diff-chg-ink: #4b3900;
+  --selected-fill: rgba(0, 0, 0, .035);
   --hl-chg-line: rgba(230, 134, 25, .95);
   --hl-chg-fill: rgba(245, 180, 0, .28);
   --hl-add-line: rgba(47, 125, 51, .9);
@@ -103,6 +104,7 @@
     --diff-chg-bg: #4d3f12;
     --diff-chg-ink: #f6d77a;
     --backdrop: rgba(0, 0, 0, .8);
+    --selected-fill: rgba(255, 255, 255, .07);
     color-scheme: dark;
   }
 }
@@ -226,15 +228,16 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 /* ===== SUMMARY ===== */
 .summary tbody tr { cursor: pointer; }
 .summary tbody tr:hover td { background: var(--control); }
-.summary tbody tr.selected td { background: var(--accent); color: var(--on-accent); }
-.summary tbody tr.selected .badge.plain { background: rgba(127, 127, 127, .35); color: inherit; }
+.summary tbody tr.selected td { background: var(--selected-fill); border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
+.summary tbody tr.selected td:first-child { border-left: 2px solid var(--accent); }
+.summary tbody tr.selected td:last-child { border-right: 2px solid var(--accent); }
 .summary td.name { min-width: 160px; max-width: 320px; overflow-wrap: anywhere; }
 .summary td.warn { max-width: 360px; }
 .summary .warn { color: var(--danger); font-size: 12px; }
-.summary tr.selected .warn { color: inherit; }
+
 .state { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .est { font-size: 11px; color: var(--muted); margin-left: 2px; }
-.summary tr.selected .est { color: inherit; }
+
 
 /* ===== DETAIL ===== */
 .detail-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -257,6 +260,7 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .mark.add { background: var(--ok); }
 .mark.del { background: var(--danger-fill); }
 .compare { overflow: auto; position: relative; }
+.compare::after { content: ""; display: block; height: calc(var(--detail-h) - 120px); }
 .cmp-head { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; background: var(--section-head); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; }
 .cmp-head div { padding: 6px 12px; overflow-wrap: anywhere; }
 .cmp-head div + div { border-left: 1px solid var(--line); }
@@ -647,6 +651,19 @@ const Util = {
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
+  rowMatches(row, filter) {
+    if (filter === "all") return true;
+    if (row.type === "same") return false;
+    return (row.items || []).some((i) => i.type === filter);
+  },
+  itemMatches(item, filter) { return filter === "all" || (!!item && item.type === filter); },
+  scrollPaneTo(pane, el, smooth = true) {
+    const head = pane.querySelector(".cmp-head");
+    const off = head ? head.offsetHeight : 0;
+    const top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - off;
+    pane.scrollTo({ top: Math.max(0, Math.round(top)), behavior: smooth ? "smooth" : "auto" });
+  },
+  flashEls(els) { for (const e of els) { e.classList.remove("flash"); void e.offsetWidth; e.classList.add("flash"); } },
   kindOfExt(ext) {
     for (const [kind, def] of Object.entries(USER_SETTINGS.kinds)) if (def.exts.includes(ext)) return kind;
     return null;
@@ -1841,11 +1858,13 @@ class Highlighter {
     if (last) { last.parentNode.insertBefore(Highlighter.span(cls + " hl-pin", id), last.nextSibling); return true; }
     return false;
   }
-  static rowHighlights(row, side) {
+  static rowHighlights(row, side, filter = "all") {
     const out = [];
+    if (!Util.rowMatches(row, filter)) return out;
     if (row.type === "changed") {
-      if (row.titleItem) out.push({ part: "title", range: [0, Infinity], cls: "hl-chg", id: row.titleItem.id });
+      if (row.titleItem && Util.itemMatches(row.titleItem, filter)) out.push({ part: "title", range: [0, Infinity], cls: "hl-chg", id: row.titleItem.id });
       for (const g of row.diff.groups) {
+        if (!Util.itemMatches(g.item, filter)) continue;
         const range = side === "A" ? g.a : g.b;
         const cls = g.type === "chg" ? "hl-chg" : g.type === "del" ? "hl-del" : "hl-add";
         out.push({ part: "body", range, cls, id: g.item.id });
@@ -1872,12 +1891,14 @@ class PageViewBase {
     return `<div class="cmp-head"><div>${Util.esc(Util.fmt(T.beforeHead, { name: this.pair.before.name }))}</div><div>${Util.esc(Util.fmt(T.afterHead, { name: this.pair.after.name }))}</div></div>` +
       (note ? `<div class="pv-note">${Util.esc(note)}</div>` : "");
   }
+  get filter() { return this.ctx.filter || "all"; }
   rowsWithSkips(unitWord) {
     const T = USER_SETTINGS.text;
     const out = [];
     let skipped = 0;
     let shown = 0;
     for (const row of this.res.rows) {
+      if (this.filter !== "all" && !Util.rowMatches(row, this.filter)) continue;
       if (row.type === "same" && !this.ctx.showSame) { skipped++; continue; }
       if (skipped) { out.push({ skip: Util.fmt(T.skipSame, { unit: unitWord, n: skipped }) }); skipped = 0; }
       if (shown >= USER_SETTINGS.view.pageRowsMax) { out.push({ more: Util.fmt(T.rowsTruncated, { n: shown }) }); return out; }
@@ -1895,12 +1916,14 @@ class PageViewBase {
   }
   rowItemIds(row) { return (row.items || []).map((i) => i.id).join(" "); }
   findOverlay(id) { return this.el.querySelector(`[data-item="${CSS.escape(String(id))}"]`); }
-  flash(id) {
+  anchorOf(el) { return el.closest(".pv-page, .pv-slide, .pv-doc section, .pv-sheet") || el.closest(".pv-row") || el; }
+  rowAnchor(row) { return row.querySelector('[data-side="B"] .pv-page, [data-side="B"].pv-page, [data-side="B"] .pv-slide') || row.querySelector(".pv-page, .pv-slide, .pv-sheet") || row; }
+  flash(id, smooth = true) {
     const els = [...this.el.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)];
     if (!els.length) return false;
     const target = els.find((e) => e.closest('[data-side="B"]')) || els[0];
-    target.scrollIntoView({ block: "center", behavior: "smooth" });
-    for (const e of els) { e.classList.remove("flash"); void e.offsetWidth; e.classList.add("flash"); }
+    Util.scrollPaneTo(this.el, this.anchorOf(target), smooth);
+    Util.flashEls(els);
     return true;
   }
   reveal(id) {
@@ -1908,11 +1931,11 @@ class PageViewBase {
     const row = [...this.el.querySelectorAll("[data-items]")].find((r) => r.dataset.items.split(" ").includes(String(id)));
     if (!row) return false;
     this.pending = String(id);
-    row.scrollIntoView({ block: "start", behavior: "smooth" });
+    Util.scrollPaneTo(this.el, this.rowAnchor(row), false);
     return true;
   }
   afterDraw() {
-    if (this.pending && this.findOverlay(this.pending)) { const id = this.pending; this.pending = null; setTimeout(() => this.flash(id), 50); }
+    if (this.pending && this.findOverlay(this.pending)) { const id = this.pending; this.pending = null; setTimeout(() => this.flash(id, false), 50); }
   }
   destroy() {
     this.destroyed = true;
@@ -1975,7 +1998,7 @@ class PdfPageView extends PageViewBase {
       ph.appendChild(canvas);
       await page.render({ canvasContext: canvas.getContext("2d"), viewport: page.getViewport({ scale: scale * dpr }) }).promise;
       if (this.destroyed) return;
-      for (const h of Highlighter.rowHighlights(row, side)) {
+      for (const h of Highlighter.rowHighlights(row, side, this.filter)) {
         if (h.whole) { ph.appendChild(this.box({ left: 0, top: 0, width: vp.width, height: vp.height }, h.cls + " hl-whole", h.id)); continue; }
         for (const r of this.rects(unit.items, h.range[0], h.range[1], vp)) ph.appendChild(this.box(r, h.cls + (h.range[0] >= h.range[1] ? " hl-pin" : ""), h.id));
       }
@@ -2066,7 +2089,7 @@ class DocxPageView extends PageViewBase {
         if (idx === null) continue;
         const p = map.get(idx);
         if (!p) continue;
-        for (const h of Highlighter.rowHighlights(row, side)) {
+        for (const h of Highlighter.rowHighlights(row, side, this.filter)) {
           if (h.whole) { p.classList.add("hl-block", h.cls); p.dataset.item = String(h.id); continue; }
           Highlighter.mark([p], h.range[0], h.range[1], "hl " + h.cls, h.id);
         }
@@ -2192,7 +2215,7 @@ class PptxPageView extends PageViewBase {
       const row = this.res.rows[Number(cellEl.dataset.row)];
       const { slide, titleEls, bodyEls } = renderers[side].render(unit, Math.max(200, cellEl.clientWidth - 2));
       cellEl.appendChild(slide);
-      for (const h of Highlighter.rowHighlights(row, side)) {
+      for (const h of Highlighter.rowHighlights(row, side, this.filter)) {
         if (h.whole) { slide.classList.add("hl-block", h.cls); slide.dataset.item = String(h.id); continue; }
         Highlighter.mark(h.part === "title" ? titleEls : bodyEls, h.range[0], h.range[1], "hl " + h.cls, h.id);
       }
@@ -2208,7 +2231,8 @@ class SheetPageView extends PageViewBase {
     const V = USER_SETTINGS.view;
     const T = USER_SETTINGS.text;
     const parts = [this.head(T.pvNoteXlsx)];
-    for (const row of this.res.rows) {
+    const rows = this.res.rows.filter((r) => Util.rowMatches(r, this.filter));
+    for (const row of rows) {
       const sa = this.res.A.sheets.find((s) => s.name === row.sheet);
       const sb = this.res.B.sheets.find((s) => s.name === row.sheet);
       let maxR = 1, maxC = 1;
@@ -2227,7 +2251,7 @@ class SheetPageView extends PageViewBase {
             const cell = sheet.cells.get(addr);
             const ch = changes.get(addr);
             let cls = "";
-            if (ch && row.type === "changed") {
+            if (ch && row.type === "changed" && Util.itemMatches(ch.item, this.filter)) {
               if (ch.type === "chg") cls = "hl-chg";
               else if (ch.type === "add" && side === "B") cls = "hl-add";
               else if (ch.type === "del" && side === "A") cls = "hl-del";
@@ -2245,7 +2269,7 @@ class SheetPageView extends PageViewBase {
       const cut = maxR > R || maxC > Cc ? `<span class="pv-cut">${Util.esc(Util.fmt(T.pvSheetCut, { r: R, c: Cc }))}</span>` : "";
       parts.push(`<div class="cmp-label">シート『${Util.esc(row.sheet)}』 ${cut}</div><div class="pv-row" data-items="${this.rowItemIds(row)}"><div class="pv-cell">${table(sa, "A")}</div><div class="pv-cell">${table(sb, "B")}</div></div>`);
     }
-    if (!this.res.rows.length) parts.push(`<div class="more">${T.noChanges}</div>`);
+    if (!rows.length) parts.push(`<div class="more">${T.noChanges}</div>`);
     this.el.innerHTML = parts.join("");
     for (const r of this.el.querySelectorAll(".pv-row")) {
       const [l, rt] = r.querySelectorAll(".pv-sheet");
@@ -2257,7 +2281,7 @@ class SheetPageView extends PageViewBase {
     }
     this.afterDraw();
   }
-  flash(id) {
+  flash(id, smooth = true) {
     const els = [...this.el.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)];
     if (!els.length) return false;
     for (const e of els) {
@@ -2267,7 +2291,7 @@ class SheetPageView extends PageViewBase {
         box.scrollLeft = Math.max(0, e.offsetLeft - box.clientWidth / 2);
       }
     }
-    return super.flash(id);
+    return super.flash(id, smooth);
   }
 }
 
@@ -2495,6 +2519,7 @@ class ResultView {
       this.filter = b.dataset.filter;
       for (const x of this.seg.children) x.setAttribute("aria-pressed", String(x === b));
       this.renderList();
+      this.renderCompare();
     }, { signal });
     this.showSame.addEventListener("change", () => this.renderCompare(), { signal });
     this.listEl.addEventListener("click", (e) => {
@@ -2561,6 +2586,7 @@ class ResultView {
   }
   segHtml(segs) {
     return segs.map((s) => {
+      if (s.g !== undefined && !Util.itemMatches(this.activeRow.diff.groups[s.g].item, this.filter)) return s.pin ? "" : Util.esc(s.text);
       if (s.pin) return `<span class="d-pin ${s.pin === "del" ? "del" : ""}" data-item="${this.groupItem(s.g)}"></span>`;
       if (!s.cls) return Util.esc(s.text);
       return `<span class="${s.cls}" data-item="${this.groupItem(s.g)}">${Util.esc(s.text)}</span>`;
@@ -2579,7 +2605,7 @@ class ResultView {
     const { pair, res } = this.current;
     const T = USER_SETTINGS.text;
     this.compareEl.innerHTML = `<div class="pv-loading">${T.pvLoading}</div>`;
-    const view = PageViews.create({ el: this.compareEl, res, pair, libs: this.libs, showSame: this.showSame.checked });
+    const view = PageViews.create({ el: this.compareEl, res, pair, libs: this.libs, showSame: this.showSame.checked, filter: this.filter });
     this.pageView = view;
     view.render().catch((err) => {
       console.error(err);
@@ -2597,6 +2623,7 @@ class ResultView {
     const A = res.A.units, B = res.B.units;
     const max = USER_SETTINGS.view.maxRows;
     for (const row of res.rows) {
+      if (this.filter !== "all" && !Util.rowMatches(row, this.filter)) continue;
       if (row.type === "same" && !showSame) { skipped++; continue; }
       flushSkip();
       if (shown >= max) { out.push(`<div class="more">${Util.fmt(T.rowsTruncated, { n: max })}</div>`); break; }
@@ -2604,7 +2631,7 @@ class ResultView {
       const ua = row.a !== null ? A[row.a] : null, ub = row.b !== null ? B[row.b] : null;
       const label = row.loc || this.sameLabel(res.kind, ua, ub);
       const firstItem = row.items && row.items.length ? row.items[0].id : "";
-      out.push(`<div class="cmp-label" data-item-row="${firstItem}">${Util.esc(label)}</div>`);
+      out.push(`<div class="cmp-label" data-item-row="${firstItem}" data-items="${(row.items || []).map((i) => i.id).join(" ")}">${Util.esc(label)}</div>`);
       if (row.type === "changed") {
         this.activeRow = row;
         const titleL = res.kind === "pptx" ? this.titleHtml(ua.title, row, "l") : "";
@@ -2624,8 +2651,9 @@ class ResultView {
   groupItem(gi) { return this.activeRow && this.activeRow.diff.groups[gi] ? this.activeRow.diff.groups[gi].item.id : ""; }
   titleHtml(title, row, side) {
     if (!title && !row.titleItem) return "";
-    const cls = row.titleItem ? "d-chg" : "";
-    const attr = row.titleItem ? ` data-item="${row.titleItem.id}"` : "";
+    const on = row.titleItem && Util.itemMatches(row.titleItem, this.filter);
+    const cls = on ? "d-chg" : "";
+    const attr = on ? ` data-item="${row.titleItem.id}"` : "";
     return `<span class="title-line"><span class="${cls}"${attr}>${Util.esc(title || USER_SETTINGS.text.nothing)}</span></span>`;
   }
   emptyText() { return `<span class="empty-text">${USER_SETTINGS.text.emptyText}</span>`; }
@@ -2644,11 +2672,13 @@ class ResultView {
     const T = USER_SETTINGS.text;
     const max = USER_SETTINGS.view.maxSheetCellsShown;
     const out = [];
-    for (const row of res.rows) {
+    const rows = res.rows.filter((r) => Util.rowMatches(r, this.filter));
+    for (const row of rows) {
       const badge = row.type === "added" ? `<span class="d-add">${T.filterAdd}</span>` : row.type === "deleted" ? `<span class="d-del">${T.filterDel}</span>` : "";
       const sheetItem = row.type !== "changed" ? row.items[0].id : "";
       out.push(`<div class="cmp-label" data-item="${sheetItem}">シート『${Util.esc(row.sheet)}』 ${badge}</div>`);
-      for (const c of row.cells.slice(0, max)) {
+      const cells = row.type === "changed" ? row.cells.filter((c) => Util.itemMatches(c.item, this.filter)) : row.cells;
+      for (const c of cells.slice(0, max)) {
         const item = c.item ? c.item.id : "";
         const lcls = c.type === "chg" ? "d-chg" : c.type === "del" ? "d-del" : "";
         const rcls = c.type === "chg" ? "d-chg" : c.type === "add" ? "d-add" : "";
@@ -2658,20 +2688,24 @@ class ResultView {
         const rf = c.after && c.after.f && !c.formulaOnly ? `<span class="addr">${Util.esc(c.after.f)}</span>` : "";
         out.push(`<div class="cmp-row"><div class="cmp-cell"><span class="addr">${c.addr}</span><span class="${c.before ? lcls : ""}"${item !== "" ? ` data-item="${item}"` : ""}>${Util.esc(lval)}</span> ${lf}</div><div class="cmp-cell"><span class="addr">${c.addr}</span><span class="${c.after ? rcls : ""}"${item !== "" ? ` data-item="${item}"` : ""}>${Util.esc(rval)}</span> ${rf}</div></div>`);
       }
-      if (row.cells.length > max) out.push(`<div class="more">${Util.fmt(T.rowsTruncated, { n: max })}</div>`);
+      if (cells.length > max) out.push(`<div class="more">${Util.fmt(T.rowsTruncated, { n: max })}</div>`);
     }
-    if (!res.rows.length) out.push(`<div class="more">${T.noChanges}</div>`);
+    if (!rows.length) out.push(`<div class="more">${T.noChanges}</div>`);
     return out.join("");
   }
   focusItem(id) {
     if (this.mode === "page" && this.pageView) { this.pageView.reveal(id); return; }
+    const res = this.current && this.current.res;
     const els = [...this.compareEl.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)];
     let target = els.find((e) => e.closest(".cmp-cell:last-child")) || els[0];
     if (!target) target = this.compareEl.querySelector(`[data-item-row="${CSS.escape(String(id))}"]`);
     if (!target) return;
-    target.scrollIntoView({ block: "center", behavior: "smooth" });
-    const flashEls = els.length ? els : [target];
-    for (const e of flashEls) { e.classList.remove("flash"); void e.offsetWidth; e.classList.add("flash"); }
+    const row = target.closest(".cmp-row");
+    const label = row && row.previousElementSibling && row.previousElementSibling.classList.contains("cmp-label") ? row.previousElementSibling : null;
+    let anchor = label || target;
+    if (res && res.kind === "xlsx") anchor = row || target;
+    Util.scrollPaneTo(this.compareEl, anchor);
+    Util.flashEls(els.length ? els : [target]);
   }
 }
 
