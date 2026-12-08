@@ -219,6 +219,8 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .pg-num { flex: none; width: 1.8em; text-align: right; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .pg-meta { flex: none; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .mcell { flex: 1; min-width: 0; }
+.rm-file { flex: none; min-width: 24px; min-height: 24px; padding: 0; font-size: 14px; line-height: 1; color: var(--muted); }
+.rm-file:hover:not(:disabled) { color: var(--hl-del-line); }
 .drop .clear-zone { margin-top: -4px; }
 .mchip { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--surface); cursor: grab; touch-action: none; user-select: none; position: relative; }
 .mchip.lifted { z-index: 5; cursor: grabbing; box-shadow: var(--shadow-high); border-color: var(--accent); }
@@ -761,6 +763,7 @@ const USER_SETTINGS = {
     addZone: "＋ 比べるファイルの欄を追加（{mark}）",
     removeZone: "この欄を外す",
     clearZone: "読み込んだファイルを外す",
+    removeFile: "このファイルを外す",
     colKind: "形式",
     colReason: "判定",
     swapTitle: "入れ替え",
@@ -4545,7 +4548,6 @@ class PairStore {
     this.seq = 0;
     this.mode = "auto";
     this.order = {};
-    this.reordered = {};
   }
   byName(a, b) { return this.files.get(a).path.localeCompare(this.files.get(b).path, "ja", { numeric: true }); }
   static seqOf(id) { return Number(id.slice(1)); }
@@ -4576,14 +4578,12 @@ class PairStore {
     list.splice(from, 1);
     list.splice(Math.max(0, Math.min(index, list.length)), 0, id);
     this.order[side] = [...list, ...this.orderOf(side).filter((x) => !this.files.get(x)?.kind)];
-    this.reordered[side] = true;
   }
   resetOrder() {
     for (const side of Object.keys(this.order)) this.order[side].sort((a, b) => this.byName(a, b));
-    this.reordered = {};
   }
   groupRank(beforeId) {
-    return this.mode === "manual" ? this.orderOf(this.files.get(beforeId).side).indexOf(beforeId) : 0;
+    return this.orderOf(this.files.get(beforeId).side).indexOf(beforeId);
   }
   sortGroups(groups) {
     return groups.sort((x, y) => (this.groupRank(x.beforeId) - this.groupRank(y.beforeId)) || this.byName(x.beforeId, y.beforeId));
@@ -4601,7 +4601,7 @@ class PairStore {
       added.push(rec);
     }
     const ids = added.map((r) => r.id).sort((a, b) => this.byName(a, b));
-    this.order[side] = this.reordered[side] ? [...this.orderOf(side), ...ids] : [...this.orderOf(side), ...ids].sort((a, b) => this.byName(a, b));
+    this.order[side] = [...this.orderOf(side), ...ids];
     return added;
   }
   pairedIds() {
@@ -4670,7 +4670,6 @@ class PairStore {
       this.pairs = this.pairs.filter((p) => p.beforeId !== id && p.afterId !== id);
     }
     delete this.order[side];
-    delete this.reordered[side];
     this.pairs = this.pairs.filter((p) => p.slot !== side);
   }
   makePair(idA, idB) {
@@ -4683,7 +4682,14 @@ class PairStore {
     this.sortPairs();
     return true;
   }
-  clear() { this.files.clear(); this.pairs = []; this.order = {}; this.reordered = {}; }
+  clear() { this.files.clear(); this.pairs = []; this.order = {}; }
+  removeFile(id) {
+    const r = this.files.get(id);
+    if (!r) return;
+    this.files.delete(id);
+    this.pairs = this.pairs.filter((p) => p.beforeId !== id && p.afterId !== id);
+    this.order[r.side] = this.orderOf(r.side).filter((x) => x !== id);
+  }
   resolved(p) { return { id: p.id, before: this.files.get(p.beforeId), after: this.files.get(p.afterId), reason: p.reason, slot: p.slot, group: p.beforeId, cacheKey: p.beforeId + ">" + p.afterId }; }
 }
 
@@ -4701,6 +4707,11 @@ class PairEditorView {
     this.startBtn = Dom.byId("btn-start");
     this.startNote = Dom.byId("start-note");
     this.selected = new Set();
+    this.onRemoveFile = () => { };
+    for (const host of [this.body, this.list]) host.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-remove-file]");
+      if (b) this.onRemoveFile(b.dataset.removeFile);
+    }, { signal });
     this.body.addEventListener("change", (e) => {
       const sel = e.target.closest("select[data-group]");
       if (!sel) return;
@@ -4834,7 +4845,7 @@ class PairEditorView {
       if (!id) return "";
       const r = this.store.files.get(id);
       return `<div class="mchip" data-side="${side}" data-id="${id}" title="${T.dragTitle}"><span class="grip" aria-hidden="true">⋮⋮</span><span class="badge ${r.kind}">${USER_SETTINGS.kinds[r.kind].label}</span><span class="name">${Util.esc(r.path)}</span>` +
-        `<button type="button" class="mini mv" data-mv="-1" aria-label="${T.moveUp}" title="${T.moveUp}"${i === 0 ? " disabled" : ""}>▲</button><button type="button" class="mini mv" data-mv="1" aria-label="${T.moveDown}" title="${T.moveDown}"${i >= n - 1 ? " disabled" : ""}>▼</button></div>`;
+        `<button type="button" class="mini mv" data-mv="-1" aria-label="${T.moveUp}" title="${T.moveUp}"${i === 0 ? " disabled" : ""}>▲</button><button type="button" class="mini mv" data-mv="1" aria-label="${T.moveDown}" title="${T.moveDown}"${i >= n - 1 ? " disabled" : ""}>▼</button>${this.removeBtn(id)}</div>`;
     };
     const counts = sides.map((s) => rows.filter((r) => r[sides.indexOf(s)]).length);
     this.body.innerHTML = rows.map((row, i) => {
@@ -4854,6 +4865,10 @@ class PairEditorView {
     this.makeBtn.disabled = !ok;
     this.makeBtn.title = ok ? "" : USER_SETTINGS.text.needTwo;
   }
+  removeBtn(id) {
+    const t = USER_SETTINGS.text.removeFile;
+    return `<button type="button" class="mini rm-file" data-remove-file="${id}" aria-label="${t}" title="${t}">×</button>`;
+  }
   fileOption(rec, selectedId) {
     return `<option value="${rec.id}"${rec.id === selectedId ? " selected" : ""}>${Util.esc(rec.path)}</option>`;
   }
@@ -4872,7 +4887,7 @@ class PairEditorView {
       const b = this.store.files.get(g.beforeId);
       const same = (side, selectedId) => files.filter((f) => f.kind === b.kind && (f.side === side || f.id === selectedId));
       const reasons = [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : T.reasonManual))].join("・");
-      const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot, selectedId).map((f) => this.fileOption(f, selectedId)).join("")}</select>`;
+      const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot, selectedId).map((f) => this.fileOption(f, selectedId)).join("")}</select>${selectedId ? this.removeBtn(selectedId) : ""}`;
       const meta = `<span class="pg-meta"><span class="pair-reason">${reasons}</span><button class="mini danger-text" data-act="remove" data-group="${g.beforeId}">${T.unpair}</button></span>`;
       const cells = sides.map((s, k) => {
         const p = k === 0 ? null : g.pairs.get(s);
@@ -4889,7 +4904,7 @@ class PairEditorView {
       const badge = r.kind ? `<span class="badge ${r.kind}">${USER_SETTINGS.kinds[r.kind].label}</span>` : `<span class="badge plain">${Util.esc(r.ext || "?")}</span>`;
       const cb = r.kind ? `<input type="checkbox" data-file="${r.id}"${this.selected.has(r.id) ? " checked" : ""}>` : `<input type="checkbox" disabled>`;
       const sideTag = `<span class="side-tag">${Util.esc(this.zones.label(r.side))}</span>`;
-      return `<li class="${r.kind ? "" : "unsupported"}">${cb}${sideTag}${badge}<span class="name">${Util.esc(r.path)}</span><span class="reason">— ${reason}</span></li>`;
+      return `<li class="${r.kind ? "" : "unsupported"}">${cb}${sideTag}${badge}<span class="name">${Util.esc(r.path)}</span><span class="reason">— ${reason}</span>${this.removeBtn(r.id)}</li>`;
     }).join("") : `<li class="empty">${T.nothing}</li>`;
     this.updateMakeBtn();
     const n = groups.length;
@@ -5489,6 +5504,7 @@ class App {
     this.prefs = new UiPrefs();
     this.zones = new ZoneView(signal, this.prefs, (entries, side) => this.addEntries(entries, side), (side) => this.removeZone(side), (side) => this.clearZone(side));
     this.editor = new PairEditorView(this.store, this.zones, signal, () => this.onPairsChanged());
+    this.editor.onRemoveFile = (id) => this.removeFile(id);
     this.zones.onChange = () => { if (this.store.mode === "manual") this.store.applyManual(this.zones.sides); this.editor.render(); this.updateCounts(); };
     this.detect = new DetectSettings(signal, (key, before, after) => this.onDetectChanged(key, before, after));
     this.view = new ResultView(signal, (id) => this.select(id), this.libs, this.prefs);
@@ -5594,7 +5610,6 @@ class App {
       const b = e.target.closest("button[data-mode]");
       if (!b || this.running || b.dataset.mode === this.store.mode) return;
       this.setPairMode(b.dataset.mode);
-      if (this.store.mode === "manual") this.store.resetOrder();
       this.repair();
     });
     this.setPairMode(this.prefs.data.pairMode === "manual" ? "manual" : "auto");
@@ -5641,6 +5656,16 @@ class App {
       const btn = Dom.byId("clear-" + side);
       if (btn) btn.hidden = !n;
     }
+  }
+  removeFile(id) {
+    if (this.running) return;
+    this.service.forget(id);
+    this.store.removeFile(id);
+    if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
+    else this.store.autoPair(true, this.zones.sides);
+    Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
+    this.editor.changed();
+    this.updateCounts();
   }
   clearZone(side) {
     if (this.running) return;
