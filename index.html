@@ -211,7 +211,15 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .pairs td.file { min-width: 220px; }
 .pairs td.file .sub { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; overflow-wrap: anywhere; }
 .pairs .swap { width: 32px; padding: 0; }
-.pairs td.mcell { min-width: 220px; padding: 3px 6px; }
+.pgrid { margin-top: 4px; }
+.pg-row { display: grid; grid-template-columns: repeat(var(--zones, 2), minmax(0, 1fr)); gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.pg-head { font-size: 12px; font-weight: 600; color: var(--muted); padding-top: 0; }
+.pg-cell { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pg-cell > select { flex: 1; min-width: 0; width: auto; }
+.pg-num { flex: none; width: 1.8em; text-align: right; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pg-meta { flex: none; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.mcell { flex: 1; min-width: 0; }
+.drop .clear-zone { margin-top: -4px; }
 .mchip { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--surface); cursor: grab; touch-action: none; user-select: none; position: relative; }
 .mchip.lifted { z-index: 5; cursor: grabbing; box-shadow: var(--shadow-high); border-color: var(--accent); }
 .mchip .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -507,10 +515,10 @@ dialog::backdrop { background: var(--backdrop); }
     </div>
     <div class="psec-body">
       <p class="note" id="pair-note"></p>
-      <table class="grid pairs">
-        <thead id="pair-head"></thead>
-        <tbody id="pair-body"></tbody>
-      </table>
+      <div class="pgrid" id="pair-grid">
+        <div class="pg-row pg-head" id="pair-head"></div>
+        <div id="pair-body"></div>
+      </div>
       <div class="unmatched">
         <div class="unmatched-head"><span>未対応ファイル</span><span class="badge plain" id="unmatched-count">0</span><span class="spacer"></span><button class="mini" id="btn-make-pair" disabled>選んだ2つでペアを作る</button></div>
         <ul id="unmatched-list"></ul>
@@ -751,6 +759,7 @@ const USER_SETTINGS = {
     pickDir: "フォルダを選ぶ",
     addZone: "＋ 比べるファイルの欄を追加（{mark}）",
     removeZone: "この欄を外す",
+    clearZone: "読み込んだファイルを外す",
     colKind: "形式",
     colReason: "判定",
     swapTitle: "入れ替え",
@@ -779,9 +788,9 @@ const USER_SETTINGS = {
     pairModeAuto: "自動判定",
     pairModeManual: "手動判定",
     repairAuto: "ペアを自動判定し直す",
-    repairManual: "アップロード順に戻す",
-    pairNoteAuto: "自動で組んだペアです。変更前・変更後の欄でファイルを選び直したり、入れ替え・解除ができます。",
-    pairNoteManual: "各欄のファイルをアップロードした順に上から並べ、同じ行のファイルどうしを比較します。名前が違っていても組にできます。ドラッグ＆ドロップ（または ▲▼）で並び替えてください。",
+    repairManual: "名前順に戻す",
+    pairNoteAuto: "自動で組んだペアです。ファイルは読み込んだ欄と同じ列に並びます。各欄でファイルを選び直したり、解除したりできます。",
+    pairNoteManual: "各欄のファイルを名前順に上から並べ、同じ行のファイルどうしを比較します。名前が違っていても組にできます。ドラッグ＆ドロップ（または ▲▼）で並び替えてください。",
     colState: "状態",
     manualOk: "比較します",
     manualKind: "形式が違うため比較しません",
@@ -939,7 +948,7 @@ const USER_SETTINGS = {
   },
   help: [
     { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF です。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
-    { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "欄でファイルを選び直す・入れ替える・解除することができます。未対応ファイルから2つ選んで、新しいペアも作れます。", "名前がまったく違うファイルどうしを比べるときは「手動判定」に切り替えます。各欄のファイルがアップロードした順に並び、同じ行どうしを比較します。ドラッグ＆ドロップか ▲▼ で並び替え、「アップロード順に戻す」で最初の並びに戻せます。"] },
+    { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "各欄でファイルを選び直す・解除することができます。ファイルは読み込んだ欄と同じ列に並びます。未対応ファイルから2つ選んで、新しいペアも作れます。", "名前がまったく違うファイルどうしを比べるときは「手動判定」に切り替えます。各欄のファイルが名前順に並び、同じ行どうしを比較します。ドラッグ＆ドロップか ▲▼ で並び替え、「名前順に戻す」で最初の並びに戻せます。各欄の「読み込んだファイルを外す」で、その欄のファイルだけを入れ直せます。"] },
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
     { title: "検出の設定", items: ["「比較の単位」で、文節ごと・1文字ごとのどちらで違いを探すかを選べます（WinMerge の文字単位の比較は「文字」）。", "空白・大文字小文字・全角半角の違いを、検出するか無視するかを選べます。", "「画像・図形も比較する」をオンにすると、PDF はページを画像にして図・写真・罫線や文字の色・太さ・書体の違いを、Word・PowerPoint・Excel は埋め込み画像（EMF/WMF を含む）の内容と位置・大きさの違いを検出します。", "画像比較は処理に時間がかかります。「細かさ」で速さと精度を選べます。急ぐときは画像比較をオフにしてください。", "「文字の見た目」は文字の色・太さ・書体の違いを検出します。字間や行間がわずかに変わっただけの違いは、「字間・行間の違いも比較する」をオンにしたときだけ検出します。字間・行間の違いと、Word・PowerPoint・Excel の画像の位置・大きさの違いは、枠で囲まずにページ（スライド）の左右の端に縦の印を付けて示します。", "画像・文字の見た目・字間行間の設定をオフにしたときは比較し直さず、その分の表示を消すだけです。オンにしたときは比較し直します。", "「色の差の許容範囲」を大きくすると、グレーの濃淡など、わずかな色の違いを無視します。", "設定を変えると、比較済みのペアを自動で比較し直します。"] },
@@ -4454,8 +4463,9 @@ class AreaManager {
 
 // ===== ZONE VIEW =====
 class ZoneView {
-  constructor(signal, prefs, onFiles, onRemove) {
+  constructor(signal, prefs, onFiles, onRemove, onClear) {
     const Z = USER_SETTINGS.zones;
+    this.onClear = onClear;
     this.prefs = prefs;
     this.onFiles = onFiles;
     this.onRemove = onRemove;
@@ -4481,6 +4491,8 @@ class ZoneView {
       this.onChange();
     }, { signal });
     this.el.addEventListener("click", (e) => {
+      const c = e.target.closest("button[data-clear-zone]");
+      if (c) { this.onClear(c.dataset.clearZone); return; }
       const b = e.target.closest("button[data-remove-zone]");
       if (!b) return;
       this.onRemove(b.dataset.removeZone);
@@ -4511,6 +4523,7 @@ class ZoneView {
           <label class="filebtn">${T.pickDir}<input type="file" id="in-dir-${side}" data-side="${side}" webkitdirectory multiple></label>
         </div>
         <div class="drop-count" id="count-${side}"></div>
+        <button class="mini danger-text clear-zone" data-clear-zone="${side}" id="clear-${side}" hidden>${T.clearZone}</button>
         ${i >= USER_SETTINGS.zones.min && i === this.count - 1 ? `<button class="mini danger-text" data-remove-zone="${side}">${T.removeZone}</button>` : ""}
       </div>`).join("");
     this.addBtn.hidden = this.count >= USER_SETTINGS.zones.list.length;
@@ -4531,7 +4544,9 @@ class PairStore {
     this.seq = 0;
     this.mode = "auto";
     this.order = {};
+    this.reordered = {};
   }
+  byName(a, b) { return this.files.get(a).path.localeCompare(this.files.get(b).path, "ja", { numeric: true }); }
   static seqOf(id) { return Number(id.slice(1)); }
   orderOf(side) {
     if (!this.order[side]) this.order[side] = [];
@@ -4560,15 +4575,17 @@ class PairStore {
     list.splice(from, 1);
     list.splice(Math.max(0, Math.min(index, list.length)), 0, id);
     this.order[side] = [...list, ...this.orderOf(side).filter((x) => !this.files.get(x)?.kind)];
+    this.reordered[side] = true;
   }
   resetOrder() {
-    for (const side of Object.keys(this.order)) this.order[side].sort((a, b) => PairStore.seqOf(a) - PairStore.seqOf(b));
+    for (const side of Object.keys(this.order)) this.order[side].sort((a, b) => this.byName(a, b));
+    this.reordered = {};
   }
   groupRank(beforeId) {
     return this.mode === "manual" ? this.orderOf(this.files.get(beforeId).side).indexOf(beforeId) : 0;
   }
   sortGroups(groups) {
-    return groups.sort((x, y) => (this.groupRank(x.beforeId) - this.groupRank(y.beforeId)) || this.files.get(x.beforeId).path.localeCompare(this.files.get(y.beforeId).path, "ja"));
+    return groups.sort((x, y) => (this.groupRank(x.beforeId) - this.groupRank(y.beforeId)) || this.byName(x.beforeId, y.beforeId));
   }
   add(entries, side) {
     const added = [];
@@ -4580,9 +4597,10 @@ class PairStore {
       const info = this.matcher.analyze(file.name);
       const rec = { id: "f" + (++this.seq), side, file, name: file.name, path, ext, kind, key: info.key, marks: info.marks, beforeHint: info.beforeHint, folder: this.matcher.folderScore(path) };
       this.files.set(rec.id, rec);
-      this.orderOf(side).push(rec.id);
       added.push(rec);
     }
+    const ids = added.map((r) => r.id).sort((a, b) => this.byName(a, b));
+    this.order[side] = this.reordered[side] ? [...this.orderOf(side), ...ids] : [...this.orderOf(side), ...ids].sort((a, b) => this.byName(a, b));
     return added;
   }
   pairedIds() {
@@ -4598,14 +4616,15 @@ class PairStore {
         .filter((r) => r.kind && !used.has(r.id) && (r.side === "before" || r.side === slot))
         .map((r) => ({ ...r, side: r.side === "before" ? "before" : "after", rec: r }));
       for (const m of this.matcher.match(cands)) {
-        if (slot !== "after" && m.before.rec.side === m.after.rec.side) continue;
-        this.pairs.push({ id: "p" + (++this.seq), beforeId: m.before.rec.id, afterId: m.after.rec.id, reason: m.reason, slot });
+        if (m.before.rec.side === m.after.rec.side) continue;
+        const [bf, af] = m.before.rec.side === "before" ? [m.before.rec, m.after.rec] : [m.after.rec, m.before.rec];
+        this.pairs.push({ id: "p" + (++this.seq), beforeId: bf.id, afterId: af.id, reason: m.reason, slot });
       }
     }
     this.sortPairs();
   }
   sortPairs() {
-    this.pairs.sort((a, b) => this.files.get(a.beforeId).path.localeCompare(this.files.get(b.beforeId).path, "ja"));
+    this.pairs.sort((a, b) => this.byName(a.beforeId, b.beforeId));
   }
   groups() {
     const m = new Map();
@@ -4649,6 +4668,7 @@ class PairStore {
       this.pairs = this.pairs.filter((p) => p.beforeId !== id && p.afterId !== id);
     }
     delete this.order[side];
+    delete this.reordered[side];
     this.pairs = this.pairs.filter((p) => p.slot !== side);
   }
   makePair(idA, idB) {
@@ -4661,7 +4681,7 @@ class PairStore {
     this.sortPairs();
     return true;
   }
-  clear() { this.files.clear(); this.pairs = []; this.order = {}; }
+  clear() { this.files.clear(); this.pairs = []; this.order = {}; this.reordered = {}; }
   resolved(p) { return { id: p.id, before: this.files.get(p.beforeId), after: this.files.get(p.afterId), reason: p.reason, slot: p.slot, group: p.beforeId, cacheKey: p.beforeId + ">" + p.afterId }; }
 }
 
@@ -4709,7 +4729,7 @@ class PairEditorView {
   bindManual(signal) {
     const U = USER_SETTINGS.ui.reorder;
     let drag = null;
-    const cells = (side) => [...this.body.querySelectorAll(`td.mcell[data-side="${side}"]`)];
+    const cells = (side) => [...this.body.querySelectorAll(`.mcell[data-side="${side}"]`)];
     const follow = () => {
       const top = drag.chip.parentElement.getBoundingClientRect().top;
       drag.chip.style.transform = `translateY(${drag.y - drag.grab - top}px)`;
@@ -4784,7 +4804,7 @@ class PairEditorView {
       const btn = e.target.closest("button[data-mv]");
       if (!btn) return;
       const chip = btn.closest(".mchip");
-      this.store.move(chip.dataset.side, chip.dataset.id, Number(btn.closest("td").dataset.row) + Number(btn.dataset.mv));
+      this.store.move(chip.dataset.side, chip.dataset.id, Number(btn.closest(".mcell").dataset.row) + Number(btn.dataset.mv));
       this.store.applyManual(this.zones.sides);
       this.changed();
     }, { signal });
@@ -4798,9 +4818,9 @@ class PairEditorView {
     return `<span class="mstate">${T.manualOk}</span>`;
   }
   refreshStates() {
-    for (const tr of this.body.querySelectorAll("tr")) {
-      const ids = [...tr.querySelectorAll("td.mcell")].map((c) => c.querySelector(".mchip")?.dataset.id || null);
-      tr.querySelector(".mstate-cell").innerHTML = this.rowState(ids);
+    for (const row of this.body.querySelectorAll(".pg-row")) {
+      const ids = [...row.querySelectorAll(".mcell")].map((c) => c.querySelector(".mchip")?.dataset.id || null);
+      row.querySelector(".mstate-cell").innerHTML = this.rowState(ids);
     }
   }
   renderManual() {
@@ -4808,7 +4828,6 @@ class PairEditorView {
     const prev = new Map([...this.body.querySelectorAll(".mchip")].map((c) => [c.dataset.id, c.getBoundingClientRect().top]));
     const sides = this.zones.sides;
     const rows = this.store.manualRows(sides);
-    this.head.innerHTML = `<tr><th>#</th>${sides.map((s) => `<th>${Util.esc(this.zones.label(s))}</th>`).join("")}<th>${T.colState}</th></tr>`;
     const chip = (id, side, i, n) => {
       if (!id) return "";
       const r = this.store.files.get(id);
@@ -4817,7 +4836,8 @@ class PairEditorView {
     };
     const counts = sides.map((s) => rows.filter((r) => r[sides.indexOf(s)]).length);
     this.body.innerHTML = rows.map((row, i) => {
-      return `<tr><td class="num">${i + 1}</td>${row.map((id, k) => `<td class="mcell" data-side="${sides[k]}" data-row="${i}">${chip(id, sides[k], i, counts[k])}</td>`).join("")}<td class="mstate-cell">${this.rowState(row)}</td></tr>`;
+      const cell = (id, k) => `<div class="pg-cell">${k === 0 ? `<span class="pg-num">${i + 1}</span>` : ""}<div class="mcell" data-side="${sides[k]}" data-row="${i}">${chip(id, sides[k], i, counts[k])}</div>${k === sides.length - 1 ? `<span class="pg-meta mstate-cell">${this.rowState(row)}</span>` : ""}</div>`;
+      return `<div class="pg-row" data-row="${i}">${row.map(cell).join("")}</div>`;
     }).join("");
     const R = USER_SETTINGS.ui.reorder;
     for (const c of this.body.querySelectorAll(".mchip")) {
@@ -4839,28 +4859,25 @@ class PairEditorView {
     const T = USER_SETTINGS.text;
     const sides = this.zones.sides;
     const two = sides.length === 2;
-    const files = [...this.store.files.values()].sort((a, b) => a.path.localeCompare(b.path, "ja"));
-    this.head.innerHTML = `<tr><th>#</th><th>${T.colKind}</th><th>${Util.esc(this.zones.label(sides[0]))}</th>${two ? "<th></th>" : ""}${sides.slice(1).map((s) => `<th>${Util.esc(this.zones.label(s))}</th>`).join("")}<th>${T.colReason}</th><th></th></tr>`;
+    const files = [...this.store.files.values()].sort((a, b) => this.store.byName(a.id, b.id));
+    Dom.byId("pair-grid").style.setProperty("--zones", String(sides.length));
+    this.head.innerHTML = sides.map((s) => `<div class="pg-cell">${Util.esc(this.zones.label(s))}</div>`).join("");
     const groups = this.store.sortGroups(this.store.groups());
     const manual = this.store.mode === "manual";
     this.makeBtn.hidden = manual;
     if (manual) this.renderManual();
     else this.body.innerHTML = groups.map((g, i) => {
       const b = this.store.files.get(g.beforeId);
-      const same = files.filter((f) => f.kind === b.kind);
+      const same = (side) => files.filter((f) => f.kind === b.kind && f.side === side);
       const reasons = [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : T.reasonManual))].join("・");
-      const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same.map((f) => this.fileOption(f, selectedId)).join("")}</select>`;
-      const main = g.pairs.get("after");
-      const swap = two ? `<td>${main ? `<button class="swap" data-act="swap" data-pair="${main.id}" title="${T.swapTitle}" aria-label="${T.swapTitle}"><i class="icon i-swap"></i></button>` : ""}</td>` : "";
-      return `<tr>
-        <td class="num">${i + 1}</td>
-        <td><span class="badge ${b.kind}">${USER_SETTINGS.kinds[b.kind].label}</span></td>
-        <td class="file">${sel("before", b.id, false)}</td>
-        ${swap}
-        ${sides.slice(1).map((s) => { const p = g.pairs.get(s); return `<td class="file">${sel(s, p ? p.afterId : "", !two || !p)}</td>`; }).join("")}
-        <td><span class="pair-reason">${reasons}</span></td>
-        <td><button class="mini danger-text" data-act="remove" data-group="${g.beforeId}">${T.unpair}</button></td>
-      </tr>`;
+      const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot).map((f) => this.fileOption(f, selectedId)).join("")}</select>`;
+      const meta = `<span class="pg-meta"><span class="pair-reason">${reasons}</span><button class="mini danger-text" data-act="remove" data-group="${g.beforeId}">${T.unpair}</button></span>`;
+      const cells = sides.map((s, k) => {
+        const p = k === 0 ? null : g.pairs.get(s);
+        const head = k === 0 ? `<span class="pg-num">${i + 1}</span><span class="badge ${b.kind}">${USER_SETTINGS.kinds[b.kind].label}</span>` : "";
+        return `<div class="pg-cell">${head}${k === 0 ? sel("before", b.id, false) : sel(s, p ? p.afterId : "", !two || !p)}${k === sides.length - 1 ? meta : ""}</div>`;
+      });
+      return `<div class="pg-row">${cells.join("")}</div>`;
     }).join("");
     const um = this.store.unmatched().filter((r) => !manual || !r.kind);
     for (const id of [...this.selected]) if (!um.some((r) => r.id === id)) this.selected.delete(id);
@@ -5468,7 +5485,7 @@ class App {
     this.running = false;
     this.selectedPairId = null;
     this.prefs = new UiPrefs();
-    this.zones = new ZoneView(signal, this.prefs, (entries, side) => this.addEntries(entries, side), (side) => this.removeZone(side));
+    this.zones = new ZoneView(signal, this.prefs, (entries, side) => this.addEntries(entries, side), (side) => this.removeZone(side), (side) => this.clearZone(side));
     this.editor = new PairEditorView(this.store, this.zones, signal, () => this.onPairsChanged());
     this.zones.onChange = () => { if (this.store.mode === "manual") this.store.applyManual(this.zones.sides); this.editor.render(); this.updateCounts(); };
     this.detect = new DetectSettings(signal, (key, before, after) => this.onDetectChanged(key, before, after));
@@ -5619,7 +5636,18 @@ class App {
       const n = this.store.countSide(side);
       const el = Dom.byId("count-" + side);
       if (el) el.textContent = n ? Util.fmt(USER_SETTINGS.text.dropCount, { n }) : "";
+      const btn = Dom.byId("clear-" + side);
+      if (btn) btn.hidden = !n;
     }
+  }
+  clearZone(side) {
+    if (this.running) return;
+    for (const r of this.store.files.values()) if (r.side === side) this.service.forget(r.id);
+    this.store.removeSide(side);
+    if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
+    Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
+    this.editor.changed();
+    this.updateCounts();
   }
   removeZone(side) {
     if (this.running) return;
