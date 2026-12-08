@@ -172,6 +172,11 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .badge.text { background: var(--badge-text); }
 .pv-page.pv-raster { aspect-ratio: auto; }
 .pv-raster img { display: block; width: 100%; height: auto; user-select: none; }
+.ep-pages { display: flex; flex-direction: column; gap: 10px; }
+.pv-page.ep-page { overflow: hidden; }
+.ep-page img { position: absolute; display: block; max-width: none; height: auto; user-select: none; }
+.ep-msg { padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.ep-same { padding: 4px 12px 10px; font-size: 12px; color: var(--muted); }
 .html-bar { display: flex; gap: 8px; align-items: center; margin: 6px 0 8px; padding: 4px 0; flex-wrap: wrap; position: sticky; top: 0; z-index: 6; background: var(--surface); }
 .src-view { font-family: ui-monospace, "Cascadia Mono", Consolas, "BIZ UDGothic", monospace; font-size: calc(12px * var(--zoom, 1)); line-height: 1.55; overflow-anchor: none; }
 .src-row { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
@@ -749,6 +754,15 @@ const USER_SETTINGS = {
     loadTimeoutMs: 5000,
     refsShown: 5,
   },
+  epub: {
+    pageWidth: 600,
+    pageHeight: 800,
+    maxLength: 20000,
+    readerCss: "html{background:#ffffff;color:#000000;}body{margin:40px 36px;}",
+    textExts: ["xhtml", "html", "htm", "css", "opf", "ncx", "xml", "txt", "js", "svg", "smil", "json", "pls"],
+    imageExts: ["png", "jpg", "jpeg", "gif", "webp", "bmp"],
+    mime: { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", otf: "font/otf", ttf: "font/ttf", woff: "font/woff", woff2: "font/woff2" },
+  },
   view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
   ui: {
     storageKey: "docCompare.ui",
@@ -932,7 +946,19 @@ const USER_SETTINGS = {
     metaText: "行数：変更前 {a} / 変更後 {b}",
     metaEpub: "段落数：変更前 {a} / 変更後 {b}",
     metaOdf: "段落数：変更前 {a} / 変更後 {b}",
-    epubNote: "EPUB は、目次の順（spine）に並んだ本文ファイルの文章を段落ごとに比べます。ルビは「親文字《ルビ》」、画像は「［画像：ファイル名］」として比べます（画像の中身の違いは比べません）。",
+    epubNote: "EPUB は、「本文」で目次の順（spine）に並んだ本文の文章を段落ごとに、「電子書籍表示」で電子書籍として表示した画面を、「内部ファイル」で EPUB に入っているファイル（本文・CSS・画像・目次など）を1つずつ比べます。本文では、ルビを「親文字《ルビ》」、画像を「［画像：ファイル名］」として比べます。",
+    epubModeText: "本文",
+    epubModeScreen: "電子書籍表示",
+    epubModeFiles: "内部ファイル",
+    epubTagScreen: "電子書籍表示",
+    epubTagFiles: "内部ファイル",
+    epubNoScreen: "電子書籍表示の比較は「画像・図形も比較する」がオンのときに行います。",
+    epubScreenSame: "変更のない画面 {n} 件",
+    epubFilesSame: "変更のないファイル {n} 件",
+    epubFileState: { changed: "変更", added: "追加", deleted: "削除" },
+    epubScreenNote: "電子書籍表示は、本文を CSS・画像・フォントとともに幅 {w}×高さ {h} の画面に表示して比べます（スクリプトは実行せず、外部への通信もしません）。縦書きは右のページから順に上から並べます。",
+    epubScreenCut: "{file} は長いため、電子書籍表示では先頭から {n}px 分を比べました。",
+    epubScreenFailed: "電子書籍表示の比較ができませんでした（{msg}）。",
     odfNote: "OpenDocument は、文章（表のセルの文字を含む）を段落ごとに比べます。",
     htmlModeSrc: "ソース",
     htmlModeScreen: "表示画面",
@@ -991,6 +1017,12 @@ const USER_SETTINGS = {
     locLine: "{n}行目",
     locLineBefore: "変更前の{n}行目",
     locEpub: "{file} {n}段落目",
+    locEpubScreen: "{file}",
+    screenAdd: "{loc}：画面が追加されました",
+    screenDel: "{loc}：画面が削除されました",
+    fileAdd: "{loc}：ファイルが追加されました",
+    fileDel: "{loc}：ファイルが削除されました",
+    fileBin: "{loc}：ファイルの中身が変わりました（{a} → {b} バイト）",
     locOdf: "{n}段落目",
     locBefore: "{loc}（変更前）",
     imgChange: "{loc}：画像が変更されました（{n} 枚）",
@@ -1022,7 +1054,7 @@ const USER_SETTINGS = {
     locSlideBefore: "変更前のスライド{n}",
   },
   help: [
-    { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・EPUB・OpenDocument（.odt・.ods・.odp）・画像（PNG・JPEG・GIF・WebP・BMP・AVIF・SVG）・HTML・テキスト（.txt・.md・.csv・.tsv・.xml・.json など）です。", "EPUB は、目次順（spine）に本文を段落ごとに比べます。ルビは《》で、本文中の画像は［画像：ファイル名］で示します。OpenDocument は段落・見出しの文字を比べます。テキストは HTML のソースと同じく行ごとに比べます（UTF-8・Shift_JIS・UTF-16 を自動で判別）。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。画像・CSS として外部のファイルを参照しない HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません。外部のスクリプトを読み込む記述があっても比較できます）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
+    { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・EPUB・OpenDocument（.odt・.ods・.odp）・画像（PNG・JPEG・GIF・WebP・BMP・AVIF・SVG）・HTML・テキスト（.txt・.md・.csv・.tsv・.xml・.json など）です。", "EPUB は「本文」「電子書籍表示」「内部ファイル」を切り替えて見られます。「本文」は目次順（spine）に文章を段落ごとに比べます（ルビは《》、本文中の画像は［画像：ファイル名］）。「電子書籍表示」は CSS・画像・フォントを使って表示した画面どうしを比べます（縦書きにも対応）。「内部ファイル」は EPUB の中のファイルを1つずつ比べ、本文・CSS・目次などは行ごと、画像は見た目で違いを示します。OpenDocument は段落・見出しの文字を比べます。テキストは HTML のソースと同じく行ごとに比べます（UTF-8・Shift_JIS・UTF-16 を自動で判別）。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。画像・CSS として外部のファイルを参照しない HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません。外部のスクリプトを読み込む記述があっても比較できます）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
     { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "各欄でファイルを選び直す・解除することができます。ファイルは読み込んだ欄と同じ列に並びます。未対応ファイルから2つ選んで、新しいペアも作れます。", "名前がまったく違うファイルどうしを比べるときは「手動判定」に切り替えます。各欄のファイルが名前順に並び、同じ行どうしを比較します。ドラッグ＆ドロップか ▲▼ で並び替え、「名前順に戻す」で最初の並びに戻せます。各欄の「読み込んだファイルを外す」で、その欄のファイルだけを入れ直せます。"] },
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
@@ -2215,6 +2247,13 @@ class RasterDiff {
     const A1 = boxes(chgA, A, "chg"), B1 = boxes(chgB, B, "chg"), A2 = boxes(delA, A, "del"), B2 = boxes(addB, B, "add");
     return { w: A.width, hA: A.height, hB: B.height, A: [...A1, ...A2], B: [...B1, ...B2], counts: { chg: Math.max(A1.length, B1.length), del: A2.length, add: B2.length } };
   }
+  static transpose(img) {
+    const { width: W, height: H } = img;
+    const out = new ImageData(H, W);
+    const src = new Uint32Array(img.data.buffer, img.data.byteOffset, W * H), dst = new Uint32Array(out.data.buffer);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) dst[(W - 1 - x) * H + y] = src[y * W + x];
+    return out;
+  }
   static pushItems(row, d, push) {
     row.raster = d;
     d.items = {};
@@ -2320,6 +2359,7 @@ class EpubExtractor {
     const manifest = new Map([...opf.getElementsByTagName("item")].map((it) => [it.getAttribute("id"), it.getAttribute("href")]));
     const units = [];
     const files = [];
+    const spine = [];
     for (const ref of opf.getElementsByTagName("itemref")) {
       const href = manifest.get(ref.getAttribute("idref"));
       if (!href) continue;
@@ -2331,11 +2371,12 @@ class EpubExtractor {
       if (doc.getElementsByTagName("parsererror").length) doc = new DOMParser().parseFromString(src, "text/html");
       const name = path.split("/").pop();
       files.push(name);
+      spine.push(path);
       EpubExtractor.paragraphs(doc.body || doc.getElementsByTagName("body")[0]).forEach((text, i) => {
         units.push({ text, key: Util.stripWs(text), file: name, idx: units.length, loc: Util.fmt(M.locEpub, { file: name, n: i + 1 }) });
       });
     }
-    return { kind: "epub", units, pageCount: units.length, files };
+    return { kind: "epub", units, pageCount: units.length, files, spine, zip };
   }
 }
 
@@ -2375,7 +2416,13 @@ class HtmlScreen {
   static async snapshot(D) {
     const H = USER_SETTINGS.html;
     if (D.shots.has(H.viewportWidth)) return D.shots.get(H.viewportWidth);
-    const doc = new DOMParser().parseFromString(D.html, "text/html");
+    const shot = await HtmlScreen.render(D.html, { w: H.viewportWidth, h: H.viewportHeight, max: H.maxHeight });
+    D.shots.set(H.viewportWidth, shot);
+    return shot;
+  }
+  static async render(html, opt) {
+    const H = USER_SETTINGS.html;
+    const doc = new DOMParser().parseFromString(html, "text/html");
     for (const s of doc.querySelectorAll("script")) s.remove();
     const meta = doc.createElement("meta");
     meta.httpEquiv = "Content-Security-Policy";
@@ -2384,34 +2431,242 @@ class HtmlScreen {
     const frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-same-origin");
     frame.setAttribute("aria-hidden", "true");
-    frame.style.cssText = `position:fixed;left:-100000px;top:0;width:${H.viewportWidth}px;height:${H.viewportHeight}px;border:0;`;
+    frame.style.cssText = `position:fixed;left:-100000px;top:0;width:${opt.w}px;height:${opt.h}px;border:0;`;
     const loaded = new Promise((resolve) => { frame.onload = resolve; setTimeout(resolve, H.loadTimeoutMs); });
     frame.srcdoc = "<!DOCTYPE html>" + doc.documentElement.outerHTML;
     document.body.appendChild(frame);
-    let xhtml = "", height = 1;
+    let xhtml = "", height = 1, w = opt.w, vertical = false, cut = false;
     try {
       await loaded;
       const d = frame.contentDocument;
-      height = Math.max(1, Math.min(H.maxHeight, Math.ceil(Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0))));
+      const els = [d.documentElement, d.body].filter(Boolean);
+      vertical = !!opt.flow && els.some((el) => /^vertical/.test(frame.contentWindow.getComputedStyle(el).writingMode));
+      if (vertical) {
+        const full = Math.ceil(Math.max(...els.map((el) => el.scrollWidth)));
+        w = Math.max(1, Math.min(opt.max, full));
+        height = opt.h;
+        cut = full > opt.max;
+      } else {
+        const full = Math.ceil(Math.max(...els.map((el) => el.scrollHeight)));
+        height = Math.max(1, Math.min(opt.max, full));
+        cut = full > opt.max;
+      }
       xhtml = new XMLSerializer().serializeToString(d.documentElement);
     } finally {
       frame.remove();
     }
-    const w = H.viewportWidth;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${height}" viewBox="0 0 ${w} ${height}"><foreignObject x="0" y="0" width="${w}" height="${height}">${xhtml}</foreignObject></svg>`;
     const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     const img = new Image();
     img.src = url;
     await img.decode();
-    const shot = { url, img, w, h: height };
-    D.shots.set(w, shot);
-    return shot;
+    return { url, img, w, h: height, vertical, cut };
   }
   static async compare(A, B, o) {
     const sa = await HtmlScreen.snapshot(A), sb = await HtmlScreen.snapshot(B);
     const W = Math.min(sa.w, USER_SETTINGS.detect.resolutions[o.imgRes] || USER_SETTINGS.detect.resolutions.normal);
     const ra = RasterDiff.raster(sa.img, W, Math.round(sa.h * W / sa.w)), rb = RasterDiff.raster(sb.img, W, Math.round(sb.h * W / sb.w));
     return { shotA: sa, shotB: sb, d: RasterDiff.compare(ra, rb, PixelDiff.threshold(o)) };
+  }
+}
+
+// ===== EPUB SCREEN / FILES =====
+class EpubPageBuilder {
+  constructor(D) { this.zip = D.zip; this.cache = new Map(); }
+  static dir(path) { return path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : ""; }
+  static dec(s) { try { return decodeURIComponent(s); } catch { return s; } }
+  static target(dir, ref) { return ZipXml.resolve(dir, EpubPageBuilder.dec(ref.split("#")[0].split("?")[0])); }
+  async dataUrl(path) {
+    if (this.cache.has(path)) return this.cache.get(path);
+    const f = this.zip.file(path);
+    const url = f ? `data:${USER_SETTINGS.epub.mime[Util.ext(path)] || "application/octet-stream"};base64,${await f.async("base64")}` : "";
+    this.cache.set(path, url);
+    return url;
+  }
+  async resource(dir, ref) {
+    if (!ref || /^data:/i.test(ref)) return ref || "";
+    if (/^[a-z][a-z0-9+.-]*:/i.test(ref)) return "";
+    return this.dataUrl(EpubPageBuilder.target(dir, ref));
+  }
+  async css(path, depth) {
+    const f = this.zip.file(path);
+    return f ? this.cssText(await f.async("string"), EpubPageBuilder.dir(path), depth) : "";
+  }
+  async cssText(src, dir, depth) {
+    const imports = [];
+    let text = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@import\s+(?:url\()?\s*["']?([^"')\s;]+)["']?\s*\)?[^;]*;/gi, (m, href) => { imports.push(href); return ""; });
+    let head = "";
+    if (depth < 3) for (const href of imports) if (!/^[a-z][a-z0-9+.-]*:/i.test(href)) head += await this.css(EpubPageBuilder.target(dir, href), depth + 1);
+    const re = /url\(\s*["']?([^"')]+?)["']?\s*\)/gi;
+    const map = new Map();
+    for (const m of text.matchAll(re)) if (!map.has(m[1]) && !m[1].startsWith("#")) map.set(m[1], await this.resource(dir, m[1]));
+    text = text.replace(re, (m, r) => (map.has(r) ? `url("${map.get(r)}")` : m));
+    return head + text;
+  }
+  async build(path) {
+    const XLINK = "http://www.w3.org/1999/xlink", SVG = "http://www.w3.org/2000/svg";
+    const src = await this.zip.file(path).async("string");
+    const dir = EpubPageBuilder.dir(path);
+    let doc = new DOMParser().parseFromString(src, "application/xhtml+xml");
+    if (doc.getElementsByTagName("parsererror").length) doc = new DOMParser().parseFromString(src, "text/html");
+    const out = document.implementation.createHTMLDocument("");
+    const addStyle = (css) => { const s = out.createElement("style"); s.textContent = css; out.head.appendChild(s); };
+    addStyle(USER_SETTINGS.epub.readerCss);
+    for (const a of [...doc.documentElement.attributes]) {
+      const name = a.name === "xml:lang" ? "lang" : a.name;
+      if (["class", "style", "lang", "dir"].includes(name)) out.documentElement.setAttribute(name, a.value);
+    }
+    for (const el of doc.querySelectorAll("link, style")) {
+      if (el.localName.toLowerCase() === "style") { addStyle(await this.cssText(el.textContent, dir, 0)); continue; }
+      const rel = el.getAttribute("rel") || "", href = el.getAttribute("href") || "";
+      if (/\bstylesheet\b/i.test(rel) && !/\balternate\b/i.test(rel) && href && !/^[a-z][a-z0-9+.-]*:/i.test(href)) addStyle(await this.css(EpubPageBuilder.target(dir, href), 0));
+    }
+    const body = doc.body || doc.getElementsByTagName("body")[0];
+    if (body) out.body.replaceWith(out.importNode(body, true));
+    for (const el of out.querySelectorAll("script, iframe, object, embed, audio, video")) el.remove();
+    for (const el of out.querySelectorAll("img")) { el.removeAttribute("srcset"); el.setAttribute("src", await this.resource(dir, el.getAttribute("src") || "")); }
+    for (const el of [...out.getElementsByTagNameNS(SVG, "image")]) {
+      const x = el.getAttributeNS(XLINK, "href");
+      if (x) el.setAttributeNS(XLINK, "xlink:href", await this.resource(dir, x));
+      const h = el.getAttribute("href");
+      if (h) el.setAttribute("href", await this.resource(dir, h));
+    }
+    for (const el of out.querySelectorAll("[style*='url(']")) el.setAttribute("style", await this.cssText(el.getAttribute("style"), dir, 3));
+    return "<!DOCTYPE html>" + out.documentElement.outerHTML;
+  }
+}
+
+class EpubComparer {
+  constructor(htmlComparer, imageComparer) { this.htmlComparer = htmlComparer; this.imageComparer = imageComparer; }
+  static merge(a, b) {
+    const out = [...b];
+    let at = 0;
+    for (const p of a) {
+      const k = out.indexOf(p);
+      if (k >= 0) { at = k + 1; continue; }
+      out.splice(at, 0, p);
+      at++;
+    }
+    return out;
+  }
+  static same(a, b) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  static async shot(html) {
+    const E = USER_SETTINGS.epub;
+    const s = await HtmlScreen.render(html, { w: E.pageWidth, h: E.pageHeight, max: E.maxLength, flow: true });
+    const { c } = PixelDiff.canvas(s.w, s.h);
+    c.getContext("2d").drawImage(s.img, 0, 0, s.w, s.h);
+    const blob = await new Promise((resolve) => c.toBlob(resolve, "image/png"));
+    return { w: s.w, h: s.h, vertical: s.vertical, cut: s.cut, img: s.img, blob };
+  }
+  static diff(sa, sb, o) {
+    const R = USER_SETTINGS.detect.resolutions[o.imgRes] || USER_SETTINGS.detect.resolutions.normal;
+    const vertical = sa.vertical || sb.vertical;
+    const s = Math.min(1, R / (vertical ? sa.h : sa.w));
+    const ras = (shot) => {
+      const r = RasterDiff.raster(shot.img, Math.max(1, Math.round(shot.w * s)), Math.max(1, Math.round(shot.h * s)));
+      return vertical ? RasterDiff.transpose(r) : r;
+    };
+    const d = RasterDiff.compare(ras(sa), ras(sb), PixelDiff.threshold(o));
+    const back = (list, shot) => list.map((b) => {
+      const Wr = Math.max(1, Math.round(shot.w * s));
+      const r = vertical ? { x: Wr - (b.y + b.h), y: b.x, w: b.h, h: b.w } : b;
+      return { kind: b.kind, x: r.x / s, y: r.y / s, w: r.w / s, h: r.h / s };
+    });
+    return { A: back(d.A, sa), B: back(d.B, sb), counts: d.counts, items: {} };
+  }
+  async run(res, A, B, o, yielder, onStage) {
+    const T = USER_SETTINGS.text, E = USER_SETTINGS.epub;
+    const items = res.items;
+    let next = items.reduce((m, it) => Math.max(m, it.id + 1), 0);
+    const push = (row, it) => { if (!it.row) it.row = row; it.view = row.view; it.tag = row.tag; it.id = next++; items.push(it); row.items.push(it); return it; };
+    res.epub = { screens: null, files: [] };
+    if (o.images) {
+      const mark = items.length, mark2 = next;
+      try {
+        const s = await this.screens(A, B, o, push, onStage);
+        res.epub.screens = s.rows;
+        res.notes.push(Util.fmt(T.epubScreenNote, { w: E.pageWidth, h: E.pageHeight }), ...s.notes);
+      } catch (err) {
+        console.error(err);
+        items.length = mark;
+        next = mark2;
+        res.notes.push(Util.fmt(T.epubScreenFailed, { msg: err && err.message ? err.message : String(err) }));
+      }
+    }
+    res.epub.files = await this.files(A, B, o, push, yielder);
+  }
+  async screens(A, B, o, push, onStage) {
+    const T = USER_SETTINGS.text, M = USER_SETTINGS.messages, E = USER_SETTINGS.epub;
+    const ba = new EpubPageBuilder(A), bb = new EpubPageBuilder(B);
+    const paths = EpubComparer.merge(A.spine, B.spine);
+    const rows = [], notes = [];
+    for (const [i, p] of paths.entries()) {
+      onStage(T.stageImages, Util.fmt(T.stagePage, { done: i + 1, total: paths.length }), (i + 1) / paths.length);
+      const name = p.split("/").pop();
+      const row = { type: "same", view: "screen", tag: T.epubTagScreen, file: name, path: p, loc: Util.fmt(M.locEpubScreen, { file: name }), items: [], d: null };
+      row.shotA = A.spine.includes(p) ? await EpubComparer.shot(await ba.build(p)) : null;
+      row.shotB = B.spine.includes(p) ? await EpubComparer.shot(await bb.build(p)) : null;
+      if ((row.shotA && row.shotA.cut) || (row.shotB && row.shotB.cut)) notes.push(Util.fmt(T.epubScreenCut, { file: name, n: E.maxLength }));
+      if (!row.shotA || !row.shotB) {
+        row.type = row.shotA ? "deleted" : "added";
+        push(row, { type: row.shotA ? "del" : "add", text: Narrator.msg(row.shotA ? "screenDel" : "screenAdd", { loc: row.loc }) });
+      } else {
+        row.d = EpubComparer.diff(row.shotA, row.shotB, o);
+        for (const [kind, key] of [["chg", "rasterChg"], ["add", "rasterAdd"], ["del", "rasterDel"]]) {
+          if (row.d.counts[kind]) row.d.items[kind] = push(row, { type: kind, text: Narrator.msg(key, { loc: row.loc, n: row.d.counts[kind] }) });
+        }
+        if (row.items.length) row.type = "changed";
+      }
+      for (const s of [row.shotA, row.shotB]) if (s) { s.img.src = ""; delete s.img; }
+      rows.push(row);
+      await Yielder.tick();
+    }
+    return { rows, notes };
+  }
+  async files(A, B, o, push, yielder) {
+    const T = USER_SETTINGS.text, M = USER_SETTINGS.messages, E = USER_SETTINGS.epub;
+    const list = (zip) => Object.keys(zip.files).filter((p) => !zip.files[p].dir);
+    const out = [];
+    for (const p of EpubComparer.merge(list(A.zip), list(B.zip))) {
+      const fa = A.zip.file(p), fb = B.zip.file(p);
+      const ext = Util.ext(p);
+      const rec = { path: p, view: "files", tag: T.epubTagFiles, type: "same", items: [], kind: E.textExts.includes(ext) ? "text" : E.imageExts.includes(ext) ? "image" : "bin" };
+      out.push(rec);
+      if (!fa || !fb) {
+        rec.type = fa ? "deleted" : "added";
+        push(rec, { type: fa ? "del" : "add", text: Narrator.msg(fa ? "fileDel" : "fileAdd", { loc: p }) });
+        continue;
+      }
+      const ua = await fa.async("uint8array"), ub = await fb.async("uint8array");
+      if (EpubComparer.same(ua, ub)) continue;
+      rec.type = "changed";
+      if (rec.kind === "text") {
+        const mk = (u) => ({ units: HtmlExtractor.decode(u).replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n").map((t, i) => ({ text: t, key: t, line: i + 1, idx: i })) });
+        const sa = mk(ua), sb = mk(ub);
+        const sub = await this.htmlComparer.compare(sa, sb, o, yielder, null);
+        sub.A = sa; sub.B = sb; sub.kind = "text";
+        rec.sub = sub;
+        for (const it of sub.items) { it.text = p + " " + it.text; push(rec, it); }
+      } else if (rec.kind === "image" && o.images) {
+        try {
+          const bm = async (u) => { const bitmap = await createImageBitmap(new Blob([u])); return { w: bitmap.width, h: bitmap.height, bitmap }; };
+          const ia = await bm(ua), ib = await bm(ub);
+          const r = await this.imageComparer.compare(ia, ib, o);
+          ia.bitmap.close(); ib.bitmap.close();
+          const type = E.mime[ext] || "application/octet-stream";
+          rec.row = r.rows[0];
+          rec.blobA = new Blob([ua], { type }); rec.blobB = new Blob([ub], { type });
+          for (const it of r.items) { it.text = p + it.text.slice(M.locImage.length); push(rec, it); }
+        } catch (err) { console.error(err); }
+      }
+      if (!rec.items.length) push(rec, { type: "chg", text: Narrator.msg("fileBin", { loc: p, a: ua.length, b: ub.length }) });
+      await yielder.maybe();
+    }
+    return out;
   }
 }
 
@@ -3663,6 +3918,7 @@ class CompareService {
     this.extractors = { pdf: new PdfExtractor(libs), docx: new DocxExtractor(libs), pptx: new PptxExtractor(libs), xlsx: new XlsxExtractor(libs), image: new ImageExtractor(), html: new HtmlExtractor(), text: new TextExtractor(), epub: new EpubExtractor(libs), odf: new OdfExtractor(libs) };
     this.imageComparer = new ImageComparer();
     this.htmlComparer = new HtmlComparer(this.tokenizer);
+    this.epubComparer = new EpubComparer(this.htmlComparer, this.imageComparer);
     this.unitComparer = new UnitComparer(this.tokenizer);
     this.sheetComparer = new SheetComparer();
     this.pdfImages = new PdfImageDiff(libs);
@@ -3724,7 +3980,7 @@ class CompareService {
       }
     }
     if (kind === "pptx" && (A.hidden || B.hidden)) res.notes.push(T.pptxHidden);
-    if (kind === "epub") res.notes.push(T.epubNote);
+    if (kind === "epub") { res.notes.push(T.epubNote); await this.epubComparer.run(res, A, B, o, yielder, onStage); }
     if (kind === "odf") res.notes.push(T.odfNote);
     return res;
   }
@@ -4765,12 +5021,131 @@ class HtmlPageView extends PageViewBase {
 }
 HtmlPageView.lastMode = "src";
 
+class EpubPageView extends PageViewBase {
+  constructor(ctx) {
+    super(ctx);
+    this.abort = new AbortController();
+    this.ep = this.res.epub || { screens: null, files: [] };
+    this.mode = EpubPageView.lastMode === "screen" && !this.ep.screens ? "text" : EpubPageView.lastMode;
+    this.subs = new Map();
+    this.el.addEventListener("click", (e) => this.onClick(e), { signal: this.abort.signal });
+  }
+  onClick(e) {
+    const m = e.target.closest("button[data-epub-mode]");
+    if (m) { this.setMode(m.dataset.epubMode); return; }
+    const fold = e.target.closest("button.src-fold");
+    const box = fold && fold.closest("[data-file]");
+    if (box) this.sub(Number(box.dataset.file)).expand(fold);
+  }
+  setMode(mode) {
+    if (mode === this.mode || (mode === "screen" && !this.ep.screens)) return;
+    this.mode = mode;
+    EpubPageView.lastMode = mode;
+    this.draw();
+    this.el.scrollTop = 0;
+  }
+  toolbar() {
+    const T = USER_SETTINGS.text;
+    const btn = (v, label, dis = false) => `<button type="button" data-epub-mode="${v}" aria-pressed="${this.mode === v}"${dis ? ` disabled title="${Util.esc(T.epubNoScreen)}"` : ""}>${Util.esc(label)}</button>`;
+    return `<div class="html-bar"><div class="seg">${btn("text", T.epubModeText)}${btn("screen", T.epubModeScreen, !this.ep.screens)}${btn("files", T.epubModeFiles)}</div></div>`;
+  }
+  async render() { this.draw(); }
+  draw() {
+    for (const u of this.urls) URL.revokeObjectURL(u);
+    this.urls = [];
+    if (this.mode === "text") this.el.innerHTML = `<div class="pv-root txt">${this.head("")}${this.toolbar()}${this.ctx.textHtml ? this.ctx.textHtml() : ""}</div>`;
+    else this.setHtml(this.head("") + this.toolbar() + (this.mode === "screen" ? this.screensHtml() : this.filesHtml()));
+    this.afterDraw();
+  }
+  url(blob) { const u = URL.createObjectURL(blob); this.urls.push(u); return u; }
+  skipHtml(text, n) { return n ? `<div class="cmp-skip">${Util.esc(Util.fmt(text, { n }))}</div>` : ""; }
+  screensHtml() {
+    const T = USER_SETTINGS.text;
+    const out = [];
+    let skipped = 0;
+    for (const row of this.ep.screens) {
+      if (this.filter !== "all" && !Util.rowMatches(row, this.filter)) continue;
+      if (row.type === "same" && !this.ctx.showSame) { skipped++; continue; }
+      out.push(this.skipHtml(T.epubScreenSame, skipped));
+      skipped = 0;
+      out.push(`<div class="cmp-label">${Util.esc(row.loc)}</div><div class="pv-row" data-items="${this.rowItemIds(row)}">${this.pagesHtml(row, "A")}${this.pagesHtml(row, "B")}</div>`);
+    }
+    out.push(this.skipHtml(T.epubScreenSame, skipped));
+    return out.join("");
+  }
+  pagesHtml(row, side) {
+    const T = USER_SETTINGS.text, E = USER_SETTINGS.epub;
+    const shot = side === "A" ? row.shotA : row.shotB;
+    if (!shot) return `<div class="pv-cell" data-side="${side}"><div class="pv-empty">${T.pvNoPage}</div></div>`;
+    const src = this.url(shot.blob);
+    const pw = shot.vertical ? E.pageWidth : shot.w, ph = shot.vertical ? shot.h : E.pageHeight;
+    const n = Math.max(1, Math.ceil(shot.vertical ? shot.w / pw : shot.h / ph));
+    const cls = { chg: "hl-chg", add: "hl-add", del: "hl-del" };
+    const whole = !row.d && row.items[0] && Util.itemMatches(row.items[0], this.filter) ? row.items[0] : null;
+    const boxes = row.d ? row.d[side] : [];
+    const pages = [];
+    for (let k = 0; k < n; k++) {
+      const x = shot.vertical ? shot.w - (k + 1) * pw : 0, y = shot.vertical ? 0 : k * ph;
+      const marks = boxes.filter((b) => b.x < x + pw && b.x + b.w > x && b.y < y + ph && b.y + b.h > y).map((b) => {
+        const it = row.d.items[b.kind];
+        if (!it || !Util.itemMatches(it, this.filter)) return "";
+        return `<div class="hl-box hl-img ${cls[b.kind]}" data-item="${it.id}" style="left:${(b.x - x) / pw * 100}%;top:${(b.y - y) / ph * 100}%;width:${b.w / pw * 100}%;height:${b.h / ph * 100}%"></div>`;
+      }).join("");
+      const all = whole ? `<div class="hl-box hl-img ${cls[whole.type]}" data-item="${whole.id}" style="left:0;top:0;width:100%;height:100%"></div>` : "";
+      pages.push(`<div class="pv-page ep-page" style="aspect-ratio:${pw}/${ph}"><img src="${src}" alt="" draggable="false" style="width:${shot.w / pw * 100}%;left:${-x / pw * 100}%;top:${-y / ph * 100}%">${marks}${all}</div>`);
+    }
+    return `<div class="pv-cell" data-side="${side}"><div class="ep-pages">${pages.join("")}</div></div>`;
+  }
+  sub(k) {
+    if (!this.subs.has(k)) {
+      const f = this.ep.files[k];
+      const v = Object.create(HtmlPageView.prototype);
+      Object.assign(v, { ctx: this.ctx, el: this.el, res: f.sub, pair: this.pair, lines: f.sub.rows, full: false, opened: new Set(), urls: [] });
+      this.subs.set(k, v);
+    }
+    return this.subs.get(k);
+  }
+  filesHtml() {
+    const T = USER_SETTINGS.text;
+    const out = [], same = [];
+    this.ep.files.forEach((f, k) => {
+      if (this.filter !== "all" && !Util.rowMatches(f, this.filter)) return;
+      if (f.type === "same") { same.push(f.path); return; }
+      out.push(this.fileHtml(f, k));
+    });
+    out.push(this.skipHtml(T.epubFilesSame, same.length));
+    if (same.length && this.ctx.showSame) out.push(`<div class="ep-same">${same.map((p) => `<div>${Util.esc(p)}</div>`).join("")}</div>`);
+    return out.join("");
+  }
+  fileHtml(f, k) {
+    const T = USER_SETTINGS.text;
+    const d = { changed: "chg", added: "add", deleted: "del" }[f.type];
+    const parts = [`<div class="cmp-label" data-items="${this.rowItemIds(f)}">${Util.esc(f.path)} <span class="d-${d}">${Util.esc(T.epubFileState[f.type])}</span></div>`];
+    if (f.sub) parts.push(`<div class="src-view" data-file="${k}">${this.sub(k).sourceHtml()}</div>`);
+    if (f.row) parts.push(RasterView.cells(this.url(f.blobA), this.url(f.blobB), f.row, this.filter));
+    const own = f.items.filter((it) => it.row === f && Util.itemMatches(it, this.filter));
+    if (own.length) parts.push(own.map((it) => `<div class="ep-msg"><span class="d-${it.type}" data-item="${it.id}">${Util.esc(it.text)}</span></div>`).join(""));
+    return parts.join("");
+  }
+  reveal(id) {
+    const item = this.res.items.find((x) => String(x.id) === String(id));
+    const want = (item && item.view) || "text";
+    if (want !== this.mode && (want !== "screen" || this.ep.screens)) { this.mode = want; EpubPageView.lastMode = want; this.draw(); }
+    return super.reveal(id);
+  }
+  destroy() {
+    this.abort.abort();
+    super.destroy();
+  }
+}
+EpubPageView.lastMode = "text";
+
 // ===== PAGE VIEW FACTORY =====
 const PageViews = {
   create(ctx) {
     const map = ctx.group
       ? { pdf: MultiPdfView, docx: MultiDocxView, pptx: MultiPptxView, xlsx: MultiSheetView }
-      : { pdf: PdfPageView, docx: DocxPageView, pptx: PptxPageView, xlsx: SheetPageView, image: ImagePageView, html: HtmlPageView, text: HtmlPageView };
+      : { pdf: PdfPageView, docx: DocxPageView, pptx: PptxPageView, xlsx: SheetPageView, image: ImagePageView, html: HtmlPageView, text: HtmlPageView, epub: EpubPageView };
     const cls = map[ctx.res.kind];
     return new cls(ctx);
   },
@@ -5773,7 +6148,7 @@ class ResultView {
     if (this.multi && this.group && this.group.multiOk) return "multi";
     return (this.current && ResultView.fixedMode(this.current.res.kind)) || this.mode;
   }
-  static fixedMode(kind) { return kind === "image" || kind === "html" || kind === "text" ? "page" : UnitComparer.paraKind(kind) ? "text" : null; }
+  static fixedMode(kind) { return kind === "image" || kind === "html" || kind === "text" || kind === "epub" ? "page" : UnitComparer.paraKind(kind) ? "text" : null; }
   static pageOnly(kind) { return !!ResultView.fixedMode(kind); }
   syncMode() {
     const g = this.group;
@@ -5828,7 +6203,7 @@ class ResultView {
     const g = this.group;
     const all = this.viewMode === "multi"
       ? g.results.flatMap((r, k) => r.items.map((it) => ({ id: k + ":" + it.id, type: it.type, text: it.text, tag: g.labels[k] })))
-      : res.items.map((it) => ({ id: String(it.id), type: it.type, text: it.text, tag: "" }));
+      : res.items.map((it) => ({ id: String(it.id), type: it.type, text: it.text, tag: it.tag || "" }));
     return this.filter === "all" ? all : all.filter((it) => it.type === this.filter);
   }
   static locOf(text) {
@@ -5889,8 +6264,8 @@ class ResultView {
     const T = USER_SETTINGS.text;
     this.compareEl.innerHTML = `<div class="pv-loading">${T.pvLoading}</div>`;
     const group = this.viewMode === "multi" ? this.group : null;
-    const fit = this.prefs.data.fitAll && res.kind !== "xlsx" && res.kind !== "html" && res.kind !== "text";
-    const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", fit, onFit: (z) => this.onFit(z), libs: this.libs, showSame: this.showSame.checked, filter: this.filter });
+    const fit = this.prefs.data.fitAll && !["xlsx", "html", "text", "epub"].includes(res.kind);
+    const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", fit, onFit: (z) => this.onFit(z), libs: this.libs, showSame: this.showSame.checked, filter: this.filter, textHtml: () => this.unitHtml(res) });
     this.pageView = view;
     view.render().then(() => {
       if (ratio && this.pageView === view) this.compareEl.scrollTop = Math.round(ratio * this.compareEl.scrollHeight);
@@ -6042,7 +6417,7 @@ class ReportExporter {
     const details = done.map((p, i) => {
       const res = results.get(p.cacheKey);
       const notes = [...res.warnings, ...res.notes].map((n) => `<p class="note">${esc(n)}</p>`).join("");
-      const list = res.items.length ? `<ol>${res.items.map((it) => `<li class="${it.type}">${esc(it.text)}</li>`).join("")}</ol>` : `<p>${T.noChanges}</p>`;
+      const list = res.items.length ? `<ol>${res.items.map((it) => `<li class="${it.type}">${esc((it.tag ? "［" + it.tag + "］" : "") + it.text)}</li>`).join("")}</ol>` : `<p>${T.noChanges}</p>`;
       return `<section><h3>${i + 1}. ${esc(p.label ? p.label + " " : "")}${esc(p.before.path)} → ${esc(p.after.path)}</h3>${notes}${list}</section>`;
     }).join("");
     return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${T.reportTitle}</title>
