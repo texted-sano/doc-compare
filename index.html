@@ -175,6 +175,15 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .ep-pages { display: flex; flex-direction: column; gap: 10px; }
 .pv-page.ep-page { overflow: hidden; }
 .ep-page img { position: absolute; display: block; max-width: none; height: auto; user-select: none; }
+.ep-head { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; font: inherit; font-size: 12px; font-weight: 600; color: inherit; border: none; border-bottom: 1px solid var(--line); border-radius: 0; cursor: pointer; min-height: 0; }
+.ep-head:hover { background: var(--control); }
+.ep-caret { flex: none; width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 7px; border-color: transparent transparent transparent currentColor; transition: transform .12s; }
+.ep-head[aria-expanded="true"] .ep-caret { transform: rotate(90deg); }
+.ep-count { margin-left: auto; font-weight: 500; color: var(--muted); }
+.pick-menu { position: fixed; z-index: 1000; overflow: auto; padding: 4px 0; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); box-shadow: var(--shadow-high); }
+.pick-menu button { display: block; width: 100%; min-height: 0; padding: 6px 12px; border: none; border-radius: 0; background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; white-space: nowrap; cursor: pointer; }
+.pick-menu button:hover, .pick-menu button:focus-visible { background: var(--control); outline: none; }
+.pick-menu button[aria-selected="true"] { background: var(--selected-fill); font-weight: 700; }
 .ep-msg { padding: 6px 12px; border-bottom: 1px solid var(--line); }
 .ep-same { padding: 4px 12px 10px; font-size: 12px; color: var(--muted); }
 .html-bar { display: flex; gap: 8px; align-items: center; margin: 6px 0 8px; padding: 4px 0; flex-wrap: wrap; position: sticky; top: 0; z-index: 6; background: var(--surface); }
@@ -763,7 +772,7 @@ const USER_SETTINGS = {
     imageExts: ["png", "jpg", "jpeg", "gif", "webp", "bmp"],
     mime: { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", otf: "font/otf", ttf: "font/ttf", woff: "font/woff", woff2: "font/woff2" },
   },
-  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
+  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2, pickGap: 4, pickMargin: 12 },
   ui: {
     storageKey: "docCompare.ui",
     listW: { min: 180, def: 400, minPreview: 280 },
@@ -956,6 +965,8 @@ const USER_SETTINGS = {
     epubScreenSame: "変更のない画面 {n} 件",
     epubFilesSame: "変更のないファイル {n} 件",
     epubFileState: { changed: "変更", added: "追加", deleted: "削除" },
+    epubItemsN: "{n} 件",
+    epubToggle: "クリックで開く／閉じる",
     epubScreenNote: "電子書籍表示は、本文を CSS・画像・フォントとともに幅 {w}×高さ {h} の画面に表示して比べます（スクリプトは実行せず、外部への通信もしません）。縦書きは右のページから順に上から並べます。",
     epubScreenCut: "{file} は長いため、電子書籍表示では先頭から {n}px 分を比べました。",
     epubScreenFailed: "電子書籍表示の比較ができませんでした（{msg}）。",
@@ -5028,11 +5039,14 @@ class EpubPageView extends PageViewBase {
     this.ep = this.res.epub || { screens: null, files: [] };
     this.mode = EpubPageView.lastMode === "screen" && !this.ep.screens ? "text" : EpubPageView.lastMode;
     this.subs = new Map();
+    if (!this.ep.open) this.ep.open = new Set();
     this.el.addEventListener("click", (e) => this.onClick(e), { signal: this.abort.signal });
   }
   onClick(e) {
     const m = e.target.closest("button[data-epub-mode]");
     if (m) { this.setMode(m.dataset.epubMode); return; }
+    const t = e.target.closest("button[data-ep-toggle]");
+    if (t) { this.toggle(t); return; }
     const fold = e.target.closest("button.src-fold");
     const box = fold && fold.closest("[data-file]");
     if (box) this.sub(Number(box.dataset.file)).expand(fold);
@@ -5057,6 +5071,23 @@ class EpubPageView extends PageViewBase {
     else this.setHtml(this.head("") + this.toolbar() + (this.mode === "screen" ? this.screensHtml() : this.filesHtml()));
     this.afterDraw();
   }
+  toggle(btn) {
+    const key = btn.dataset.epToggle;
+    const top = btn.getBoundingClientRect().top;
+    if (this.ep.open.has(key)) this.ep.open.delete(key); else this.ep.open.add(key);
+    this.draw();
+    const now = this.el.querySelector(`button[data-ep-toggle="${CSS.escape(key)}"]`);
+    if (now) this.el.scrollTop += now.getBoundingClientRect().top - top;
+  }
+  headHtml(key, title, type, items) {
+    const T = USER_SETTINGS.text;
+    const d = { changed: "chg", added: "add", deleted: "del" }[type];
+    const open = this.ep.open.has(key);
+    const n = items.filter((it) => Util.itemMatches(it, this.filter)).length;
+    const state = d ? ` <span class="d-${d}">${Util.esc(T.epubFileState[type])}</span>` : "";
+    const count = n ? ` <span class="ep-count">${Util.esc(Util.fmt(T.epubItemsN, { n }))}</span>` : "";
+    return `<button type="button" class="cmp-label ep-head" data-ep-toggle="${Util.esc(key)}" aria-expanded="${open}" title="${Util.esc(T.epubToggle)}" data-items="${items.map((i) => i.id).join(" ")}"><span class="ep-caret"></span>${Util.esc(title)}${state}${count}</button>`;
+  }
   url(blob) { const u = URL.createObjectURL(blob); this.urls.push(u); return u; }
   skipHtml(text, n) { return n ? `<div class="cmp-skip">${Util.esc(Util.fmt(text, { n }))}</div>` : ""; }
   screensHtml() {
@@ -5068,7 +5099,9 @@ class EpubPageView extends PageViewBase {
       if (row.type === "same" && !this.ctx.showSame) { skipped++; continue; }
       out.push(this.skipHtml(T.epubScreenSame, skipped));
       skipped = 0;
-      out.push(`<div class="cmp-label">${Util.esc(row.loc)}</div><div class="pv-row" data-items="${this.rowItemIds(row)}">${this.pagesHtml(row, "A")}${this.pagesHtml(row, "B")}</div>`);
+      const key = "s:" + row.path;
+      out.push(this.headHtml(key, row.loc, row.type, row.items));
+      if (this.ep.open.has(key)) out.push(`<div class="pv-row" data-items="${this.rowItemIds(row)}">${this.pagesHtml(row, "A")}${this.pagesHtml(row, "B")}</div>`);
     }
     out.push(this.skipHtml(T.epubScreenSame, skipped));
     return out.join("");
@@ -5100,7 +5133,7 @@ class EpubPageView extends PageViewBase {
     if (!this.subs.has(k)) {
       const f = this.ep.files[k];
       const v = Object.create(HtmlPageView.prototype);
-      Object.assign(v, { ctx: this.ctx, el: this.el, res: f.sub, pair: this.pair, lines: f.sub.rows, full: false, opened: new Set(), urls: [] });
+      Object.assign(v, { ctx: this.ctx, el: this.el, res: f.sub, pair: this.pair, lines: f.sub.rows, full: true, opened: new Set(), urls: [] });
       this.subs.set(k, v);
     }
     return this.subs.get(k);
@@ -5118,9 +5151,9 @@ class EpubPageView extends PageViewBase {
     return out.join("");
   }
   fileHtml(f, k) {
-    const T = USER_SETTINGS.text;
-    const d = { changed: "chg", added: "add", deleted: "del" }[f.type];
-    const parts = [`<div class="cmp-label" data-items="${this.rowItemIds(f)}">${Util.esc(f.path)} <span class="d-${d}">${Util.esc(T.epubFileState[f.type])}</span></div>`];
+    const key = "f:" + f.path;
+    const parts = [this.headHtml(key, f.path, f.type, f.items)];
+    if (!this.ep.open.has(key)) return parts[0];
     if (f.sub) parts.push(`<div class="src-view" data-file="${k}">${this.sub(k).sourceHtml()}</div>`);
     if (f.row) parts.push(RasterView.cells(this.url(f.blobA), this.url(f.blobB), f.row, this.filter));
     const own = f.items.filter((it) => it.row === f && Util.itemMatches(it, this.filter));
@@ -5130,7 +5163,10 @@ class EpubPageView extends PageViewBase {
   reveal(id) {
     const item = this.res.items.find((x) => String(x.id) === String(id));
     const want = (item && item.view) || "text";
-    if (want !== this.mode && (want !== "screen" || this.ep.screens)) { this.mode = want; EpubPageView.lastMode = want; this.draw(); }
+    const key = item && item.view === "screen" ? "s:" + item.row.path : item && item.view === "files" ? "f:" + this.ep.files.find((f) => f.items.includes(item)).path : null;
+    const closed = key && !this.ep.open.has(key);
+    if (closed) this.ep.open.add(key);
+    if ((want !== this.mode && (want !== "screen" || this.ep.screens)) || closed) { if (want !== "screen" || this.ep.screens) { this.mode = want; EpubPageView.lastMode = want; } this.draw(); }
     return super.reveal(id);
   }
   destroy() {
@@ -5885,6 +5921,58 @@ class ProgressView {
 }
 
 // ===== RESULT VIEW =====
+// ===== TITLE PICKER =====
+class TitlePicker {
+  constructor(select, signal) {
+    this.sel = select;
+    this.menu = null;
+    this.off = null;
+    select.addEventListener("mousedown", (e) => { if (e.button !== 0) return; e.preventDefault(); this.toggle(); }, { signal });
+    select.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " " || e.key === "F4" || (e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp"))) { e.preventDefault(); this.toggle(); }
+    }, { signal });
+    signal.addEventListener("abort", () => this.close());
+  }
+  toggle() { if (this.menu) this.close(); else this.open(); }
+  open() {
+    const V = USER_SETTINGS.view;
+    const doc = this.sel.ownerDocument, win = doc.defaultView;
+    const r = this.sel.getBoundingClientRect();
+    const menu = doc.createElement("div");
+    menu.className = "pick-menu";
+    menu.setAttribute("role", "listbox");
+    menu.innerHTML = [...this.sel.options].map((o) => `<button type="button" role="option" data-value="${Util.esc(o.value)}" aria-selected="${o.selected}">${Util.esc(o.textContent)}</button>`).join("");
+    const top = r.bottom + V.pickGap;
+    menu.style.cssText = `left:${r.left}px;top:${top}px;min-width:${r.width}px;max-height:${Math.max(120, win.innerHeight - top - V.pickMargin)}px;max-width:${Math.max(r.width, win.innerWidth - r.left - V.pickMargin)}px;`;
+    doc.body.appendChild(menu);
+    this.menu = menu;
+    const cur = menu.querySelector('[aria-selected="true"]');
+    if (cur) { cur.scrollIntoView({ block: "nearest" }); cur.focus({ preventScroll: true }); }
+    const ac = new AbortController();
+    this.off = ac;
+    menu.addEventListener("click", (e) => { const b = e.target.closest("button[data-value]"); if (b) this.choose(b.dataset.value); }, { signal: ac.signal });
+    menu.addEventListener("keydown", (e) => {
+      const list = [...menu.children], i = list.indexOf(doc.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = list[Math.min(list.length - 1, Math.max(0, i + (e.key === "ArrowDown" ? 1 : -1)))]; if (n) n.focus(); }
+      if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); this.close(); this.sel.focus(); }
+    }, { signal: ac.signal });
+    doc.addEventListener("pointerdown", (e) => { if (!menu.contains(e.target) && e.target !== this.sel) this.close(); }, { signal: ac.signal, capture: true });
+    win.addEventListener("resize", () => this.close(), { signal: ac.signal });
+    win.addEventListener("scroll", (e) => { if (!menu.contains(e.target)) this.close(); }, { signal: ac.signal, capture: true });
+  }
+  choose(value) {
+    this.close();
+    this.sel.focus();
+    if (value === this.sel.value) return;
+    this.sel.value = value;
+    this.sel.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  close() {
+    if (this.off) { this.off.abort(); this.off = null; }
+    if (this.menu) { this.menu.remove(); this.menu = null; }
+  }
+}
+
 class ResultView {
   constructor(signal, onSelect, libs, prefs) {
     this.onSelect = onSelect;
@@ -5935,6 +6023,7 @@ class ResultView {
     this.navPrev.textContent = T.pairPrev;
     this.navNext.textContent = T.pairNext;
     this.navSel.addEventListener("change", () => this.onNavigate(this.navSel.value), { signal });
+    this.titlePicker = new TitlePicker(this.navSel, signal);
     const step = (d) => {
       const i = this.navKeys.indexOf(this.navSel.value) + d;
       if (i >= 0 && i < this.navKeys.length) this.onNavigate(this.navKeys[i]);
