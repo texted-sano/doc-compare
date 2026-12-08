@@ -55,6 +55,8 @@
   --badge-word: #2b579a;
   --badge-excel: #217346;
   --badge-ppt: #b7472a;
+  --badge-image: #6a4fb3;
+  --badge-html: #c2570c;
   --on-badge: #ffffff;
   --radius-xs: 6px;
   --radius-s: 10px;
@@ -160,6 +162,23 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .badge.docx { background: var(--badge-word); }
 .badge.xlsx { background: var(--badge-excel); }
 .badge.pptx { background: var(--badge-ppt); }
+.badge.image { background: var(--badge-image); }
+.badge.html { background: var(--badge-html); }
+.pv-page.pv-raster { aspect-ratio: auto; }
+.pv-raster img { display: block; width: 100%; height: auto; user-select: none; }
+.html-bar { display: flex; gap: 8px; align-items: center; margin: 6px 0 8px; padding: 4px 0; flex-wrap: wrap; position: sticky; top: 0; z-index: 6; background: var(--surface); }
+.src-view { font-family: ui-monospace, "Cascadia Mono", Consolas, "BIZ UDGothic", monospace; font-size: calc(12px * var(--zoom, 1)); line-height: 1.55; overflow-anchor: none; }
+.src-row { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+.src-cell { display: flex; min-width: 0; border-left: 1px solid var(--line); }
+.src-cell:first-child { border-left: none; }
+.src-cell .ln { flex: none; width: 4.2em; padding-right: 8px; text-align: right; color: var(--muted); user-select: none; }
+.src-cell .code { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 6px; }
+.src-cell.empty { background: var(--surface-2); }
+.src-changed .src-cell { background: var(--hl-chg-fill); }
+.src-added .src-cell[data-side="B"] { background: var(--hl-add-fill); }
+.src-deleted .src-cell[data-side="A"] { background: var(--hl-del-fill); }
+.src-fold { display: block; width: 100%; text-align: left; margin: 2px 0; padding: 3px 10px; border-radius: var(--radius-xs); background: var(--control); color: var(--muted); font-size: 12px; font-family: inherit; }
+.src-fold:hover { color: var(--ink); }
 .badge.plain { background: var(--control); color: var(--muted); }
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--disabled-ink); flex: none; }
 .dot.ok { background: var(--ok); }
@@ -505,7 +524,7 @@ dialog::backdrop { background: var(--backdrop); }
     <div class="psec-body">
       <div class="drops" id="drops"></div>
       <div class="row"><button class="mini" id="btn-add-zone"></button></div>
-      <p class="note">Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF。何ファイルでもまとめて入れられます。①の欄に基準（前回）のファイル、②の欄に比べるファイルを入れます。紙版・デジタル版など比べるファイルが複数あるときは、欄を③④と増やせます。名前が対応するもの（同じ名前、または「_再校」「_修正」「_v2」「_20261207」「（2）」などを除いて同じ名前）を自動で組にします。</p>
+      <p class="note">Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・画像（PNG・JPEG・GIF・WebP・BMP）・HTML。何ファイルでもまとめて入れられます。①の欄に基準（前回）のファイル、②の欄に比べるファイルを入れます。紙版・デジタル版など比べるファイルが複数あるときは、欄を③④と増やせます。名前が対応するもの（同じ名前、または「_再校」「_修正」「_v2」「_20261207」「（2）」などを除いて同じ名前）を自動で組にします。</p>
       <div class="privacy"><span class="dot ok"></span><span id="privacy-text"></span></div>
     </div>
   </section>
@@ -657,6 +676,8 @@ const USER_SETTINGS = {
     docx: { label: "Word", exts: ["docx"], lib: "jszip", unit: "ページ" },
     xlsx: { label: "Excel", exts: ["xlsx", "xlsm"], lib: "xlsx", unit: "シート" },
     pptx: { label: "PowerPoint", exts: ["pptx"], lib: "jszip", unit: "スライド" },
+    image: { label: "画像", exts: ["png", "jpg", "jpeg", "gif", "webp", "bmp"], lib: null, unit: "枚" },
+    html: { label: "HTML", exts: ["html", "htm"], lib: null, unit: "行" },
   },
   pairing: {
     japaneseMarkers: ["再校", "初校", "三校", "四校", "五校", "念校", "責了", "校了", "[0-9]+校", "修正済み?", "修正版?", "改訂版?", "改版", "訂正版?", "差し?替え?版?", "最新版?", "最終版?", "確定版?", "完成版?", "更新版?", "新版", "第?[0-9]+版", "コピー", "のコピー"],
@@ -709,6 +730,15 @@ const USER_SETTINGS = {
   },
   docx: { charsPerPage: 1000 },
   pdf: { scanCharsPerPage: 5, garbleRatio: 0.2, garbleMinChars: 3 },
+  html: {
+    context: 3,
+    viewportWidth: 1280,
+    viewportHeight: 800,
+    maxHeight: 16000,
+    sniffBytes: 2048,
+    csp: "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:",
+    loadTimeoutMs: 5000,
+  },
   view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
   ui: {
     storageKey: "docCompare.ui",
@@ -887,6 +917,18 @@ const USER_SETTINGS = {
     metaDocx: "推定ページ数：変更前 {a} / 変更後 {b}　段落数：変更前 {pa} / 変更後 {pb}",
     metaXlsx: "シート数：変更前 {a} / 変更後 {b}",
     metaPptx: "スライド数：変更前 {a} / 変更後 {b}",
+    metaImage: "画像の大きさ：変更前 {a} / 変更後 {b}",
+    metaHtml: "行数：変更前 {a} / 変更後 {b}",
+    htmlModeSrc: "ソース",
+    htmlModeScreen: "表示画面",
+    htmlChangesOnly: "変更箇所のみ",
+    htmlFull: "全文表示",
+    htmlFold: "▸ 変更のない {n} 行（クリックで表示）",
+    htmlNoScreen: "表示画面の比較は、外部のファイルを参照しない単一ファイルの HTML で「画像・図形も比較する」がオンのときに行います。",
+    htmlNotSingle: "{side}の HTML が外部のファイル（画像・CSS など）を参照しているため、表示画面の比較は行わず、ソースだけを比較しました。",
+    htmlScreenFailed: "表示画面の比較ができませんでした（{msg}）。ソースだけを比較しました。",
+    htmlScreenNote: "表示画面は、HTML をこのブラウザの中で表示した画面です（スクリプトは実行しません。外部への通信もしません）。",
+    imageSizeNote: "画像の大きさが違うため、変更後の画像を変更前と同じ幅に縮小・拡大して比較しました。",
     reportTitle: "ドキュメント比較レポート",
     reportCreated: "作成日時：{date}",
     reportSummary: "サマリー",
@@ -922,6 +964,16 @@ const USER_SETTINGS = {
     colDel: "シート『{sheet}』 変更前の{col}列が削除されました（{vals}）",
     sheetDel: "シート『{sheet}』が削除されました（値のあるセル {n} 個）",
     imgPdf: "{loc}：画像・図形などに違いがあります（{n} か所）",
+    rasterChg: "{loc}：見た目に違いがあります（{n} か所）",
+    rasterAdd: "{loc}：追加された部分があります（{n} か所）",
+    rasterDel: "{loc}：削除された部分があります（{n} か所）",
+    imageSize: "{loc}：画像の大きさが変わりました（{from} → {to}）",
+    lineAdd: "{loc}：行が追加されました（『{head}』）",
+    lineDel: "{loc}：行が削除されました（『{head}』）",
+    locImage: "画像",
+    locScreen: "表示画面",
+    locLine: "{n}行目",
+    locLineBefore: "変更前の{n}行目",
     imgChange: "{loc}：画像が変更されました（{n} 枚）",
     imgAdd: "{loc}：画像が追加されました（{n} 枚）",
     imgDel: "{loc}：画像が削除されました（{n} 枚）",
@@ -951,7 +1003,7 @@ const USER_SETTINGS = {
     locSlideBefore: "変更前のスライド{n}",
   },
   help: [
-    { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF です。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
+    { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・画像（PNG・JPEG・GIF・WebP・BMP）・HTML です。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。外部のファイルを参照しない単一ファイルの HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
     { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "各欄でファイルを選び直す・解除することができます。ファイルは読み込んだ欄と同じ列に並びます。未対応ファイルから2つ選んで、新しいペアも作れます。", "名前がまったく違うファイルどうしを比べるときは「手動判定」に切り替えます。各欄のファイルが名前順に並び、同じ行どうしを比較します。ドラッグ＆ドロップか ▲▼ で並び替え、「名前順に戻す」で最初の並びに戻せます。各欄の「読み込んだファイルを外す」で、その欄のファイルだけを入れ直せます。"] },
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
@@ -2084,6 +2136,9 @@ class PixelDiff {
   static differs(da, db, i, thr) {
     return Math.abs(da[i] - db[i]) > thr || Math.abs(da[i + 1] - db[i + 1]) > thr || Math.abs(da[i + 2] - db[i + 2]) > thr;
   }
+  static differsAt(da, i, db, j, thr) {
+    return Math.abs(da[i] - db[j]) > thr || Math.abs(da[i + 1] - db[j + 1]) > thr || Math.abs(da[i + 2] - db[j + 2]) > thr;
+  }
   static canvas(w, h) {
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
@@ -2091,6 +2146,218 @@ class PixelDiff {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, w, h);
     return { c, ctx };
+  }
+}
+
+// ===== RASTER DIFF =====
+class RasterDiff {
+  static raster(source, w, h) {
+    const { ctx } = PixelDiff.canvas(w, h);
+    ctx.drawImage(source, 0, 0, w, h);
+    return ctx.getImageData(0, 0, w, h);
+  }
+  static rowHashes(img) {
+    const { data, width, height } = img;
+    const out = new Array(height);
+    for (let y = 0; y < height; y++) {
+      let h = 2166136261;
+      for (let i = y * width * 4, e = i + width * 4; i < e; i += 4) h = Math.imul(h ^ (data[i] | (data[i + 1] << 8) | (data[i + 2] << 16)), 16777619);
+      out[y] = h >>> 0;
+    }
+    return out;
+  }
+  static compare(A, B, thr) {
+    const C = USER_SETTINGS.detect.cell;
+    const w = Math.min(A.width, B.width);
+    const gw = Math.ceil(A.width / C);
+    const grid = (img) => new Uint8Array(gw * Math.ceil(img.height / C));
+    const chgA = grid(A), chgB = grid(B), delA = grid(A), addB = grid(B);
+    const white = 255 - thr;
+    const ink = (img, i) => img.data[i] < white || img.data[i + 1] < white || img.data[i + 2] < white;
+    const mark = (g, x, y) => { g[((y / C) | 0) * gw + ((x / C) | 0)] = 1; };
+    const blocks = DiffEngine.blocks(RasterDiff.rowHashes(A), RasterDiff.rowHashes(B));
+    for (const blk of blocks) {
+      if (blk.eq) continue;
+      const n = Math.min(blk.dels.length, blk.ins.length);
+      for (let k = 0; k < n; k++) {
+        const ya = blk.dels[k], yb = blk.ins[k];
+        for (let x = 0; x < w; x++) {
+          const i = (ya * A.width + x) * 4, j = (yb * B.width + x) * 4;
+          if (!PixelDiff.differsAt(A.data, i, B.data, j, thr)) continue;
+          if (PdfImageDiff.near(A.data, i, B.data, x, yb, B.width, B.height, thr) && PdfImageDiff.near(B.data, j, A.data, x, ya, A.width, A.height, thr)) continue;
+          mark(chgA, x, ya); mark(chgB, x, yb);
+        }
+      }
+      for (const ya of blk.dels.slice(n)) for (let x = 0; x < A.width; x++) if (ink(A, (ya * A.width + x) * 4)) mark(delA, x, ya);
+      for (const yb of blk.ins.slice(n)) for (let x = 0; x < B.width; x++) if (ink(B, (yb * B.width + x) * 4)) mark(addB, x, yb);
+    }
+    const max = USER_SETTINGS.detect.maxBoxes;
+    const boxes = (g, img, kind) => PdfImageDiff.prototype.boxes(g, gw, Math.ceil(img.height / C)).slice(0, max).map((b) => ({ ...b, kind }));
+    const A1 = boxes(chgA, A, "chg"), B1 = boxes(chgB, B, "chg"), A2 = boxes(delA, A, "del"), B2 = boxes(addB, B, "add");
+    return { w: A.width, hA: A.height, hB: B.height, A: [...A1, ...A2], B: [...B1, ...B2], counts: { chg: Math.max(A1.length, B1.length), del: A2.length, add: B2.length } };
+  }
+  static pushItems(row, d, push) {
+    row.raster = d;
+    d.items = {};
+    for (const [kind, key] of [["chg", "rasterChg"], ["add", "rasterAdd"], ["del", "rasterDel"]]) {
+      if (d.counts[kind]) d.items[kind] = push({ type: kind, cat: "img", text: Narrator.msg(key, { loc: row.loc, n: d.counts[kind] }) });
+    }
+  }
+}
+
+// ===== IMAGE / HTML EXTRACTORS =====
+class ImageExtractor {
+  async extract(file) {
+    const bitmap = await createImageBitmap(file);
+    return { kind: "image", w: bitmap.width, h: bitmap.height, bitmap, units: [{ text: "", key: "", idx: 0 }], pageCount: 1 };
+  }
+}
+
+class HtmlExtractor {
+  static decode(buf) {
+    const bytes = new Uint8Array(buf);
+    if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return new TextDecoder("utf-8").decode(bytes.subarray(3));
+    const head = new TextDecoder("latin1").decode(bytes.subarray(0, USER_SETTINGS.html.sniffBytes));
+    const m = /<meta[^>]+charset\s*=\s*["']?([\w-]+)/i.exec(head);
+    try { return new TextDecoder(m ? m[1].toLowerCase() : "utf-8").decode(bytes); } catch (e) { return new TextDecoder("utf-8").decode(bytes); }
+  }
+  static selfContained(text) {
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    const local = (u) => !u || /^\s*(data:|#|javascript:|mailto:|about:)/i.test(u);
+    for (const el of doc.querySelectorAll("[src], object[data], link[rel~='stylesheet'][href], [srcset], [poster]")) {
+      if (!local(el.getAttribute("src")) || !local(el.getAttribute("data")) || !local(el.getAttribute("poster"))) return false;
+      if (el.matches("link") && !local(el.getAttribute("href"))) return false;
+      if (el.hasAttribute("srcset") && el.getAttribute("srcset").split(",").some((s) => !local(s.trim()))) return false;
+    }
+    const css = [...doc.querySelectorAll("style")].map((s) => s.textContent).join("\n") + [...doc.querySelectorAll("[style]")].map((e) => e.getAttribute("style")).join("\n");
+    if (/@import/i.test(css)) return false;
+    for (const m of css.matchAll(/url\(\s*['"]?([^'")]*)/gi)) if (!local(m[1])) return false;
+    return true;
+  }
+  async extract(file) {
+    const html = HtmlExtractor.decode(await file.arrayBuffer());
+    const units = html.replace(/\r\n?/g, "\n").split("\n").map((text, i) => ({ text, key: text, line: i + 1, idx: i }));
+    return { kind: "html", html, units, pageCount: units.length, single: HtmlExtractor.selfContained(html), shots: new Map() };
+  }
+}
+
+// ===== HTML SCREEN =====
+class HtmlScreen {
+  static async snapshot(D) {
+    const H = USER_SETTINGS.html;
+    if (D.shots.has(H.viewportWidth)) return D.shots.get(H.viewportWidth);
+    const doc = new DOMParser().parseFromString(D.html, "text/html");
+    for (const s of doc.querySelectorAll("script")) s.remove();
+    const meta = doc.createElement("meta");
+    meta.httpEquiv = "Content-Security-Policy";
+    meta.content = H.csp;
+    doc.head.prepend(meta);
+    const frame = document.createElement("iframe");
+    frame.setAttribute("sandbox", "allow-same-origin");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = `position:fixed;left:-100000px;top:0;width:${H.viewportWidth}px;height:${H.viewportHeight}px;border:0;`;
+    const loaded = new Promise((resolve) => { frame.onload = resolve; setTimeout(resolve, H.loadTimeoutMs); });
+    frame.srcdoc = "<!DOCTYPE html>" + doc.documentElement.outerHTML;
+    document.body.appendChild(frame);
+    let xhtml = "", height = 1;
+    try {
+      await loaded;
+      const d = frame.contentDocument;
+      height = Math.max(1, Math.min(H.maxHeight, Math.ceil(Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0))));
+      xhtml = new XMLSerializer().serializeToString(d.documentElement);
+    } finally {
+      frame.remove();
+    }
+    const w = H.viewportWidth;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${height}" viewBox="0 0 ${w} ${height}"><foreignObject x="0" y="0" width="${w}" height="${height}">${xhtml}</foreignObject></svg>`;
+    const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const shot = { url, img, w, h: height };
+    D.shots.set(w, shot);
+    return shot;
+  }
+  static async compare(A, B, o) {
+    const sa = await HtmlScreen.snapshot(A), sb = await HtmlScreen.snapshot(B);
+    const W = Math.min(sa.w, USER_SETTINGS.detect.resolutions[o.imgRes] || USER_SETTINGS.detect.resolutions.normal);
+    const ra = RasterDiff.raster(sa.img, W, Math.round(sa.h * W / sa.w)), rb = RasterDiff.raster(sb.img, W, Math.round(sb.h * W / sb.w));
+    return { shotA: sa, shotB: sb, d: RasterDiff.compare(ra, rb, PixelDiff.threshold(o)) };
+  }
+}
+
+// ===== IMAGE / HTML COMPARERS =====
+class ImageComparer {
+  async compare(A, B, o) {
+    const M = USER_SETTINGS.messages;
+    const W = Math.min(A.w, USER_SETTINGS.detect.resolutions[o.imgRes] || USER_SETTINGS.detect.resolutions.normal);
+    const ra = RasterDiff.raster(A.bitmap, W, Math.max(1, Math.round(A.h * W / A.w)));
+    const rb = RasterDiff.raster(B.bitmap, W, Math.max(1, Math.round(B.h * W / B.w)));
+    const d = RasterDiff.compare(ra, rb, PixelDiff.threshold(o));
+    const items = [];
+    const row = { type: "same", a: 0, b: 0, loc: M.locImage, items: [] };
+    const push = (it) => { it.row = row; it.id = items.length; items.push(it); row.items.push(it); return it; };
+    const size = (D) => `${D.w}×${D.h}`;
+    const resized = A.w !== B.w || A.h !== B.h;
+    if (resized) push({ type: "chg", text: Narrator.msg("imageSize", { loc: row.loc, from: size(A), to: size(B) }) });
+    RasterDiff.pushItems(row, d, push);
+    if (items.length) row.type = "changed";
+    return { kind: "image", rows: [row], items, beforeCount: size(A), afterCount: size(B), changedUnits: items.length ? 1 : 0, addedUnits: 0, deletedUnits: 0, warnings: [], notes: A.w !== B.w ? [USER_SETTINGS.text.imageSizeNote] : [] };
+  }
+}
+
+class HtmlComparer {
+  constructor(tokenizer) { this.textDiff = new TextDiff(tokenizer); }
+  async compare(A, B, o, yielder, screen) {
+    const M = USER_SETTINGS.messages;
+    const key = (u) => Normalizer.key(u.text, o);
+    const ka = A.units.map(key), kb = B.units.map(key);
+    const rows = [], items = [];
+    const loc = (row) => row.b !== null ? Util.fmt(M.locLine, { n: row.b + 1 }) : Util.fmt(M.locLineBefore, { n: row.a + 1 });
+    const begin = (row) => {
+      rows.push(row);
+      row.items = [];
+      if (row.type === "same") return null;
+      row.loc = loc(row);
+      return (it) => { it.row = row; it.id = items.length; items.push(it); row.items.push(it); return it; };
+    };
+    const blank = (k) => !k && o.space !== "detect";
+    for (const blk of DiffEngine.blocks(ka, kb)) {
+      if (blk.eq) { for (let k = 0; k < blk.len; k++) begin({ type: "same", a: blk.a + k, b: blk.b + k }); continue; }
+      const n = Math.min(blk.dels.length, blk.ins.length);
+      for (let k = 0; k < Math.max(blk.dels.length, blk.ins.length); k++) {
+        const a = k < blk.dels.length ? blk.dels[k] : null, b = k < blk.ins.length ? blk.ins[k] : null;
+        if (k < n) {
+          const row = { type: "changed", a, b };
+          const push = begin(row);
+          row.diff = this.textDiff.compare(A.units[a].text, B.units[b].text, o);
+          row.diff.groups.forEach((g) => {
+            const kk = g.type === "chg" ? "change" : g.type === "add" ? "tokenAdd" : "tokenDel";
+            g.item = push({ type: g.type, text: Narrator.msg(kk, { loc: row.loc, from: Narrator.q(g.from), to: Narrator.q(g.to) }) });
+          });
+          if (!row.items.length) push({ type: "chg", text: Narrator.msg("change", { loc: row.loc, from: Narrator.q(A.units[a].text), to: Narrator.q(B.units[b].text) }) });
+        } else if (a !== null) {
+          if (blank(ka[a])) { begin({ type: "same", a, b: null }); continue; }
+          begin({ type: "deleted", a, b: null })({ type: "del", text: Narrator.msg("lineDel", { loc: Util.fmt(M.locLineBefore, { n: a + 1 }), head: Narrator.head(A.units[a].text.trim()) }) });
+        } else {
+          if (blank(kb[b])) { begin({ type: "same", a: null, b }); continue; }
+          begin({ type: "added", a: null, b })({ type: "add", text: Narrator.msg("lineAdd", { loc: Util.fmt(M.locLine, { n: b + 1 }), head: Narrator.head(B.units[b].text.trim()) }) });
+        }
+      }
+      await yielder.maybe();
+    }
+    const count = (t) => rows.filter((r) => r.type === t).length;
+    const res = { kind: "html", rows, items, beforeCount: A.units.length, afterCount: B.units.length, changedUnits: count("changed"), addedUnits: count("added"), deletedUnits: count("deleted"), warnings: [], notes: [] };
+    if (screen) {
+      const row = { type: "same", a: null, b: null, screen: true, loc: M.locScreen };
+      const push = (it) => { it.row = row; it.id = items.length; items.push(it); row.items.push(it); return it; };
+      row.items = [];
+      RasterDiff.pushItems(row, screen.d, push);
+      if (row.items.length) row.type = "changed";
+      rows.push(row);
+      res.screen = { shotA: screen.shotA, shotB: screen.shotB, row };
+    }
+    return res;
   }
 }
 
@@ -2727,7 +2994,7 @@ const ResultFilter = {
         Object.assign(d, PdfImageDiff.select(d, mask));
         if (d.item) { d.item.text = Narrator.msg("imgPdf", { loc: r.loc, n: d.count }); d.item.off = !o.images || !d.count; }
       }
-      for (const it of r.itemsAll) if (it.cat === "img" && !(d && it === d.item)) it.off = !o.images;
+      for (const it of r.itemsAll) if (it.cat === "img" && !(d && it === d.item)) it.off = !o.images && res.kind !== "image";
       r.items = r.itemsAll.filter((it) => !it.off);
       r.type = r.typeAll === "changed" && !r.items.length ? "same" : r.typeAll;
     }
@@ -3262,7 +3529,9 @@ class CompareService {
   constructor(libs) {
     this.libs = libs;
     this.tokenizer = new Tokenizer();
-    this.extractors = { pdf: new PdfExtractor(libs), docx: new DocxExtractor(libs), pptx: new PptxExtractor(libs), xlsx: new XlsxExtractor(libs) };
+    this.extractors = { pdf: new PdfExtractor(libs), docx: new DocxExtractor(libs), pptx: new PptxExtractor(libs), xlsx: new XlsxExtractor(libs), image: new ImageExtractor(), html: new HtmlExtractor() };
+    this.imageComparer = new ImageComparer();
+    this.htmlComparer = new HtmlComparer(this.tokenizer);
     this.unitComparer = new UnitComparer(this.tokenizer);
     this.sheetComparer = new SheetComparer();
     this.pdfImages = new PdfImageDiff(libs);
@@ -3287,6 +3556,8 @@ class CompareService {
     const B = await this.extract(pair.after, pageCb(T.stageReadAfter));
     onStage(T.stageCompare, "", 0);
     await Yielder.tick();
+    if (kind === "image") { const r = await this.imageComparer.compare(A, B, o); r.A = A; r.B = B; return r; }
+    if (kind === "html") return this.runHtml(A, B, o, yielder, onStage);
     let extrasFn = null;
     if (o.images && kind === "pdf") extrasFn = (rows) => this.pdfImages.run(pair, A, B, rows, o, (done, total) => onStage(T.stageImages, Util.fmt(T.stagePage, { done, total }), done / total));
     if (kind === "xlsx") extrasFn = async () => {
@@ -3321,6 +3592,21 @@ class CompareService {
       }
     }
     if (kind === "pptx" && (A.hidden || B.hidden)) res.notes.push(T.pptxHidden);
+    return res;
+  }
+  async runHtml(A, B, o, yielder, onStage) {
+    const T = USER_SETTINGS.text;
+    let screen = null;
+    const notes = [];
+    if (o.images && A.single && B.single) {
+      onStage(T.stageImages, "", 0);
+      try { screen = await HtmlScreen.compare(A, B, o); notes.push(T.htmlScreenNote); } catch (err) { console.error(err); notes.push(Util.fmt(T.htmlScreenFailed, { msg: err && err.message ? err.message : String(err) })); }
+    } else if (o.images) {
+      for (const [side, D] of [[T.sideBefore, A], [T.sideAfter, B]]) if (!D.single) notes.push(Util.fmt(T.htmlNotSingle, { side }));
+    }
+    const res = await this.htmlComparer.compare(A, B, o, yielder, screen);
+    res.notes.push(...notes);
+    res.A = A; res.B = B;
     return res;
   }
 }
@@ -4186,12 +4472,165 @@ class MultiSheetView extends SheetPageView {
 }
 Object.assign(MultiSheetView.prototype, MultiMixin, { reveal: MultiMixin.reveal });
 
+// ===== RASTER VIEW =====
+const RasterView = {
+  cells(srcA, srcB, row, filter) {
+    const d = row.raster;
+    const cls = { chg: "hl-chg", add: "hl-add", del: "hl-del" };
+    const box = (b, h) => {
+      const item = d.items[b.kind];
+      if (!item || !Util.itemMatches(item, filter)) return "";
+      return `<div class="hl-box hl-img ${cls[b.kind]}" data-item="${item.id}" style="left:${b.x / d.w * 100}%;top:${b.y / h * 100}%;width:${b.w / d.w * 100}%;height:${b.h / h * 100}%"></div>`;
+    };
+    const cell = (side, src, list, h) => `<div class="pv-cell" data-side="${side}"><div class="pv-page pv-raster"><img src="${src}" alt="" draggable="false">${list.map((b) => box(b, h)).join("")}</div></div>`;
+    const ids = Object.values(d.items).map((i) => i.id).join(" ");
+    return `<div class="pv-row" data-items="${ids}">${cell("A", srcA, d.A, d.hA)}${cell("B", srcB, d.B, d.hB)}</div>`;
+  },
+};
+
+class ImagePageView extends PageViewBase {
+  async render() {
+    const row = this.res.rows[0];
+    const ua = URL.createObjectURL(this.pair.before.file), ub = URL.createObjectURL(this.pair.after.file);
+    this.urls.push(ua, ub);
+    this.applyFit(this.res.B.h / this.res.B.w, 2);
+    this.setHtml(this.head("") + `<div class="cmp-label">${Util.esc(row.loc)}</div>` + RasterView.cells(ua, ub, row, this.filter));
+    this.afterDraw();
+  }
+}
+
+class HtmlPageView extends PageViewBase {
+  constructor(ctx) {
+    super(ctx);
+    this.abort = new AbortController();
+    this.mode = HtmlPageView.lastMode === "screen" && this.res.screen ? "screen" : "src";
+    this.full = !!ctx.showSame;
+    this.opened = new Set();
+    this.lines = this.res.rows.filter((r) => !r.screen);
+    this.el.addEventListener("click", (e) => this.onClick(e), { signal: this.abort.signal });
+  }
+  onClick(e) {
+    const m = e.target.closest("button[data-html-mode]");
+    if (m) { this.setMode(m.dataset.htmlMode); return; }
+    const f = e.target.closest("button[data-html-full]");
+    if (f) { this.setFull(f.dataset.htmlFull === "1"); return; }
+    const fold = e.target.closest("button.src-fold");
+    if (fold) this.expand(fold);
+  }
+  setMode(mode) {
+    if (mode === this.mode || (mode === "screen" && !this.res.screen)) return;
+    this.mode = mode;
+    HtmlPageView.lastMode = mode;
+    this.draw();
+  }
+  toolbar() {
+    const T = USER_SETTINGS.text;
+    const btn = (attr, v, label, on, dis = false) => `<button type="button" ${attr}="${v}" aria-pressed="${on}"${dis ? ` disabled title="${Util.esc(T.htmlNoScreen)}"` : ""}>${Util.esc(label)}</button>`;
+    const modes = `<div class="seg">${btn("data-html-mode", "src", T.htmlModeSrc, this.mode === "src")}${btn("data-html-mode", "screen", T.htmlModeScreen, this.mode === "screen", !this.res.screen)}</div>`;
+    const full = this.mode === "src" ? `<div class="seg">${btn("data-html-full", "0", T.htmlChangesOnly, !this.full)}${btn("data-html-full", "1", T.htmlFull, this.full)}</div>` : "";
+    return `<div class="html-bar">${modes}${full}</div>`;
+  }
+  async render() { this.draw(); }
+  draw() {
+    if (this.mode === "screen") {
+      const s = this.res.screen;
+      this.setHtml(this.head("") + this.toolbar() + `<div class="cmp-label">${Util.esc(s.row.loc)}</div>` + RasterView.cells(s.shotA.url, s.shotB.url, s.row, this.filter));
+    } else {
+      this.setHtml(this.head("") + this.toolbar() + `<div class="src-view">${this.sourceHtml()}</div>`);
+    }
+    this.afterDraw();
+  }
+  changeRow(r) { return r.type !== "same" && Util.rowMatches(r, this.filter); }
+  visibleSet() {
+    const n = this.lines.length, ctxN = USER_SETTINGS.html.context;
+    const vis = new Uint8Array(n);
+    if (this.full) return vis.fill(1);
+    this.lines.forEach((r, i) => { if (this.changeRow(r)) for (let k = Math.max(0, i - ctxN); k <= Math.min(n - 1, i + ctxN); k++) vis[k] = 1; });
+    for (const key of this.opened) { const [s, e] = key.split("-").map(Number); for (let k = s; k < e; k++) vis[k] = 1; }
+    return vis;
+  }
+  sourceHtml() {
+    const T = USER_SETTINGS.text;
+    const vis = this.visibleSet();
+    const out = [];
+    for (let i = 0; i < this.lines.length;) {
+      if (vis[i]) { out.push(this.lineHtml(i)); i++; continue; }
+      let e = i;
+      while (e < this.lines.length && !vis[e]) e++;
+      out.push(`<button type="button" class="src-fold" data-from="${i}" data-to="${e}">${Util.esc(Util.fmt(T.htmlFold, { n: e - i }))}</button>`);
+      i = e;
+    }
+    return out.join("");
+  }
+  segs(r, list) {
+    return list.map((s) => {
+      const g = s.g !== undefined ? r.diff.groups[s.g] : null;
+      const on = g && g.item && Util.itemMatches(g.item, this.filter);
+      if (s.pin) return on ? `<span class="d-pin ${s.pin === "del" ? "del" : ""}" data-item="${g.item.id}"></span>` : "";
+      if (!s.cls || !on) return Util.esc(s.text);
+      return `<span class="${s.cls}" data-item="${g.item.id}">${Util.esc(s.text)}</span>`;
+    }).join("");
+  }
+  lineHtml(i) {
+    const r = this.lines[i];
+    const A = this.res.A.units, B = this.res.B.units;
+    const item = r.items && r.items[0];
+    const whole = (r.type === "added" || r.type === "deleted") && item && Util.itemMatches(item, this.filter) ? ` data-item="${item.id}"` : "";
+    const cell = (side, idx, list) => {
+      if (idx === null) return `<div class="src-cell empty" data-side="${side}"></div>`;
+      const text = (side === "A" ? A : B)[idx].text;
+      const body = r.type === "changed" && r.diff ? this.segs(r, list) : Util.esc(text);
+      return `<div class="src-cell" data-side="${side}"${whole}><span class="ln">${idx + 1}</span><span class="code">${body || " "}</span></div>`;
+    };
+    const cls = this.changeRow(r) ? " src-" + r.type : "";
+    return `<div class="src-row${cls}" data-i="${i}" data-items="${this.rowItemIds(r)}">${cell("A", r.a, r.diff && r.diff.left)}${cell("B", r.b, r.diff && r.diff.right)}</div>`;
+  }
+  expand(fold) {
+    const s = Number(fold.dataset.from), e = Number(fold.dataset.to);
+    this.opened.add(s + "-" + e);
+    const top = fold.getBoundingClientRect().top;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = Array.from({ length: e - s }, (_, k) => this.lineHtml(s + k)).join("");
+    const first = tmp.firstElementChild;
+    fold.replaceWith(...tmp.children);
+    if (first) this.el.scrollTop += first.getBoundingClientRect().top - top;
+  }
+  anchorRow() {
+    const top = this.el.getBoundingClientRect().top;
+    return [...this.el.querySelectorAll(".src-row")].find((r) => r.getBoundingClientRect().bottom > top) || null;
+  }
+  setFull(full) {
+    if (full === this.full) return;
+    const anchor = this.anchorRow();
+    const i = anchor ? Number(anchor.dataset.i) : -1;
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    this.full = full;
+    if (!full) this.opened.clear();
+    this.draw();
+    if (i < 0) return;
+    const rows = [...this.el.querySelectorAll(".src-row")];
+    const target = rows.find((r) => Number(r.dataset.i) >= i) || rows[rows.length - 1];
+    if (target) this.el.scrollTop += target.getBoundingClientRect().top - before;
+  }
+  reveal(id) {
+    const item = this.res.items.find((x) => String(x.id) === String(id));
+    const want = item && item.row && item.row.screen ? "screen" : "src";
+    if (item && want !== this.mode && (want === "src" || this.res.screen)) { this.mode = want; HtmlPageView.lastMode = want; this.draw(); }
+    return super.reveal(id);
+  }
+  destroy() {
+    this.abort.abort();
+    super.destroy();
+  }
+}
+HtmlPageView.lastMode = "src";
+
 // ===== PAGE VIEW FACTORY =====
 const PageViews = {
   create(ctx) {
     const map = ctx.group
       ? { pdf: MultiPdfView, docx: MultiDocxView, pptx: MultiPptxView, xlsx: MultiSheetView }
-      : { pdf: PdfPageView, docx: DocxPageView, pptx: PptxPageView, xlsx: SheetPageView };
+      : { pdf: PdfPageView, docx: DocxPageView, pptx: PptxPageView, xlsx: SheetPageView, image: ImagePageView, html: HtmlPageView };
     const cls = map[ctx.res.kind];
     return new cls(ctx);
   },
@@ -5190,16 +5629,21 @@ class ResultView {
     }).join("");
   }
   get group() { return this.current && this.current.group; }
-  get viewMode() { return this.multi && this.group ? "multi" : this.mode; }
+  get viewMode() {
+    if (this.multi && this.group && this.group.multiOk) return "multi";
+    return this.current && ResultView.pageOnly(this.current.res.kind) ? "page" : this.mode;
+  }
+  static pageOnly(kind) { return kind === "image" || kind === "html"; }
   syncMode() {
     const g = this.group;
     const mode = this.viewMode;
     for (const b of this.modeSeg.children) b.setAttribute("aria-pressed", String(mode !== "multi" && b.dataset.mode === mode));
+    this.modeSeg.hidden = !!this.current && ResultView.pageOnly(this.current.res.kind);
     this.comboSeg.hidden = !g;
     if (g) {
       const T0 = USER_SETTINGS.text;
       const marks = g.cols.map((c) => (c.label || "").slice(0, 1)).join("");
-      const list = [{ id: "multi", label: Util.fmt(T0.comboMulti, { marks }) }, ...g.combos];
+      const list = [...(g.multiOk ? [{ id: "multi", label: Util.fmt(T0.comboMulti, { marks }) }] : []), ...g.combos];
       const active = mode === "multi" ? "multi" : this.current.pair.id;
       this.comboSeg.innerHTML = list.map((c) => `<button data-combo="${Util.esc(c.id)}" aria-pressed="${c.id === active}">${Util.esc(c.label)}</button>`).join("");
     }
@@ -5226,7 +5670,7 @@ class ResultView {
     badge.textContent = USER_SETTINGS.kinds[pair.before.kind].label;
 
     this.showSame.closest(".switch").hidden = res.kind === "xlsx";
-    const meta = { pdf: T.metaPdf, docx: T.metaDocx, xlsx: T.metaXlsx, pptx: T.metaPptx }[res.kind];
+    const meta = { pdf: T.metaPdf, docx: T.metaDocx, xlsx: T.metaXlsx, pptx: T.metaPptx, image: T.metaImage, html: T.metaHtml }[res.kind];
     Dom.byId("detail-meta").textContent = Util.fmt(meta, { a: res.beforeCount, b: res.afterCount, pa: res.paraBefore, pb: res.paraAfter }) + (res.optText ? "　" + res.optText : "");
     Dom.byId("detail-alerts").innerHTML =
       res.warnings.map((w) => `<div class="alert error">${Util.esc(w)}</div>`).join("") +
@@ -5304,7 +5748,7 @@ class ResultView {
     const T = USER_SETTINGS.text;
     this.compareEl.innerHTML = `<div class="pv-loading">${T.pvLoading}</div>`;
     const group = this.viewMode === "multi" ? this.group : null;
-    const fit = this.prefs.data.fitAll && res.kind !== "xlsx";
+    const fit = this.prefs.data.fitAll && res.kind !== "xlsx" && res.kind !== "html";
     const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", fit, onFit: (z) => this.onFit(z), libs: this.libs, showSame: this.showSame.checked, filter: this.filter });
     this.pageView = view;
     view.render().then(() => {
@@ -5822,6 +6266,7 @@ class App {
     if (members.some((x) => this.results.get(x.cacheKey).kind !== this.results.get(p.cacheKey).kind)) return null;
     const combos = pairs.filter((x) => x.group === p.group && this.results.has(x.cacheKey)).map((x) => ({ id: x.id, label: x.label || "" }));
     return {
+      multiOk: !ResultView.pageOnly(this.results.get(p.cacheKey).kind),
       cols: [{ rec: members[0].before, label: this.zones.label("before") }, ...members.map((x) => ({ rec: x.after, label: this.zones.label(x.slot) }))],
       results: members.map((x) => this.results.get(x.cacheKey)),
       labels: members.map((x) => x.label || ""),
