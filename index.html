@@ -57,6 +57,9 @@
   --badge-ppt: #b7472a;
   --badge-image: #6a4fb3;
   --badge-html: #c2570c;
+  --badge-epub: #0f7b6c;
+  --badge-odf: #1e6fa8;
+  --badge-text: #5f6b7a;
   --on-badge: #ffffff;
   --radius-xs: 6px;
   --radius-s: 10px;
@@ -164,6 +167,9 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .badge.pptx { background: var(--badge-ppt); }
 .badge.image { background: var(--badge-image); }
 .badge.html { background: var(--badge-html); }
+.badge.epub { background: var(--badge-epub); }
+.badge.odf { background: var(--badge-odf); }
+.badge.text { background: var(--badge-text); }
 .pv-page.pv-raster { aspect-ratio: auto; }
 .pv-raster img { display: block; width: 100%; height: auto; user-select: none; }
 .html-bar { display: flex; gap: 8px; align-items: center; margin: 6px 0 8px; padding: 4px 0; flex-wrap: wrap; position: sticky; top: 0; z-index: 6; background: var(--surface); }
@@ -524,7 +530,7 @@ dialog::backdrop { background: var(--backdrop); }
     <div class="psec-body">
       <div class="drops" id="drops"></div>
       <div class="row"><button class="mini" id="btn-add-zone"></button></div>
-      <p class="note">Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・画像（PNG・JPEG・GIF・WebP・BMP）・HTML。何ファイルでもまとめて入れられます。①の欄に基準（前回）のファイル、②の欄に比べるファイルを入れます。紙版・デジタル版など比べるファイルが複数あるときは、欄を③④と増やせます。名前が対応するもの（同じ名前、または「_再校」「_修正」「_v2」「_20261207」「（2）」などを除いて同じ名前）を自動で組にします。</p>
+      <p class="note">Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・EPUB・OpenDocument（.odt・.ods・.odp）・画像（PNG・JPEG・GIF・WebP・BMP・AVIF・SVG）・HTML・テキスト（.txt・.md・.csv・.tsv・.xml・.json など）。何ファイルでもまとめて入れられます。①の欄に基準（前回）のファイル、②の欄に比べるファイルを入れます。紙版・デジタル版など比べるファイルが複数あるときは、欄を③④と増やせます。名前が対応するもの（同じ名前、または「_再校」「_修正」「_v2」「_20261207」「（2）」などを除いて同じ名前）を自動で組にします。</p>
       <div class="privacy"><span class="dot ok"></span><span id="privacy-text"></span></div>
     </div>
   </section>
@@ -676,8 +682,11 @@ const USER_SETTINGS = {
     docx: { label: "Word", exts: ["docx"], lib: "jszip", unit: "ページ" },
     xlsx: { label: "Excel", exts: ["xlsx", "xlsm"], lib: "xlsx", unit: "シート" },
     pptx: { label: "PowerPoint", exts: ["pptx"], lib: "jszip", unit: "スライド" },
-    image: { label: "画像", exts: ["png", "jpg", "jpeg", "gif", "webp", "bmp"], lib: null, unit: "枚" },
-    html: { label: "HTML", exts: ["html", "htm"], lib: null, unit: "行" },
+    image: { label: "画像", exts: ["png", "jpg", "jpeg", "gif", "webp", "bmp", "avif", "svg"], lib: null, unit: "枚" },
+    html: { label: "HTML", exts: ["html", "htm", "xhtml", "shtml"], lib: null, unit: "行" },
+    epub: { label: "EPUB", exts: ["epub"], lib: "jszip", unit: "段落" },
+    odf: { label: "OpenDocument", exts: ["odt", "ods", "odp"], lib: "jszip", unit: "段落" },
+    text: { label: "テキスト", exts: ["txt", "text", "md", "markdown", "csv", "tsv", "json", "xml", "yaml", "yml", "ini", "log", "css", "js", "mjs", "ts", "py", "rb", "php", "java", "c", "h", "cpp", "cs", "sql", "sh", "bat", "ps1", "tex", "srt", "vtt"], lib: null, unit: "行" },
   },
   pairing: {
     japaneseMarkers: ["再校", "初校", "三校", "四校", "五校", "念校", "責了", "校了", "[0-9]+校", "修正済み?", "修正版?", "改訂版?", "改版", "訂正版?", "差し?替え?版?", "最新版?", "最終版?", "確定版?", "完成版?", "更新版?", "新版", "第?[0-9]+版", "コピー", "のコピー"],
@@ -920,6 +929,11 @@ const USER_SETTINGS = {
     metaPptx: "スライド数：変更前 {a} / 変更後 {b}",
     metaImage: "画像の大きさ：変更前 {a} / 変更後 {b}",
     metaHtml: "行数：変更前 {a} / 変更後 {b}",
+    metaText: "行数：変更前 {a} / 変更後 {b}",
+    metaEpub: "段落数：変更前 {a} / 変更後 {b}",
+    metaOdf: "段落数：変更前 {a} / 変更後 {b}",
+    epubNote: "EPUB は、目次の順（spine）に並んだ本文ファイルの文章を段落ごとに比べます。ルビは「親文字《ルビ》」、画像は「［画像：ファイル名］」として比べます（画像の中身の違いは比べません）。",
+    odfNote: "OpenDocument は、文章（表のセルの文字を含む）を段落ごとに比べます。",
     htmlModeSrc: "ソース",
     htmlModeScreen: "表示画面",
     htmlChangesOnly: "変更箇所のみ",
@@ -976,6 +990,9 @@ const USER_SETTINGS = {
     locScreen: "表示画面",
     locLine: "{n}行目",
     locLineBefore: "変更前の{n}行目",
+    locEpub: "{file} {n}段落目",
+    locOdf: "{n}段落目",
+    locBefore: "{loc}（変更前）",
     imgChange: "{loc}：画像が変更されました（{n} 枚）",
     imgAdd: "{loc}：画像が追加されました（{n} 枚）",
     imgDel: "{loc}：画像が削除されました（{n} 枚）",
@@ -1005,7 +1022,7 @@ const USER_SETTINGS = {
     locSlideBefore: "変更前のスライド{n}",
   },
   help: [
-    { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・画像（PNG・JPEG・GIF・WebP・BMP）・HTML です。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。画像・CSS として外部のファイルを参照しない HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません。外部のスクリプトを読み込む記述があっても比較できます）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
+    { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・EPUB・OpenDocument（.odt・.ods・.odp）・画像（PNG・JPEG・GIF・WebP・BMP・AVIF・SVG）・HTML・テキスト（.txt・.md・.csv・.tsv・.xml・.json など）です。", "EPUB は、目次順（spine）に本文を段落ごとに比べます。ルビは《》で、本文中の画像は［画像：ファイル名］で示します。OpenDocument は段落・見出しの文字を比べます。テキストは HTML のソースと同じく行ごとに比べます（UTF-8・Shift_JIS・UTF-16 を自動で判別）。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。画像・CSS として外部のファイルを参照しない HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません。外部のスクリプトを読み込む記述があっても比較できます）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
     { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "各欄でファイルを選び直す・解除することができます。ファイルは読み込んだ欄と同じ列に並びます。未対応ファイルから2つ選んで、新しいペアも作れます。", "名前がまったく違うファイルどうしを比べるときは「手動判定」に切り替えます。各欄のファイルが名前順に並び、同じ行どうしを比較します。ドラッグ＆ドロップか ▲▼ で並び替え、「名前順に戻す」で最初の並びに戻せます。各欄の「読み込んだファイルを外す」で、その欄のファイルだけを入れ直せます。"] },
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
@@ -2210,8 +2227,16 @@ class RasterDiff {
 // ===== IMAGE / HTML EXTRACTORS =====
 class ImageExtractor {
   async extract(file) {
+    const unit = { units: [{ text: "", key: "", idx: 0 }], pageCount: 1 };
+    if (Util.ext(file.name) === "svg") {
+      const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(HtmlExtractor.decode(await file.arrayBuffer()));
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return { kind: "image", w: img.naturalWidth || USER_SETTINGS.html.viewportWidth, h: img.naturalHeight || USER_SETTINGS.html.viewportHeight, bitmap: img, src: url, ...unit };
+    }
     const bitmap = await createImageBitmap(file);
-    return { kind: "image", w: bitmap.width, h: bitmap.height, bitmap, units: [{ text: "", key: "", idx: 0 }], pageCount: 1 };
+    return { kind: "image", w: bitmap.width, h: bitmap.height, bitmap, ...unit };
   }
 }
 
@@ -2220,8 +2245,11 @@ class HtmlExtractor {
     const bytes = new Uint8Array(buf);
     if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return new TextDecoder("utf-8").decode(bytes.subarray(3));
     const head = new TextDecoder("latin1").decode(bytes.subarray(0, USER_SETTINGS.html.sniffBytes));
-    const m = /<meta[^>]+charset\s*=\s*["']?([\w-]+)/i.exec(head);
-    try { return new TextDecoder(m ? m[1].toLowerCase() : "utf-8").decode(bytes); } catch (e) { return new TextDecoder("utf-8").decode(bytes); }
+    if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes.subarray(2));
+    if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes.subarray(2));
+    const m = /<meta[^>]+charset\s*=\s*["']?([\w-]+)/i.exec(head) || /<\?xml[^>]+encoding\s*=\s*["']([\w-]+)/i.exec(head);
+    if (m) { try { return new TextDecoder(m[1].toLowerCase()).decode(bytes); } catch (e) { } }
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (e) { return new TextDecoder("shift_jis").decode(bytes); }
   }
   static externalRefs(text) {
     const doc = new DOMParser().parseFromString(text, "text/html");
@@ -2244,6 +2272,101 @@ class HtmlExtractor {
     const units = html.replace(/\r\n?/g, "\n").split("\n").map((text, i) => ({ text, key: text, line: i + 1, idx: i }));
     const refs = HtmlExtractor.externalRefs(html);
     return { kind: "html", html, units, pageCount: units.length, single: !refs.length, refs, shots: new Map() };
+  }
+}
+
+class TextExtractor {
+  async extract(file) {
+    const text = HtmlExtractor.decode(await file.arrayBuffer());
+    const units = text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n").map((t, i) => ({ text: t, key: t, line: i + 1, idx: i }));
+    return { kind: "text", units, pageCount: units.length };
+  }
+}
+
+class EpubExtractor {
+  constructor(libs) { this.libs = libs; }
+  static blockSel() { return "p,h1,h2,h3,h4,h5,h6,li,dt,dd,th,td,figcaption,pre,blockquote,caption"; }
+  static flatten(node) {
+    let s = "";
+    for (const c of node.childNodes) {
+      if (c.nodeType === 3) { s += c.nodeValue; continue; }
+      if (c.nodeType !== 1) continue;
+      const name = c.localName.toLowerCase();
+      if (name === "rt") { s += "《" + c.textContent.trim() + "》"; continue; }
+      if (name === "rp" || name === "script" || name === "style") continue;
+      if (name === "img" || name === "image") { const src = c.getAttribute("src") || c.getAttribute("xlink:href") || c.getAttribute("href") || ""; s += "［画像：" + (c.getAttribute("alt") || src.split("/").pop()) + "］"; continue; }
+      if (name === "br") { s += "\n"; continue; }
+      s += EpubExtractor.flatten(c);
+    }
+    return s;
+  }
+  static paragraphs(body) {
+    if (!body) return [];
+    const sel = EpubExtractor.blockSel();
+    const blocks = [...body.querySelectorAll(sel)].filter((el) => !el.querySelector(sel));
+    const list = blocks.length ? blocks.map((el) => EpubExtractor.flatten(el)) : EpubExtractor.flatten(body).split(/\n+/);
+    return list.map((t) => t.replace(/[ \t\r\n]+/g, " ").trim()).filter(Boolean);
+  }
+  async extract(file) {
+    await this.libs.require("jszip");
+    const M = USER_SETTINGS.messages;
+    const zip = await ZipXml.load(file);
+    const container = await ZipXml.xml(zip, "META-INF/container.xml");
+    const rootfile = container && container.getElementsByTagName("rootfile")[0];
+    if (!rootfile) throw new Error("META-INF/container.xml");
+    const opfPath = rootfile.getAttribute("full-path");
+    const opf = await ZipXml.xml(zip, opfPath);
+    const base = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/")) : "";
+    const manifest = new Map([...opf.getElementsByTagName("item")].map((it) => [it.getAttribute("id"), it.getAttribute("href")]));
+    const units = [];
+    const files = [];
+    for (const ref of opf.getElementsByTagName("itemref")) {
+      const href = manifest.get(ref.getAttribute("idref"));
+      if (!href) continue;
+      const path = ZipXml.resolve(base, decodeURIComponent(href));
+      const f = zip.file(path);
+      if (!f) continue;
+      const src = await f.async("string");
+      let doc = new DOMParser().parseFromString(src, "application/xhtml+xml");
+      if (doc.getElementsByTagName("parsererror").length) doc = new DOMParser().parseFromString(src, "text/html");
+      const name = path.split("/").pop();
+      files.push(name);
+      EpubExtractor.paragraphs(doc.body || doc.getElementsByTagName("body")[0]).forEach((text, i) => {
+        units.push({ text, key: Util.stripWs(text), file: name, idx: units.length, loc: Util.fmt(M.locEpub, { file: name, n: i + 1 }) });
+      });
+    }
+    return { kind: "epub", units, pageCount: units.length, files };
+  }
+}
+
+class OdfExtractor {
+  constructor(libs) { this.libs = libs; }
+  async extract(file) {
+    await this.libs.require("jszip");
+    const M = USER_SETTINGS.messages;
+    const zip = await ZipXml.load(file);
+    const doc = await ZipXml.xml(zip, "content.xml");
+    if (!doc) throw new Error("content.xml");
+    const TXT = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
+    const flat = (n) => {
+      let s = "";
+      for (const c of n.childNodes) {
+        if (c.nodeType === 3) s += c.nodeValue;
+        else if (c.nodeType === 1 && c.namespaceURI === TXT && c.localName === "s") s += " ".repeat(Number(c.getAttributeNS(TXT, "c")) || 1);
+        else if (c.nodeType === 1 && c.namespaceURI === TXT && (c.localName === "tab")) s += "\t";
+        else if (c.nodeType === 1 && c.namespaceURI === TXT && (c.localName === "line-break")) s += "\n";
+        else if (c.nodeType === 1 && !(c.namespaceURI === TXT && (c.localName === "note-citation"))) s += flat(c);
+      }
+      return s;
+    };
+    const units = [];
+    for (const el of doc.getElementsByTagNameNS(TXT, "*")) {
+      if (el.localName !== "p" && el.localName !== "h") continue;
+      const text = flat(el).trim();
+      if (!text) continue;
+      units.push({ text, key: Util.stripWs(text), idx: units.length, loc: Util.fmt(M.locOdf, { n: units.length + 1 }) });
+    }
+    return { kind: "odf", units, pageCount: units.length };
   }
 }
 
@@ -3286,9 +3409,10 @@ class UnitComparer {
     return n ? base + "\u0002" + n : base;
   }
   static imageOnly(u) { return !u.key && !!(u.images && u.images.length); }
+  static paraKind(kind) { return kind === "epub" || kind === "odf"; }
   async compare(kind, A, B, yielder, o = USER_SETTINGS.detect.defaults, extrasFn = null) {
     if (kind === "pdf") return this.flow.compare(A, B, o, yielder, extrasFn);
-    const forced = kind !== "docx";
+    const forced = kind !== "docx" && !UnitComparer.paraKind(kind);
     const pick = (D) => D.units.map((u, i) => i).filter((i) => o.images || !UnitComparer.imageOnly(D.units[i]));
     const ia = pick(A), ib = pick(B);
     const rows = await this.aligner.align(ia.map((i) => A.units[i]), ib.map((i) => B.units[i]), { forced, yielder, keyOf: (u) => this.unitKey(kind, u, o) });
@@ -3300,6 +3424,7 @@ class UnitComparer {
     const loc = (row) => {
       if (kind === "pdf") return row.b !== null ? Util.fmt(M.locPage, { n: B.units[row.b].page }) : Util.fmt(M.locPageBefore, { n: A.units[row.a].page });
       if (kind === "pptx") return row.b !== null ? Util.fmt(M.locSlide, { n: B.units[row.b].slide }) : Util.fmt(M.locSlideBefore, { n: A.units[row.a].slide });
+      if (UnitComparer.paraKind(kind)) return row.b !== null ? B.units[row.b].loc : Util.fmt(M.locBefore, { loc: A.units[row.a].loc });
       return Util.fmt(M.locPageEst, { n: row.b !== null ? B.units[row.b].page : lastAfterPage });
     };
     const pagesTouched = new Set();
@@ -3395,7 +3520,7 @@ class UnitComparer {
   wholeMessage(kind, type, loc, u) {
     const add = type === "add";
     if (kind === "docx" && UnitComparer.imageOnly(u)) return Narrator.msg(add ? "imgParaAdd" : "imgParaDel", { loc });
-    if (kind === "docx") return Narrator.msg(add ? "paraAdd" : "paraDel", { loc, head: Narrator.head(u.text) });
+    if (kind === "docx" || UnitComparer.paraKind(kind)) return Narrator.msg(add ? "paraAdd" : "paraDel", { loc, head: Narrator.head(u.text) });
     if (kind === "pdf") {
       if (!u.key) return Narrator.msg(add ? "pageAddEmpty" : "pageDelEmpty", { loc });
       return Narrator.msg(add ? "pageAdd" : "pageDel", { loc, head: Narrator.head(u.text) });
@@ -3535,7 +3660,7 @@ class CompareService {
   constructor(libs) {
     this.libs = libs;
     this.tokenizer = new Tokenizer();
-    this.extractors = { pdf: new PdfExtractor(libs), docx: new DocxExtractor(libs), pptx: new PptxExtractor(libs), xlsx: new XlsxExtractor(libs), image: new ImageExtractor(), html: new HtmlExtractor() };
+    this.extractors = { pdf: new PdfExtractor(libs), docx: new DocxExtractor(libs), pptx: new PptxExtractor(libs), xlsx: new XlsxExtractor(libs), image: new ImageExtractor(), html: new HtmlExtractor(), text: new TextExtractor(), epub: new EpubExtractor(libs), odf: new OdfExtractor(libs) };
     this.imageComparer = new ImageComparer();
     this.htmlComparer = new HtmlComparer(this.tokenizer);
     this.unitComparer = new UnitComparer(this.tokenizer);
@@ -3564,6 +3689,7 @@ class CompareService {
     await Yielder.tick();
     if (kind === "image") { const r = await this.imageComparer.compare(A, B, o); r.A = A; r.B = B; return r; }
     if (kind === "html") return this.runHtml(A, B, o, yielder, onStage);
+    if (kind === "text") { const r = await this.htmlComparer.compare(A, B, o, yielder, null); r.kind = "text"; r.A = A; r.B = B; return r; }
     let extrasFn = null;
     if (o.images && kind === "pdf") extrasFn = (rows) => this.pdfImages.run(pair, A, B, rows, o, (done, total) => onStage(T.stageImages, Util.fmt(T.stagePage, { done, total }), done / total));
     if (kind === "xlsx") extrasFn = async () => {
@@ -3598,6 +3724,8 @@ class CompareService {
       }
     }
     if (kind === "pptx" && (A.hidden || B.hidden)) res.notes.push(T.pptxHidden);
+    if (kind === "epub") res.notes.push(T.epubNote);
+    if (kind === "odf") res.notes.push(T.odfNote);
     return res;
   }
   async runHtml(A, B, o, yielder, onStage) {
@@ -4504,6 +4632,7 @@ class ImagePageView extends PageViewBase {
     const row = this.res.rows[0];
     const ua = URL.createObjectURL(this.pair.before.file), ub = URL.createObjectURL(this.pair.after.file);
     this.urls.push(ua, ub);
+    if (this.res.A.src) this.urls.pop();
     this.applyFit(this.res.B.h / this.res.B.w, 2);
     this.setHtml(this.head("") + `<div class="cmp-label">${Util.esc(row.loc)}</div>` + RasterView.cells(ua, ub, row, this.filter));
     this.afterDraw();
@@ -4537,7 +4666,7 @@ class HtmlPageView extends PageViewBase {
   toolbar() {
     const T = USER_SETTINGS.text;
     const btn = (attr, v, label, on, dis = false) => `<button type="button" ${attr}="${v}" aria-pressed="${on}"${dis ? ` disabled title="${Util.esc(T.htmlNoScreen)}"` : ""}>${Util.esc(label)}</button>`;
-    const modes = `<div class="seg">${btn("data-html-mode", "src", T.htmlModeSrc, this.mode === "src")}${btn("data-html-mode", "screen", T.htmlModeScreen, this.mode === "screen", !this.res.screen)}</div>`;
+    const modes = this.res.kind === "text" ? "" : `<div class="seg">${btn("data-html-mode", "src", T.htmlModeSrc, this.mode === "src")}${btn("data-html-mode", "screen", T.htmlModeScreen, this.mode === "screen", !this.res.screen)}</div>`;
     const full = this.mode === "src" ? `<div class="seg">${btn("data-html-full", "0", T.htmlChangesOnly, !this.full)}${btn("data-html-full", "1", T.htmlFull, this.full)}</div>` : "";
     return `<div class="html-bar">${modes}${full}</div>`;
   }
@@ -4641,7 +4770,7 @@ const PageViews = {
   create(ctx) {
     const map = ctx.group
       ? { pdf: MultiPdfView, docx: MultiDocxView, pptx: MultiPptxView, xlsx: MultiSheetView }
-      : { pdf: PdfPageView, docx: DocxPageView, pptx: PptxPageView, xlsx: SheetPageView, image: ImagePageView, html: HtmlPageView };
+      : { pdf: PdfPageView, docx: DocxPageView, pptx: PptxPageView, xlsx: SheetPageView, image: ImagePageView, html: HtmlPageView, text: HtmlPageView };
     const cls = map[ctx.res.kind];
     return new cls(ctx);
   },
@@ -5642,9 +5771,10 @@ class ResultView {
   get group() { return this.current && this.current.group; }
   get viewMode() {
     if (this.multi && this.group && this.group.multiOk) return "multi";
-    return this.current && ResultView.pageOnly(this.current.res.kind) ? "page" : this.mode;
+    return (this.current && ResultView.fixedMode(this.current.res.kind)) || this.mode;
   }
-  static pageOnly(kind) { return kind === "image" || kind === "html"; }
+  static fixedMode(kind) { return kind === "image" || kind === "html" || kind === "text" ? "page" : UnitComparer.paraKind(kind) ? "text" : null; }
+  static pageOnly(kind) { return !!ResultView.fixedMode(kind); }
   syncMode() {
     const g = this.group;
     const mode = this.viewMode;
@@ -5681,7 +5811,7 @@ class ResultView {
     badge.textContent = USER_SETTINGS.kinds[pair.before.kind].label;
 
     this.showSame.closest(".switch").hidden = res.kind === "xlsx";
-    const meta = { pdf: T.metaPdf, docx: T.metaDocx, xlsx: T.metaXlsx, pptx: T.metaPptx, image: T.metaImage, html: T.metaHtml }[res.kind];
+    const meta = { pdf: T.metaPdf, docx: T.metaDocx, xlsx: T.metaXlsx, pptx: T.metaPptx, image: T.metaImage, html: T.metaHtml, text: T.metaText, epub: T.metaEpub, odf: T.metaOdf }[res.kind];
     Dom.byId("detail-meta").textContent = Util.fmt(meta, { a: res.beforeCount, b: res.afterCount, pa: res.paraBefore, pb: res.paraAfter }) + (res.optText ? "　" + res.optText : "");
     Dom.byId("detail-alerts").innerHTML =
       res.warnings.map((w) => `<div class="alert error">${Util.esc(w)}</div>`).join("") +
@@ -5759,7 +5889,7 @@ class ResultView {
     const T = USER_SETTINGS.text;
     this.compareEl.innerHTML = `<div class="pv-loading">${T.pvLoading}</div>`;
     const group = this.viewMode === "multi" ? this.group : null;
-    const fit = this.prefs.data.fitAll && res.kind !== "xlsx" && res.kind !== "html";
+    const fit = this.prefs.data.fitAll && res.kind !== "xlsx" && res.kind !== "html" && res.kind !== "text";
     const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", fit, onFit: (z) => this.onFit(z), libs: this.libs, showSame: this.showSame.checked, filter: this.filter });
     this.pageView = view;
     view.render().then(() => {
@@ -5773,7 +5903,7 @@ class ResultView {
   unitHtml(res) {
     const T = USER_SETTINGS.text;
     const showSame = this.showSame.checked;
-    const unitWord = { pdf: "ページ", docx: "段落", pptx: "スライド" }[res.kind];
+    const unitWord = { pdf: "ページ", docx: "段落", pptx: "スライド", epub: "段落", odf: "段落" }[res.kind];
     const out = [];
     let skipped = 0, shown = 0;
     const flushSkip = () => { if (skipped) { out.push(`<div class="cmp-skip">${Util.fmt(T.skipSame, { unit: unitWord, n: skipped })}</div>`); skipped = 0; } };
@@ -5838,6 +5968,7 @@ class ResultView {
     const M = USER_SETTINGS.messages;
     if (kind === "pdf") return Util.fmt(M.locPage, { n: ub.page });
     if (kind === "pptx") return Util.fmt(M.locSlide, { n: ub.slide });
+    if (ub && ub.loc) return ub.loc;
     return Util.fmt(M.locPageEst, { n: ub.page });
   }
   sheetHtml(res) {
