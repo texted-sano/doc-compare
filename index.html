@@ -285,7 +285,8 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .area-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 38px; padding: 3px 6px 3px 12px; background: var(--section-head); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; }
 .area-bar .spacer { flex: 1; }
 .area-bar .switch { font-size: 12px; font-weight: 500; }
-.area-bar .bar-label { font-weight: 500; color: var(--muted); }
+.area-bar .bar-label, .psec-title .bar-label { font-weight: 500; color: var(--muted); }
+.psec-title .bar-label { margin-left: 16px; font-size: 12px; }
 .area-tools { display: inline-flex; gap: 2px; margin-left: auto; padding-left: 4px; }
 button.bar-btn { min-height: 28px; width: 28px; padding: 0; background: transparent; color: var(--muted); }
 button.bar-btn:hover:not(:disabled) { background: var(--control-hover); color: var(--ink); }
@@ -498,7 +499,7 @@ dialog::backdrop { background: var(--backdrop); }
 
 <main class="main">
   <section class="panel" id="sec-files" data-area="files">
-    <div class="psec-title"><span class="num">1</span><span>ファイルを読み込む</span></div>
+    <div class="psec-title"><span class="num">1</span><span>ファイルを読み込む</span><span class="bar-label">ペアの決め方</span><div class="seg" id="pair-mode" role="group" aria-label="ペアの決め方"></div></div>
     <div class="psec-body">
       <div class="drops" id="drops"></div>
       <div class="row"><button class="mini" id="btn-add-zone"></button></div>
@@ -509,7 +510,7 @@ dialog::backdrop { background: var(--backdrop); }
 
   <section class="panel" id="sec-pairs" data-area="pairs" hidden>
     <div class="psec-title">
-      <span class="num">2</span><span>ペアを確認する</span><div class="seg" id="pair-mode" role="group" aria-label="ペアの決め方"></div><span class="spacer"></span>
+      <span class="num">2</span><span>ペアを確認する</span><span class="spacer"></span>
       <button class="mini" id="btn-repair"></button>
       <button class="mini danger-text" id="btn-clear">すべて外す</button>
     </div>
