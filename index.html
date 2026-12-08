@@ -738,6 +738,7 @@ const USER_SETTINGS = {
     sniffBytes: 2048,
     csp: "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:",
     loadTimeoutMs: 5000,
+    refsShown: 5,
   },
   view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
   ui: {
@@ -925,7 +926,8 @@ const USER_SETTINGS = {
     htmlFull: "全文表示",
     htmlFold: "▸ 変更のない {n} 行（クリックで表示）",
     htmlNoScreen: "表示画面の比較は、外部のファイルを参照しない単一ファイルの HTML で「画像・図形も比較する」がオンのときに行います。",
-    htmlNotSingle: "{side}の HTML が外部のファイル（画像・CSS など）を参照しているため、表示画面の比較は行わず、ソースだけを比較しました。",
+    htmlNotSingle: "{side}の HTML が外部のファイル（{refs}）を画像・CSS として参照しているため、表示画面の比較は行わず、ソースだけを比較しました。",
+    htmlRefsMore: " ほか {n} 件",
     htmlScreenFailed: "表示画面の比較ができませんでした（{msg}）。ソースだけを比較しました。",
     htmlScreenNote: "表示画面は、HTML をこのブラウザの中で表示した画面です（スクリプトは実行しません。外部への通信もしません）。",
     imageSizeNote: "画像の大きさが違うため、変更後の画像を変更前と同じ幅に縮小・拡大して比較しました。",
@@ -1003,7 +1005,7 @@ const USER_SETTINGS = {
     locSlideBefore: "変更前のスライド{n}",
   },
   help: [
-    { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・画像（PNG・JPEG・GIF・WebP・BMP）・HTML です。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。外部のファイルを参照しない単一ファイルの HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
+    { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・画像（PNG・JPEG・GIF・WebP・BMP）・HTML です。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。画像・CSS として外部のファイルを参照しない HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません。外部のスクリプトを読み込む記述があっても比較できます）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
     { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "各欄でファイルを選び直す・解除することができます。ファイルは読み込んだ欄と同じ列に並びます。未対応ファイルから2つ選んで、新しいペアも作れます。", "名前がまったく違うファイルどうしを比べるときは「手動判定」に切り替えます。各欄のファイルが名前順に並び、同じ行どうしを比較します。ドラッグ＆ドロップか ▲▼ で並び替え、「名前順に戻す」で最初の並びに戻せます。各欄の「読み込んだファイルを外す」で、その欄のファイルだけを入れ直せます。"] },
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
@@ -2221,23 +2223,27 @@ class HtmlExtractor {
     const m = /<meta[^>]+charset\s*=\s*["']?([\w-]+)/i.exec(head);
     try { return new TextDecoder(m ? m[1].toLowerCase() : "utf-8").decode(bytes); } catch (e) { return new TextDecoder("utf-8").decode(bytes); }
   }
-  static selfContained(text) {
+  static externalRefs(text) {
     const doc = new DOMParser().parseFromString(text, "text/html");
     const local = (u) => !u || /^\s*(data:|#|javascript:|mailto:|about:)/i.test(u);
-    for (const el of doc.querySelectorAll("[src], object[data], link[rel~='stylesheet'][href], [srcset], [poster]")) {
-      if (!local(el.getAttribute("src")) || !local(el.getAttribute("data")) || !local(el.getAttribute("poster"))) return false;
-      if (el.matches("link") && !local(el.getAttribute("href"))) return false;
-      if (el.hasAttribute("srcset") && el.getAttribute("srcset").split(",").some((s) => !local(s.trim()))) return false;
+    const refs = new Set();
+    const add = (u) => { if (!local(u)) refs.add(u.trim()); };
+    for (const el of doc.querySelectorAll("[src]:not(script), object[data], link[rel~='stylesheet'][href], [srcset], [poster]")) {
+      add(el.getAttribute("src")); add(el.getAttribute("data")); add(el.getAttribute("poster"));
+      if (el.matches("link")) add(el.getAttribute("href"));
+      if (el.hasAttribute("srcset")) for (const s of el.getAttribute("srcset").split(",")) add(s.trim().split(/\s+/)[0]);
     }
-    const css = [...doc.querySelectorAll("style")].map((s) => s.textContent).join("\n") + [...doc.querySelectorAll("[style]")].map((e) => e.getAttribute("style")).join("\n");
-    if (/@import/i.test(css)) return false;
-    for (const m of css.matchAll(/url\(\s*['"]?([^'")]*)/gi)) if (!local(m[1])) return false;
-    return true;
+    const css = [...doc.querySelectorAll("style")].map((s) => s.textContent).join("\n") + "\n" + [...doc.querySelectorAll("[style]")].map((e) => e.getAttribute("style")).join("\n");
+    const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of plain.matchAll(/@import\s+(?:url\(\s*)?['"]?([^'");\s]+)/gi)) add(m[1]);
+    for (const m of plain.matchAll(/url\(\s*(['"]?)([^'")]*)\1\s*\)/gi)) add(m[2]);
+    return [...refs];
   }
   async extract(file) {
     const html = HtmlExtractor.decode(await file.arrayBuffer());
     const units = html.replace(/\r\n?/g, "\n").split("\n").map((text, i) => ({ text, key: text, line: i + 1, idx: i }));
-    return { kind: "html", html, units, pageCount: units.length, single: HtmlExtractor.selfContained(html), shots: new Map() };
+    const refs = HtmlExtractor.externalRefs(html);
+    return { kind: "html", html, units, pageCount: units.length, single: !refs.length, refs, shots: new Map() };
   }
 }
 
@@ -3602,7 +3608,12 @@ class CompareService {
       onStage(T.stageImages, "", 0);
       try { screen = await HtmlScreen.compare(A, B, o); notes.push(T.htmlScreenNote); } catch (err) { console.error(err); notes.push(Util.fmt(T.htmlScreenFailed, { msg: err && err.message ? err.message : String(err) })); }
     } else if (o.images) {
-      for (const [side, D] of [[T.sideBefore, A], [T.sideAfter, B]]) if (!D.single) notes.push(Util.fmt(T.htmlNotSingle, { side }));
+      const max = USER_SETTINGS.html.refsShown;
+      for (const [side, D] of [[T.sideBefore, A], [T.sideAfter, B]]) {
+        if (D.single) continue;
+        const list = D.refs.slice(0, max).join("、") + (D.refs.length > max ? Util.fmt(T.htmlRefsMore, { n: D.refs.length - max }) : "");
+        notes.push(Util.fmt(T.htmlNotSingle, { side, refs: list }));
+      }
     }
     const res = await this.htmlComparer.compare(A, B, o, yielder, screen);
     res.notes.push(...notes);
