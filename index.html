@@ -4616,8 +4616,9 @@ class PairStore {
         .filter((r) => r.kind && !used.has(r.id) && (r.side === "before" || r.side === slot))
         .map((r) => ({ ...r, side: r.side === "before" ? "before" : "after", rec: r }));
       for (const m of this.matcher.match(cands)) {
-        if (m.before.rec.side === m.after.rec.side) continue;
-        const [bf, af] = m.before.rec.side === "before" ? [m.before.rec, m.after.rec] : [m.after.rec, m.before.rec];
+        const sameSide = m.before.rec.side === m.after.rec.side;
+        if (slot !== "after" && sameSide) continue;
+        const [bf, af] = sameSide || m.before.rec.side === "before" ? [m.before.rec, m.after.rec] : [m.after.rec, m.before.rec];
         this.pairs.push({ id: "p" + (++this.seq), beforeId: bf.id, afterId: af.id, reason: m.reason, slot });
       }
     }
@@ -4868,9 +4869,9 @@ class PairEditorView {
     if (manual) this.renderManual();
     else this.body.innerHTML = groups.map((g, i) => {
       const b = this.store.files.get(g.beforeId);
-      const same = (side) => files.filter((f) => f.kind === b.kind && f.side === side);
+      const same = (side, selectedId) => files.filter((f) => f.kind === b.kind && (f.side === side || f.id === selectedId));
       const reasons = [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : T.reasonManual))].join("・");
-      const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot).map((f) => this.fileOption(f, selectedId)).join("")}</select>`;
+      const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot, selectedId).map((f) => this.fileOption(f, selectedId)).join("")}</select>`;
       const meta = `<span class="pg-meta"><span class="pair-reason">${reasons}</span><button class="mini danger-text" data-act="remove" data-group="${g.beforeId}">${T.unpair}</button></span>`;
       const cells = sides.map((s, k) => {
         const p = k === 0 ? null : g.pairs.get(s);
