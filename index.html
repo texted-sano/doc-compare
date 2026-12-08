@@ -212,9 +212,8 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .pairs td.file .sub { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; overflow-wrap: anywhere; }
 .pairs .swap { width: 32px; padding: 0; }
 .pairs td.mcell { min-width: 220px; padding: 3px 6px; }
-.pairs td.mcell.drop-over { background: var(--hl-chg-fill); }
-.mchip { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--surface); cursor: grab; }
-.mchip.dragging { opacity: .4; }
+.mchip { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--surface); cursor: grab; touch-action: none; user-select: none; position: relative; }
+.mchip.lifted { z-index: 5; cursor: grabbing; box-shadow: var(--shadow-high); border-color: var(--accent); }
 .mchip .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mchip .grip { color: var(--muted); cursor: grab; }
 .mchip .mv { min-width: 24px; min-height: 24px; padding: 0; font-size: 11px; }
@@ -708,6 +707,7 @@ const USER_SETTINGS = {
     zoom: { min: 0.2, max: 3, step: 0.05, button: 0.1 },
     flickerSpeeds: [{ ms: 400, label: "速い" }, { ms: 800, label: "普通" }, { ms: 1500, label: "ゆっくり" }],
     flickerDefault: 800,
+    reorder: { ms: 200, easing: "cubic-bezier(.2, .8, .2, 1)", edge: 48, step: 12 },
     rerunDelay: 350,
     toastMs: 5000,
     areas: {
@@ -4705,66 +4705,125 @@ class PairEditorView {
     }, { signal });
     this.bindManual(signal);
   }
+  static motionMs() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : USER_SETTINGS.ui.reorder.ms; }
   bindManual(signal) {
+    const U = USER_SETTINGS.ui.reorder;
     let drag = null;
-    const cellOf = (e) => e.target.closest && e.target.closest("td.mcell");
-    const clearOver = () => { for (const c of this.body.querySelectorAll(".drop-over")) c.classList.remove("drop-over"); };
-    const moveTo = (side, id, index) => {
-      this.store.move(side, id, index);
-      this.store.applyManual(this.zones.sides);
-      this.changed();
+    const cells = (side) => [...this.body.querySelectorAll(`td.mcell[data-side="${side}"]`)];
+    const follow = () => {
+      const top = drag.chip.parentElement.getBoundingClientRect().top;
+      drag.chip.style.transform = `translateY(${drag.y - drag.grab - top}px)`;
     };
-    this.body.addEventListener("dragstart", (e) => {
-      const chip = e.target.closest(".mchip");
-      if (!chip) return;
-      drag = { side: chip.dataset.side, id: chip.dataset.id };
-      chip.classList.add("dragging");
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", chip.dataset.id);
-    }, { signal });
-    this.body.addEventListener("dragend", () => { drag = null; clearOver(); for (const c of this.body.querySelectorAll(".dragging")) c.classList.remove("dragging"); }, { signal });
-    this.body.addEventListener("dragover", (e) => {
-      const cell = cellOf(e);
-      if (!drag || !cell || cell.dataset.side !== drag.side) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-      if (!cell.classList.contains("drop-over")) { clearOver(); cell.classList.add("drop-over"); }
-    }, { signal });
-    this.body.addEventListener("drop", (e) => {
-      const cell = cellOf(e);
-      if (!drag || !cell || cell.dataset.side !== drag.side) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const { side, id } = drag;
+    const targetIndex = () => {
+      const list = cells(drag.side).slice(0, drag.count);
+      let best = drag.index, dist = Infinity;
+      list.forEach((c, i) => { const r = c.getBoundingClientRect(); const d = Math.abs(drag.y - (r.top + r.height / 2)); if (d < dist) { dist = d; best = i; } });
+      return best;
+    };
+    const place = (to) => {
+      const list = cells(drag.side);
+      const chips = list.slice(0, drag.count).map((c) => c.querySelector(".mchip"));
+      const before = new Map(chips.map((c) => [c, c.getBoundingClientRect().top]));
+      chips.splice(drag.index, 1);
+      chips.splice(to, 0, drag.chip);
+      chips.forEach((c, i) => list[i].appendChild(c));
+      drag.index = to;
+      this.refreshStates();
+      for (const c of chips) {
+        if (c === drag.chip) continue;
+        const dy = before.get(c) - c.getBoundingClientRect().top;
+        if (!dy) continue;
+        c.animate([{ transform: `translateY(${dy}px)` }, { transform: "translateY(0)" }], { duration: PairEditorView.motionMs(), easing: U.easing });
+      }
+      follow();
+    };
+    const edgeScroll = () => {
+      if (!drag) return;
+      const win = this.body.ownerDocument.defaultView || window;
+      const v = drag.y < U.edge ? -U.step : drag.y > win.innerHeight - U.edge ? U.step : 0;
+      if (v) { win.scrollBy(0, v); onMove(); }
+      drag.raf = win.requestAnimationFrame(edgeScroll);
+    };
+    const onMove = () => {
+      if (!drag) return;
+      const to = targetIndex();
+      if (to !== drag.index) place(to); else follow();
+    };
+    const finish = (commit) => {
+      if (!drag) return;
+      const d = drag;
       drag = null;
-      moveTo(side, id, Number(cell.dataset.row));
+      (this.body.ownerDocument.defaultView || window).cancelAnimationFrame(d.raf);
+      const from = d.chip.style.transform;
+      d.chip.classList.remove("lifted");
+      d.chip.style.transform = "";
+      d.chip.animate([{ transform: from }, { transform: "translateY(0)" }], { duration: PairEditorView.motionMs(), easing: U.easing });
+      if (commit && d.index !== d.start) {
+        this.store.move(d.side, d.id, d.index);
+        this.store.applyManual(this.zones.sides);
+        this.changed();
+      } else if (!commit) this.render();
+    };
+    this.body.addEventListener("pointerdown", (e) => {
+      const chip = e.target.closest(".mchip");
+      if (!chip || e.button !== 0 || e.target.closest("button")) return;
+      e.preventDefault();
+      const cell = chip.parentElement;
+      const side = chip.dataset.side;
+      const index = Number(cell.dataset.row);
+      const count = cells(side).filter((c) => c.querySelector(".mchip")).length;
+      drag = { chip, side, id: chip.dataset.id, index, start: index, count, y: e.clientY, grab: e.clientY - chip.getBoundingClientRect().top, raf: 0 };
+      chip.setPointerCapture(e.pointerId);
+      chip.classList.add("lifted");
+      drag.raf = (this.body.ownerDocument.defaultView || window).requestAnimationFrame(edgeScroll);
     }, { signal });
+    this.body.addEventListener("pointermove", (e) => { if (drag) { drag.y = e.clientY; onMove(); } }, { signal });
+    this.body.addEventListener("pointerup", () => finish(true), { signal });
+    this.body.addEventListener("pointercancel", () => finish(false), { signal });
     this.body.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-mv]");
       if (!btn) return;
       const chip = btn.closest(".mchip");
-      moveTo(chip.dataset.side, chip.dataset.id, Number(btn.closest("td").dataset.row) + Number(btn.dataset.mv));
+      this.store.move(chip.dataset.side, chip.dataset.id, Number(btn.closest("td").dataset.row) + Number(btn.dataset.mv));
+      this.store.applyManual(this.zones.sides);
+      this.changed();
     }, { signal });
+  }
+  rowState(ids) {
+    const T = USER_SETTINGS.text;
+    const kinds = ids.map((id) => id && this.store.files.get(id).kind);
+    const present = kinds.filter(Boolean);
+    if (!kinds[0] || present.length < 2) return `<span class="mstate ng">${T.manualAlone}</span>`;
+    if (kinds.slice(1).some((k) => k && k !== kinds[0])) return `<span class="mstate ng">${T.manualKind}</span>`;
+    return `<span class="mstate">${T.manualOk}</span>`;
+  }
+  refreshStates() {
+    for (const tr of this.body.querySelectorAll("tr")) {
+      const ids = [...tr.querySelectorAll("td.mcell")].map((c) => c.querySelector(".mchip")?.dataset.id || null);
+      tr.querySelector(".mstate-cell").innerHTML = this.rowState(ids);
+    }
   }
   renderManual() {
     const T = USER_SETTINGS.text;
+    const prev = new Map([...this.body.querySelectorAll(".mchip")].map((c) => [c.dataset.id, c.getBoundingClientRect().top]));
     const sides = this.zones.sides;
     const rows = this.store.manualRows(sides);
     this.head.innerHTML = `<tr><th>#</th>${sides.map((s) => `<th>${Util.esc(this.zones.label(s))}</th>`).join("")}<th>${T.colState}</th></tr>`;
     const chip = (id, side, i, n) => {
       if (!id) return "";
       const r = this.store.files.get(id);
-      return `<div class="mchip" draggable="true" data-side="${side}" data-id="${id}" title="${T.dragTitle}"><span class="grip" aria-hidden="true">⋮⋮</span><span class="badge ${r.kind}">${USER_SETTINGS.kinds[r.kind].label}</span><span class="name">${Util.esc(r.path)}</span>` +
+      return `<div class="mchip" data-side="${side}" data-id="${id}" title="${T.dragTitle}"><span class="grip" aria-hidden="true">⋮⋮</span><span class="badge ${r.kind}">${USER_SETTINGS.kinds[r.kind].label}</span><span class="name">${Util.esc(r.path)}</span>` +
         `<button type="button" class="mini mv" data-mv="-1" aria-label="${T.moveUp}" title="${T.moveUp}"${i === 0 ? " disabled" : ""}>▲</button><button type="button" class="mini mv" data-mv="1" aria-label="${T.moveDown}" title="${T.moveDown}"${i >= n - 1 ? " disabled" : ""}>▼</button></div>`;
     };
     const counts = sides.map((s) => rows.filter((r) => r[sides.indexOf(s)]).length);
     this.body.innerHTML = rows.map((row, i) => {
-      const kinds = row.map((id) => id && this.store.files.get(id).kind);
-      const present = kinds.filter(Boolean);
-      const state = !kinds[0] || present.length < 2 ? `<span class="mstate ng">${T.manualAlone}</span>`
-        : kinds.slice(1).some((k) => k && k !== kinds[0]) ? `<span class="mstate ng">${T.manualKind}</span>` : `<span class="mstate">${T.manualOk}</span>`;
-      return `<tr><td class="num">${i + 1}</td>${row.map((id, k) => `<td class="mcell" data-side="${sides[k]}" data-row="${i}">${chip(id, sides[k], i, counts[k])}</td>`).join("")}<td>${state}</td></tr>`;
+      return `<tr><td class="num">${i + 1}</td>${row.map((id, k) => `<td class="mcell" data-side="${sides[k]}" data-row="${i}">${chip(id, sides[k], i, counts[k])}</td>`).join("")}<td class="mstate-cell">${this.rowState(row)}</td></tr>`;
     }).join("");
+    const R = USER_SETTINGS.ui.reorder;
+    for (const c of this.body.querySelectorAll(".mchip")) {
+      const dy = prev.has(c.dataset.id) ? prev.get(c.dataset.id) - c.getBoundingClientRect().top : 0;
+      if (dy) c.animate([{ transform: `translateY(${dy}px)` }, { transform: "translateY(0)" }], { duration: PairEditorView.motionMs(), easing: R.easing });
+    }
   }
   changed() { this.render(); this.onChange(); }
   updateMakeBtn() {
