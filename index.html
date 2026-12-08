@@ -211,6 +211,14 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .pairs td.file { min-width: 220px; }
 .pairs td.file .sub { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; overflow-wrap: anywhere; }
 .pairs .swap { width: 32px; padding: 0; }
+.pairs td.mcell { min-width: 220px; padding: 3px 6px; }
+.pairs td.mcell.drop-over { background: var(--hl-chg-fill); }
+.mchip { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--surface); cursor: grab; }
+.mchip.dragging { opacity: .4; }
+.mchip .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mchip .grip { color: var(--muted); cursor: grab; }
+.mchip .mv { min-width: 24px; min-height: 24px; padding: 0; font-size: 11px; }
+.mstate.ng { color: var(--hl-del-line); }
 .pair-reason { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .unmatched { border: 1px solid var(--line); }
 .unmatched-head { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--section-head); border-bottom: 1px solid var(--line); font-weight: 600; }
@@ -494,12 +502,12 @@ dialog::backdrop { background: var(--backdrop); }
 
   <section class="panel" id="sec-pairs" data-area="pairs" hidden>
     <div class="psec-title">
-      <span class="num">2</span><span>ペアを確認する</span><span class="spacer"></span>
-      <button class="mini" id="btn-repair">ペアを自動判定し直す</button>
+      <span class="num">2</span><span>ペアを確認する</span><div class="seg" id="pair-mode" role="group" aria-label="ペアの決め方"></div><span class="spacer"></span>
+      <button class="mini" id="btn-repair"></button>
       <button class="mini danger-text" id="btn-clear">すべて外す</button>
     </div>
     <div class="psec-body">
-      <p class="note">自動で組んだペアです。変更前・変更後の欄でファイルを選び直したり、入れ替え・解除ができます。</p>
+      <p class="note" id="pair-note"></p>
       <table class="grid pairs">
         <thead id="pair-head"></thead>
         <tbody id="pair-body"></tbody>
@@ -768,6 +776,19 @@ const USER_SETTINGS = {
     dropError: "読み込めませんでした。「ファイルを選ぶ」から入れてください。",
     dropDirError: "このブラウザではフォルダをドロップで読み込めませんでした。「フォルダを選ぶ」から入れてください。",
     needTwo: "同じ形式のファイルを2つ選んでください",
+    pairModeAuto: "自動判定",
+    pairModeManual: "手動判定",
+    repairAuto: "ペアを自動判定し直す",
+    repairManual: "アップロード順に戻す",
+    pairNoteAuto: "自動で組んだペアです。変更前・変更後の欄でファイルを選び直したり、入れ替え・解除ができます。",
+    pairNoteManual: "各欄のファイルをアップロードした順に上から並べ、同じ行のファイルどうしを比較します。名前が違っていても組にできます。ドラッグ＆ドロップ（または ▲▼）で並び替えてください。",
+    colState: "状態",
+    manualOk: "比較します",
+    manualKind: "形式が違うため比較しません",
+    manualAlone: "相手がありません",
+    moveUp: "上へ",
+    moveDown: "下へ",
+    dragTitle: "ドラッグで並び替え",
     stateWait: "待機中",
     stateRun: "処理中",
     stateDone: "完了",
@@ -918,7 +939,7 @@ const USER_SETTINGS = {
   },
   help: [
     { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF です。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
-    { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "欄でファイルを選び直す・入れ替える・解除することができます。未対応ファイルから2つ選んで、新しいペアも作れます。"] },
+    { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "欄でファイルを選び直す・入れ替える・解除することができます。未対応ファイルから2つ選んで、新しいペアも作れます。", "名前がまったく違うファイルどうしを比べるときは「手動判定」に切り替えます。各欄のファイルがアップロードした順に並び、同じ行どうしを比較します。ドラッグ＆ドロップか ▲▼ で並び替え、「アップロード順に戻す」で最初の並びに戻せます。"] },
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
     { title: "検出の設定", items: ["「比較の単位」で、文節ごと・1文字ごとのどちらで違いを探すかを選べます（WinMerge の文字単位の比較は「文字」）。", "空白・大文字小文字・全角半角の違いを、検出するか無視するかを選べます。", "「画像・図形も比較する」をオンにすると、PDF はページを画像にして図・写真・罫線や文字の色・太さ・書体の違いを、Word・PowerPoint・Excel は埋め込み画像（EMF/WMF を含む）の内容と位置・大きさの違いを検出します。", "画像比較は処理に時間がかかります。「細かさ」で速さと精度を選べます。急ぐときは画像比較をオフにしてください。", "「文字の見た目」は文字の色・太さ・書体の違いを検出します。字間や行間がわずかに変わっただけの違いは、「字間・行間の違いも比較する」をオンにしたときだけ検出します。字間・行間の違いと、Word・PowerPoint・Excel の画像の位置・大きさの違いは、枠で囲まずにページ（スライド）の左右の端に縦の印を付けて示します。", "画像・文字の見た目・字間行間の設定をオフにしたときは比較し直さず、その分の表示を消すだけです。オンにしたときは比較し直します。", "「色の差の許容範囲」を大きくすると、グレーの濃淡など、わずかな色の違いを無視します。", "設定を変えると、比較済みのペアを自動で比較し直します。"] },
@@ -4508,6 +4529,46 @@ class PairStore {
     this.files = new Map();
     this.pairs = [];
     this.seq = 0;
+    this.mode = "auto";
+    this.order = {};
+  }
+  static seqOf(id) { return Number(id.slice(1)); }
+  orderOf(side) {
+    if (!this.order[side]) this.order[side] = [];
+    return this.order[side];
+  }
+  manualRows(sides) {
+    const lists = sides.map((s) => this.orderOf(s).filter((id) => this.files.get(id)?.kind));
+    const n = Math.max(0, ...lists.map((l) => l.length));
+    return Array.from({ length: n }, (_, i) => sides.map((s, k) => lists[k][i] || null));
+  }
+  applyManual(sides) {
+    this.pairs = [];
+    for (const row of this.manualRows(sides)) {
+      const b = row[0] && this.files.get(row[0]);
+      if (!b) continue;
+      sides.slice(1).forEach((slot, k) => {
+        const a = row[k + 1] && this.files.get(row[k + 1]);
+        if (a && a.kind === b.kind) this.pairs.push({ id: "p" + (++this.seq), beforeId: b.id, afterId: a.id, reason: "order", slot });
+      });
+    }
+  }
+  move(side, id, index) {
+    const list = this.orderOf(side).filter((x) => this.files.get(x)?.kind);
+    const from = list.indexOf(id);
+    if (from < 0) return;
+    list.splice(from, 1);
+    list.splice(Math.max(0, Math.min(index, list.length)), 0, id);
+    this.order[side] = [...list, ...this.orderOf(side).filter((x) => !this.files.get(x)?.kind)];
+  }
+  resetOrder() {
+    for (const side of Object.keys(this.order)) this.order[side].sort((a, b) => PairStore.seqOf(a) - PairStore.seqOf(b));
+  }
+  groupRank(beforeId) {
+    return this.mode === "manual" ? this.orderOf(this.files.get(beforeId).side).indexOf(beforeId) : 0;
+  }
+  sortGroups(groups) {
+    return groups.sort((x, y) => (this.groupRank(x.beforeId) - this.groupRank(y.beforeId)) || this.files.get(x.beforeId).path.localeCompare(this.files.get(y.beforeId).path, "ja"));
   }
   add(entries, side) {
     const added = [];
@@ -4519,6 +4580,7 @@ class PairStore {
       const info = this.matcher.analyze(file.name);
       const rec = { id: "f" + (++this.seq), side, file, name: file.name, path, ext, kind, key: info.key, marks: info.marks, beforeHint: info.beforeHint, folder: this.matcher.folderScore(path) };
       this.files.set(rec.id, rec);
+      this.orderOf(side).push(rec.id);
       added.push(rec);
     }
     return added;
@@ -4586,6 +4648,7 @@ class PairStore {
       this.files.delete(id);
       this.pairs = this.pairs.filter((p) => p.beforeId !== id && p.afterId !== id);
     }
+    delete this.order[side];
     this.pairs = this.pairs.filter((p) => p.slot !== side);
   }
   makePair(idA, idB) {
@@ -4598,7 +4661,7 @@ class PairStore {
     this.sortPairs();
     return true;
   }
-  clear() { this.files.clear(); this.pairs = []; }
+  clear() { this.files.clear(); this.pairs = []; this.order = {}; }
   resolved(p) { return { id: p.id, before: this.files.get(p.beforeId), after: this.files.get(p.afterId), reason: p.reason, slot: p.slot, group: p.beforeId, cacheKey: p.beforeId + ">" + p.afterId }; }
 }
 
@@ -4640,6 +4703,68 @@ class PairEditorView {
       const [a, b] = [...this.selected];
       if (this.store.makePair(a, b)) { this.selected.clear(); this.changed(); }
     }, { signal });
+    this.bindManual(signal);
+  }
+  bindManual(signal) {
+    let drag = null;
+    const cellOf = (e) => e.target.closest && e.target.closest("td.mcell");
+    const clearOver = () => { for (const c of this.body.querySelectorAll(".drop-over")) c.classList.remove("drop-over"); };
+    const moveTo = (side, id, index) => {
+      this.store.move(side, id, index);
+      this.store.applyManual(this.zones.sides);
+      this.changed();
+    };
+    this.body.addEventListener("dragstart", (e) => {
+      const chip = e.target.closest(".mchip");
+      if (!chip) return;
+      drag = { side: chip.dataset.side, id: chip.dataset.id };
+      chip.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", chip.dataset.id);
+    }, { signal });
+    this.body.addEventListener("dragend", () => { drag = null; clearOver(); for (const c of this.body.querySelectorAll(".dragging")) c.classList.remove("dragging"); }, { signal });
+    this.body.addEventListener("dragover", (e) => {
+      const cell = cellOf(e);
+      if (!drag || !cell || cell.dataset.side !== drag.side) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      if (!cell.classList.contains("drop-over")) { clearOver(); cell.classList.add("drop-over"); }
+    }, { signal });
+    this.body.addEventListener("drop", (e) => {
+      const cell = cellOf(e);
+      if (!drag || !cell || cell.dataset.side !== drag.side) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const { side, id } = drag;
+      drag = null;
+      moveTo(side, id, Number(cell.dataset.row));
+    }, { signal });
+    this.body.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-mv]");
+      if (!btn) return;
+      const chip = btn.closest(".mchip");
+      moveTo(chip.dataset.side, chip.dataset.id, Number(btn.closest("td").dataset.row) + Number(btn.dataset.mv));
+    }, { signal });
+  }
+  renderManual() {
+    const T = USER_SETTINGS.text;
+    const sides = this.zones.sides;
+    const rows = this.store.manualRows(sides);
+    this.head.innerHTML = `<tr><th>#</th>${sides.map((s) => `<th>${Util.esc(this.zones.label(s))}</th>`).join("")}<th>${T.colState}</th></tr>`;
+    const chip = (id, side, i, n) => {
+      if (!id) return "";
+      const r = this.store.files.get(id);
+      return `<div class="mchip" draggable="true" data-side="${side}" data-id="${id}" title="${T.dragTitle}"><span class="grip" aria-hidden="true">⋮⋮</span><span class="badge ${r.kind}">${USER_SETTINGS.kinds[r.kind].label}</span><span class="name">${Util.esc(r.path)}</span>` +
+        `<button type="button" class="mini mv" data-mv="-1" aria-label="${T.moveUp}" title="${T.moveUp}"${i === 0 ? " disabled" : ""}>▲</button><button type="button" class="mini mv" data-mv="1" aria-label="${T.moveDown}" title="${T.moveDown}"${i >= n - 1 ? " disabled" : ""}>▼</button></div>`;
+    };
+    const counts = sides.map((s) => rows.filter((r) => r[sides.indexOf(s)]).length);
+    this.body.innerHTML = rows.map((row, i) => {
+      const kinds = row.map((id) => id && this.store.files.get(id).kind);
+      const present = kinds.filter(Boolean);
+      const state = !kinds[0] || present.length < 2 ? `<span class="mstate ng">${T.manualAlone}</span>`
+        : kinds.slice(1).some((k) => k && k !== kinds[0]) ? `<span class="mstate ng">${T.manualKind}</span>` : `<span class="mstate">${T.manualOk}</span>`;
+      return `<tr><td class="num">${i + 1}</td>${row.map((id, k) => `<td class="mcell" data-side="${sides[k]}" data-row="${i}">${chip(id, sides[k], i, counts[k])}</td>`).join("")}<td>${state}</td></tr>`;
+    }).join("");
   }
   changed() { this.render(); this.onChange(); }
   updateMakeBtn() {
@@ -4657,8 +4782,11 @@ class PairEditorView {
     const two = sides.length === 2;
     const files = [...this.store.files.values()].sort((a, b) => a.path.localeCompare(b.path, "ja"));
     this.head.innerHTML = `<tr><th>#</th><th>${T.colKind}</th><th>${Util.esc(this.zones.label(sides[0]))}</th>${two ? "<th></th>" : ""}${sides.slice(1).map((s) => `<th>${Util.esc(this.zones.label(s))}</th>`).join("")}<th>${T.colReason}</th><th></th></tr>`;
-    const groups = this.store.groups().sort((x, y) => this.store.files.get(x.beforeId).path.localeCompare(this.store.files.get(y.beforeId).path, "ja"));
-    this.body.innerHTML = groups.map((g, i) => {
+    const groups = this.store.sortGroups(this.store.groups());
+    const manual = this.store.mode === "manual";
+    this.makeBtn.hidden = manual;
+    if (manual) this.renderManual();
+    else this.body.innerHTML = groups.map((g, i) => {
       const b = this.store.files.get(g.beforeId);
       const same = files.filter((f) => f.kind === b.kind);
       const reasons = [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : T.reasonManual))].join("・");
@@ -4675,7 +4803,7 @@ class PairEditorView {
         <td><button class="mini danger-text" data-act="remove" data-group="${g.beforeId}">${T.unpair}</button></td>
       </tr>`;
     }).join("");
-    const um = this.store.unmatched();
+    const um = this.store.unmatched().filter((r) => !manual || !r.kind);
     for (const id of [...this.selected]) if (!um.some((r) => r.id === id)) this.selected.delete(id);
     this.count.textContent = String(um.length);
     this.list.innerHTML = um.length ? um.map((r) => {
@@ -5283,7 +5411,7 @@ class App {
     this.prefs = new UiPrefs();
     this.zones = new ZoneView(signal, this.prefs, (entries, side) => this.addEntries(entries, side), (side) => this.removeZone(side));
     this.editor = new PairEditorView(this.store, this.zones, signal, () => this.onPairsChanged());
-    this.zones.onChange = () => { this.editor.render(); this.updateCounts(); };
+    this.zones.onChange = () => { if (this.store.mode === "manual") this.store.applyManual(this.zones.sides); this.editor.render(); this.updateCounts(); };
     this.detect = new DetectSettings(signal, (key, before, after) => this.onDetectChanged(key, before, after));
     this.view = new ResultView(signal, (id) => this.select(id), this.libs, this.prefs);
     this.view.onNavigate = (key) => this.navigate(key);
@@ -5377,7 +5505,21 @@ class App {
         })
         .catch((err) => { console.error(err); Dom.byId("count-" + side).textContent = USER_SETTINGS.text.dropError; });
     });
-    on(Dom.byId("btn-repair"), "click", () => { this.store.autoPair(false, this.zones.sides); this.editor.changed(); });
+    on(Dom.byId("btn-repair"), "click", () => {
+      if (this.store.mode === "manual") this.store.resetOrder();
+      this.repair();
+    });
+    this.pairModeSeg = Dom.byId("pair-mode");
+    this.pairModeSeg.innerHTML = [["auto", USER_SETTINGS.text.pairModeAuto], ["manual", USER_SETTINGS.text.pairModeManual]]
+      .map(([m, label]) => `<button type="button" data-mode="${m}">${Util.esc(label)}</button>`).join("");
+    on(this.pairModeSeg, "click", (e) => {
+      const b = e.target.closest("button[data-mode]");
+      if (!b || this.running || b.dataset.mode === this.store.mode) return;
+      this.setPairMode(b.dataset.mode);
+      if (this.store.mode === "manual") this.store.resetOrder();
+      this.repair();
+    });
+    this.setPairMode(this.prefs.data.pairMode === "manual" ? "manual" : "auto");
     on(Dom.byId("btn-clear"), "click", () => this.clearAll());
     on(Dom.byId("btn-start"), "click", () => this.start());
     on(Dom.byId("btn-report"), "click", () => this.exportHtml());
@@ -5387,13 +5529,28 @@ class App {
     on(Dom.byId("btn-help-close"), "click", () => dlg.close());
     on(dlg, "click", (e) => { if (e.target === dlg) dlg.close(); });
   }
+  setPairMode(mode) {
+    const T = USER_SETTINGS.text;
+    this.store.mode = mode;
+    this.prefs.data.pairMode = mode;
+    this.prefs.save();
+    for (const b of this.pairModeSeg.children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    Dom.byId("btn-repair").textContent = mode === "manual" ? T.repairManual : T.repairAuto;
+    Dom.byId("pair-note").textContent = mode === "manual" ? T.pairNoteManual : T.pairNoteAuto;
+  }
+  repair() {
+    if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
+    else this.store.autoPair(false, this.zones.sides);
+    this.editor.changed();
+  }
   buildHelp() {
     Dom.byId("help-body").innerHTML = USER_SETTINGS.help.map((sec, i) => `<div class="help-sec"><h3><span class="psec-title-num">${i + 1}.</span>${Util.esc(sec.title)}</h3><ul>${sec.items.map((t) => `<li>${Util.esc(t)}</li>`).join("")}</ul></div>`).join("");
   }
   addEntries(entries, side) {
     if (!entries.length) return;
     this.store.add(entries, side);
-    this.store.autoPair(true, this.zones.sides);
+    if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
+    else this.store.autoPair(true, this.zones.sides);
     Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
     this.editor.changed();
     this.updateCounts();
@@ -5410,6 +5567,7 @@ class App {
     for (const r of this.store.files.values()) if (r.side === side) this.service.forget(r.id);
     this.store.removeSide(side);
     this.zones.shrink(side);
+    if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
     Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
     this.editor.changed();
     this.updateCounts();
@@ -5431,7 +5589,7 @@ class App {
     const sides = this.zones.sides;
     const out = [];
     const mark = (s) => this.zones.mark(s);
-    const groups = this.store.groups().sort((x, y) => this.store.files.get(x.beforeId).path.localeCompare(this.store.files.get(y.beforeId).path, "ja"));
+    const groups = this.store.sortGroups(this.store.groups());
     for (const g of groups) {
       const list = sides.slice(1).map((s) => g.pairs.get(s)).filter(Boolean);
       for (const p of list) {
