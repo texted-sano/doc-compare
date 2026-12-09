@@ -331,6 +331,9 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .detail-head .spacer { flex: 1; }
 .meta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .meta-row .spacer { flex: 1; }
+.meta-row { flex-wrap: nowrap; }
+.meta-row #detail-meta { flex: 1 1 auto; min-width: 0; }
+.meta-row > #filter-seg, .meta-row > .switch { flex: none; }
 .legend .d-del { text-decoration: none; }
 #detail { scroll-margin-top: var(--topbar-h); }
 #detail-alerts { display: flex; flex-direction: column; gap: 4px; }
@@ -348,6 +351,16 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .area-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 38px; padding: 3px 6px 3px 12px; background: var(--section-head); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; }
 .area-bar .spacer { flex: 1; }
 .area > .area-bar { flex: none; }
+.zone-mark.zone-grip { display: inline-flex; align-items: center; }
+.pg-row > .pg-cell + .pg-cell { position: relative; }
+.pg-row > .pg-cell + .pg-cell::before { content: ""; position: absolute; left: -6px; top: -5px; bottom: -5px; width: 1px; background: var(--line-strong); }
+#filter-seg button[data-filter="chg"] { background: var(--diff-chg-bg); color: var(--diff-chg-ink); }
+#filter-seg button[data-filter="add"] { background: var(--diff-add-bg); color: var(--diff-add-ink); }
+#filter-seg button[data-filter="del"] { background: var(--diff-del-bg); color: var(--diff-del-ink); }
+#filter-seg button[data-filter]:not([data-filter="all"]):hover:not(:disabled) { filter: brightness(.95); }
+#filter-seg button[data-filter="chg"][aria-pressed="true"] { background: var(--hl-chg-line); color: #ffffff; }
+#filter-seg button[data-filter="add"][aria-pressed="true"] { background: var(--hl-add-line); color: #ffffff; }
+#filter-seg button[data-filter="del"][aria-pressed="true"] { background: var(--hl-del-line); color: #ffffff; }
 .lens[hidden] { display: none; }
 .area-bar .switch { font-size: 12px; font-weight: 500; }
 .area-bar .bar-label, .psec-title .bar-label { font-weight: 500; color: var(--muted); }
@@ -647,12 +660,11 @@ dialog::backdrop { background: var(--backdrop); }
           <span class="spacer"></span>
           <div class="seg" id="combo-seg" hidden></div>
           <div class="seg" id="mode-seg"></div>
-          <div class="seg" id="filter-seg"></div>
         </div>
         <div class="meta-row">
           <div class="meta" id="detail-meta"></div>
           <span class="spacer"></span>
-          <div class="legend"><span class="d-chg">変更</span><span class="d-add">追加</span><span class="d-del">削除</span></div>
+          <div class="seg" id="filter-seg"></div>
           <label class="switch"><input type="checkbox" id="show-same"><span>変更のない箇所も表示</span></label>
         </div>
         <div id="detail-alerts"></div>
