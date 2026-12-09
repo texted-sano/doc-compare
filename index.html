@@ -229,6 +229,12 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .side-tag { display: inline-flex; align-items: center; min-height: 18px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--control); color: var(--muted); white-space: nowrap; }
 @media (max-width: 700px) { .drops { grid-template-columns: 1fr; gap: 8px; } }
 body.dragging .drop { border-color: var(--muted); }
+.drop-note { max-width: 62em; font-size: 12px; color: var(--muted); }
+.auto-cols { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+.auto-col { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.auto-col .zone-mark { font-size: 16px; }
+.auto-col .zone-name { width: 7em; font-size: 14px; }
+.auto-col .drop-count { min-height: 0; }
 .drop.over, body.dragging .drop.over { border: 2px solid var(--accent); background: var(--accent-soft); }
 .drop-title { font-size: 15px; font-weight: 600; }
 .privacy { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
@@ -703,6 +709,7 @@ const USER_SETTINGS = {
     separators: "[\\s_\\-.・－―]",
     folderBefore: /(変更前|修正前|before|old|旧|original|orig)/i,
     folderAfter: /(変更後|修正後|after|new|新|latest|最新)/i,
+    folderOrder: [/(変更前|修正前|旧|before|old|orig|原稿|初校|[1１一]校)/i, /(変更後|修正後|新|after|new|latest|最新|修正|再校|[2２二]校)/i, /(三校|[3３]校)/i, /(四校|[4４]校|念校)/i],
   },
   diff: {
     myersCap: 2500,
@@ -812,11 +819,14 @@ const USER_SETTINGS = {
     zoneNameLabel: "この欄の名前（例：紙版・デジタル版）",
     dropTitleBase: "基準（前回）のファイル・フォルダをここへ",
     dropTitle: "比べるファイル・フォルダをここへ",
+    dropTitleAuto: "比べるファイル・フォルダをまとめてここへ",
+    dropAutoNote: "フォルダの分け方やファイル名（「_修正」「再校」「v2」など）から組を判定し、①②…の欄を必要な数だけ作って振り分けます。続けて入れたファイルも判定して、各欄の下に追加します。",
     pickFiles: "ファイルを選ぶ",
     pickDir: "フォルダを選ぶ",
     addZone: "＋ 比べるファイルの欄を追加（{mark}）",
     removeZone: "この欄を外す",
     clearZone: "読み込んだファイルを外す",
+    clearZoneShort: "外す",
     removeFile: "このファイルを外す",
     colKind: "形式",
     colReason: "判定",
@@ -847,7 +857,7 @@ const USER_SETTINGS = {
     pairModeManual: "手動判定",
     repairAuto: "ペアを自動判定し直す",
     repairManual: "名前順に戻す",
-    pairNoteAuto: "自動で組んだペアです。ファイルは読み込んだ欄と同じ列に並びます。各欄でファイルを選び直したり、解除したりできます。",
+    pairNoteAuto: "自動で組んだペアです。読み込んだファイルは、フォルダの分け方やファイル名から①②…の欄に振り分けています。各欄でファイルを選び直したり、解除したりできます。",
     pairNoteManual: "各欄のファイルを名前順に上から並べ、同じ行のファイルどうしを比較します。名前が違っていても組にできます。ドラッグ＆ドロップ（または ▲▼）で並び替えてください。",
     colState: "状態",
     manualOk: "比較します",
@@ -1054,7 +1064,7 @@ const USER_SETTINGS = {
     locSlideBefore: "変更前のスライド{n}",
   },
   help: [
-    { title: "ファイルを読み込む", items: ["左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・EPUB・OpenDocument（.odt・.ods・.odp）・画像（PNG・JPEG・GIF・WebP・BMP・AVIF・SVG）・HTML・テキスト（.txt・.md・.csv・.tsv・.xml・.json など）です。", "EPUB は「本文」「電子書籍表示」「内部ファイル」を切り替えて見られます。「本文」は目次順（spine）に文章を段落ごとに比べます（ルビは《》、本文中の画像は［画像：ファイル名］）。「電子書籍表示」は CSS・画像・フォントを使って表示した画面どうしを比べます（縦書きにも対応）。「内部ファイル」は EPUB の中のファイルを1つずつ比べ、本文・CSS・目次などは行ごと、画像は見た目で違いを示します。OpenDocument は段落・見出しの文字を比べます。テキストは HTML のソースと同じく行ごとに比べます（UTF-8・Shift_JIS・UTF-16 を自動で判別）。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。画像・CSS として外部のファイルを参照しない HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません。外部のスクリプトを読み込む記述があっても比較できます）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
+    { title: "ファイルを読み込む", items: ["開いたときは「手動判定」です。左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「自動判定」にすると、ドロップする枠が1つになります。ファイルやフォルダをまとめて入れると、フォルダの分け方（例：「変更前」「変更後」、「初校」「再校」）やファイル名（「_修正」「_v2」など）から組を判定し、①②…の欄を必要な数だけ作って振り分けます。あとから入れたファイルも判定して、各欄の下に追加します。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・EPUB・OpenDocument（.odt・.ods・.odp）・画像（PNG・JPEG・GIF・WebP・BMP・AVIF・SVG）・HTML・テキスト（.txt・.md・.csv・.tsv・.xml・.json など）です。", "EPUB は「本文」「電子書籍表示」「内部ファイル」を切り替えて見られます。「本文」は目次順（spine）に文章を段落ごとに比べます（ルビは《》、本文中の画像は［画像：ファイル名］）。「電子書籍表示」は CSS・画像・フォントを使って表示した画面どうしを比べます（縦書きにも対応）。「内部ファイル」は EPUB の中のファイルを1つずつ比べ、本文・CSS・目次などは行ごと、画像は見た目で違いを示します。OpenDocument は段落・見出しの文字を比べます。テキストは HTML のソースと同じく行ごとに比べます（UTF-8・Shift_JIS・UTF-16 を自動で判別）。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。画像・CSS として外部のファイルを参照しない HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません。外部のスクリプトを読み込む記述があっても比較できます）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
     { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "各欄でファイルを選び直す・解除することができます。ファイルは読み込んだ欄と同じ列に並びます。未対応ファイルから2つ選んで、新しいペアも作れます。", "名前がまったく違うファイルどうしを比べるときは「手動判定」に切り替えます。各欄のファイルが名前順に並び、同じ行どうしを比較します。ドラッグ＆ドロップか ▲▼ で並び替え、「名前順に戻す」で最初の並びに戻せます。各欄の「読み込んだファイルを外す」で、その欄のファイルだけを入れ直せます。"] },
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
@@ -5431,6 +5441,7 @@ class ZoneView {
     this.el = Dom.byId("drops");
     this.addBtn = Dom.byId("btn-add-zone");
     this.count = Z.min;
+    this.mode = "manual";
     this.labels = {};
     for (const z of Z.list) this.labels[z.side] = (prefs.data.zoneLabels || {})[z.side] || z.label;
     this.render();
@@ -5458,6 +5469,13 @@ class ZoneView {
     this.addBtn.addEventListener("click", () => { if (this.count < Z.list.length) { this.count++; this.render(); this.onChange(); } }, { signal });
   }
   get sides() { return USER_SETTINGS.zones.list.slice(0, this.count).map((z) => z.side); }
+  setMode(mode) { this.mode = mode; this.render(); }
+  ensure(n) { if (n > this.count) { this.count = Math.min(n, USER_SETTINGS.zones.list.length); this.render(); } }
+  trim(hasFiles) {
+    let changed = false;
+    while (this.count > USER_SETTINGS.zones.min && !hasFiles(this.sides[this.count - 1])) { this.count--; changed = true; }
+    if (changed) this.render();
+  }
   index(side) { return USER_SETTINGS.zones.list.findIndex((z) => z.side === side); }
   mark(side) { return USER_SETTINGS.zones.marks[this.index(side)] || ""; }
   label(side) { return this.mark(side) + " " + (this.labels[side] || ""); }
@@ -5472,6 +5490,7 @@ class ZoneView {
   render() {
     const T = USER_SETTINGS.text;
     const kinds = Object.values(USER_SETTINGS.kinds).flatMap((k) => k.exts.map((e) => "." + e)).join(",");
+    if (this.mode === "auto") { this.renderAuto(kinds); return; }
     this.el.style.setProperty("--zones", String(this.count));
     this.el.innerHTML = this.sides.map((side, i) => `<div class="drop" id="drop-${side}" data-side="${side}">
         <div class="drop-side"><span class="zone-mark">${this.mark(side)}</span><input class="zone-name" data-side="${side}" value="${Util.esc(this.labels[side])}" aria-label="${T.zoneNameLabel}" title="${T.zoneNameLabel}"></div>
@@ -5487,9 +5506,108 @@ class ZoneView {
     this.addBtn.hidden = this.count >= USER_SETTINGS.zones.list.length;
     this.addBtn.textContent = Util.fmt(T.addZone, { mark: USER_SETTINGS.zones.marks[this.count] || "" });
   }
+  renderAuto(kinds) {
+    const T = USER_SETTINGS.text;
+    this.el.style.setProperty("--zones", "1");
+    const cols = this.sides.map((side) => `<div class="auto-col"><span class="zone-mark">${this.mark(side)}</span><input class="zone-name" data-side="${side}" value="${Util.esc(this.labels[side])}" aria-label="${T.zoneNameLabel}" title="${T.zoneNameLabel}"><span class="drop-count" id="count-${side}"></span><button class="mini danger-text clear-zone" data-clear-zone="${side}" id="clear-${side}" title="${T.clearZone}" hidden>${T.clearZoneShort}</button></div>`).join("");
+    this.el.innerHTML = `<div class="drop drop-auto" id="drop-auto" data-side="auto">
+        <div class="drop-title">${T.dropTitleAuto}</div>
+        <div class="row">
+          <label class="filebtn">${T.pickFiles}<input type="file" id="in-files-auto" data-side="auto" multiple accept="${kinds}"></label>
+          <label class="filebtn">${T.pickDir}<input type="file" id="in-dir-auto" data-side="auto" webkitdirectory multiple></label>
+        </div>
+        <div class="drop-note">${T.dropAutoNote}</div>
+        <div class="auto-cols">${cols}</div>
+        <div class="drop-count" id="count-auto"></div>
+      </div>`;
+    this.addBtn.hidden = true;
+  }
   setDisabled(b) {
     for (const x of this.el.querySelectorAll("input, button")) x.disabled = b;
     this.addBtn.disabled = b;
+  }
+}
+
+// ===== AUTO SORTER =====
+class AutoSorter {
+  constructor(matcher) { this.matcher = matcher; }
+  hint(name) { return USER_SETTINGS.pairing.folderOrder.findIndex((re) => re.test(name.normalize("NFKC"))); }
+  info(entry) {
+    const a = this.matcher.analyze(entry.file.name);
+    return { entry, file: entry.file, name: entry.file.name, path: entry.path, kind: Util.kindOfExt(Util.ext(entry.file.name)), key: a.key, marks: a.marks, beforeHint: a.beforeHint, dirs: entry.path.split("/").slice(0, -1), folder: this.matcher.folderScore(entry.path), side: "" };
+  }
+  static common(list) {
+    if (!list.length) return 0;
+    let n = Math.min(...list.map((r) => r.dirs.length));
+    for (const r of list) { let k = 0; while (k < n && r.dirs[k] === list[0].dirs[k]) k++; n = k; }
+    return n;
+  }
+  static stem(name) { return name.replace(/\.[^.]+$/, ""); }
+  order(list) {
+    return list.sort((x, y) => {
+      const hx = this.hint(AutoSorter.stem(x.name)), hy = this.hint(AutoSorter.stem(y.name));
+      if (hx >= 0 && hy >= 0 && hx !== hy) return hx - hy;
+      return this.matcher.orderPair(x, y)[0] === x ? -1 : 1;
+    });
+  }
+  folderSplit(list, maxCols) {
+    const withDirs = list.filter((r) => r.dirs.length);
+    const n = AutoSorter.common(withDirs);
+    const groups = new Map(), rest = [];
+    for (const r of list) {
+      if (r.dirs.length <= n) { rest.push(r); continue; }
+      const name = r.dirs[n];
+      if (!groups.has(name)) groups.set(name, { name, items: [] });
+      groups.get(name).items.push(r);
+    }
+    const gs = [...groups.values()];
+    if (gs.length < 2 || gs.length > maxCols) return null;
+    const keys = gs.map((g) => new Set(g.items.filter((r) => r.kind && this.hint(r.key) < 0).map((r) => r.kind + "|" + r.key)));
+    if (!keys.some((a, i) => keys.some((b, j) => j > i && [...a].some((k) => b.has(k))))) return null;
+    const hints = gs.map((g) => this.hint(g.name));
+    const byName = (a, b) => a.name.localeCompare(b.name, "ja", { numeric: true });
+    if (hints.every((h) => h >= 0) && new Set(hints).size === hints.length) gs.sort((a, b) => this.hint(a.name) - this.hint(b.name));
+    else gs.sort((a, b) => (this.matcher.folderScore(a.name + "/x") - this.matcher.folderScore(b.name + "/x")) || byName(a, b));
+    return { groups: gs, rest };
+  }
+  versionish(items) {
+    if (new Set(items.map((r) => r.key)).size === 1) return true;
+    const marked = items.filter((r) => this.hint(AutoSorter.stem(r.name)) >= 0 || r.marks > 0 || r.beforeHint > 0).length;
+    return marked >= items.length - 1;
+  }
+  byName(list, existing, maxCols, out) {
+    const n = AutoSorter.common(list);
+    const groups = new Map(), byDir = new Map(), used = new Set();
+    for (const r of list) {
+      if (!r.kind || r.dirs.length <= n) continue;
+      const d = "dir|" + r.dirs.join("/") + "|" + r.kind;
+      if (!byDir.has(d)) byDir.set(d, []);
+      byDir.get(d).push(r);
+    }
+    for (const [d, items] of byDir) {
+      if (items.length < 2 || items.length > maxCols || !this.versionish(items) || items.some((r) => existing.has(r.kind + "|" + r.key))) continue;
+      groups.set(d, items);
+      for (const r of items) used.add(r);
+    }
+    for (const r of list) {
+      if (used.has(r)) continue;
+      const g = r.kind ? r.kind + "|" + r.key : "?|" + r.path;
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(r);
+    }
+    for (const [g, items] of groups) {
+      const offset = existing.has(g) ? existing.get(g) + 1 : 0;
+      this.order(items).forEach((r, i) => { r.entry.group = g.startsWith("?|") ? null : g; out.set(r.entry, g.startsWith("?|") ? 0 : Math.min(maxCols - 1, offset + i)); });
+    }
+  }
+  classify(entries, existing, maxCols) {
+    const list = entries.map((e) => this.info(e));
+    const out = new Map();
+    const split = this.folderSplit(list, maxCols);
+    if (!split) { this.byName(list, existing, maxCols, out); return out; }
+    split.groups.forEach((g, col) => { for (const r of g.items) { r.entry.group = r.kind ? r.kind + "|" + r.key : null; out.set(r.entry, col); } });
+    this.byName(split.rest, existing, maxCols, out);
+    return out;
   }
 }
 
@@ -5544,13 +5662,13 @@ class PairStore {
   }
   add(entries, side) {
     const added = [];
-    for (const { file, path } of entries) {
+    for (const { file, path, group } of entries) {
       const dup = [...this.files.values()].some((r) => r.side === side && r.path === path && r.file.size === file.size && r.file.lastModified === file.lastModified);
       if (dup) continue;
       const ext = Util.ext(file.name);
       const kind = Util.kindOfExt(ext);
       const info = this.matcher.analyze(file.name);
-      const rec = { id: "f" + (++this.seq), side, file, name: file.name, path, ext, kind, key: info.key, marks: info.marks, beforeHint: info.beforeHint, folder: this.matcher.folderScore(path) };
+      const rec = { id: "f" + (++this.seq), side, file, name: file.name, path, ext, kind, key: info.key, marks: info.marks, beforeHint: info.beforeHint, folder: this.matcher.folderScore(path), group: group || (kind ? kind + "|" + info.key : null) };
       this.files.set(rec.id, rec);
       added.push(rec);
     }
@@ -5558,13 +5676,41 @@ class PairStore {
     this.order[side] = [...this.orderOf(side), ...ids];
     return added;
   }
+  existingCols() {
+    const m = new Map();
+    for (const r of this.files.values()) {
+      if (!r.kind) continue;
+      const k = r.kind + "|" + r.key;
+      const i = USER_SETTINGS.zones.list.findIndex((z) => z.side === r.side);
+      m.set(k, Math.max(m.has(k) ? m.get(k) : -1, i));
+    }
+    return m;
+  }
   pairedIds() {
     const s = new Set();
     for (const p of this.pairs) { s.add(p.beforeId); s.add(p.afterId); }
     return s;
   }
+  pairByGroups() {
+    const by = new Map();
+    for (const r of this.files.values()) {
+      if (!r.kind || !r.group) continue;
+      if (!by.has(r.group)) by.set(r.group, []);
+      by.get(r.group).push(r);
+    }
+    for (const list of by.values()) {
+      const base = list.find((r) => r.side === "before");
+      if (!base) continue;
+      for (const r of list) {
+        if (r.side === "before" || r.kind !== base.kind) continue;
+        if (this.pairs.some((p) => p.afterId === r.id || p.beforeId === r.id || (p.beforeId === base.id && p.slot === r.side))) continue;
+        this.pairs.push({ id: "p" + (++this.seq), beforeId: base.id, afterId: r.id, reason: base.name === r.name ? "exact" : "partial", slot: r.side });
+      }
+    }
+  }
   autoPair(onlyUnpaired = true, sides = ["before", "after"]) {
     if (!onlyUnpaired) this.pairs = [];
+    this.pairByGroups();
     for (const slot of sides.slice(1)) {
       const used = new Set(this.pairs.filter((p) => p.slot === slot).flatMap((p) => [p.beforeId, p.afterId]));
       const cands = [...this.files.values()]
@@ -6457,6 +6603,7 @@ class App {
     this.libs = new LibraryLoader(Dom.byId("lib-status"));
     this.service = new CompareService(this.libs);
     this.store = new PairStore();
+    this.sorter = new AutoSorter(this.store.matcher);
     this.progress = new ProgressView();
     this.results = new Map();
     this.states = new Map();
@@ -6573,7 +6720,7 @@ class App {
       this.setPairMode(b.dataset.mode);
       this.repair();
     });
-    this.setPairMode(this.prefs.data.pairMode === "manual" ? "manual" : "auto");
+    this.setPairMode("manual");
     on(Dom.byId("btn-clear"), "click", () => this.clearAll());
     on(Dom.byId("btn-start"), "click", () => this.start());
     on(Dom.byId("btn-report"), "click", () => this.exportHtml());
@@ -6591,6 +6738,8 @@ class App {
     for (const b of this.pairModeSeg.children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
     Dom.byId("btn-repair").textContent = mode === "manual" ? T.repairManual : T.repairAuto;
     Dom.byId("pair-note").textContent = mode === "manual" ? T.pairNoteManual : T.pairNoteAuto;
+    this.zones.setMode(mode);
+    this.updateCounts();
   }
   repair() {
     if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
@@ -6602,12 +6751,26 @@ class App {
   }
   addEntries(entries, side) {
     if (!entries.length) return;
-    this.store.add(entries, side);
+    if (side === "auto") this.addAuto(entries);
+    else this.store.add(entries, side);
     if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
     else this.store.autoPair(true, this.zones.sides);
     Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
     this.editor.changed();
     this.updateCounts();
+  }
+  addAuto(entries) {
+    const Z = USER_SETTINGS.zones;
+    const cols = this.sorter.classify(entries, this.store.existingCols(), Z.list.length);
+    this.zones.ensure(Math.max(Z.min, ...[...cols.values()].map((c) => c + 1)));
+    const sides = this.zones.sides;
+    const bySide = new Map();
+    for (const [e, c] of cols) {
+      const s = sides[Math.min(c, sides.length - 1)];
+      if (!bySide.has(s)) bySide.set(s, []);
+      bySide.get(s).push(e);
+    }
+    for (const s of sides) if (bySide.has(s)) this.store.add(bySide.get(s), s);
   }
   updateCounts() {
     for (const side of this.zones.sides) {
@@ -6632,6 +6795,7 @@ class App {
     if (this.running) return;
     for (const r of this.store.files.values()) if (r.side === side) this.service.forget(r.id);
     this.store.removeSide(side);
+    if (this.store.mode === "auto") this.zones.trim((s) => this.store.countSide(s) > 0);
     if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
     Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
     this.editor.changed();
@@ -6654,6 +6818,7 @@ class App {
     this.results.clear();
     this.states.clear();
     this.selectedPairId = null;
+    if (this.store.mode === "auto") this.zones.trim(() => false);
     Dom.byId("sec-pairs").hidden = true;
     Dom.byId("sec-result").hidden = true;
     this.view.detail.hidden = true;
