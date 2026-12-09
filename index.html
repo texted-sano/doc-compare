@@ -229,8 +229,13 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .side-tag { display: inline-flex; align-items: center; min-height: 18px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--control); color: var(--muted); white-space: nowrap; }
 @media (max-width: 700px) { .drops { grid-template-columns: 1fr; gap: 8px; } }
 body.dragging .drop { border-color: var(--muted); }
-.pair-busy { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.pair-list { position: relative; display: flex; flex-direction: column; gap: 12px; }
+.pair-list-body { display: flex; flex-direction: column; gap: 12px; transition: filter .15s; }
+.pair-list.busy { min-height: 140px; }
+.pair-list.busy .pair-list-body { filter: blur(2px); opacity: .55; user-select: none; }
+.pair-busy { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--surface) 35%, transparent); cursor: progress; }
 .pair-busy[hidden] { display: none; }
+.pair-busy-box { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-high); font-size: 14px; font-weight: 600; color: var(--ink); }
 .spinner { flex: none; width: 16px; height: 16px; border: 2px solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 body.pair-busy-on .drop-auto { cursor: progress; }
@@ -269,7 +274,7 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .mchip .grip { color: var(--muted); cursor: grab; }
 .mchip .mv { min-width: 24px; min-height: 24px; padding: 0; font-size: 11px; }
 .mstate.ng { color: var(--hl-del-line); }
-.pair-reason { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.pair-reason { display: inline-block; width: 7.5em; font-size: 11px; color: var(--muted); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .unmatched { border: 1px solid var(--line); }
 .unmatched-head { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--section-head); border-bottom: 1px solid var(--line); font-weight: 600; }
 .unmatched-head .spacer { flex: 1; }
@@ -545,7 +550,6 @@ dialog::backdrop { background: var(--backdrop); }
     <div class="psec-title"><span class="num">1</span><span>ファイルを読み込む</span><span class="bar-label">ペアの決め方</span><div class="seg" id="pair-mode" role="group" aria-label="ペアの決め方"></div></div>
     <div class="psec-body">
       <div class="drops" id="drops"></div>
-      <div class="pair-busy" id="pair-busy" role="status" hidden><span class="spinner" aria-hidden="true"></span><span id="pair-busy-text"></span></div>
       <div class="row"><button class="mini" id="btn-add-zone"></button></div>
       <p class="note">Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・EPUB・OpenDocument（.odt・.ods・.odp）・画像（PNG・JPEG・GIF・WebP・BMP・AVIF・SVG）・HTML・テキスト（.txt・.md・.csv・.tsv・.xml・.json など）。何ファイルでもまとめて入れられます。①の欄に基準（前回）のファイル、②の欄に比べるファイルを入れます。紙版・デジタル版など比べるファイルが複数あるときは、欄を③④と増やせます。名前が対応するもの（同じ名前、または「_再校」「_修正」「_v2」「_20261207」「（2）」などを除いて同じ名前）を自動で組にします。</p>
       <div class="privacy"><span class="dot ok"></span><span id="privacy-text"></span></div>
@@ -560,6 +564,8 @@ dialog::backdrop { background: var(--backdrop); }
     </div>
     <div class="psec-body">
       <p class="note" id="pair-note"></p>
+      <div class="pair-list" id="pair-list">
+      <div class="pair-list-body" id="pair-list-body">
       <div class="pgrid" id="pair-grid">
         <div class="pg-row pg-head" id="pair-head"></div>
         <div id="pair-body"></div>
@@ -568,12 +574,14 @@ dialog::backdrop { background: var(--backdrop); }
         <div class="unmatched-head"><span>未対応ファイル</span><span class="badge plain" id="unmatched-count">0</span><span class="spacer"></span><button class="mini" id="btn-make-pair" disabled>選んだ2つでペアを作る</button></div>
         <ul id="unmatched-list"></ul>
       </div>
+      </div>
+      <div class="pair-busy" id="pair-busy" role="status" hidden><div class="pair-busy-box"><span class="spinner" aria-hidden="true"></span><span id="pair-busy-text"></span></div></div>
+      </div>
       <div class="opts" id="opts">
         <div class="opts-head"><span>検出の設定</span><span class="note" id="opts-note"></span><span class="spacer"></span><button class="mini" id="btn-opts-reset">初期値に戻す</button></div>
         <div class="opts-body" id="opts-body"></div>
       </div>
       <div class="start-row">
-        <span class="pair-busy" id="pair-busy-2" role="status" hidden><span class="spinner" aria-hidden="true"></span><span id="pair-busy-text-2"></span></span>
         <span class="note" id="start-note"></span>
         <button class="primary big" id="btn-start" disabled>比較を開始</button>
       </div>
@@ -813,7 +821,7 @@ const USER_SETTINGS = {
     reasonExact: "名前が一致",
     reasonPartial: "名前が部分一致",
     reasonManual: "手動",
-    reasonContent: "中身が近い（{n}%）",
+    reasonContent: "一致率{n}%",
     contentProbing: "名前で組めなかったファイルの中身を調べています…",
     pairBusy: "読み込み中...",
     contentFound: "中身・ページ数・作成日時などから {n} 組のペアを推定しました。",
@@ -1077,7 +1085,7 @@ const USER_SETTINGS = {
     locSlideBefore: "変更前のスライド{n}",
   },
   help: [
-    { title: "ファイルを読み込む", items: ["「手動判定」では、左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "開いたときは「自動判定」です。ドロップする枠は1つです。ファイルやフォルダをまとめて入れると、フォルダの分け方（例：「変更前」「変更後」、「初校」「再校」）やファイル名（「_修正」「_v2」など）から組を判定し、①②…の欄を必要な数だけ作って振り分けます。あとから入れたファイルも判定して、各欄の下に追加します。", "自動判定で名前から組めなかったファイルは、中身の文章の近さ、ページ数、作成日時・タイトル（Office・PDF・EPUB の情報）、容量、画像の見た目などからペアを推定します。推定したペアには「中身が近い（○%）」と表示します。似たファイルが3つ以上あるときは、更新日時の古い順に①②③…へ振り分け、①を基準にそれぞれ組みます。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・EPUB・OpenDocument（.odt・.ods・.odp）・画像（PNG・JPEG・GIF・WebP・BMP・AVIF・SVG）・HTML・テキスト（.txt・.md・.csv・.tsv・.xml・.json など）です。", "EPUB は「本文」「電子書籍表示」「内部ファイル」を切り替えて見られます。「本文」は目次順（spine）に文章を段落ごとに比べます（ルビは《》、本文中の画像は［画像：ファイル名］）。「電子書籍表示」は CSS・画像・フォントを使って表示した画面どうしを比べます（縦書きにも対応）。「内部ファイル」は EPUB の中のファイルを1つずつ比べ、本文・CSS・目次などは行ごと、画像は見た目で違いを示します。OpenDocument は段落・見出しの文字を比べます。テキストは HTML のソースと同じく行ごとに比べます（UTF-8・Shift_JIS・UTF-16 を自動で判別）。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。画像・CSS として外部のファイルを参照しない HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません。外部のスクリプトを読み込む記述があっても比較できます）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
+    { title: "ファイルを読み込む", items: ["「手動判定」では、左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "開いたときは「自動判定」です。ドロップする枠は1つです。ファイルやフォルダをまとめて入れると、フォルダの分け方（例：「変更前」「変更後」、「初校」「再校」）やファイル名（「_修正」「_v2」など）から組を判定し、①②…の欄を必要な数だけ作って振り分けます。あとから入れたファイルも判定して、各欄の下に追加します。", "自動判定で名前から組めなかったファイルは、中身の文章の近さ、ページ数、作成日時・タイトル（Office・PDF・EPUB の情報）、容量、画像の見た目などからペアを推定します。推定したペアには「一致率○%」と表示します（③④もあるときは平均）。似たファイルが3つ以上あるときは、更新日時の古い順に①②③…へ振り分け、①を基準にそれぞれ組みます。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・EPUB・OpenDocument（.odt・.ods・.odp）・画像（PNG・JPEG・GIF・WebP・BMP・AVIF・SVG）・HTML・テキスト（.txt・.md・.csv・.tsv・.xml・.json など）です。", "EPUB は「本文」「電子書籍表示」「内部ファイル」を切り替えて見られます。「本文」は目次順（spine）に文章を段落ごとに比べます（ルビは《》、本文中の画像は［画像：ファイル名］）。「電子書籍表示」は CSS・画像・フォントを使って表示した画面どうしを比べます（縦書きにも対応）。「内部ファイル」は EPUB の中のファイルを1つずつ比べ、本文・CSS・目次などは行ごと、画像は見た目で違いを示します。OpenDocument は段落・見出しの文字を比べます。テキストは HTML のソースと同じく行ごとに比べます（UTF-8・Shift_JIS・UTF-16 を自動で判別）。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。画像・CSS として外部のファイルを参照しない HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません。外部のスクリプトを読み込む記述があっても比較できます）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
     { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "各欄でファイルを選び直す・解除することができます。ファイルは読み込んだ欄と同じ列に並びます。未対応ファイルから2つ選んで、新しいペアも作れます。", "名前がまったく違うファイルどうしを比べるときは「手動判定」に切り替えます。各欄のファイルが名前順に並び、同じ行どうしを比較します。ドラッグ＆ドロップか ▲▼ で並び替え、「名前順に戻す」で最初の並びに戻せます。各欄の「読み込んだファイルを外す」で、その欄のファイルだけを入れ直せます。"] },
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
@@ -6091,7 +6099,8 @@ class PairEditorView {
     else this.body.innerHTML = groups.map((g, i) => {
       const b = this.store.files.get(g.beforeId);
       const same = (side, selectedId) => files.filter((f) => f.kind === b.kind && (f.side === side || f.id === selectedId));
-      const reasons = [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : p.reason === "content" ? Util.fmt(T.reasonContent, { n: Math.round(p.score * 100) }) : T.reasonManual))].join("・");
+      const scored = [...g.pairs.values()].filter((p) => p.reason === "content");
+      const reasons = scored.length ? Util.fmt(T.reasonContent, { n: Math.round(scored.reduce((s, p) => s + p.score, 0) / scored.length * 100) }) : [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : T.reasonManual))].join("・");
       const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot, selectedId).map((f) => this.fileOption(f, selectedId)).join("")}</select>${selectedId ? this.removeBtn(selectedId) : ""}`;
       const meta = `<span class="pg-meta"><span class="pair-reason">${reasons}</span><button class="mini danger-text" data-act="remove" data-group="${g.beforeId}">${T.unpair}</button></span>`;
       const cells = sides.map((s, k) => {
@@ -6730,7 +6739,7 @@ class App {
     this.toastTimer = 0;
     this.bind(signal);
     Dom.byId("privacy-text").textContent = USER_SETTINGS.text.privacy;
-    for (const id of ["pair-busy-text", "pair-busy-text-2"]) Dom.byId(id).textContent = USER_SETTINGS.text.pairBusy;
+    Dom.byId("pair-busy-text").textContent = USER_SETTINGS.text.pairBusy;
     this.buildHelp();
     this.libs.init();
   }
@@ -6946,8 +6955,13 @@ class App {
     this.pairBusy = Math.max(0, (this.pairBusy || 0) + d);
     const on = this.pairBusy > 0;
     Dom.byId("pair-busy").hidden = !on;
-    Dom.byId("pair-busy-2").hidden = !on;
-    document.body.classList.toggle("pair-busy-on", on);
+    Dom.byId("pair-list").classList.toggle("busy", on);
+    Dom.byId("pair-list-body").inert = on;
+    for (const id of ["btn-repair", "btn-clear"]) Dom.byId(id).disabled = on;
+    if (on) this.editor.startBtn.disabled = true;
+    else this.editor.render();
+    if (on) Dom.byId("sec-pairs").hidden = false;
+    else Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
   }
   buildHelp() {
     Dom.byId("help-body").innerHTML = USER_SETTINGS.help.map((sec, i) => `<div class="help-sec"><h3><span class="psec-title-num">${i + 1}.</span>${Util.esc(sec.title)}</h3><ul>${sec.items.map((t) => `<li>${Util.esc(t)}</li>`).join("")}</ul></div>`).join("");
