@@ -240,7 +240,12 @@ body.dragging .drop { border-color: var(--muted); }
 @keyframes spin { to { transform: rotate(360deg); } }
 body.pair-busy-on .drop-auto { cursor: progress; }
 .drop-hero { color: var(--muted); }
-.drop-hero .drop-ico { width: 34px; height: 34px; display: block; }
+.drop-hero .drop-ico { width: 56px; height: 56px; display: block; }
+.drop-auto .drop-title { font-size: 20px; font-weight: 700; }
+.auto-col[hidden] { display: none; }
+.auto-cols:not(:has(.auto-col:not([hidden]))) { display: none; }
+.add-zone-row { justify-content: flex-end; }
+.drop-side .zone-name { border-color: var(--line-strong); background: var(--surface); }
 .drop-or { font-size: 12px; color: var(--muted); margin: -4px 0; }
 .drop-sub { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: -4px; }
 .drop-sub .drop-ico { width: 16px; height: 16px; }
@@ -632,7 +637,7 @@ dialog::backdrop { background: var(--backdrop); }
     <div class="psec-title"><span class="num">1</span><span>ファイルを読み込む</span><span class="bar-label">ペアの決め方</span><div class="seg" id="pair-mode" role="group" aria-label="ペアの決め方"></div></div>
     <div class="psec-body">
       <div class="drops" id="drops"></div>
-      <div class="row"><button class="mini" id="btn-add-zone"></button></div>
+      <div class="row add-zone-row"><button class="mini" id="btn-add-zone"></button></div>
       <div class="files-info" id="files-info"></div>
       <div class="privacy"><span class="dot ok"></span><span id="privacy-text"></span></div>
     </div>
@@ -5890,7 +5895,6 @@ class ZoneView {
           <label class="filebtn">${T.pickFiles}<input type="file" id="in-files-auto" data-side="auto" multiple accept="${kinds}"></label>
           <label class="filebtn">${T.pickDir}<input type="file" id="in-dir-auto" data-side="auto" webkitdirectory multiple></label>
         </div>
-        <ol class="drop-steps">${T.dropAutoSteps.map((t) => `<li>${Util.esc(t)}</li>`).join("")}</ol>
         <div class="auto-cols">${cols}</div>
         <div class="drop-count" id="count-auto"></div>
       </div>`;
@@ -5902,10 +5906,8 @@ class ZoneView {
     const host = Dom.byId("files-info");
     if (!host) return;
     const chips = Object.entries(USER_SETTINGS.kinds).map(([k, d]) => `<span class="badge ${k}" title="${Util.esc(d.exts.map((e) => "." + e).join(" "))}">${Util.esc(d.label)}</span>`).join("");
-    const marks = T.infoPairMarks.map((g) => `<span class="fi-mgroup"><span class="fi-mlabel">${Util.esc(g.label)}</span>${g.marks.map((m) => `<code>${Util.esc(m)}</code>`).join("")}</span>`).join("");
     const row = (label, body) => `<div class="fi-row"><span class="fi-label">${Util.esc(label)}</span><span class="fi-body">${body}</span></div>`;
     host.innerHTML = row(T.infoFormats, `<span class="fi-chips">${chips}</span>`) +
-      row(T.infoPairRule, `<span>${Util.esc(T.infoPairRuleText)}</span><span class="fi-marks">${marks}</span>`) +
       (this.mode === "manual" ? row(T.infoManual, Util.esc(T.infoManualText)) + row(T.infoMulti, Util.esc(T.infoMultiText)) : "");
   }
   setDisabled(b) {
@@ -7481,6 +7483,8 @@ class App {
       if (el) el.textContent = n ? Util.fmt(USER_SETTINGS.text.dropCount, { n }) : "";
       const btn = Dom.byId("clear-" + side);
       if (btn) btn.hidden = !n;
+      const col = btn && btn.closest(".auto-col");
+      if (col) col.hidden = !n;
     }
   }
   removeFile(id) {
