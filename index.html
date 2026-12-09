@@ -268,6 +268,11 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .rm-file { flex: none; min-width: 24px; min-height: 24px; padding: 0; font-size: 14px; line-height: 1; color: var(--muted); }
 .rm-file:hover:not(:disabled) { color: var(--hl-del-line); }
 .drop .clear-zone { margin-top: -4px; }
+.drop .auto-col .clear-zone { margin-top: 0; display: inline-flex; align-items: center; line-height: 1; }
+.zone-grip .grip-ico { width: 7px; height: 12px; margin-right: 6px; fill: var(--muted); flex: none; vertical-align: middle; }
+.pg-cell.zone-grip .grip-ico { margin-right: 0; }
+.pg-cell .pg-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-cell .pg-clear { display: inline-flex; align-items: center; line-height: 1; }
 .mchip { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--surface); cursor: grab; touch-action: none; user-select: none; position: relative; }
 .mchip.lifted { z-index: 5; cursor: grabbing; box-shadow: var(--shadow-high); border-color: var(--accent); }
 .mchip .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -816,6 +821,7 @@ const USER_SETTINGS = {
     syncProbe: 0.25,
     syncTopPx: 2,
     zoneDragType: "application/x-doc-compare-zone",
+    gripIcon: '<svg class="grip-ico" viewBox="0 0 6 10" aria-hidden="true"><circle cx="1" cy="1" r="1"/><circle cx="5" cy="1" r="1"/><circle cx="1" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="1" cy="9" r="1"/><circle cx="5" cy="9" r="1"/></svg>',
     areas: {
       files: { title: "ファイルを読み込む", w: 1100, h: 640 },
       pairs: { title: "ペアを確認する", w: 1200, h: 820 },
@@ -5681,7 +5687,7 @@ class ZoneView {
     if (this.mode === "auto") { this.renderAuto(kinds); return; }
     this.el.style.setProperty("--zones", String(this.count));
     this.el.innerHTML = this.sides.map((side, i) => `<div class="drop" id="drop-${side}" data-side="${side}" data-zone-drop="${side}">
-        <div class="drop-side"><span class="zone-mark zone-grip" draggable="true" data-zone-drag="${side}" title="${T.zoneDragTitle}">${this.mark(side)}</span><input class="zone-name" data-side="${side}" value="${Util.esc(this.labels[side])}" aria-label="${T.zoneNameLabel}" title="${T.zoneNameLabel}"></div>
+        <div class="drop-side"><span class="zone-mark zone-grip" draggable="true" data-zone-drag="${side}" title="${T.zoneDragTitle}">${USER_SETTINGS.ui.gripIcon}${this.mark(side)}</span><input class="zone-name" data-side="${side}" value="${Util.esc(this.labels[side])}" aria-label="${T.zoneNameLabel}" title="${T.zoneNameLabel}"></div>
         <div class="drop-title">${i === 0 ? T.dropTitleBase : T.dropTitle}</div>
         <div class="row">
           <label class="filebtn">${T.pickFiles}<input type="file" id="in-files-${side}" data-side="${side}" multiple accept="${kinds}"></label>
@@ -5697,7 +5703,7 @@ class ZoneView {
   renderAuto(kinds) {
     const T = USER_SETTINGS.text;
     this.el.style.setProperty("--zones", "1");
-    const cols = this.sides.map((side) => `<div class="auto-col" data-zone-drop="${side}"><span class="zone-mark zone-grip" draggable="true" data-zone-drag="${side}" title="${T.zoneDragTitle}">${this.mark(side)}</span><input class="zone-name" data-side="${side}" value="${Util.esc(this.labels[side])}" aria-label="${T.zoneNameLabel}" title="${T.zoneNameLabel}"><span class="drop-count" id="count-${side}"></span><button class="mini danger-text clear-zone" data-clear-zone="${side}" id="clear-${side}" title="${T.clearZone}" hidden>${T.clearZoneShort}</button></div>`).join("");
+    const cols = this.sides.map((side) => `<div class="auto-col" data-zone-drop="${side}"><span class="zone-mark zone-grip" draggable="true" data-zone-drag="${side}" title="${T.zoneDragTitle}">${USER_SETTINGS.ui.gripIcon}${this.mark(side)}</span><input class="zone-name" data-side="${side}" value="${Util.esc(this.labels[side])}" aria-label="${T.zoneNameLabel}" title="${T.zoneNameLabel}"><span class="drop-count" id="count-${side}"></span><button class="mini danger-text clear-zone" data-clear-zone="${side}" id="clear-${side}" title="${T.clearZone}" hidden>${T.clearZoneShort}</button></div>`).join("");
     this.el.innerHTML = `<div class="drop drop-auto" id="drop-auto" data-side="auto">
         <div class="drop-title">${T.dropTitleAuto}</div>
         <div class="row">
@@ -5877,7 +5883,7 @@ class PairStore {
     const baseMoved = a === "before" || b === "before";
     for (const r of this.files.values()) r.side = flip(r.side);
     [this.order[a], this.order[b]] = [this.orderOf(b), this.orderOf(a)];
-    const rows = this.groups().map((g) => new Map([["before", { id: g.beforeId }], ...[...g.pairs].map(([slot, p]) => [slot, { id: p.afterId, reason: p.reason }])]));
+    const rows = this.groups().map((g) => new Map([["before", { id: g.beforeId }], ...[...g.pairs].map(([slot, p]) => [slot, { ...p, id: p.afterId }])]));
     this.pairs = [];
     for (const row of rows) {
       const m = new Map([...row].map(([s, v]) => [flip(s), v]));
@@ -5885,7 +5891,8 @@ class PairStore {
       if (!base) continue;
       for (const [slot, v] of m) {
         if (slot === "before") continue;
-        this.pairs.push({ id: "p" + (++this.seq), beforeId: base.id, afterId: v.id, reason: baseMoved ? "manual" : v.reason, slot });
+        const { id, ...rest } = v;
+        this.pairs.push({ ...rest, id: "p" + (++this.seq), beforeId: base.id, afterId: id, reason: baseMoved && v.reason !== "content" ? "manual" : v.reason, slot });
       }
     }
     this.sortPairs();
@@ -6022,6 +6029,11 @@ class PairEditorView {
     this.startNote = Dom.byId("start-note");
     this.selected = new Set();
     this.onRemoveFile = () => { };
+    this.onClearZone = () => { };
+    this.head.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-clear-zone]");
+      if (b) this.onClearZone(b.dataset.clearZone);
+    }, { signal });
     for (const host of [this.body, this.list]) host.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-remove-file]");
       if (b) this.onRemoveFile(b.dataset.removeFile);
@@ -6192,7 +6204,7 @@ class PairEditorView {
     const two = sides.length === 2;
     const files = [...this.store.files.values()].sort((a, b) => this.store.byName(a.id, b.id));
     Dom.byId("pair-grid").style.setProperty("--zones", String(sides.length));
-    this.head.innerHTML = sides.map((s) => `<div class="pg-cell zone-grip" draggable="true" data-zone-drag="${s}" data-zone-drop="${s}" title="${USER_SETTINGS.text.zoneDragTitle}">${Util.esc(this.zones.label(s))}</div>`).join("");
+    this.head.innerHTML = sides.map((s) => `<div class="pg-cell zone-grip" draggable="true" data-zone-drag="${s}" data-zone-drop="${s}" title="${T.zoneDragTitle}">${USER_SETTINGS.ui.gripIcon}<span class="pg-label">${Util.esc(this.zones.label(s))}</span>${this.store.countSide(s) ? `<button class="mini danger-text pg-clear" data-clear-zone="${s}" title="${T.clearZone}">${T.clearZoneShort}</button>` : ""}</div>`).join("");
     const groups = this.store.sortGroups(this.store.groups());
     const manual = this.store.mode === "manual";
     this.makeBtn.hidden = manual;
@@ -6878,6 +6890,7 @@ class App {
     this.zones = new ZoneView(signal, this.prefs, (entries, side) => this.addEntries(entries, side), (side) => this.removeZone(side), (side) => this.clearZone(side));
     this.editor = new PairEditorView(this.store, this.zones, signal, () => this.onPairsChanged());
     this.editor.onRemoveFile = (id) => this.removeFile(id);
+    this.editor.onClearZone = (side) => this.clearZone(side);
     this.zones.onSwap = (a, b) => this.swapZones(a, b);
     this.zones.onChange = () => { if (this.store.mode === "manual") this.store.applyManual(this.zones.sides); this.editor.render(); this.updateCounts(); };
     this.detect = new DetectSettings(signal, (key, before, after) => this.onDetectChanged(key, before, after));
@@ -7180,6 +7193,7 @@ class App {
     if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
     this.editor.changed();
     this.updateCounts();
+    if (this.results.size) this.start();
   }
   removeZone(side) {
     if (this.running) return;
