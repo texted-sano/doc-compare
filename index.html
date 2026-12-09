@@ -250,12 +250,16 @@ body.pair-busy-on .drop-auto { cursor: progress; }
 .drop-steps li + li { margin-left: 16px; }
 .drop-steps li + li::before { content: "›"; position: absolute; left: -15px; top: 50%; transform: translateY(-52%); font-size: 15px; font-weight: 700; color: var(--muted); }
 .files-info { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--radius-s); background: var(--surface-2); border: 1px solid var(--line); font-size: 12px; }
-.fi-row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 10px; align-items: center; }
+.fi-row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 10px; align-items: start; }
+.fi-label { line-height: 22px; }
+.fi-body { min-height: 22px; }
 .fi-label { font-weight: 600; color: var(--ink); }
 .fi-body { color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .fi-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .fi-chips .badge { cursor: help; }
-.fi-marks { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.fi-marks { display: flex; flex-wrap: wrap; gap: 4px 14px; flex-basis: 100%; }
+.fi-mgroup { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.fi-mlabel { font-weight: 600; color: var(--ink); margin-right: 2px; }
 .fi-marks code { padding: 0 6px; border-radius: 4px; background: var(--control); color: var(--ink); font-family: inherit; font-size: 12px; }
 @media (max-width: 700px) { .fi-row { grid-template-columns: 1fr; gap: 2px; } }
 .auto-cols { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
@@ -794,11 +798,25 @@ const USER_SETTINGS = {
     text: { label: "テキスト", exts: ["txt", "text", "md", "markdown", "csv", "tsv", "json", "xml", "yaml", "yml", "ini", "log", "css", "js", "mjs", "ts", "py", "rb", "php", "java", "c", "h", "cpp", "cs", "sql", "sh", "bat", "ps1", "tex", "srt", "vtt"], lib: null, unit: "行" },
   },
   pairing: {
-    japaneseMarkers: ["再校", "初校", "三校", "四校", "五校", "念校", "責了", "校了", "[0-9]+校", "修正済み?", "修正版?", "改訂版?", "改版", "訂正版?", "差し?替え?版?", "最新版?", "最終版?", "確定版?", "完成版?", "更新版?", "新版", "第?[0-9]+版", "コピー", "のコピー"],
+    japaneseMarkers: [
+      "(?:第?[0-9一二三四五六七八九十]+|初|再|三|四|五|念|著者|色|最終|本|赤)(?:校|稿)(?:正)?",
+      "校正(?:用|後|前|版|済み?)?", "責了", "校了", "下版", "入稿(?:用|版|データ)?", "戻し(?:済み?)?",
+      "赤字(?:反映|修正|入れ|戻し)?(?:済み?|版)?", "反映(?:済み?|版)?", "(?:チェック|確認|校正|対応|修正|反映|照合)済み?",
+      "(?:確認|提出|校正|入稿|印刷|納品|社内|先方|チェック)用",
+      "(?:修正|訂正|改訂?|変更|更新)(?:済み?)?(?:版)?[0-9]*", "第?[0-9]+(?:版|刷)", "(?:増|重)刷",
+      "差し?替え?(?:版|済み?)?", "(?:最新|最終|確定|完成|新|旧|改)版?", "完了", "差分", "元データ", "コピー", "のコピー",
+    ],
+    shortBefore: ["前"],
+    shortAfter: ["後", "済み?"],
+    personActions: ["修正", "チェック", "確認", "校正", "赤字", "戻し", "コメント", "加筆"],
+    personMaxLen: 6,
+    personNotIn: "章節巻部編課号回版年月日校稿刷",
     beforeMarkers: ["変更前", "修正前", "旧版?", "元", "原稿", "before", "old", "orig(?:inal)?"],
     afterMarkers: ["変更後", "修正後", "新"],
-    asciiMarkers: ["v[0-9]+(?:\\.[0-9]+)*", "ver\\.?[0-9]+(?:\\.[0-9]+)*", "version[0-9]+", "rev(?:ised)?[0-9]*", "r[0-9]+", "after", "new", "final", "fix(?:ed)?", "copy", "latest"],
-    datePatterns: ["(?:19|20)[0-9]{2}[-_.年/]?[01]?[0-9][-_.月/]?[0-3]?[0-9]日?", "[0-9]{6}", "[0-9]{4}"],
+    asciiMarkers: ["v[0-9]+(?:\\.[0-9]+)*", "ver\\.?[0-9]+(?:\\.[0-9]+)*", "version[0-9]+", "rev(?:ised)?[0-9]*", "r[0-9]+", "after", "new", "final[0-9]*", "fix(?:ed)?[0-9]*", "copy", "latest", "draft[0-9]*", "edit(?:ed)?", "update[ds]?", "corrected", "review(?:ed)?", "checked", "ok", "done", "wip", "tmp"],
+    datePatterns: ["(?:19|20)[0-9]{2}[-_.年/]?[01]?[0-9][-_.月/]?[0-3]?[0-9]日?", "[01]?[0-9]月[0-3]?[0-9]日", "[0-9]{6}", "[0-9]{4}"],
+    prefixPatterns: ["copy of\\s+", "コピー\\s*[~～〜]\\s*"],
+    datePrefix: "(?:19|20)[0-9]{2}[-_.年]?[01][0-9][-_.月]?[0-3][0-9]日?",
     bracketMaxLen: 20,
     separators: "[\\s_\\-.・－―]",
     folderBefore: /(変更前|修正前|before|old|旧|original|orig)/i,
@@ -938,7 +956,14 @@ const USER_SETTINGS = {
     infoFormats: "対応形式",
     infoPairRule: "自動で組になる名前",
     infoPairRuleText: "同じ名前、または次の目印を除いて同じ名前",
-    infoPairMarks: ["_再校", "_修正", "_改訂版", "_v2", "_20261207", "（2）"],
+    infoPairMarks: [
+      { label: "校正", marks: ["初校", "再校", "三校", "念校", "責了", "校了", "著者校", "色校", "初稿", "第2稿"] },
+      { label: "修正", marks: ["修正", "修正済", "訂正", "改訂2", "赤字反映", "差し替え", "佐藤修正", "チェック済"] },
+      { label: "版", marks: ["v2", "ver1.2", "rev3", "第2版", "2刷", "最新版", "確定版", "final", "draft"] },
+      { label: "日付", marks: ["20261207", "2026-12-07", "1207", "12月7日"] },
+      { label: "その他", marks: ["（2）", "- コピー", "Copy of", "【修正】", "確認用", "提出用", "前・後"] },
+    ],
+    infoPairMarksNote: "名前の前後どちらに付いていても、「_」「-」・空白・カッコで区切られていれば判定します。",
     infoManual: "手動判定",
     infoManualText: "①に基準（前回）、②に比べるファイルを入れ、同じ行どうしを比べます。",
     infoMulti: "3〜4種類",
@@ -1216,7 +1241,8 @@ const USER_SETTINGS = {
         { h: "HTML・テキスト", d: "行ごとに比べ、変更のない行は折りたたみます。文字コード（UTF-8・Shift_JIS・UTF-16）は自動で判別します。" },
       ] },
       { title: "ペアを確認する", items: [
-        { h: "自動で組む名前", d: "同じ名前、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いて同じ名前。" },
+        { h: "自動で組む名前", d: "同じ名前、または目印を除いて同じ名前。目印は、校正（初校・再校・念校・責了・著者校・初稿・第2稿）、修正（修正済・訂正・改訂2・赤字反映・差し替え・佐藤修正）、版（v2・ver1.2・rev3・第2版・2刷・最新版・final・draft）、日付（20261207・2026-12-07・12月7日）、その他（（2）・- コピー・Copy of・【修正】・確認用・前・後）など。" },
+        { h: "目印の位置", d: "名前の後ろでも前（「再校_」「20261207_」「Copy of 」など）でも構いません。「_」「-」・空白・カッコで区切られていれば判定します。" },
         { h: "組み直す", d: "各欄のプルダウンで選び直し・解除ができます。未対応ファイルから2つ選んで新しいペアも作れます。" },
         { h: "並び替え（手動判定）", d: "ドラッグか ▲▼ で並び替え、「名前順に戻す」で最初の並びに戻ります。" },
         { h: "外す", d: "欄の「外す」でその欄のファイルをまとめて、「×」で1つずつ外せます。" },
@@ -1497,6 +1523,10 @@ class PairMatcher {
     this.reBefore = new RegExp(`(?:^|${sep})(?:${P.beforeMarkers.join("|")})$`, "i");
     this.reSepEnd = new RegExp(`${sep}+$`);
     this.reSepStart = new RegExp(`^${sep}+`);
+    this.reShortBefore = new RegExp(`${sep}+(?:${P.shortBefore.join("|")})$`);
+    this.reShortAfter = new RegExp(`${sep}+(?:${P.shortAfter.join("|")})$`);
+    this.rePerson = new RegExp(`${sep}+(?:(?![${P.personNotIn}])[ぁ-んァ-ヶー一-龥A-Za-z]){1,${P.personMaxLen}}?(?:さん|様|氏)?(?:${P.personActions.join("|")})(?:済み?)?$`);
+    this.reStart = new RegExp(`^(?:${P.prefixPatterns.join("|")}|(?:${P.datePrefix}|${P.asciiMarkers[0]}|${P.japaneseMarkers[0]})${sep}+)`, "i");
   }
   analyze(name) {
     let base = name.replace(/\.[^.]+$/, "").normalize("NFKC").trim();
@@ -1507,10 +1537,14 @@ class PairMatcher {
       let m;
       if ((m = this.reBracketEnd.exec(base))) { base = base.slice(0, m.index); marks++; }
       else if ((m = this.reBefore.exec(base)) && m.index + m[0].length === base.length && m.index > 0) { base = base.slice(0, m.index); beforeHint++; }
+      else if ((m = this.rePerson.exec(base)) && m.index > 0) { base = base.slice(0, m.index); marks++; }
       else if ((m = this.reJpEnd.exec(base)) && m.index > 0) { base = base.slice(0, m.index); marks++; }
       else if ((m = this.reAsciiEnd.exec(base)) && m.index > 0) { base = base.slice(0, m.index); marks++; }
       else if ((m = this.reAsciiGlued.exec(base)) && m.index > 0) { base = base.slice(0, m.index); marks++; }
+      else if ((m = this.reShortBefore.exec(base)) && m.index > 0) { base = base.slice(0, m.index); beforeHint++; }
+      else if ((m = this.reShortAfter.exec(base)) && m.index > 0) { base = base.slice(0, m.index); marks++; }
       else if ((m = this.reBracketStart.exec(base)) && m[0].length < base.length) { base = base.slice(m[0].length); marks++; }
+      else if ((m = this.reStart.exec(base)) && m[0].length < base.length) { base = base.slice(m[0].length); marks++; }
       base = base.replace(this.reSepEnd, "").replace(this.reSepStart, "");
       if (base === prev) break;
     }
@@ -5868,10 +5902,10 @@ class ZoneView {
     const host = Dom.byId("files-info");
     if (!host) return;
     const chips = Object.entries(USER_SETTINGS.kinds).map(([k, d]) => `<span class="badge ${k}" title="${Util.esc(d.exts.map((e) => "." + e).join(" "))}">${Util.esc(d.label)}</span>`).join("");
-    const marks = T.infoPairMarks.map((m) => `<code>${Util.esc(m)}</code>`).join("");
+    const marks = T.infoPairMarks.map((g) => `<span class="fi-mgroup"><span class="fi-mlabel">${Util.esc(g.label)}</span>${g.marks.map((m) => `<code>${Util.esc(m)}</code>`).join("")}</span>`).join("");
     const row = (label, body) => `<div class="fi-row"><span class="fi-label">${Util.esc(label)}</span><span class="fi-body">${body}</span></div>`;
     host.innerHTML = row(T.infoFormats, `<span class="fi-chips">${chips}</span>`) +
-      row(T.infoPairRule, `${Util.esc(T.infoPairRuleText)}<span class="fi-marks">${marks}</span>`) +
+      row(T.infoPairRule, `<span>${Util.esc(T.infoPairRuleText)}</span><span class="fi-marks">${marks}</span>`) +
       (this.mode === "manual" ? row(T.infoManual, Util.esc(T.infoManualText)) + row(T.infoMulti, Util.esc(T.infoMultiText)) : "");
   }
   setDisabled(b) {
