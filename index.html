@@ -347,6 +347,8 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .area > .change-list, .area > .compare { flex: 1 1 auto; min-height: 0; }
 .area-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 38px; padding: 3px 6px 3px 12px; background: var(--section-head); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; }
 .area-bar .spacer { flex: 1; }
+.area > .area-bar { flex: none; }
+.lens[hidden] { display: none; }
 .area-bar .switch { font-size: 12px; font-weight: 500; }
 .area-bar .bar-label, .psec-title .bar-label { font-weight: 500; color: var(--muted); }
 .psec-title .bar-label { margin-left: 16px; font-size: 12px; }
@@ -480,10 +482,20 @@ body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .pse
 /* ===== PAGE VIEW ===== */
 .pv-note { padding: 6px 12px; font-size: 12px; background: var(--warn-soft); color: var(--on-warn-soft); border-bottom: 1px solid var(--line); }
 .pv-row { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bg); }
-.pv-cell { min-width: 0; }
+.pv-cell { min-width: 0; overflow: clip; overflow-clip-margin: 6px; }
 .pv-page { position: relative; width: 100%; aspect-ratio: 1 / 1.414; background: #ffffff; outline: 1px solid var(--line-strong); }
 .pv-page canvas { display: block; }
 .pv-empty { display: flex; align-items: center; justify-content: center; min-height: 120px; height: 100%; color: var(--disabled-ink); border: 1px dashed var(--line-strong); }
+.lens { flex: none; position: relative; display: grid; grid-template-columns: repeat(var(--lens-cols, 2), minmax(0, 1fr)); gap: var(--lens-gap, 8px); padding: 8px 12px; border-bottom: 2px solid var(--accent); background: var(--control); }
+.lens-cell { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.lens-label { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lens-vp { position: relative; overflow: hidden; height: var(--lens-h, 230px); background: #ffffff; outline: 1px solid var(--line-strong); }
+.lens-page { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.lens-page > * { margin: 0 !important; padding: 0 !important; background: #ffffff !important; box-shadow: none !important; }
+.lens-page .flash { animation: none; }
+.lens-missing { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); font-size: 12px; background: var(--surface); }
+.lens-missing.hl-del { outline: 3px solid var(--hl-del-line); outline-offset: -3px; }
+.lens-close { position: absolute; top: 4px; right: 6px; }
 .hl-box { position: absolute; pointer-events: none; border: 2px solid; border-radius: 2px; }
 .hl-box.hl-chg { border-color: var(--hl-chg-line); background: var(--hl-chg-fill); }
 .hl-box.hl-add { border-color: var(--hl-add-line); background: var(--hl-add-fill); }
@@ -655,12 +667,14 @@ dialog::backdrop { background: var(--backdrop); }
               <span class="area-title">プレビュー</span>
               <span class="spacer"></span>
               <label class="switch"><input type="checkbox" id="hl-toggle" checked><span>強調表示</span></label>
+              <label class="switch"><input type="checkbox" id="lens-toggle"><span id="lens-toggle-label"></span></label>
               <label class="switch"><input type="checkbox" id="flicker-toggle"><span>煽り検版</span></label>
               <select class="compact" id="flicker-speed" title="切り替えの速さ" aria-label="切り替えの速さ"></select>
               <span class="flicker-ind" id="flicker-ind" hidden></span>
               <label class="switch"><input type="checkbox" id="fit-toggle"><span>常に全体表示</span></label>
               <span class="zoom-ctl"><span class="bar-label">倍率</span><button type="button" class="zoom-btn" id="zoom-out" aria-label="縮小" title="縮小">−</button><input type="range" id="zoom-range" aria-label="表示倍率"><button type="button" class="zoom-btn" id="zoom-in" aria-label="拡大" title="拡大">＋</button><span class="zoom-val" id="zoom-val">100%</span></span>
             </div>
+            <div class="lens" id="lens" hidden></div>
             <div class="compare" id="compare"></div>
           </div>
         </div>
@@ -805,6 +819,7 @@ const USER_SETTINGS = {
     imageExts: ["png", "jpg", "jpeg", "gif", "webp", "bmp"],
     mime: { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", otf: "font/otf", ttf: "font/ttf", woff: "font/woff", woff2: "font/woff2" },
   },
+  lens: { height: 230, margin: 28, minW: 120, minH: 40, maxZoom: 4, minZoom: 1, retryMs: 150, retries: 16, gap: 8 },
   view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
   ui: {
     storageKey: "docCompare.ui",
@@ -861,6 +876,10 @@ const USER_SETTINGS = {
     pvNoteXlsx: "Excel は、セルの値を表の形で表示しています。書式・罫線・グラフは再現していません。",
     pvSheetCut: "表示は {r} 行 × {c} 列までです。",
     pvNoPage: "（なし）",
+    lensToggle: "変更箇所を拡大",
+    lensClose: "拡大表示を閉じる",
+    lensMissing: "この欄に対応する箇所はありません",
+    lensZoom: "{n}倍",
     zoneNameLabel: "この欄の名前（例：紙版・デジタル版）",
     dropTitleBase: "基準（前回）のファイル・フォルダをここへ",
     dropTitle: "比べるファイル・フォルダをここへ",
@@ -4445,6 +4464,18 @@ class PdfPageView extends PageViewBase {
       ph.innerHTML = `<div class="pv-empty">${Util.esc(Util.fmt(USER_SETTINGS.text.pvFailed, { msg: err.message || err }))}</div>`;
     }
   }
+  async lensCanvas(ph, crop, z) {
+    const { doc, unit } = this.cellInfo(ph);
+    const page = await doc.getPage(unit.page);
+    const base = page.getViewport({ scale: 1 });
+    const dpr = this.win.devicePixelRatio || 1;
+    const k = z * dpr;
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(crop.w * k));
+    c.height = Math.max(1, Math.round(crop.h * k));
+    await page.render({ canvasContext: c.getContext("2d"), viewport: page.getViewport({ scale: ph.clientWidth / base.width * k, offsetX: -crop.x * k, offsetY: -crop.y * k }) }).promise;
+    return c;
+  }
   box(r, cls, id) {
     const pad = USER_SETTINGS.view.boxPad;
     const d = document.createElement("div");
@@ -4661,7 +4692,7 @@ class PptxPageView extends PageViewBase {
       const side = cellEl.dataset.side;
       const unit = (side === "A" ? this.res.A : this.res.B).units[Number(cellEl.dataset.unit)];
       const row = this.res.rows[Number(cellEl.dataset.row)];
-      const { slide, titleEls, bodyEls, picEls } = renderers[side].render(unit, Math.max(200, cellEl.clientWidth - 2));
+      const { slide, titleEls, bodyEls, picEls } = renderers[side].render(unit, Math.max(1, cellEl.clientWidth - 2));
       cellEl.appendChild(slide);
       for (const h of Highlighter.rowHighlights(row, side, this.filter)) {
         if (h.whole) { slide.classList.add("hl-block", h.cls); slide.dataset.item = String(h.id); continue; }
@@ -4895,7 +4926,7 @@ class MultiPptxView extends PptxPageView {
     for (const cellEl of this.el.querySelectorAll(".pv-cell[data-cell]")) {
       const c = this.cellData[Number(cellEl.dataset.cell)];
       const unit = this.units[c.col][c.idx];
-      const { slide, titleEls, bodyEls, picEls } = renderers[c.col].render(unit, Math.max(160, cellEl.clientWidth - 2));
+      const { slide, titleEls, bodyEls, picEls } = renderers[c.col].render(unit, Math.max(1, cellEl.clientWidth - 2));
       cellEl.appendChild(slide);
       for (const h of this.prefixed(c.sources)) {
         if (h.whole) { slide.classList.add("hl-block", h.cls); slide.dataset.item = String(h.id); continue; }
@@ -6365,6 +6396,7 @@ class ResultView {
       this.focusItem(kind.dataset.item);
     }, { signal });
     this.flicker = new FlickerController(this.compareEl, Dom.byId("flicker-ind"));
+    this.lens = new PageLens(Dom.byId("lens"), this.compareEl);
     this.initPreviewControls(signal);
     this.initSplitters(signal);
   }
@@ -6375,6 +6407,17 @@ class ResultView {
     const applyHl = () => this.compareEl.classList.toggle("no-hl", !this.hlToggle.checked);
     applyHl();
     this.hlToggle.addEventListener("change", () => { P.hl = this.hlToggle.checked; this.prefs.save(); applyHl(); }, { signal });
+    this.lensToggle = Dom.byId("lens-toggle");
+    Dom.byId("lens-toggle-label").textContent = T.lensToggle;
+    this.lensToggle.checked = P.lens !== false;
+    this.lens.enabled = this.lensToggle.checked;
+    this.lensToggle.addEventListener("change", () => {
+      P.lens = this.lensToggle.checked;
+      this.prefs.save();
+      this.lens.enabled = P.lens;
+      const li = this.listEl.querySelector("li.active");
+      if (P.lens && li && this.viewMode !== "text") this.lens.show(li.dataset.item); else this.lens.clear();
+    }, { signal });
     this.zoomRange = Dom.byId("zoom-range");
     this.zoomVal = Dom.byId("zoom-val");
     this.fitToggle = Dom.byId("fit-toggle");
@@ -6639,6 +6682,7 @@ class ResultView {
     const el = this.compareEl;
     const ratio = keep && el.scrollHeight ? el.scrollTop / el.scrollHeight : 0;
     if (this.pageView) { this.pageView.destroy(); this.pageView = null; }
+    this.lens.setView(null);
     this.compareEl.style.setProperty("--zoom", String(this.prefs.data.fitAll ? 1 : this.prefs.data.zoom));
     this.fitGridHeight();
     this.onFit(this.prefs.data.fitAll ? 1 : this.prefs.data.zoom);
@@ -6658,6 +6702,7 @@ class ResultView {
     const fit = this.prefs.data.fitAll && !["xlsx", "html", "text", "epub"].includes(res.kind);
     const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", fit, onFit: (z) => this.onFit(z), libs: this.libs, showSame: this.showSame.checked, filter: this.filter, textHtml: () => this.unitHtml(res) });
     this.pageView = view;
+    this.lens.setView(view);
     view.render().then(() => {
       if (ratio && this.pageView === view) this.compareEl.scrollTop = Math.round(ratio * this.compareEl.scrollHeight);
       if (this.pageView === view) requestAnimationFrame(() => this.syncList());
@@ -6799,12 +6844,13 @@ class ResultView {
     if (!li) return;
     for (const x of this.listEl.querySelectorAll("li.active")) x.classList.remove("active");
     li.classList.add("active");
+    if (this.pageView) this.lens.show(li.dataset.item);
     const lr = this.listEl.getBoundingClientRect(), br = li.getBoundingClientRect();
     if (br.top < lr.top || br.bottom > lr.bottom) this.listEl.scrollTop += br.top - lr.top - (this.listEl.clientHeight - br.height) / 2;
   }
   focusItem(id) {
     this.syncHold = performance.now() + USER_SETTINGS.ui.syncHoldMs;
-    if (this.viewMode !== "text" && this.pageView) { this.pageView.reveal(id); return; }
+    if (this.viewMode !== "text" && this.pageView) { this.pageView.reveal(id); this.lens.show(id); return; }
     const res = this.current && this.current.res;
     const els = [...this.compareEl.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)];
     let target = els.find((e) => e.closest(".cmp-cell:last-child")) || els[0];
@@ -6817,6 +6863,112 @@ class ResultView {
     Util.scrollPaneTo(this.compareEl, anchor);
     Util.flashEls(els.length ? els : [target]);
   }
+}
+
+// ===== PAGE LENS =====
+class PageLens {
+  constructor(host, compareEl) {
+    this.host = host;
+    this.el = compareEl;
+    this.view = null;
+    this.seq = 0;
+    this.timer = 0;
+    this.enabled = true;
+    this.host.addEventListener("click", (e) => { if (e.target.closest("[data-lens-close]")) this.clear(); });
+  }
+  setView(view) { this.view = view; this.clear(); }
+  clear() {
+    this.seq++;
+    clearTimeout(this.timer);
+    this.host.innerHTML = "";
+    this.host.hidden = true;
+  }
+  hits(id) { return [...this.el.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)]; }
+  static columns(row) { return row.classList.contains("pv-docs") ? [...row.children] : [...row.children].filter((c) => c.classList.contains("pv-cell")); }
+  static pageOf(el, col) { return el.closest(".pv-page, .pv-slide, .pv-doc section, .pv-sheet, .pv-empty") || col; }
+  show(id, tries = 0) {
+    const L = USER_SETTINGS.lens;
+    const seq = ++this.seq;
+    clearTimeout(this.timer);
+    if (!this.enabled || !this.view) return;
+    const hits = this.hits(id).filter((h) => !h.classList.contains("hl-gut"));
+    const anchor = hits.find((h) => h.closest(".pv-row, .pv-docs"));
+    if (!anchor) {
+      if (tries < L.retries) this.timer = setTimeout(() => { if (seq === this.seq) this.show(id, tries + 1); }, L.retryMs);
+      else this.clear();
+      return;
+    }
+    const row = anchor.closest(".pv-row, .pv-docs");
+    const T = USER_SETTINGS.text;
+    const sel = `[data-item="${CSS.escape(String(id))}"]`;
+    const cols = PageLens.columns(row).map((col) => {
+      const mine = hits.filter((h) => col.contains(h));
+      const page = mine.length ? PageLens.pageOf(mine[0], col) : col.querySelector(".pv-page, .pv-slide, .pv-sheet, .pv-empty");
+      if (!page || page === col || page.classList.contains("pv-empty")) return { empty: page && page !== col ? page : null };
+      return { page, pw: page.offsetWidth, ph: page.offsetHeight };
+    });
+    const labels = [...this.el.querySelectorAll(".cmp-head > div, .pv-head > div")].map((d) => d.textContent);
+    this.host.style.setProperty("--lens-cols", String(cols.length));
+    this.host.style.setProperty("--lens-h", L.height + "px");
+    this.host.style.setProperty("--lens-gap", L.gap + "px");
+    this.host.style.setProperty("--zoom", getComputedStyle(this.el).getPropertyValue("--zoom") || "1");
+    this.host.innerHTML = cols.map((c, i) => `<div class="lens-cell"><div class="lens-label">${Util.esc(labels[i] || "")}</div><div class="lens-vp" data-lens="${i}"></div></div>`).join("") +
+      `<button type="button" class="mini lens-close" data-lens-close title="${T.lensClose}">×</button>`;
+    this.host.hidden = false;
+    const vps = [...this.host.querySelectorAll(".lens-vp")];
+    cols.forEach((c, i) => {
+      if (!c.page) {
+        vps[i].innerHTML = `<div class="lens-missing${c.empty && c.empty.classList.contains("hl-del") ? " hl-del" : ""}">${Util.esc(c.empty ? c.empty.textContent : T.lensMissing)}</div>`;
+        return;
+      }
+      const wrap = document.createElement("div");
+      wrap.className = "lens-page";
+      wrap.style.cssText = `width:${c.pw}px;height:${c.ph}px`;
+      const clone = c.page.cloneNode(true);
+      clone.style.width = c.pw + "px";
+      clone.style.height = c.ph + "px";
+      clone.style.aspectRatio = "auto";
+      for (const x of clone.querySelectorAll(".flash")) x.classList.remove("flash");
+      c.src = [...c.page.querySelectorAll("canvas")];
+      c.dst = [...clone.querySelectorAll("canvas")];
+      c.dst.forEach((d, k) => { if (c.src[k] && c.src[k].width) d.getContext("2d").drawImage(c.src[k], 0, 0); });
+      wrap.appendChild(clone);
+      vps[i].appendChild(wrap);
+      c.wrap = wrap;
+      c.clone = clone;
+      const wr = wrap.getBoundingClientRect();
+      const rs = [...clone.querySelectorAll(sel)].filter((h) => !h.classList.contains("hl-gut")).map((h) => h.getBoundingClientRect()).filter((r) => r.width || r.height);
+      if (!rs.length || !wr.width) return;
+      const x1 = Math.min(...rs.map((r) => r.left)) - wr.left, y1 = Math.min(...rs.map((r) => r.top)) - wr.top;
+      const x2 = Math.max(...rs.map((r) => r.right)) - wr.left, y2 = Math.max(...rs.map((r) => r.bottom)) - wr.top;
+      c.f = { cx: (x1 + x2) / 2 / c.pw, cy: (y1 + y2) / 2 / c.ph, w: x2 - x1, h: y2 - y1 };
+    });
+    const found = cols.filter((c) => c.f);
+    if (!found.length) {
+      if (tries < L.retries) this.timer = setTimeout(() => { if (seq === this.seq) this.show(id, tries + 1); }, L.retryMs);
+      else this.clear();
+      return;
+    }
+    const vw = vps[0].clientWidth, vh = vps[0].clientHeight || L.height;
+    const needW = Math.max(L.minW, ...found.map((c) => c.f.w + L.margin * 2));
+    const needH = Math.max(L.minH, ...found.map((c) => c.f.h + L.margin * 2));
+    const z = Math.min(L.maxZoom, Math.max(L.minZoom, Math.min(vw / needW, vh / needH)));
+    const clamp = (v, size, view) => size * z <= view ? (view - size * z) / 2 : Math.min(0, Math.max(view - size * z, v));
+    for (const c of cols) {
+      if (!c.wrap) continue;
+      const f = c.f || found[0].f;
+      const left = clamp(vw / 2 - f.cx * c.pw * z, c.pw, vw), top = clamp(vh / 2 - f.cy * c.ph * z, c.ph, vh);
+      c.wrap.style.transform = `translate(${left}px,${top}px) scale(${z})`;
+      if (!(this.view && this.view.lensCanvas && c.page.classList.contains("pv-page") && c.dst.length === 1)) continue;
+      const crop = { x: Math.max(0, -left / z), y: Math.max(0, -top / z), w: Math.min(c.pw, vw / z), h: Math.min(c.ph, vh / z) };
+      this.view.lensCanvas(c.page, crop, z).then((cv) => {
+        if (seq !== this.seq) return;
+        cv.style.cssText = `position:absolute;left:${crop.x}px;top:${crop.y}px;width:${crop.w}px;height:${crop.h}px`;
+        c.dst[0].replaceWith(cv);
+      }).catch(() => { });
+    }
+  }
+  destroy() { this.clear(); }
 }
 
 // ===== REPORT EXPORTER =====
