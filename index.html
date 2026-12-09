@@ -489,6 +489,9 @@ span.hl-pin.hl-add { background: var(--hl-add-line); }
 span.hl-pin.hl-del { background: var(--hl-del-line); }
 span.hl-pin.hl-chg { background: var(--hl-chg-line); }
 .hl-block { outline: 4px solid; outline-offset: 2px; }
+.pv-empty.hl-block { border-color: transparent; }
+.cmp-cell.empty-del { outline: 3px solid var(--hl-del-line); outline-offset: -3px; }
+.compare.no-hl .cmp-cell.empty-del { outline: none; }
 .hl-block.hl-add { outline-color: var(--hl-add-line); background: var(--hl-add-fill); }
 .hl-block.hl-del { outline-color: var(--hl-del-line); background: var(--hl-del-fill); }
 .pv-docs { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 12px; padding: 10px 12px; background: var(--bg); }
@@ -798,6 +801,9 @@ const USER_SETTINGS = {
     reorder: { ms: 200, easing: "cubic-bezier(.2, .8, .2, 1)", edge: 48, step: 12 },
     rerunDelay: 350,
     toastMs: 5000,
+    syncHoldMs: 900,
+    syncProbe: 0.25,
+    syncTopPx: 2,
     areas: {
       files: { title: "ファイルを読み込む", w: 1100, h: 640 },
       pairs: { title: "ペアを確認する", w: 1200, h: 820 },
@@ -4294,6 +4300,11 @@ class PageViewBase {
     return this.res.kind === "pptx" ? Util.fmt(M.locSlide, { n: ub.slide }) : Util.fmt(M.locPage, { n: ub.page });
   }
   rowItemIds(row) { return (row.items || []).map((i) => i.id).join(" "); }
+  emptyHtml(row, side, prefix = "") {
+    const it = row && row.type === "deleted" && side === "B" ? (row.pageItem || (row.items || [])[0]) : null;
+    const on = it && Util.itemMatches(it, this.filter);
+    return `<div class="pv-empty${on ? " hl-block hl-del" : ""}"${on ? ` data-item="${prefix}${it.id}"` : ""}>${USER_SETTINGS.text.pvNoPage}</div>`;
+  }
   findOverlay(id) { return this.el.querySelector(`[data-item="${CSS.escape(String(id))}"]`); }
   anchorOf(el) { return el.closest(".pv-page, .pv-slide, .pv-doc section, .pv-sheet") || el.closest(".pv-row") || el; }
   rowAnchor(row) { return row.querySelector('[data-side="B"] .pv-page, [data-side="B"].pv-page, [data-side="B"] .pv-slide') || row.querySelector(".pv-page, .pv-slide, .pv-sheet") || row; }
@@ -4351,7 +4362,7 @@ class PdfPageView extends PageViewBase {
       if (r.more) { parts.push(`<div class="more">${Util.esc(r.more)}</div>`); continue; }
       const row = r.row;
       const cell = (side, idx) => idx === null
-        ? `<div class="pv-cell"><div class="pv-empty">${USER_SETTINGS.text.pvNoPage}</div></div>`
+        ? `<div class="pv-cell">${this.emptyHtml(row, side)}</div>`
         : `<div class="pv-cell"><div class="pv-page" data-side="${side}" data-unit="${idx}" data-row="${this.res.rows.indexOf(row)}"></div></div>`;
       parts.push(`<div class="cmp-label">${Util.esc(this.rowLabel(row))}</div><div class="pv-row" data-items="${this.rowItemIds(row)}">${cell("A", row.a)}${cell("B", row.b)}</div>`);
     }
@@ -4613,7 +4624,7 @@ class PptxPageView extends PageViewBase {
       const row = r.row;
       const ri = this.res.rows.indexOf(row);
       const cell = (side, idx) => idx === null
-        ? `<div class="pv-cell"><div class="pv-empty">${USER_SETTINGS.text.pvNoPage}</div></div>`
+        ? `<div class="pv-cell">${this.emptyHtml(row, side)}</div>`
         : `<div class="pv-cell" data-side="${side}" data-unit="${idx}" data-row="${ri}"></div>`;
       parts.push(`<div class="cmp-label">${Util.esc(this.rowLabel(row))}</div><div class="pv-row" data-items="${this.rowItemIds(row)}">${cell("A", row.a)}${cell("B", row.b)}</div>`);
     }
@@ -4654,7 +4665,7 @@ class SheetPageView extends PageViewBase {
       const lines = row.lines || { rowsAddB: new Map(), rowsDelA: new Map(), colsAddB: new Map(), colsDelA: new Map() };
       const sheetItem = row.type !== "changed" ? row.items[0].id : "";
       const table = (sheet, side) => {
-        if (!sheet) return `<div class="pv-empty">${T.pvNoPage}</div>`;
+        if (!sheet) return this.emptyHtml(row, side);
         const rows = [];
         rows.push(`<tr><th></th>${Array.from({ length: Cc }, (_, i) => `<th>${SheetPageView.colName(i + 1)}</th>`).join("")}</tr>`);
         for (let r = 1; r <= R; r++) {
@@ -4808,7 +4819,7 @@ const MultiMixin = {
       if (v.more) { parts.push(`<div class="more">${Util.esc(Util.fmt(T.rowsTruncated, { n: USER_SETTINGS.view.pageRowsMax }))}</div>`); continue; }
       const m = v.m;
       const cells = m.cells.map((c, ci) => {
-        if (!c) return `<div class="pv-cell"><div class="pv-empty">${T.pvNoPage}</div></div>`;
+        if (!c) { const d = ci > 0 ? m.rows.find((x) => x.k === ci - 1) : null; return `<div class="pv-cell">${this.emptyHtml(d && d.row, "B", d ? d.k + ":" : "")}</div>`; }
         const id = this.cellData.push({ col: ci, idx: c.idx, sources: c.sources }) - 1;
         return this.cellHtml(id);
       }).join("");
@@ -4938,7 +4949,7 @@ class MultiSheetView extends SheetPageView {
         return { cells: out, lines };
       };
       const table = (sheet, col) => {
-        if (!sheet) return `<div class="pv-empty">${T.pvNoPage}</div>`;
+        if (!sheet) return col > 0 && rowsByK[col - 1] ? this.emptyHtml(rowsByK[col - 1], "B", (col - 1) + ":") : this.emptyHtml(null, "B");
         const mk = marksFor(col);
         const out = [`<tr><th></th>${Array.from({ length: Cc }, (_, i) => `<th>${SheetComparer.colName(i + 1)}</th>`).join("")}</tr>`];
         for (let r = 1; r <= R; r++) {
@@ -5192,7 +5203,7 @@ class EpubPageView extends PageViewBase {
   pagesHtml(row, side) {
     const T = USER_SETTINGS.text, E = USER_SETTINGS.epub;
     const shot = side === "A" ? row.shotA : row.shotB;
-    if (!shot) return `<div class="pv-cell" data-side="${side}"><div class="pv-empty">${T.pvNoPage}</div></div>`;
+    if (!shot) return `<div class="pv-cell" data-side="${side}">${this.emptyHtml(row, side)}</div>`;
     const src = this.url(shot.blob);
     const pw = shot.vertical ? E.pageWidth : shot.w, ph = shot.vertical ? shot.h : E.pageHeight;
     const n = Math.max(1, Math.ceil(shot.vertical ? shot.w / pw : shot.h / ph));
@@ -6239,6 +6250,10 @@ class ResultView {
       this.renderCompare();
     }, { signal });
     this.showSame.addEventListener("change", () => this.renderCompare(), { signal });
+    this.compareEl.addEventListener("scroll", () => {
+      if (this.syncRaf) return;
+      this.syncRaf = requestAnimationFrame(() => { this.syncRaf = 0; this.syncList(); });
+    }, { signal, passive: true });
     this.listEl.addEventListener("click", (e) => {
       const li = e.target.closest("li[data-item]");
       if (!li) return;
@@ -6518,6 +6533,7 @@ class ResultView {
     const head = Util.headHtml(pair);
     el.innerHTML = `<div class="pv-root txt">${head}${res.kind === "xlsx" ? this.sheetHtml(res) : this.unitHtml(res)}</div>`;
     if (ratio) el.scrollTop = Math.round(ratio * el.scrollHeight);
+    requestAnimationFrame(() => this.syncList());
   }
   renderPages(ratio = 0) {
     const { pair, res } = this.current;
@@ -6529,6 +6545,7 @@ class ResultView {
     this.pageView = view;
     view.render().then(() => {
       if (ratio && this.pageView === view) this.compareEl.scrollTop = Math.round(ratio * this.compareEl.scrollHeight);
+      if (this.pageView === view) requestAnimationFrame(() => this.syncList());
     }).catch((err) => {
       console.error(err);
       if (this.pageView !== view) return;
@@ -6567,7 +6584,7 @@ class ResultView {
       } else if (row.type === "added") {
         out.push(`<div class="cmp-row"><div class="cmp-cell empty">${T.nothing}</div><div class="cmp-cell whole-add" data-item="${firstItem}">${this.plainUnit(res.kind, ub)}</div></div>`);
       } else if (row.type === "deleted") {
-        out.push(`<div class="cmp-row"><div class="cmp-cell whole-del" data-item="${firstItem}">${this.plainUnit(res.kind, ua)}</div><div class="cmp-cell empty">${T.nothing}</div></div>`);
+        out.push(`<div class="cmp-row"><div class="cmp-cell whole-del" data-item="${firstItem}">${this.plainUnit(res.kind, ua)}</div><div class="cmp-cell empty empty-del" data-item="${firstItem}">${T.nothing}</div></div>`);
       } else {
         out.push(`<div class="cmp-row"><div class="cmp-cell">${this.plainUnit(res.kind, ua)}</div><div class="cmp-cell">${this.plainUnit(res.kind, ub)}</div></div>`);
       }
@@ -6642,7 +6659,36 @@ class ResultView {
     if (!rows.length) out.push(`<div class="more">${T.noChanges}</div>`);
     return out.join("");
   }
+  syncList() {
+    const U = USER_SETTINGS.ui;
+    if (!this.current || performance.now() < (this.syncHold || 0)) return;
+    const el = this.compareEl;
+    const r = el.getBoundingClientRect();
+    const y = el.scrollTop <= U.syncTopPx ? r.top : r.top + el.clientHeight * U.syncProbe;
+    let best = null;
+    for (const x of el.querySelectorAll("[data-items]")) {
+      if (!x.dataset.items) continue;
+      const b = x.getBoundingClientRect();
+      if (!b.height) continue;
+      if (b.top <= y) { best = x; continue; }
+      if (!best) best = x;
+      break;
+    }
+    if (!best) return;
+    const ids = best.dataset.items.split(" ").filter(Boolean);
+    const cur = this.listEl.querySelector("li.active");
+    const curIds = cur ? [cur.dataset.item, ...[...cur.querySelectorAll("[data-item]")].map((e) => e.dataset.item)] : [];
+    if (curIds.some((id) => ids.includes(id))) return;
+    let li = null;
+    for (const id of ids) { const e = this.listEl.querySelector(`[data-item="${CSS.escape(id)}"]`); if (e) { li = e.closest("li"); break; } }
+    if (!li) return;
+    for (const x of this.listEl.querySelectorAll("li.active")) x.classList.remove("active");
+    li.classList.add("active");
+    const lr = this.listEl.getBoundingClientRect(), br = li.getBoundingClientRect();
+    if (br.top < lr.top || br.bottom > lr.bottom) this.listEl.scrollTop += br.top - lr.top - (this.listEl.clientHeight - br.height) / 2;
+  }
   focusItem(id) {
+    this.syncHold = performance.now() + USER_SETTINGS.ui.syncHoldMs;
     if (this.viewMode !== "text" && this.pageView) { this.pageView.reveal(id); return; }
     const res = this.current && this.current.res;
     const els = [...this.compareEl.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)];
