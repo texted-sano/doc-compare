@@ -300,7 +300,17 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .summary tbody tr.selected td:first-child { border-left: 2px solid var(--accent); }
 .summary tbody tr.selected td:last-child { border-right: 2px solid var(--accent); }
 .summary td.name { min-width: 160px; max-width: 320px; overflow-wrap: anywhere; }
-.summary td.warn { max-width: 360px; }
+.summary td.warn { max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.summary tr.set-head td { background: var(--control); border-top: 2px solid var(--line); padding: 4px 8px; font-size: 12px; cursor: default; }
+.summary tbody tr.set-head:hover td { background: var(--control); }
+.summary tr.set-head:not(:first-child) td { border-top-width: 10px; border-top-color: var(--surface); }
+.summary .set-no { font-weight: 700; margin-right: 10px; }
+.summary .set-name { font-weight: 600; overflow-wrap: anywhere; }
+.zone-grip { cursor: grab; user-select: none; }
+.zone-dragging { opacity: .5; }
+.zone-over { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.list-block + .list-block { border-top: 6px solid var(--control); }
+.list-block-head { position: sticky; top: 0; z-index: 1; padding: 4px 12px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; }
 .summary .warn { color: var(--danger); font-size: 12px; }
 
 .state { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -621,12 +631,12 @@ dialog::backdrop { background: var(--backdrop); }
           <div class="seg" id="combo-seg" hidden></div>
           <div class="seg" id="mode-seg"></div>
           <div class="seg" id="filter-seg"></div>
-          <label class="switch"><input type="checkbox" id="show-same"><span>変更のない箇所も表示</span></label>
         </div>
         <div class="meta-row">
           <div class="meta" id="detail-meta"></div>
           <span class="spacer"></span>
           <div class="legend"><span class="d-chg">変更</span><span class="d-add">追加</span><span class="d-del">削除</span></div>
+          <label class="switch"><input type="checkbox" id="show-same"><span>変更のない箇所も表示</span></label>
         </div>
         <div id="detail-alerts"></div>
         <div class="detail-grid" id="detail-grid">
@@ -727,6 +737,7 @@ const USER_SETTINGS = {
     separators: "[\\s_\\-.・－―]",
     folderBefore: /(変更前|修正前|before|old|旧|original|orig)/i,
     folderAfter: /(変更後|修正後|after|new|新|latest|最新)/i,
+    prefetch: true,
     content: { maxFiles: 80, sampleChars: 20000, minChars: 30, hashSize: 128, threshold: 0.55, imgThreshold: 0.88, aspectTol: 0.15, bonusCreated: 0.2, bonusIdent: 0.3, bonusTitle: 0.1, bonusPages: 0.05, penaltyPages: 0.1, pagesRatio: 1.5, bonusSize: 0.03, sizeRatio: 0.7, hashSide: 8 },
     folderOrder: [/(変更前|修正前|前$|旧|before|old|orig|原稿|初校|[1１一]校)/i, /(変更後|修正後|後$|新|after|new|latest|最新|修正|再校|[2２二]校)/i, /(三校|[3３]校)/i, /(四校|[4４]校|念校)/i],
   },
@@ -804,6 +815,7 @@ const USER_SETTINGS = {
     syncHoldMs: 900,
     syncProbe: 0.25,
     syncTopPx: 2,
+    zoneDragType: "application/x-doc-compare-zone",
     areas: {
       files: { title: "ファイルを読み込む", w: 1100, h: 640 },
       pairs: { title: "ペアを確認する", w: 1200, h: 820 },
@@ -854,6 +866,12 @@ const USER_SETTINGS = {
     removeZone: "この欄を外す",
     clearZone: "読み込んだファイルを外す",
     clearZoneShort: "外す",
+    zoneDragTitle: "ドラッグして他の欄と入れ替え",
+    setHead: "セット{n}",
+    errorShort: "読み込めませんでした",
+    scanAllShort: "スキャンPDFの可能性（{side}）",
+    scanSomeShort: "テキストのないページあり（{side}）",
+    garbledShort: "文字化けの可能性（{side}）",
     removeFile: "このファイルを外す",
     colKind: "形式",
     colReason: "判定",
@@ -4047,12 +4065,14 @@ class CompareService {
     this.officeImages = new OfficeImageDiff();
     this.cache = new Map();
   }
-  async extract(rec, onProgress) {
+  extract(rec, onProgress) {
     if (this.cache.has(rec.id)) return this.cache.get(rec.id);
-    const data = await this.extractors[rec.kind].extract(rec.file, onProgress);
-    this.cache.set(rec.id, data);
-    return data;
+    const job = this.extractors[rec.kind].extract(rec.file, onProgress);
+    this.cache.set(rec.id, job);
+    job.catch(() => { if (this.cache.get(rec.id) === job) this.cache.delete(rec.id); });
+    return job;
   }
+  has(id) { return this.cache.has(id); }
   forget(id) { this.cache.delete(id); }
   async run(pair, onStage, o = USER_SETTINGS.detect.defaults) {
     const T = USER_SETTINGS.text;
@@ -4084,11 +4104,12 @@ class CompareService {
     if (o.images && (kind === "docx" || kind === "pptx")) extrasFn = (rows) => { onStage(T.stageImages, "", 0); return this.officeImages.run(A, B, rows, o); };
     const res = kind === "xlsx" ? await this.sheetComparer.compare(A, B, yielder, o, extrasFn) : await this.unitComparer.compare(kind, A, B, yielder, o, extrasFn);
     res.A = A; res.B = B;
+    res.warnShort = [];
     if (kind === "pdf") {
       for (const [side, D] of [[T.sideBefore, A], [T.sideAfter, B]]) {
-        if (D.pageCount && D.emptyPages.length === D.pageCount) res.warnings.push(Util.fmt(o.images ? T.scanAllImg : T.scanAll, { side }));
-        else if (D.emptyPages.length) res.warnings.push(Util.fmt(o.images ? T.scanSomeImg : T.scanSome, { side, pages: D.emptyPages.map((p) => "p." + p).join("、") }));
-        if (D.garbledPages.length) res.warnings.push(Util.fmt(T.garbled, { side, pages: D.garbledPages.map((p) => "p." + p).join("、") }));
+        if (D.pageCount && D.emptyPages.length === D.pageCount) { res.warnings.push(Util.fmt(o.images ? T.scanAllImg : T.scanAll, { side })); res.warnShort.push(Util.fmt(T.scanAllShort, { side })); }
+        else if (D.emptyPages.length) { res.warnings.push(Util.fmt(o.images ? T.scanSomeImg : T.scanSome, { side, pages: D.emptyPages.map((p) => "p." + p).join("、") })); res.warnShort.push(Util.fmt(T.scanSomeShort, { side })); }
+        if (D.garbledPages.length) { res.warnings.push(Util.fmt(T.garbled, { side, pages: D.garbledPages.map((p) => "p." + p).join("、") })); res.warnShort.push(Util.fmt(T.garbledShort, { side })); }
       }
       if (A.radicals || B.radicals) res.notes.push(T.radicalNote);
     }
@@ -5584,6 +5605,56 @@ class ZoneView {
       this.onRemove(b.dataset.removeZone);
     }, { signal });
     this.addBtn.addEventListener("click", () => { if (this.count < Z.list.length) { this.count++; this.render(); this.onChange(); } }, { signal });
+    this.onSwap = () => { };
+    this.bindSwap(signal);
+  }
+  bindSwap(signal) {
+    const type = USER_SETTINGS.ui.zoneDragType;
+    let from = null;
+    const elOf = (e) => e.target && (e.target.nodeType === 1 ? e.target : e.target.parentElement);
+    const target = (e) => {
+      const el = elOf(e);
+      const t = el && el.closest ? el.closest("[data-zone-drop]") : null;
+      return t && from && t.dataset.zoneDrop !== from ? t : null;
+    };
+    const clear = () => { for (const x of document.querySelectorAll(".zone-over, .zone-dragging")) x.classList.remove("zone-over", "zone-dragging"); };
+    document.addEventListener("dragstart", (e) => {
+      const el = elOf(e);
+      const h = el && el.closest ? el.closest("[data-zone-drag]") : null;
+      if (!h) return;
+      if (this.disabled) { e.preventDefault(); return; }
+      from = h.dataset.zoneDrag;
+      e.dataTransfer.setData(type, from);
+      e.dataTransfer.effectAllowed = "move";
+      const box = h.closest("[data-zone-drop]");
+      if (box) box.classList.add("zone-dragging");
+    }, { signal });
+    document.addEventListener("dragover", (e) => {
+      if (!from) return;
+      const t = target(e);
+      for (const x of document.querySelectorAll(".zone-over")) if (x !== t) x.classList.remove("zone-over");
+      if (!t) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      t.classList.add("zone-over");
+    }, { signal });
+    document.addEventListener("drop", (e) => {
+      if (!from) return;
+      const t = target(e);
+      const a = from;
+      from = null;
+      clear();
+      e.preventDefault();
+      e.stopPropagation();
+      if (t) this.onSwap(a, t.dataset.zoneDrop);
+    }, { signal });
+    document.addEventListener("dragend", () => { from = null; clear(); }, { signal });
+  }
+  swapLabels(a, b) {
+    [this.labels[a], this.labels[b]] = [this.labels[b], this.labels[a]];
+    this.prefs.data.zoneLabels = { ...this.labels };
+    this.prefs.save();
+    this.render();
   }
   get sides() { return USER_SETTINGS.zones.list.slice(0, this.count).map((z) => z.side); }
   setMode(mode) { this.mode = mode; this.render(); }
@@ -5609,8 +5680,8 @@ class ZoneView {
     const kinds = Object.values(USER_SETTINGS.kinds).flatMap((k) => k.exts.map((e) => "." + e)).join(",");
     if (this.mode === "auto") { this.renderAuto(kinds); return; }
     this.el.style.setProperty("--zones", String(this.count));
-    this.el.innerHTML = this.sides.map((side, i) => `<div class="drop" id="drop-${side}" data-side="${side}">
-        <div class="drop-side"><span class="zone-mark">${this.mark(side)}</span><input class="zone-name" data-side="${side}" value="${Util.esc(this.labels[side])}" aria-label="${T.zoneNameLabel}" title="${T.zoneNameLabel}"></div>
+    this.el.innerHTML = this.sides.map((side, i) => `<div class="drop" id="drop-${side}" data-side="${side}" data-zone-drop="${side}">
+        <div class="drop-side"><span class="zone-mark zone-grip" draggable="true" data-zone-drag="${side}" title="${T.zoneDragTitle}">${this.mark(side)}</span><input class="zone-name" data-side="${side}" value="${Util.esc(this.labels[side])}" aria-label="${T.zoneNameLabel}" title="${T.zoneNameLabel}"></div>
         <div class="drop-title">${i === 0 ? T.dropTitleBase : T.dropTitle}</div>
         <div class="row">
           <label class="filebtn">${T.pickFiles}<input type="file" id="in-files-${side}" data-side="${side}" multiple accept="${kinds}"></label>
@@ -5626,7 +5697,7 @@ class ZoneView {
   renderAuto(kinds) {
     const T = USER_SETTINGS.text;
     this.el.style.setProperty("--zones", "1");
-    const cols = this.sides.map((side) => `<div class="auto-col"><span class="zone-mark">${this.mark(side)}</span><input class="zone-name" data-side="${side}" value="${Util.esc(this.labels[side])}" aria-label="${T.zoneNameLabel}" title="${T.zoneNameLabel}"><span class="drop-count" id="count-${side}"></span><button class="mini danger-text clear-zone" data-clear-zone="${side}" id="clear-${side}" title="${T.clearZone}" hidden>${T.clearZoneShort}</button></div>`).join("");
+    const cols = this.sides.map((side) => `<div class="auto-col" data-zone-drop="${side}"><span class="zone-mark zone-grip" draggable="true" data-zone-drag="${side}" title="${T.zoneDragTitle}">${this.mark(side)}</span><input class="zone-name" data-side="${side}" value="${Util.esc(this.labels[side])}" aria-label="${T.zoneNameLabel}" title="${T.zoneNameLabel}"><span class="drop-count" id="count-${side}"></span><button class="mini danger-text clear-zone" data-clear-zone="${side}" id="clear-${side}" title="${T.clearZone}" hidden>${T.clearZoneShort}</button></div>`).join("");
     this.el.innerHTML = `<div class="drop drop-auto" id="drop-auto" data-side="auto">
         <div class="drop-title">${T.dropTitleAuto}</div>
         <div class="row">
@@ -5640,6 +5711,7 @@ class ZoneView {
     this.addBtn.hidden = true;
   }
   setDisabled(b) {
+    this.disabled = b;
     for (const x of this.el.querySelectorAll("input, button")) x.disabled = b;
     this.addBtn.disabled = b;
   }
@@ -5799,6 +5871,24 @@ class PairStore {
     this.order[r.side] = this.orderOf(r.side).filter((x) => x !== id);
     r.side = side;
     this.orderOf(side).push(id);
+  }
+  swapSides(a, b) {
+    const flip = (s) => (s === a ? b : s === b ? a : s);
+    const baseMoved = a === "before" || b === "before";
+    for (const r of this.files.values()) r.side = flip(r.side);
+    [this.order[a], this.order[b]] = [this.orderOf(b), this.orderOf(a)];
+    const rows = this.groups().map((g) => new Map([["before", { id: g.beforeId }], ...[...g.pairs].map(([slot, p]) => [slot, { id: p.afterId, reason: p.reason }])]));
+    this.pairs = [];
+    for (const row of rows) {
+      const m = new Map([...row].map(([s, v]) => [flip(s), v]));
+      const base = m.get("before");
+      if (!base) continue;
+      for (const [slot, v] of m) {
+        if (slot === "before") continue;
+        this.pairs.push({ id: "p" + (++this.seq), beforeId: base.id, afterId: v.id, reason: baseMoved ? "manual" : v.reason, slot });
+      }
+    }
+    this.sortPairs();
   }
   existingCols() {
     const m = new Map();
@@ -6102,7 +6192,7 @@ class PairEditorView {
     const two = sides.length === 2;
     const files = [...this.store.files.values()].sort((a, b) => this.store.byName(a.id, b.id));
     Dom.byId("pair-grid").style.setProperty("--zones", String(sides.length));
-    this.head.innerHTML = sides.map((s) => `<div class="pg-cell">${Util.esc(this.zones.label(s))}</div>`).join("");
+    this.head.innerHTML = sides.map((s) => `<div class="pg-cell zone-grip" draggable="true" data-zone-drag="${s}" data-zone-drop="${s}" title="${USER_SETTINGS.text.zoneDragTitle}">${Util.esc(this.zones.label(s))}</div>`).join("");
     const groups = this.store.sortGroups(this.store.groups());
     const manual = this.store.mode === "manual";
     this.makeBtn.hidden = manual;
@@ -6397,7 +6487,10 @@ class ResultView {
   }
   renderSummary(pairs, states, results, selectedId) {
     const T = USER_SETTINGS.text;
+    let lastGroup = null, setNo = 0;
     this.summaryBody.innerHTML = pairs.map((p) => {
+      const head = p.group === lastGroup ? "" : `<tr class="set-head"><td colspan="10"><span class="set-no">${Util.fmt(T.setHead, { n: ++setNo })}</span><span class="set-name">${Util.esc(p.before.name)}</span></td></tr>`;
+      lastGroup = p.group;
       const st = states.get(p.id) || { state: "wait" };
       const res = results.get(p.cacheKey);
       const unitWord = USER_SETTINGS.kinds[p.before.kind].unit;
@@ -6406,15 +6499,17 @@ class ResultView {
       const cells = res && st.state === "done"
         ? `<td class="num">${this.unitCell(res, res.changedUnits, unitWord)}</td><td class="num">${this.unitCell(res, res.addedUnits, unitWord)}</td><td class="num">${this.unitCell(res, res.deletedUnits, unitWord)}</td><td class="num">${res.items.length}</td>`
         : `<td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>`;
-      const warn = st.state === "error" ? Util.esc(st.error) : res && st.state === "done" ? Util.esc(res.warnings.join(" ")) : "";
-      return `<tr data-pair="${p.id}" class="${p.id === selectedId ? "selected" : ""}">
+      const done = res && st.state === "done";
+      const warn = st.state === "error" ? T.errorShort : done ? (res.warnShort || res.warnings).join("／") : "";
+      const warnFull = st.state === "error" ? st.error : done ? res.warnings.join("\n") : "";
+      return `${head}<tr data-pair="${p.id}" class="${p.id === selectedId ? "selected" : ""}">
         <td><span class="state"><i class="dot ${dot}"></i>${stateLabel}</span></td>
         <td><span class="badge ${p.before.kind}">${USER_SETTINGS.kinds[p.before.kind].label}</span></td>
         <td class="combo" title="${Util.esc((p.labels || []).join(" → "))}">${Util.esc(p.label || "")}</td>
         <td class="name">${Util.esc(p.before.path)}</td>
         <td class="name">${Util.esc(p.after.path)}</td>
         ${cells}
-        <td class="warn">${warn}</td>
+        <td class="warn" title="${Util.esc(warnFull)}">${Util.esc(warn)}</td>
       </tr>`;
     }).join("");
   }
@@ -6507,8 +6602,16 @@ class ResultView {
     if (!items.length) { this.listEl.innerHTML = `<div class="empty">${T.noChanges}</div>`; return; }
     const max = USER_SETTINGS.view.maxListItems;
     const shown = items.slice(0, max);
-    this.listEl.innerHTML = (this.listMode === "simple" ? this.simpleHtml(shown)
-      : `<ol>${shown.map((it) => `<li data-item="${it.id}"><span class="mark ${it.type}"></span><span>${it.tag ? `<span class="tag">${Util.esc(it.tag)}</span>` : ""}${Util.esc(it.text)}</span></li>`).join("")}</ol>`) +
+    const body = (list) => this.listMode === "simple" ? this.simpleHtml(list)
+      : `<ol>${list.map((it) => `<li data-item="${it.id}"><span class="mark ${it.type}"></span><span>${it.tag ? `<span class="tag">${Util.esc(it.tag)}</span>` : ""}${Util.esc(it.text)}</span></li>`).join("")}</ol>`;
+    const blocks = [];
+    for (const it of shown) {
+      const last = blocks[blocks.length - 1];
+      if (last && last.tag === it.tag) last.items.push({ ...it, tag: "" }); else blocks.push({ tag: it.tag, items: [{ ...it, tag: "" }] });
+    }
+    this.listEl.innerHTML = (blocks.some((b) => b.tag)
+      ? blocks.map((b) => `<section class="list-block">${b.tag ? `<div class="list-block-head">${Util.esc(b.tag)}</div>` : ""}${body(b.items)}</section>`).join("")
+      : body(shown)) +
       (items.length > max ? `<div class="more">${Util.fmt(T.listTruncated, { n: max })}</div>` : "");
   }
   segHtml(segs) {
@@ -6775,6 +6878,7 @@ class App {
     this.zones = new ZoneView(signal, this.prefs, (entries, side) => this.addEntries(entries, side), (side) => this.removeZone(side), (side) => this.clearZone(side));
     this.editor = new PairEditorView(this.store, this.zones, signal, () => this.onPairsChanged());
     this.editor.onRemoveFile = (id) => this.removeFile(id);
+    this.zones.onSwap = (a, b) => this.swapZones(a, b);
     this.zones.onChange = () => { if (this.store.mode === "manual") this.store.applyManual(this.zones.sides); this.editor.render(); this.updateCounts(); };
     this.detect = new DetectSettings(signal, (key, before, after) => this.onDetectChanged(key, before, after));
     this.view = new ResultView(signal, (id) => this.select(id), this.libs, this.prefs);
@@ -6859,7 +6963,7 @@ class App {
     on(window, "dragover", hover);
     on(window, "dragleave", () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) clearOver(); });
     on(window, "drop", (e) => {
-      if (!e.dataTransfer) return;
+      if (!isFileDrag(e)) return;
       e.preventDefault();
       const side = sideOf(e);
       clearOver();
@@ -7068,6 +7172,15 @@ class App {
     this.editor.changed();
     this.updateCounts();
   }
+  swapZones(a, b) {
+    if (this.running || this.pairBusy || a === b) return;
+    this.contentVer++;
+    this.store.swapSides(a, b);
+    this.zones.swapLabels(a, b);
+    if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
+    this.editor.changed();
+    this.updateCounts();
+  }
   removeZone(side) {
     if (this.running) return;
     this.contentVer++;
@@ -7119,6 +7232,22 @@ class App {
   onPairsChanged() {
     if (this.running) return;
     this.updateExportButtons();
+    this.prefetch();
+  }
+  async prefetch() {
+    if (this.prefetching || !USER_SETTINGS.pairing.prefetch) return;
+    this.prefetching = true;
+    const tried = new Set();
+    try {
+      while (!this.running) {
+        const ids = [...new Set(this.store.pairs.flatMap((p) => [p.beforeId, p.afterId]))];
+        const rec = ids.map((id) => this.store.files.get(id)).find((r) => r && r.kind && !tried.has(r.id) && !this.service.has(r.id));
+        if (!rec) break;
+        tried.add(rec.id);
+        await this.service.extract(rec).catch(() => null);
+        await Yielder.tick();
+      }
+    } finally { this.prefetching = false; }
   }
   updateExportButtons() {
     const has = this.pairs().some((p) => this.results.has(p.cacheKey));
@@ -7198,8 +7327,7 @@ class App {
     for (const p of pairs) {
       if (seen.has(p.group) || !pairs.some((x) => x.group === p.group && this.results.has(x.cacheKey))) continue;
       seen.add(p.group);
-      const afters = [...new Set(pairs.filter((x) => x.group === p.group && x.reason !== "cross").map((x) => x.after.name))];
-      out.push({ key: p.group, label: `${p.before.path} → ${afters.join(" / ")}` });
+      out.push({ key: p.group, label: p.before.name });
     }
     return out;
   }
