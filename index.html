@@ -709,7 +709,8 @@ const USER_SETTINGS = {
     separators: "[\\s_\\-.・－―]",
     folderBefore: /(変更前|修正前|before|old|旧|original|orig)/i,
     folderAfter: /(変更後|修正後|after|new|新|latest|最新)/i,
-    folderOrder: [/(変更前|修正前|旧|before|old|orig|原稿|初校|[1１一]校)/i, /(変更後|修正後|新|after|new|latest|最新|修正|再校|[2２二]校)/i, /(三校|[3３]校)/i, /(四校|[4４]校|念校)/i],
+    content: { maxFiles: 80, sampleChars: 20000, minChars: 30, hashSize: 128, threshold: 0.55, imgThreshold: 0.88, aspectTol: 0.15, bonusCreated: 0.2, bonusIdent: 0.3, bonusTitle: 0.1, bonusPages: 0.05, penaltyPages: 0.1, pagesRatio: 1.5, bonusSize: 0.03, sizeRatio: 0.7, hashSide: 8 },
+    folderOrder: [/(変更前|修正前|前$|旧|before|old|orig|原稿|初校|[1１一]校)/i, /(変更後|修正後|後$|新|after|new|latest|最新|修正|再校|[2２二]校)/i, /(三校|[3３]校)/i, /(四校|[4４]校|念校)/i],
   },
   diff: {
     myersCap: 2500,
@@ -805,6 +806,10 @@ const USER_SETTINGS = {
     reasonExact: "名前が一致",
     reasonPartial: "名前が部分一致",
     reasonManual: "手動",
+    reasonContent: "中身が近い（{n}%）",
+    contentProbing: "名前で組めなかったファイルの中身を調べています…",
+    contentFound: "中身・ページ数・作成日時などから {n} 組のペアを推定しました。",
+    contentTooMany: "名前で組めなかったファイルが多いため（{n} 件）、中身からのペア推定は行いませんでした。",
     unsupportedExt: "対応していない形式",
     unpaired: "相手が見つかりません",
     modePage: "ページ表示",
@@ -1064,7 +1069,7 @@ const USER_SETTINGS = {
     locSlideBefore: "変更前のスライド{n}",
   },
   help: [
-    { title: "ファイルを読み込む", items: ["開いたときは「手動判定」です。左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「自動判定」にすると、ドロップする枠が1つになります。ファイルやフォルダをまとめて入れると、フォルダの分け方（例：「変更前」「変更後」、「初校」「再校」）やファイル名（「_修正」「_v2」など）から組を判定し、①②…の欄を必要な数だけ作って振り分けます。あとから入れたファイルも判定して、各欄の下に追加します。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・EPUB・OpenDocument（.odt・.ods・.odp）・画像（PNG・JPEG・GIF・WebP・BMP・AVIF・SVG）・HTML・テキスト（.txt・.md・.csv・.tsv・.xml・.json など）です。", "EPUB は「本文」「電子書籍表示」「内部ファイル」を切り替えて見られます。「本文」は目次順（spine）に文章を段落ごとに比べます（ルビは《》、本文中の画像は［画像：ファイル名］）。「電子書籍表示」は CSS・画像・フォントを使って表示した画面どうしを比べます（縦書きにも対応）。「内部ファイル」は EPUB の中のファイルを1つずつ比べ、本文・CSS・目次などは行ごと、画像は見た目で違いを示します。OpenDocument は段落・見出しの文字を比べます。テキストは HTML のソースと同じく行ごとに比べます（UTF-8・Shift_JIS・UTF-16 を自動で判別）。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。画像・CSS として外部のファイルを参照しない HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません。外部のスクリプトを読み込む記述があっても比較できます）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
+    { title: "ファイルを読み込む", items: ["開いたときは「手動判定」です。左の枠に変更前、右の枠に変更後のファイルをドラッグ＆ドロップします。フォルダごとでも、何ファイルでも構いません。", "「自動判定」にすると、ドロップする枠が1つになります。ファイルやフォルダをまとめて入れると、フォルダの分け方（例：「変更前」「変更後」、「初校」「再校」）やファイル名（「_修正」「_v2」など）から組を判定し、①②…の欄を必要な数だけ作って振り分けます。あとから入れたファイルも判定して、各欄の下に追加します。", "自動判定で名前から組めなかったファイルは、中身の文章の近さ、ページ数、作成日時・タイトル（Office・PDF・EPUB の情報）、容量、画像の見た目などからペアを推定します。推定したペアには「中身が近い（○%）」と表示します。", "「比べるファイルの欄を追加」で③④の欄を増やすと、3〜4種類を同時に比較できます（例：①前回 ②紙の書籍用 ③デジタル書籍用）。①を基準に①→②・①→③を比べ、②⇔③どうしも比べます。欄の名前（①②…の横）は書き換えられます。", "対応形式は Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）・PDF・EPUB・OpenDocument（.odt・.ods・.odp）・画像（PNG・JPEG・GIF・WebP・BMP・AVIF・SVG）・HTML・テキスト（.txt・.md・.csv・.tsv・.xml・.json など）です。", "EPUB は「本文」「電子書籍表示」「内部ファイル」を切り替えて見られます。「本文」は目次順（spine）に文章を段落ごとに比べます（ルビは《》、本文中の画像は［画像：ファイル名］）。「電子書籍表示」は CSS・画像・フォントを使って表示した画面どうしを比べます（縦書きにも対応）。「内部ファイル」は EPUB の中のファイルを1つずつ比べ、本文・CSS・目次などは行ごと、画像は見た目で違いを示します。OpenDocument は段落・見出しの文字を比べます。テキストは HTML のソースと同じく行ごとに比べます（UTF-8・Shift_JIS・UTF-16 を自動で判別）。", "画像は、見た目の違いを枠で示します。上下に行が挿し込まれてずれた部分は、ずれとして扱い、増えた部分だけを「追加」として示します。", "HTML は、ソースを行ごとに比べ、変更のない行は折りたたみます（クリックか「全文表示」で展開。展開しても見ていた位置は動きません）。画像・CSS として外部のファイルを参照しない HTML は、「表示画面」でブラウザに表示した画面どうしも比べます（スクリプトは実行せず、外部への通信もしません。外部のスクリプトを読み込む記述があっても比較できます）。", "ファイルはブラウザの中だけで処理し、外へ送ることはありません。"] },
     { title: "ペアを確認する", items: ["ファイル名が同じもの、または「_再校」「_修正」「_改訂版」「_v2」「_20261207」「（2）」などを除いた名前が同じものを、自動でペアにします。", "左の枠に入れたファイルが変更前、右の枠に入れたファイルが変更後になります。", "各欄でファイルを選び直す・解除することができます。ファイルは読み込んだ欄と同じ列に並びます。未対応ファイルから2つ選んで、新しいペアも作れます。", "名前がまったく違うファイルどうしを比べるときは「手動判定」に切り替えます。各欄のファイルが名前順に並び、同じ行どうしを比較します。ドラッグ＆ドロップか ▲▼ で並び替え、「名前順に戻す」で最初の並びに戻せます。各欄の「読み込んだファイルを外す」で、その欄のファイルだけを入れ直せます。"] },
     { title: "結果を見る", items: ["サマリーの行を押すと、変更箇所の一覧と、変更前・変更後を左右に並べた対照表示が出ます。", "変更は黄、追加は緑、削除は赤で示します。一覧の項目を押すと、対照表示の該当箇所へ移動します。", "3〜4種類を比較したときは、上部の切り替えで「①②③ 並べて」（すべてを横に並べる）と「①→②」「①→③」「②⇔③」（2つずつ比べる）を選べます。", "一覧は「詳細表示」で説明文を、「簡易表示」で何ページに変更・追加・削除があるかだけを表示します。簡易表示の「変更」などを押すと、その箇所へ移動します。", "PDF は文書全体の文章をつなげて比較するので、途中に行が増えてページ送りがずれても、増えた行だけを変更として示します。Excel は行・列の挿入を見分けてセルを比べ、画像・グラフ・図形も比べます。", "PowerPoint・Word のプレビューは簡易表示です。実際の見た目どおりに確認したいときは、付属の「PDF変換.bat」にフォルダをドラッグ＆ドロップして PDF にし（PC の PowerPoint・Word で変換するので見た目は実物どおり、ファイルは外へ送りません）、できた「〇〇_PDF」フォルダどうしを比較してください。", "Word のページ番号は文書内の改ページ情報からの推定です。スキャンした画像だけのPDFは比較できません（OCRは行いません）。"] },
     { title: "レポートを書き出す", items: ["上部の「HTMLレポート」で、全ペアのサマリーと変更箇所の一覧を1つのHTMLファイルに書き出します。", "「CSV（サマリー）」で、サマリーの表だけをCSVで書き出します（Excel で開けます）。"] },
@@ -1379,6 +1384,89 @@ class PairMatcher {
       if (rest.length >= 2) pairs.push({ before: rest[0], after: rest[rest.length - 1], reason: "partial" });
     }
     return pairs;
+  }
+}
+
+// ===== CONTENT PROBE =====
+class ContentProbe {
+  constructor(service) {
+    this.service = service;
+    this.cache = new Map();
+    this.sim = new Similarity(USER_SETTINGS.pairing.content.hashSize);
+  }
+  fingerprint(rec) {
+    if (!this.cache.has(rec.id)) this.cache.set(rec.id, this.build(rec).catch((err) => { console.error(err); return null; }));
+    return this.cache.get(rec.id);
+  }
+  forget(id) { this.cache.delete(id); }
+  static text(D) {
+    if (D.sheets) return D.sheets.map((s) => [...s.cells.values()].map((c) => c.w).join(" ")).join("\n");
+    return (D.units || []).map((u) => u.text || "").join("\n");
+  }
+  static tag(doc, name) {
+    const el = doc && doc.getElementsByTagName(name)[0];
+    return el ? el.textContent.trim() : "";
+  }
+  static async dhash(file) {
+    const C = USER_SETTINGS.pairing.content;
+    const n = C.hashSide;
+    const bmp = await createImageBitmap(file);
+    const { ctx } = PixelDiff.canvas(n + 1, n);
+    ctx.drawImage(bmp, 0, 0, n + 1, n);
+    const aspect = bmp.width / Math.max(1, bmp.height);
+    bmp.close();
+    const d = ctx.getImageData(0, 0, n + 1, n).data;
+    const g = (x, y) => { const i = (y * (n + 1) + x) * 4; return d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114; };
+    const bits = new Uint8Array(n * n);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) bits[y * n + x] = g(x, y) > g(x + 1, y) ? 1 : 0;
+    return { bits, aspect };
+  }
+  async meta(rec, D) {
+    const out = { title: "", created: "", ident: "" };
+    if (rec.kind === "pdf" && D.info) { out.title = String(D.info.Title || "").trim(); out.created = String(D.info.CreationDate || "").trim(); return out; }
+    if (rec.kind === "html") { const m = /<title[^>]*>([^<]*)<\/title>/i.exec(D.html || ""); out.title = m ? m[1].trim() : ""; return out; }
+    if (!["docx", "xlsx", "pptx", "odf", "epub"].includes(rec.kind)) return out;
+    const zip = D.zip || await ZipXml.load(rec.file);
+    if (rec.kind === "epub") {
+      const opf = Object.keys(zip.files).find((p) => p.toLowerCase().endsWith(".opf"));
+      const doc = opf ? await ZipXml.xml(zip, opf).catch(() => null) : null;
+      return { title: ContentProbe.tag(doc, "dc:title"), created: "", ident: ContentProbe.tag(doc, "dc:identifier") };
+    }
+    const doc = await ZipXml.xml(zip, rec.kind === "odf" ? "meta.xml" : "docProps/core.xml").catch(() => null);
+    out.title = ContentProbe.tag(doc, "dc:title");
+    out.created = ContentProbe.tag(doc, rec.kind === "odf" ? "meta:creation-date" : "dcterms:created");
+    return out;
+  }
+  async build(rec) {
+    const C = USER_SETTINGS.pairing.content;
+    const fp = { size: rec.file.size, modified: rec.file.lastModified || 0, pages: 0, text: null, img: null, title: "", created: "", ident: "" };
+    if (rec.kind === "image") { fp.img = await ContentProbe.dhash(rec.file); return fp; }
+    const D = await this.service.extract(rec);
+    fp.pages = D.pageCount || 0;
+    const t = Util.stripWs(ContentProbe.text(D)).slice(0, C.sampleChars);
+    fp.text = t.length >= C.minChars ? this.sim.signature(t) : null;
+    Object.assign(fp, await this.meta(rec, D).catch(() => ({})));
+    return fp;
+  }
+  score(a, b) {
+    const C = USER_SETTINGS.pairing.content;
+    if (!a || !b) return 0;
+    if (a.img && b.img) {
+      let d = 0;
+      for (let i = 0; i < a.img.bits.length; i++) if (a.img.bits[i] !== b.img.bits[i]) d++;
+      const s = 1 - d / a.img.bits.length;
+      return Math.abs(Math.log(a.img.aspect / b.img.aspect)) > C.aspectTol || s < C.imgThreshold ? 0 : s;
+    }
+    let s = a.text && b.text ? this.sim.score(a.text, b.text) : 0;
+    if (a.created && a.created === b.created) s += C.bonusCreated;
+    if (a.ident && a.ident === b.ident) s += C.bonusIdent;
+    if (a.title && a.title === b.title) s += C.bonusTitle;
+    if (a.pages && b.pages) {
+      if (a.pages === b.pages) s += C.bonusPages;
+      else if (Math.max(a.pages, b.pages) / Math.min(a.pages, b.pages) > C.pagesRatio) s -= C.penaltyPages;
+    }
+    if (a.size && b.size && Math.min(a.size, b.size) / Math.max(a.size, b.size) > C.sizeRatio) s += C.bonusSize;
+    return s >= C.threshold ? Math.min(1, s) : 0;
   }
 }
 
@@ -1741,6 +1829,7 @@ class PdfExtractor {
       standardFontDataUrl: USER_SETTINGS.standardFontBaseUrl, StandardFontDataFactory: this.libs.standardFontFactoryClass(),
     });
     const doc = await task.promise;
+    let info = null;
     const units = [];
     const empty = [];
     const garbled = [];
@@ -1769,10 +1858,11 @@ class PdfExtractor {
         units.push({ text, key: Util.stripWs(text), page: p, idx: p - 1, items });
         if (onProgress) onProgress(p, doc.numPages);
       }
+      info = ((await doc.getMetadata().catch(() => null)) || {}).info || null;
     } finally {
       await doc.destroy();
     }
-    return { kind: "pdf", units, pageCount: units.length, emptyPages: empty, garbledPages: garbled, radicals };
+    return { kind: "pdf", units, pageCount: units.length, emptyPages: empty, garbledPages: garbled, radicals, info };
   }
 }
 
@@ -5676,6 +5766,13 @@ class PairStore {
     this.order[side] = [...this.orderOf(side), ...ids];
     return added;
   }
+  moveToSide(id, side) {
+    const r = this.files.get(id);
+    if (!r || r.side === side) return;
+    this.order[r.side] = this.orderOf(r.side).filter((x) => x !== id);
+    r.side = side;
+    this.orderOf(side).push(id);
+  }
   existingCols() {
     const m = new Map();
     for (const r of this.files.values()) {
@@ -5986,7 +6083,7 @@ class PairEditorView {
     else this.body.innerHTML = groups.map((g, i) => {
       const b = this.store.files.get(g.beforeId);
       const same = (side, selectedId) => files.filter((f) => f.kind === b.kind && (f.side === side || f.id === selectedId));
-      const reasons = [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : T.reasonManual))].join("・");
+      const reasons = [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : p.reason === "content" ? Util.fmt(T.reasonContent, { n: Math.round(p.score * 100) }) : T.reasonManual))].join("・");
       const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot, selectedId).map((f) => this.fileOption(f, selectedId)).join("")}</select>${selectedId ? this.removeBtn(selectedId) : ""}`;
       const meta = `<span class="pg-meta"><span class="pair-reason">${reasons}</span><button class="mini danger-text" data-act="remove" data-group="${g.beforeId}">${T.unpair}</button></span>`;
       const cells = sides.map((s, k) => {
@@ -6604,6 +6701,8 @@ class App {
     this.service = new CompareService(this.libs);
     this.store = new PairStore();
     this.sorter = new AutoSorter(this.store.matcher);
+    this.probe = new ContentProbe(this.service);
+    this.contentVer = 0;
     this.progress = new ProgressView();
     this.results = new Map();
     this.states = new Map();
@@ -6745,6 +6844,64 @@ class App {
     if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
     else this.store.autoPair(false, this.zones.sides);
     this.editor.changed();
+    this.contentPair();
+  }
+  contentCands() {
+    const files = [...this.store.files.values()].filter((r) => r.kind);
+    const inPair = new Set(this.store.pairs.flatMap((p) => [p.beforeId, p.afterId]));
+    const others = files.filter((r) => r.side !== "before" && !inPair.has(r.id));
+    const freeBefore = files.filter((r) => r.side === "before" && !inPair.has(r.id));
+    const slots = new Set(others.map((r) => r.side));
+    const befores = files.filter((r) => r.side === "before" && (!inPair.has(r.id) || [...slots].some((s) => !this.store.pairs.some((p) => p.beforeId === r.id && p.slot === s))));
+    const auto = this.store.mode === "auto";
+    const kinds = new Set(others.map((r) => r.kind));
+    if (auto) for (const r of freeBefore) if (freeBefore.some((x) => x !== r && x.kind === r.kind)) kinds.add(r.kind);
+    return { list: [...befores, ...others].filter((r) => kinds.has(r.kind) && (r.side !== "before" || others.some((o) => o.kind === r.kind) || (auto && !inPair.has(r.id)))), inPair, auto };
+  }
+  async contentPair() {
+    if (this.store.mode !== "auto" || this.running) return;
+    const T = USER_SETTINGS.text, C = USER_SETTINGS.pairing.content;
+    const ver = ++this.contentVer;
+    const { list, inPair, auto } = this.contentCands();
+    if (list.length < 2) return;
+    if (list.length > C.maxFiles) { this.toast(Util.fmt(T.contentTooMany, { n: list.length })); return; }
+    this.editor.startBtn.disabled = true;
+    this.editor.startNote.textContent = T.contentProbing;
+    const fps = new Map();
+    for (const r of list) {
+      fps.set(r.id, await this.probe.fingerprint(r));
+      if (ver !== this.contentVer) return;
+    }
+    const cands = [];
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      if (a.kind !== b.kind || a.side === b.side && (a.side !== "before" || !auto || inPair.has(a.id) || inPair.has(b.id))) continue;
+      if (a.side !== "before" && b.side !== "before") continue;
+      const s = this.probe.score(fps.get(a.id), fps.get(b.id));
+      if (s > 0) cands.push({ a, b, s });
+    }
+    cands.sort((x, y) => y.s - x.s);
+    const taken = new Set(), slotUsed = new Set(this.store.pairs.map((p) => p.beforeId + "|" + p.slot));
+    const paired = new Set(this.store.pairs.flatMap((p) => [p.beforeId, p.afterId]));
+    let n = 0;
+    for (const { a, b, s } of cands) {
+      let [bf, af] = a.side === "before" ? [a, b] : [b, a];
+      if (bf.side === af.side) {
+        if (taken.has(bf.id) || taken.has(af.id) || paired.has(bf.id) || paired.has(af.id)) continue;
+        const fa = fps.get(bf.id), fb = fps.get(af.id);
+        if ((fa.modified || 0) > (fb.modified || 0)) [bf, af] = [af, bf];
+        this.store.moveToSide(af.id, "after");
+      } else if (taken.has(af.id) || paired.has(af.id) || slotUsed.has(bf.id + "|" + af.side)) continue;
+      taken.add(af.id); taken.add(bf.id);
+      slotUsed.add(bf.id + "|" + af.side);
+      this.store.pairs.push({ id: "p" + (++this.store.seq), beforeId: bf.id, afterId: af.id, reason: "content", score: s, slot: af.side });
+      n++;
+    }
+    if (ver !== this.contentVer) return;
+    this.store.sortPairs();
+    this.editor.changed();
+    this.updateCounts();
+    if (n) this.toast(Util.fmt(T.contentFound, { n }));
   }
   buildHelp() {
     Dom.byId("help-body").innerHTML = USER_SETTINGS.help.map((sec, i) => `<div class="help-sec"><h3><span class="psec-title-num">${i + 1}.</span>${Util.esc(sec.title)}</h3><ul>${sec.items.map((t) => `<li>${Util.esc(t)}</li>`).join("")}</ul></div>`).join("");
@@ -6758,6 +6915,7 @@ class App {
     Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
     this.editor.changed();
     this.updateCounts();
+    this.contentPair();
   }
   addAuto(entries) {
     const Z = USER_SETTINGS.zones;
@@ -6783,7 +6941,9 @@ class App {
   }
   removeFile(id) {
     if (this.running) return;
+    this.contentVer++;
     this.service.forget(id);
+    this.probe.forget(id);
     this.store.removeFile(id);
     if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
     else this.store.autoPair(true, this.zones.sides);
@@ -6793,6 +6953,7 @@ class App {
   }
   clearZone(side) {
     if (this.running) return;
+    this.contentVer++;
     for (const r of this.store.files.values()) if (r.side === side) this.service.forget(r.id);
     this.store.removeSide(side);
     if (this.store.mode === "auto") this.zones.trim((s) => this.store.countSide(s) > 0);
@@ -6803,6 +6964,7 @@ class App {
   }
   removeZone(side) {
     if (this.running) return;
+    this.contentVer++;
     for (const r of this.store.files.values()) if (r.side === side) this.service.forget(r.id);
     this.store.removeSide(side);
     this.zones.shrink(side);
@@ -6813,6 +6975,7 @@ class App {
   }
   clearAll() {
     if (this.running) return;
+    this.contentVer++;
     for (const id of this.store.files.keys()) this.service.forget(id);
     this.store.clear();
     this.results.clear();
@@ -6861,6 +7024,7 @@ class App {
     const T = USER_SETTINGS.text;
     const pairs = this.pairs();
     if (!pairs.length) return;
+    this.contentVer++;
     this.running = true;
     this.setBusy(true);
     this.states.clear();
