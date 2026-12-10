@@ -536,6 +536,13 @@ body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .pse
 .lens-missing { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); font-size: 12px; background: var(--surface); }
 .lens-missing.hl-del { outline: 3px solid var(--hl-del-line); outline-offset: -3px; }
 .lens-close { position: absolute; top: 4px; right: 6px; }
+.detail-grid > .area-ph.lens-slot > .area-bar { writing-mode: horizontal-tb; flex: none; flex-wrap: wrap; padding: 3px 6px 3px 12px; border-bottom: 1px solid var(--line); }
+.area-ph.lens-slot { display: flex; flex-direction: column; min-height: 0; }
+.lens.lens-full { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); border-bottom: none; }
+.lens.lens-full .lens-cell { min-height: 0; }
+.lens.lens-full .lens-vp { flex: 1 1 auto; height: auto; min-height: 0; }
+.lens.lens-full .lens-close { display: none; }
+.lens-hint { grid-column: 1 / -1; align-self: center; justify-self: center; color: var(--muted); font-size: 13px; }
 .hl-box { position: absolute; pointer-events: none; border: 2px solid; border-radius: 2px; }
 .hl-box.hl-chg { border-color: var(--hl-chg-line); background: var(--hl-chg-fill); }
 .hl-box.hl-add { border-color: var(--hl-add-line); background: var(--hl-add-fill); }
@@ -950,6 +957,9 @@ const USER_SETTINGS = {
     lensToggle: "変更箇所を拡大",
     lensClose: "拡大表示を閉じる",
     lensMissing: "この欄に対応する箇所はありません",
+    lensSlotTitle: "変更箇所の拡大",
+    lensSlotHint: "変更箇所の一覧で項目を選ぶと、ここに拡大して表示します。",
+    lensSlotOff: "プレビューの「変更箇所を拡大」がオフです。",
     lensZoom: "{n}倍",
     zoneNameLabel: "この欄の名前（例：紙版・デジタル版）",
     dropTitleBase: "基準（前回）のファイル",
@@ -5649,6 +5659,7 @@ class AreaManager {
     this.onChange = onChange;
     this.els = new Map();
     this.popups = new Map();
+    this.keepSlot = new Set();
     for (const el of document.querySelectorAll("[data-area]")) this.decorate(el);
     const saved = prefs.data.collapsed || {};
     for (const id of Object.keys(saved)) if (saved[id] && this.els.has(id)) this.setCollapsed(id, true, false);
@@ -5672,7 +5683,7 @@ class AreaManager {
     });
   }
   isCollapsed(id) { return this.els.get(id).classList.contains("collapsed"); }
-  isMin(id) { return this.els.has(id) && (this.isCollapsed(id) || this.popups.has(id)); }
+  isMin(id) { return this.els.has(id) && (this.isCollapsed(id) || (this.popups.has(id) && !this.keepSlot.has(id))); }
   setCollapsed(id, on, notify) {
     const T = USER_SETTINGS.text;
     const el = this.els.get(id);
@@ -6579,7 +6590,7 @@ class ResultView {
       this.prefs.save();
       this.lens.enabled = P.lens;
       const li = this.listEl.querySelector("li.active");
-      if (P.lens && li && this.viewMode !== "text") this.lens.show(li.dataset.item); else this.lens.clear();
+      if (P.lens && li && this.viewMode !== "text") this.lens.show(li.dataset.item); else { this.lens.lastId = null; this.lens.clear(); }
     }, { signal });
     this.zoomRange = Dom.byId("zoom-range");
     this.zoomVal = Dom.byId("zoom-val");
@@ -7043,14 +7054,39 @@ class PageLens {
   clear() {
     this.seq++;
     clearTimeout(this.timer);
+    if (this.docked) {
+      const T = USER_SETTINGS.text;
+      this.host.innerHTML = `<div class="lens-hint">${Util.esc(this.enabled ? T.lensSlotHint : T.lensSlotOff)}</div>`;
+      this.host.hidden = false;
+      return;
+    }
     this.host.innerHTML = "";
     this.host.hidden = true;
+  }
+  dock(slot) {
+    this.home = this.home || { parent: this.host.parentElement, next: this.host.nextSibling };
+    this.docked = true;
+    slot.classList.add("lens-slot");
+    slot.appendChild(this.host);
+    this.host.classList.add("lens-full");
+    this.refresh();
+  }
+  undock() {
+    if (!this.docked || !this.home) return;
+    this.docked = false;
+    this.host.classList.remove("lens-full");
+    this.home.parent.insertBefore(this.host, this.home.next);
+    this.refresh();
+  }
+  refresh() {
+    if (this.lastId && this.enabled) this.show(this.lastId); else this.clear();
   }
   hits(id) { return [...this.el.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)]; }
   static columns(row) { return row.classList.contains("pv-docs") ? [...row.children] : [...row.children].filter((c) => c.classList.contains("pv-cell")); }
   static pageOf(el, col) { return el.closest(".pv-page, .pv-slide, .pv-doc section, .pv-sheet, .pv-empty") || col; }
   show(id, tries = 0) {
     const L = USER_SETTINGS.lens;
+    this.lastId = id;
     const seq = ++this.seq;
     clearTimeout(this.timer);
     if (!this.enabled || !this.view) return;
@@ -7231,6 +7267,18 @@ class App {
   }
   onAreaChanged(id, act) {
     if (act === "blocked") { this.toast(USER_SETTINGS.text.popupBlocked); return; }
+    if (id === "preview" && act === "detach") {
+      const rec = this.areas.popups.get("preview");
+      this.areas.keepSlot.add("preview");
+      rec.ph.querySelector(".area-title").textContent = USER_SETTINGS.text.lensSlotTitle;
+      this.view.lens.dock(rec.ph);
+      this.areas.layout();
+    }
+    if (id === "preview" && act === "attach") {
+      this.areas.keepSlot.delete("preview");
+      this.view.lens.undock();
+      this.areas.layout();
+    }
     if (["list", "preview", "result", "detail"].includes(id)) this.view.onAreaMoved();
   }
   onDetectChanged(key, before, after) {
