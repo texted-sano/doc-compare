@@ -631,6 +631,11 @@ body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .pse
 .hl-gut.hl-add { background: var(--hl-add-line); }
 .hl-gut.hl-del { background: var(--hl-del-line); }
 .compare.no-hl .hl-gut { display: none; }
+.hl-gap { position: absolute; pointer-events: none; }
+.hl-gap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hl-gap path { fill: none; stroke: var(--hl-chg-line); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.hl-gap path.guide { stroke-width: 1.2; stroke-dasharray: 4 3; opacity: .75; }
+.compare.no-hl .hl-gap { display: none; }
 span.hl { border-radius: 2px; outline: 2px solid; outline-offset: 0; }
 span.hl.hl-chg { outline-color: var(--hl-chg-line); background: var(--hl-chg-fill); }
 span.hl.hl-add { outline-color: var(--hl-add-line); background: var(--hl-add-fill); }
@@ -959,6 +964,7 @@ const USER_SETTINGS = {
     maskPad: 2,
     mergeCells: 3,
     maxBoxes: 40,
+    gap: { maxCells: 9000000, maxMarks: 600, tolPt: 0.2, tolRatio: 0.015, lineRatio: 0.5, minSpan: 0.55, lineChars: 6, runMin: 3, runH: 0.42, runGap: 1, chevron: 0.45, sep: 0.5, pitchFill: 0.85, leadChars: 1.3 },
     imageMaxSide: 384,
     aspectTol: 0.02,
   },
@@ -1076,7 +1082,7 @@ const USER_SETTINGS = {
       ignoreWidth: [["オン", "「Ａ」と「A」、「１」と「1」など、全角・半角の違いを無視します。"], ["オフ", "全角・半角の違いも変更として表示します。"]],
       images: [["オン", "写真・図・表などをページの画像として比べ、見た目の違いも検出します。比較に時間がかかります。"], ["オフ", "文字だけを比べます。図版の差し替えや色の変更は検出しません。"]],
       textLook: [["オン", "文字は同じでも、色・太さ・書体が変わった箇所を検出します。「画像・図形も比較する」がオンのときに働きます。"], ["オフ", "文字の見た目の違いは無視します。"]],
-      spacing: [["オン", "字間・行間・文字の位置がずれた箇所も検出します。「画像・図形も比較する」がオンのときに働きます。"], ["オフ", "位置のずれは無視し、文字の内容だけを見ます。"]],
+      spacing: [["オン", "字間・行間・文字の位置がずれた箇所も検出します。広がった隙間に「＜＞」、詰まった隙間に「＞＜」の印を付けます。「画像・図形も比較する」がオンのときに働きます。"], ["オフ", "位置のずれは無視し、文字の内容だけを見ます。"]],
       imgRes: [["速い", "粗い画像で比べます。小さな違いを見落とすことがあります。"], ["標準", "通常はこちらを使います。"], ["細かい", "高い解像度で比べます。細かい違いも拾えますが、時間がかかります。"]],
       colorTol: [["", "数値を上げるほど、わずかな色の違いを無視します。0% はわずかな色の違いも検出します。グレーの画像が少し濃く・薄くなった程度の違いを無視したいときは 10〜20% にします。"]],
       scope: [["指定すると", "PDFにだけ効きます。ノンブルの位置を指定すると、ページをPDFの枚数ではなくノンブルの番号で表示し、番号でページを移動できます。比較する範囲を指定すると、枠の外（柱・ノンブル・余白の書き込みなど）を比較しません。"], ["指定しないと", "PDFのページ全体を、PDFのページ番号で比較します。"]],
@@ -1481,7 +1487,7 @@ const USER_SETTINGS = {
         { h: "比較の単位", d: "文節ごと／1文字ごとを選べます。" },
         { h: "無視する違い", d: "空白・大文字小文字・全角半角の違いを無視できます。" },
         { h: "画像・文字の見た目", d: "図・写真・罫線や、文字の色・太さ・書体の違いを検出します。時間がかかるので、急ぐときはオフに。" },
-        { h: "字間・行間", d: "オンのときだけ検出し、ページの左右の端に縦の印で示します。" },
+        { h: "字間・行間", d: "オンのときだけ検出します。広がった隙間には「＜＞」、詰まった隙間には「＞＜」の形の印を、その隙間に沿って表示します（行間は横長の印になります）。" },
         { h: "色の差の許容範囲", d: "大きくすると、グレーの濃淡などわずかな色の違いを無視します。" },
         { h: "オフにしたとき", d: "比べ直さず、その分の表示を消すだけです。" },
         { h: "説明の表示", d: "各設定にマウスを重ねると、オン・オフで何が変わるかを表示します。" },
@@ -3825,6 +3831,98 @@ class PdfImageDiff {
     }
     return best;
   }
+  static gapMarks(ua, ub, ra, rb) {
+    const G = USER_SETTINGS.detect.gap;
+    const ca = Util.stripWs(ua.text || "").split(""), cb = Util.stripWs(ub.text || "").split("");
+    if (!ca.length || !cb.length || ca.length * cb.length > G.maxCells) return { A: [], B: [] };
+    const rect = PdfPageView.prototype.itemRect;
+    const box = (u, ns, r) => {
+      const it = PdfFlowComparer.itemAt(u, ns);
+      if (!it) return null;
+      const c = PdfPageView.charIndex(it.str, ns - it.ns);
+      return { r: rect(it, c, c + 1, r.vp), vert: Math.abs(it.t[1]) > Math.abs(it.t[0]) };
+    };
+    const chars = [];
+    for (const blk of DiffEngine.blocks(ca, cb)) {
+      if (!blk.eq) { chars.push(null); continue; }
+      for (let k = 0; k < blk.len; k++) {
+        const a = box(ua, blk.a + k, ra), b = box(ub, blk.b + k, rb);
+        chars.push(a && b && a.vert === b.vert ? { a: a.r, b: b.r, vert: a.vert } : null);
+      }
+    }
+    const A = [], B = [];
+    const cx = (r) => r.left + r.width / 2, cy = (r) => r.top + r.height / 2;
+    for (let k = 0; k + 1 < chars.length; k++) {
+      const p = chars[k], q = chars[k + 1];
+      if (!p || !q || p.vert !== q.vert || A.length >= G.maxMarks) continue;
+      const v = p.vert;
+      const size = Math.max(1, v ? p.a.width : p.a.height);
+      const tol = Math.max(G.tolPt * ra.vp.scale, size * G.tolRatio);
+      const same = (r1, r2) => Math.abs(v ? cx(r1) - cx(r2) : cy(r1) - cy(r2)) < size * G.lineRatio;
+      const sA = same(p.a, q.a), sB = same(p.b, q.b);
+      if (sA && sB) {
+        const step = (r1, r2) => v ? cy(r2) - cy(r1) : cx(r2) - cx(r1);
+        const d = step(p.b, q.b) - step(p.a, q.a);
+        if (Math.abs(d) < tol) continue;
+        const mark = (r1, r2) => {
+          const s = Math.max(1, v ? r1.width : r1.height);
+          const g = v ? r2.top - (r1.top + r1.height) : r2.left - (r1.left + r1.width);
+          const pitch = v ? (r1.height + r2.height) / 2 : (r1.width + r2.width) / 2;
+          const len = Math.max(Math.abs(g), Math.min(s * G.minSpan, pitch * G.pitchFill));
+          return v
+            ? { o: "h", x: Math.min(r1.left, r2.left), w: Math.max(r1.width, r2.width), y: r1.top + r1.height + g / 2 - len / 2, h: len }
+            : { o: "v", x: r1.left + r1.width + g / 2 - len / 2, w: len, y: Math.min(r1.top, r2.top), h: Math.max(r1.height, r2.height) };
+        };
+        const edge = (r1, r2) => v ? { base: Math.min(r1.left, r2.left), size: Math.max(r1.width, r2.width) } : { base: Math.max(r1.top + r1.height, r2.top + r2.height), size: Math.max(r1.height, r2.height) };
+        A.push({ ...mark(p.a, q.a), ...edge(p.a, q.a), wide: d > 0, k });
+        B.push({ ...mark(p.b, q.b), ...edge(p.b, q.b), wide: d > 0, k });
+      } else if (!sA && !sB) {
+        const pitch = (r1, r2) => v ? cx(r1) - cx(r2) : cy(r2) - cy(r1);
+        const d = pitch(p.b, q.b) - pitch(p.a, q.a);
+        if (Math.abs(d) < tol || pitch(p.a, q.a) <= 0 || pitch(p.b, q.b) <= 0) continue;
+        const mark = (r1, r2) => {
+          const s = Math.max(1, v ? r1.width : r1.height);
+          if (v) {
+            const g = r1.left - (r2.left + r2.width), len = Math.max(Math.abs(g), s * G.minSpan);
+            const lead = s * G.leadChars, y0 = r2.top - lead, y1 = Math.max(r1.top + r1.height, r2.top + s * G.lineChars);
+            return { o: "v", x: r2.left + r2.width + g / 2 - len / 2, w: len, y: y0, h: y1 - y0, lead };
+          }
+          const g = r2.top - (r1.top + r1.height), len = Math.max(Math.abs(g), s * G.minSpan);
+          const lead = s * G.leadChars, x0 = r2.left - lead, x1 = Math.max(r1.left + r1.width, r2.left + s * G.lineChars);
+          return { o: "h", x: x0, w: x1 - x0, y: r1.top + r1.height + g / 2 - len / 2, h: len, lead };
+        };
+        A.push({ ...mark(p.a, q.a), wide: d > 0, line: true });
+        B.push({ ...mark(p.b, q.b), wide: d > 0, line: true });
+      }
+    }
+    let run = 0;
+    for (let i = 0; i < A.length; i++) {
+      const prev = A[i - 1];
+      if (!prev || A[i].line || prev.line || A[i].k !== prev.k + 1) run++;
+      A[i].run = run; B[i].run = run;
+    }
+    const sizes = new Map(), votes = new Map();
+    for (const m of A) { sizes.set(m.run, (sizes.get(m.run) || 0) + 1); votes.set(m.run, (votes.get(m.run) || 0) + (m.wide ? 1 : -1)); }
+    const keep = A.map((m) => sizes.get(m.run) < G.runMin || votes.get(m.run) === 0 || (votes.get(m.run) > 0) === m.wide);
+    for (const L of [A, B]) {
+      for (let i = L.length - 1; i >= 0; i--) if (!keep[i]) L.splice(i, 1);
+    }
+    const span = (L) => {
+      const out = [];
+      for (const m of L) {
+        const last = out[out.length - 1];
+        if (m.line || sizes.get(m.run) < G.runMin) { out.push(m); continue; }
+        const t = m.size * G.runH;
+        if (last && last.span && last.run === m.run) {
+          if (m.o === "v") { last.w = m.x + m.w - last.x; last.y = Math.max(last.y, m.base + G.runGap); } else { last.h = m.y + m.h - last.y; last.x = Math.min(last.x, m.base - G.runGap - t); }
+          continue;
+        }
+        out.push(m.o === "v" ? { ...m, y: m.base + G.runGap, h: t, span: true } : { ...m, x: m.base - G.runGap - t, w: t, span: true });
+      }
+      return out;
+    };
+    return { A: span(A), B: span(B), runs: run };
+  }
   static maskOf(o) { return PdfImageDiff.BIT_FIG | (o.textLook ? PdfImageDiff.BIT_LOOK : 0) | (o.spacing ? PdfImageDiff.BIT_SPACE : 0); }
   static select(d, mask) {
     const D = USER_SETTINGS.detect;
@@ -3833,11 +3931,14 @@ class PdfImageDiff {
     const make = (m) => [PdfImageDiff.prototype.boxes(pick(d.bitsA, m), d.gwA, d.ghA), PdfImageDiff.prototype.boxes(pick(d.bitsB, m), d.gwB, d.ghB)];
     const [boxesA, boxesB] = make(mask & ~S);
     const [rawA, rawB] = mask & S ? make(S) : [[], []];
-    const spaceA = PdfImageDiff.bands(rawA, boxesA), spaceB = PdfImageDiff.bands(rawB, boxesB);
+    const gapA = mask & S ? d.gapsA || [] : [], gapB = mask & S ? d.gapsB || [] : [];
+    const keep = (bands, gaps) => bands.filter((b) => !gaps.some((g) => Math.min(b.y + b.h, g.y + g.h) > Math.max(b.y, g.y)));
+    const spaceA = keep(PdfImageDiff.bands(rawA, boxesA), gapA), spaceB = keep(PdfImageDiff.bands(rawB, boxesB), gapB);
     return {
       boxesA: boxesA.slice(0, D.maxBoxes), boxesB: boxesB.slice(0, D.maxBoxes),
       spaceA: spaceA.slice(0, D.maxBoxes), spaceB: spaceB.slice(0, D.maxBoxes),
-      count: Math.max(boxesA.length + spaceA.length, boxesB.length + spaceB.length),
+      gapA, gapB,
+      count: Math.max(boxesA.length + spaceA.length, boxesB.length + spaceB.length) + (gapA.length ? d.gapRuns || 0 : 0),
     };
   }
   boxes(hit, gw, gh) {
@@ -3878,9 +3979,10 @@ class PdfImageDiff {
     const thr = PixelDiff.threshold(o);
     const tA = this.maskGrid(ra, ua.items || []), tB = this.maskGrid(rb, ub.items || []);
     const local = text ? this.localShifts(row, ua, ub, ra, rb, mA, mB) : null;
+    const gaps = o.spacing ? PdfImageDiff.gapMarks(ua, ub, ra, rb) : { A: [], B: [], runs: 0 };
     const bitsB = this.pass(rb, ra, mB, mA, tA, tB, cands, -1, thr, local && local.B);
     const bitsA = this.pass(ra, rb, mA, mB, tB, tA, cands, 1, thr, local && local.A);
-    const d = { bitsA, bitsB, gwA: mA.gw, ghA: mA.gh, gwB: mB.gw, ghB: mB.gh, w: width, hA: ra.h, hB: rb.h };
+    const d = { bitsA, bitsB, gwA: mA.gw, ghA: mA.gh, gwB: mB.gw, ghB: mB.gh, w: width, hA: ra.h, hB: rb.h, gapsA: gaps.A, gapsB: gaps.B, gapRuns: gaps.runs };
     return Object.assign(d, PdfImageDiff.select(d, PdfImageDiff.maskOf(o)));
   }
   static components(hit, gw, gh) {
@@ -4840,6 +4942,31 @@ class Highlighter {
     el.classList.add("hl-img", m.cls);
     el.dataset.item = String(m.item.id);
   }
+  static gapMark(g, w, hs, vp, id) {
+    const sx = vp.width / w, sy = vp.height / hs;
+    const W = Math.max(2, g.w * sx), H = Math.max(2, g.h * sy);
+    const d = document.createElement("div");
+    d.className = "hl-gap" + (g.wide ? " wide" : " narrow") + (g.span ? " span" : "");
+    d.dataset.item = String(id);
+    d.style.cssText = `left:${g.x * sx}px;top:${g.y * sy}px;width:${W}px;height:${H}px`;
+    const across = g.o === "v";
+    const L = across ? W : H, S = across ? H : W;
+    const G = USER_SETTINGS.detect.gap;
+    const lead = g.lead ? Math.min(S, g.lead * (across ? sy : sx)) : 0;
+    const SS = lead || S;
+    const c = Math.min(L / 3, SS * (g.span ? 1 : G.chevron));
+    const pt = (a, b) => across ? `${a.toFixed(1)} ${b.toFixed(1)}` : `${b.toFixed(1)} ${a.toFixed(1)}`;
+    const m = L / 2, q = Math.max(1.5, c * G.sep);
+    const parts = g.span ? (g.wide
+      ? [`M${pt(c, 0)} L${pt(0, S / 2)} L${pt(c, S)}`, `M${pt(L - c, 0)} L${pt(L, S / 2)} L${pt(L - c, S)}`]
+      : [`M${pt(0, 0)} L${pt(c, S / 2)} L${pt(0, S)}`, `M${pt(L, 0)} L${pt(L - c, S / 2)} L${pt(L, S)}`]) : g.wide
+      ? [`M${pt(m - q, 0)} L${pt(m - q - c, SS / 2)} L${pt(m - q, SS)}`, `M${pt(m + q, 0)} L${pt(m + q + c, SS / 2)} L${pt(m + q, SS)}`]
+      : [`M${pt(m - q - c, 0)} L${pt(m - q, SS / 2)} L${pt(m - q - c, SS)}`, `M${pt(m + q + c, 0)} L${pt(m + q, SS / 2)} L${pt(m + q + c, SS)}`];
+    if (g.span || (!lead && L > c * 4)) parts.push(`M${pt(0, S / 2)} L${pt(L, S / 2)}`);
+    const guide = lead ? `<path class="guide" d="M${pt(m, lead + 2)} L${pt(m, S)}"/>` : "";
+    d.innerHTML = `<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" aria-hidden="true"><path d="${parts.join(" ")}"/>${guide}</svg>`;
+    return d;
+  }
   static gutter(top, height, edge, cls, id) {
     const d = document.createElement("div");
     d.className = `hl-gut hl-gut-${edge} ${cls}`;
@@ -5027,6 +5154,7 @@ class PdfPageView extends PageViewBase {
           const hs = side === "A" ? d.hA : d.hB;
           for (const b of (side === "A" ? d.boxesA : d.boxesB) || d.boxes || []) ph.appendChild(this.box({ left: b.x / d.w * vp.width, top: b.y / hs * vp.height, width: b.w / d.w * vp.width, height: b.h / hs * vp.height }, "hl-chg hl-img", pid(d.item.id)));
           for (const b of (side === "A" ? d.spaceA : d.spaceB) || []) for (const edge of ["left", "right"]) ph.appendChild(Highlighter.gutter(b.y / hs * vp.height, b.h / hs * vp.height, edge, "hl-chg", pid(d.item.id)));
+          for (const g of (side === "A" ? d.gapA : d.gapB) || []) ph.appendChild(Highlighter.gapMark(g, d.w, hs, vp, pid(d.item.id)));
         }
       }
       page.cleanup();
@@ -8129,6 +8257,7 @@ class CaptureRenderer {
       const hs = side === "A" ? d.hA : d.hB;
       for (const b of (side === "A" ? d.boxesA : d.boxesB) || d.boxes || []) boxes.push({ x: b.x / d.w * vp.width, y: b.y / hs * vp.height, w: b.w / d.w * vp.width, h: b.h / hs * vp.height, cls: "hl-chg" });
       for (const b of (side === "A" ? d.spaceA : d.spaceB) || []) boxes.push({ x: 0, y: b.y / hs * vp.height, w: vp.width, h: b.h / hs * vp.height, cls: "hl-chg" });
+      for (const g of (side === "A" ? d.gapA : d.gapB) || []) boxes.push({ x: g.x / d.w * vp.width, y: g.y / hs * vp.height, w: g.w / d.w * vp.width, h: g.h / hs * vp.height, cls: "hl-chg", gap: g });
     }
     return { boxes, whole };
   }
