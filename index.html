@@ -422,13 +422,28 @@ select.compact { width: auto; min-height: 28px; font-size: 12px; font-weight: 50
 .flicker-ind[data-side="B"] { background: var(--diff-add-bg); color: var(--diff-add-ink); }
 .change-list { overflow: auto; }
 .change-list ol { list-style: none; margin: 0; padding: 0; }
-.change-list li { display: grid; grid-template-columns: 8px 1fr; gap: 8px; align-items: start; padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; overflow-wrap: anywhere; }
+.change-list li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; overflow-wrap: anywhere; }
 .change-list li:hover { background: var(--control); }
 .change-list li.active { background: var(--accent); color: var(--on-accent); }
 .change-list li .mark { width: 8px; height: 8px; margin-top: 6px; border-radius: 2px; }
 .change-list li .tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 999px; background: var(--control); color: var(--ink); font-size: 11px; font-weight: 600; }
 .change-list li.simple { grid-template-columns: minmax(5em, auto) 1fr; gap: 10px; align-items: center; padding: 6px 12px; }
 .change-list li.simple .loc { font-weight: 600; }
+.change-list .rv-tools { display: inline-flex; align-items: center; gap: 4px; }
+.change-list .rv-check { width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: var(--hl-add-line); }
+.change-list .rv-memo { min-height: 0; width: 24px; height: 22px; padding: 0; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+.change-list .rv-memo svg { width: 15px; height: 15px; }
+.change-list .rv-memo.has { color: var(--accent); }
+.change-list li.active .rv-memo { color: var(--on-accent); }
+.change-list li.rv-done:not(.active) { background: color-mix(in srgb, var(--hl-add-fill) 45%, transparent); }
+.change-list li.rv-done:not(.active) .li-body { color: var(--muted); }
+.change-list .rv-note { display: block; margin-top: 4px; padding: 3px 8px; border-left: 3px solid var(--hl-chg-line); background: var(--control); color: var(--ink); font-size: 12px; white-space: pre-wrap; border-radius: 2px; }
+.change-list li.active .rv-note { background: color-mix(in srgb, var(--on-accent) 18%, transparent); color: var(--on-accent); }
+.change-list .rv-edit { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+.change-list .rv-edit textarea { width: 100%; font: inherit; font-size: 12px; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-xs); background: var(--surface); color: var(--ink); resize: vertical; }
+.summary td.rv-cell { font-weight: 600; }
+.summary td.rv-all { color: var(--hl-add-line); }
+.key-hint { font-size: 11px; font-weight: 400; color: var(--muted); }
 .change-list li.simple .kinds { display: flex; flex-wrap: wrap; gap: 6px; }
 .change-list li.simple .kinds span { padding: 1px 8px; border-radius: 999px; font-size: 12px; cursor: pointer; }
 .change-list li.simple.active .kinds span { outline: 1px solid var(--on-accent); }
@@ -476,12 +491,73 @@ select.compact { width: auto; min-height: 28px; font-size: 12px; font-weight: 50
 .opts-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 10px; background: var(--section-head); border-bottom: 1px solid var(--line); font-weight: 600; }
 .opts-head .spacer { flex: 1; }
 .opts-head .note { font-weight: 400; }
-.opts-body { padding: 12px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
-.opt { display: inline-flex; align-items: center; gap: 8px; }
-.opt-label { font-size: 12px; color: var(--muted); }
-.opt input[type="range"] { width: 180px; accent-color: var(--accent); }
-.opt output { min-width: 3em; font-variant-numeric: tabular-nums; font-weight: 600; }
-.opts-body .note { flex-basis: 100%; }
+.opts-body { padding: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.opts-cards { display: contents; }
+.opt-card { border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt-card h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
+.opt { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; padding: 2px 6px; margin: 0 -6px; border-radius: var(--radius-xs); outline: none; }
+.opt:hover, .opt:focus-within { background: var(--control); }
+.opt .switch { flex: 1; min-width: 0; white-space: normal; }
+.opt-label { font-size: 13px; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.opt-i { flex: none; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--muted); font-size: 10px; font-weight: 600; line-height: 1; cursor: help; }
+.opt .tip { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; padding: 8px 10px; border-radius: var(--radius-s); background: var(--ink); color: var(--surface); box-shadow: var(--shadow-high); font-size: 12px; line-height: 1.6; font-weight: 400; pointer-events: none; }
+.opt:hover > .tip, .opt:focus-visible > .tip { display: flex; flex-direction: column; gap: 4px; }
+.tip-line { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+.tip-line b { white-space: nowrap; font-weight: 600; }
+.opt.dim > .switch, .opt.dim > .opt-label, .opt.dim > .seg { opacity: .5; }
+.opt-range { display: inline-flex; align-items: center; gap: 8px; }
+.opt input[type="range"] { width: 140px; accent-color: var(--accent); }
+.opt-col { align-items: flex-start; }
+.opt-col .opt-label { flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 0; }
+.opt-col .opt-i { position: absolute; right: 6px; top: 10px; }
+.scope-line { display: block; font-size: 13px; }
+.scope-line.muted { color: var(--muted); }
+.scope-actions { display: flex; gap: 8px; margin-top: 6px; }
+#scope-card .note { margin: 4px 0 0; }
+@media (max-width: 1100px) { .opts-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .opts-body { grid-template-columns: 1fr; } }
+.pv-page.has-clip { overflow: hidden; }
+.pv-clip { position: absolute; outline: 1.5px dashed var(--accent); box-shadow: 0 0 0 4000px rgba(120, 120, 120, .18); pointer-events: none; }
+.page-jump { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.page-jump input { width: 72px; min-height: 28px; padding: 2px 8px; font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); }
+
+.export-group { display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 10px; border-radius: var(--radius-s); background: var(--control); }
+.export-label { font-size: 12px; color: var(--muted); margin-right: 6px; white-space: nowrap; }
+.export-group button { min-height: 28px; padding: 2px 12px; background: transparent; }
+.export-group button:hover:not(:disabled) { background: var(--surface); }
+
+/* ===== SCOPE DIALOG ===== */
+dialog.dlg-scope { width: min(1280px, 96vw); height: min(940px, 94dvh); max-height: none; display: none; }
+dialog.dlg-scope[open] { display: flex; flex-direction: column; }
+.dlg-scope .dlg-head h2 { flex: none; }
+.dlg-scope .dlg-head .spacer { flex: 1; }
+.dlg-scope .dlg-head select { max-width: 40%; }
+.sd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 20px 4px; }
+.sd-bar .spacer { flex: 1; }
+.sd-group { display: inline-flex; align-items: center; gap: 8px; }
+.sd-hint { margin: 2px 20px 6px; }
+.sd-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; grid-template-rows: minmax(0, 1fr); align-items: center; gap: 8px; padding: 0 12px; }
+.sd-nav { height: 64px; padding: 0; font-size: 16px; }
+.sd-stage { height: 100%; min-height: 0; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; user-select: none; touch-action: none; }
+.sd-page { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.sd-page[data-side="left"] { align-items: flex-end; }
+.sd-page[data-side="right"] { align-items: flex-start; }
+.sd-sheet { position: relative; background: #fff; outline: 1px solid var(--line-strong); cursor: crosshair; }
+.sd-sheet canvas { display: block; width: 100%; height: 100%; }
+.sd-cap { font-size: 12px; color: var(--muted); height: 20px; }
+.sd-box { position: absolute; border: 2px solid; border-radius: 2px; pointer-events: none; opacity: .55; }
+.sd-box.on { opacity: 1; }
+.sd-box span { position: absolute; left: -2px; bottom: 100%; padding: 1px 6px; font-size: 11px; color: #fff; white-space: nowrap; border-radius: 2px 2px 0 0; }
+.sd-nombre { border-color: #d97706; background: rgba(217, 119, 6, .14); }
+.sd-nombre span { background: #d97706; }
+.sd-area { border-color: #2563eb; background: rgba(37, 99, 235, .06); }
+.sd-area span { background: #2563eb; }
+.sd-spread { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; }
+.sd-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 10px 20px 14px; border-top: 1px solid var(--line); }
+.sd-field { display: inline-flex; align-items: center; gap: 8px; }
+.sd-field input { width: 240px; min-height: 30px; padding: 2px 8px; font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); }
+.sd-opts .note.bad, .sd-readout.bad { color: var(--danger, #c0392b); }
+.sd-readout { flex-basis: 100%; margin: 0; min-height: 1.6em; font-size: 12px; color: var(--muted); }
 .opt.disabled { opacity: .45; }
 
 /* ===== VIEW STATES ===== */
@@ -634,8 +710,7 @@ dialog::backdrop { background: var(--backdrop); }
   <h1>ドキュメント比較</h1>
   <div class="libs" id="lib-status"></div>
   <div class="spacer"></div>
-  <button id="btn-report" disabled>HTMLレポート</button>
-  <button id="btn-csv" disabled>CSV（サマリー）</button>
+  <div class="export-group" role="group" aria-labelledby="export-label"><span class="export-label" id="export-label">レポート出力</span><button id="btn-report" disabled>HTML</button><button id="btn-pdf" disabled>PDF</button><button id="btn-xlsx" disabled>Excel</button><button id="btn-csv" disabled>CSV</button></div>
   <button id="btn-help">？ 使い方</button>
 </header>
 
@@ -673,7 +748,7 @@ dialog::backdrop { background: var(--backdrop); }
       </div>
       <div class="opts" id="opts">
         <div class="opts-head"><span>検出の設定</span><span class="note" id="opts-note"></span><span class="spacer"></span><button class="mini" id="btn-opts-reset">初期値に戻す</button></div>
-        <div class="opts-body" id="opts-body"></div>
+        <div class="opts-body"><div class="opts-cards" id="opts-body"></div><section class="opt-card" id="scope-card"></section></div>
       </div>
       <div class="start-row">
         <span class="note" id="start-note"></span>
@@ -693,7 +768,7 @@ dialog::backdrop { background: var(--backdrop); }
         <div class="progress"><div id="status-bar"></div></div>
       </div>
       <table class="grid summary">
-        <thead><tr><th>状態</th><th>形式</th><th>比較</th><th>変更前</th><th>変更後</th><th class="num">変更</th><th class="num">追加</th><th class="num">削除</th><th class="num">変更箇所</th><th>注意</th></tr></thead>
+        <thead><tr><th>状態</th><th>形式</th><th>比較</th><th>変更前</th><th>変更後</th><th class="num">変更</th><th class="num">追加</th><th class="num">削除</th><th class="num">変更箇所</th><th class="num">確認</th><th>注意</th></tr></thead>
         <tbody id="summary-body"></tbody>
       </table>
       </div>
@@ -708,6 +783,7 @@ dialog::backdrop { background: var(--backdrop); }
             <button class="mini" id="pair-prev"></button>
             <button class="mini" id="pair-next"></button>
           </div>
+          <label class="page-jump" id="page-jump-wrap" hidden><span id="page-jump-label"></span><input type="text" id="page-jump" autocomplete="off"></label>
           <span class="spacer"></span>
           <div class="seg" id="combo-seg" hidden></div>
           <div class="seg" id="mode-seg"></div>
@@ -721,7 +797,7 @@ dialog::backdrop { background: var(--backdrop); }
         <div id="detail-alerts"></div>
         <div class="detail-grid" id="detail-grid">
           <div class="area" id="area-list" data-area="list">
-            <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="spacer"></span><div class="seg" id="list-seg"></div></div>
+            <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="key-hint" id="key-hint"></span><span class="spacer"></span><div class="seg" id="list-seg"></div></div>
             <div class="change-list" id="change-list"></div>
           </div>
           <div class="splitter-v" id="split-v" role="separator" aria-orientation="vertical" tabindex="0" title="ドラッグで一覧とプレビューの幅を変更（ダブルクリックで元に戻す）"></div>
@@ -749,6 +825,15 @@ dialog::backdrop { background: var(--backdrop); }
 </main>
 
 <div class="toast" id="toast" role="status" hidden></div>
+
+<dialog id="dlg-scope" class="dlg-scope">
+  <div class="dlg-head"><h2 id="sd-title"></h2><select class="title-select" id="sd-file"></select><span class="spacer"></span><button id="sd-cancel"></button><button class="primary" id="sd-done"></button></div>
+  <div class="sd-bar" id="sd-bar"></div>
+  <p class="note sd-hint" id="sd-hint"></p>
+  <div class="sd-main"><button class="sd-nav" id="sd-prev">◀</button><div class="sd-stage" id="sd-stage"></div><button class="sd-nav" id="sd-next">▶</button></div>
+  <div class="sd-spread" id="sd-spread"></div>
+  <div class="sd-opts" id="sd-opts"></div>
+</dialog>
 
 <dialog id="dlg-help">
   <div class="dlg-head"><h2>ツールの使い方</h2><button id="btn-help-close">閉じる</button></div>
@@ -897,9 +982,19 @@ const USER_SETTINGS = {
     mime: { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", otf: "font/otf", ttf: "font/ttf", woff: "font/woff", woff2: "font/woff2" },
   },
   lens: { height: 230, margin: 28, minW: 120, minH: 40, maxZoom: 4, minZoom: 1, retryMs: 150, retries: 16, gap: 8 },
+  review: { storageKey: "doccompare.review.v1", maxPairs: 300 },
+  report: {
+    maxCaptures: 300, pageW: 1100, pageCache: 4, capPad: 36, capMinW: 0.6, capMinH: 140, capMaxW: 640, wholeW: 360, capLine: 2.5, capFill: 0.14, jpeg: 0.82, ctxChars: 24,
+    colors: { chg: "#e68619", add: "#2f7d33", del: "#c9303a" },
+    xlsxMark: { chg: "FFC86A00", add: "FF2F7D33", del: "FFC9303A", pin: "FFC9303A" },
+    xlsxImgW: 320, xlsxImgPad: 4, xlsxRowH: 36, xlsxHeadH: 22,
+    xlsxSumW: [6, 36, 36, 10, 8, 8, 8, 10, 10, 60], xlsxItemW: [6, 26, 8, 50, 30, 30, 8, 24, 48, 48],
+  },
+  scope: { storageKey: "doccompare.scope.v1", prefixes: { before: ["巻頭", "口絵", "前付"], after: ["巻末", "付録", "後付"] }, groupSpan: 100000, minRect: 0.004, stageGap: 16, capH: 26, revealTries: 60 },
   view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
   ui: {
     storageKey: "docCompare.ui",
+    printDelay: 600,
     listW: { min: 180, def: 400, minPreview: 280 },
     detailH: { min: 240, max: 4000 },
     splitStep: 24,
@@ -914,6 +1009,7 @@ const USER_SETTINGS = {
     syncTopPx: 2,
     zoneDragType: "application/x-doc-compare-zone",
     dropIcon: '<svg class="drop-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    memoIcon: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7l-3 2.5V11.5H3a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
     gripIcon: '<svg class="grip-ico" viewBox="0 0 6 10" aria-hidden="true"><circle cx="1" cy="1" r="1"/><circle cx="5" cy="1" r="1"/><circle cx="1" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="1" cy="9" r="1"/><circle cx="5" cy="9" r="1"/></svg>',
     areas: {
       files: { title: "ファイルを読み込む", w: 1100, h: 640 },
@@ -957,6 +1053,86 @@ const USER_SETTINGS = {
     lensToggle: "変更箇所を拡大",
     lensClose: "拡大表示を閉じる",
     lensMissing: "この欄に対応する箇所はありません",
+    reviewDone: "確認済み",
+    reviewCheckTitle: "確認済みにする（Enter で確認済みにして次へ）",
+    reviewMemo: "メモ",
+    reviewMemoTitle: "この変更箇所にメモを書く",
+    reviewMemoPlaceholder: "メモ（赤字指示など）。Ctrl+Enter で保存、Esc で取り消し",
+    reviewMemoSave: "保存",
+    reviewMemoDelete: "削除",
+    reviewCol: "確認",
+    reviewCount: "{done}/{total}",
+    keyHint: "↑↓ 変更箇所　←→ ファイル　Enter 確認済みにして次へ",
+    optGroupText: "文字の比較",
+    optGroupImage: "画像・見た目",
+    optGroupScope: "範囲・ノンブル（PDF）",
+    optTipMark: "?",
+    tips: {
+      unit: [["文節", "語のまとまりで変更を示します。どこが変わったかを掴みやすく、ふだんはこちらを使います。"], ["文字", "1文字ずつ比べます。細かい誤字の確認に向きますが、表示が細切れになります。"]],
+      space: [["無視", "空白・改行の有無や数の違いは変更として扱いません。"], ["検出", "空白の追加・削除も変更として表示します。"]],
+      ignoreCase: [["オン", "「A」と「a」を同じ文字とみなし、大文字・小文字の違いを無視します。"], ["オフ", "大文字・小文字の違いも変更として表示します。"]],
+      ignoreWidth: [["オン", "「Ａ」と「A」、「１」と「1」など、全角・半角の違いを無視します。"], ["オフ", "全角・半角の違いも変更として表示します。"]],
+      images: [["オン", "写真・図・表などをページの画像として比べ、見た目の違いも検出します。比較に時間がかかります。"], ["オフ", "文字だけを比べます。図版の差し替えや色の変更は検出しません。"]],
+      textLook: [["オン", "文字は同じでも、色・太さ・書体が変わった箇所を検出します。「画像・図形も比較する」がオンのときに働きます。"], ["オフ", "文字の見た目の違いは無視します。"]],
+      spacing: [["オン", "字間・行間・文字の位置がずれた箇所も検出します。「画像・図形も比較する」がオンのときに働きます。"], ["オフ", "位置のずれは無視し、文字の内容だけを見ます。"]],
+      imgRes: [["速い", "粗い画像で比べます。小さな違いを見落とすことがあります。"], ["標準", "通常はこちらを使います。"], ["細かい", "高い解像度で比べます。細かい違いも拾えますが、時間がかかります。"]],
+      colorTol: [["", "数値を上げるほど、わずかな色の違いを無視します。0% はわずかな色の違いも検出します。グレーの画像が少し濃く・薄くなった程度の違いを無視したいときは 10〜20% にします。"]],
+      scope: [["指定すると", "PDFにだけ効きます。ノンブルの位置を指定すると、ページをPDFの枚数ではなくノンブルの番号で表示し、番号でページを移動できます。比較する範囲を指定すると、枠の外（柱・ノンブル・余白の書き込みなど）を比較しません。"], ["指定しないと", "PDFのページ全体を、PDFのページ番号で比較します。"]],
+    },
+    scopeBtn: "範囲・ノンブルを指定…",
+    scopeClear: "解除",
+    scopeNone: "指定なし（ページ全体を、PDFのページ番号で比較）",
+    scopeNeedPdf: "①の欄にPDFを入れると指定できます。",
+    scopeSumNombre: "ノンブル：{v}",
+    scopeSumArea: "比較範囲：{v}",
+    scopeSumPages: "ページ：{v}",
+    scopeSumSkip: "ノンブルの無いページは比較しない",
+    scopeDesc: "、範囲・ノンブルを指定",
+    sideCommon: "共通",
+    sideLeft: "左ページ",
+    sideRight: "右ページ",
+    scopeTitle: "比較範囲とノンブルの指定",
+    scopeMode: "描く枠",
+    scopeModeNombre: "ノンブルの位置",
+    scopeModeArea: "比較する範囲",
+    scopeTarget: "対象",
+    scopeFirst: "PDFの1枚目",
+    scopeClearRect: "この枠を消す",
+    scopeResetAll: "すべて消す",
+    scopeHint: "ページの上をドラッグして枠を描きます。ノンブルの位置は番号だけを囲む小さな枠に、比較する範囲は本文を囲む枠にします。左右で位置が違うときは「左ページ」「右ページ」を選んで描き分けます。",
+    scopeSpread: "見開き {n} / {total}",
+    scopePrev: "前の見開き",
+    scopeNext: "次の見開き",
+    scopePageCap: "{side}・PDF {n}枚目",
+    scopePageNombre: "ノンブル {v}",
+    scopePageNombreEst: "ノンブル {v}（推定）",
+    scopePageNombreNone: "ノンブルなし",
+    scopeLoading: "PDFを読み込んでいます…",
+    scopePages: "比較するページ",
+    scopePagesPh: "例：1-238, 巻末1-4（空欄ですべて）",
+    scopePagesNoteN: "ノンブルの番号で指定します。",
+    scopePagesNoteP: "ノンブルの位置が未指定のため、PDFのページ番号で指定します。",
+    scopePagesBad: "読み取れない指定：{v}",
+    scopeSkip: "指定した位置にノンブルが無いページは比較しない",
+    scopeEstimate: "読み取れないノンブルは前後のページから推定する",
+    scopeReadout: "このPDFでは {total} ページ中 {found} ページでノンブルを読み取りました（{min}〜{max}）。",
+    scopeReadoutNone: "このPDFではノンブルを読み取れませんでした。枠の位置を確かめてください。",
+    scopeReadoutOff: "ノンブルの位置を指定すると、読み取った番号をここに表示します。",
+    scopeCancel: "キャンセル",
+    scopeDone: "完了",
+    scopeLabelN: "ノンブル",
+    scopeLabelA: "比較範囲",
+    scopeNote: "範囲・ノンブルの指定を適用しました：{parts}",
+    scopeNoteNombre: "ノンブル {min}〜{max}",
+    scopeNoteSkipped: "比較しないページ {v}",
+    scopeNoteSkippedSide: "{side}{n}枚",
+    scopeNoteArea: "枠の外は比較しない",
+    scopeNoNombre: "{side}のPDFでノンブルを読み取れませんでした。ページはPDFのページ番号で表示しています。",
+    pageJumpLabel: "ページ",
+    pageJumpPh: "番号",
+    pageJumpTitle: "ノンブル（指定がなければPDFのページ番号）を入れて Enter で、そのページへ移動します",
+    pageJumpNotFound: "p.{v} は見つかりませんでした",
+    pageJumpBad: "ページ番号を読み取れませんでした",
     lensSlotTitle: "変更箇所の拡大",
     lensSlotHint: "変更箇所の一覧で項目を選ぶと、ここに拡大して表示します。",
     lensSlotOff: "プレビューの「変更箇所を拡大」がオフです。",
@@ -1156,7 +1332,33 @@ const USER_SETTINGS = {
     reportDetails: "変更箇所の一覧",
     reportFile: "比較レポート_{stamp}.html",
     csvFile: "比較サマリー_{stamp}.csv",
-    csvHeader: ["比較", "変更前ファイル", "変更後ファイル", "形式", "単位", "変更前の数", "変更後の数", "変更", "追加", "削除", "変更箇所の総数", "推定", "注意"],
+    csvHeader: ["比較", "変更前ファイル", "変更後ファイル", "形式", "単位", "変更前の数", "変更後の数", "変更", "追加", "削除", "変更箇所の総数", "確認済み", "推定", "注意"],
+    exportLabel: "レポート出力",
+    exportHtmlTitle: "変更箇所の画像つきのHTMLファイルを保存します",
+    exportPdfTitle: "印刷用の画面を開きます。印刷画面で「PDFに保存」を選ぶとPDFになります",
+    exportXlsxTitle: "変更箇所の一覧と画像を、Excelファイル（.xlsx）に保存します",
+    exportCsvTitle: "ペアごとの件数をCSVファイルに保存します",
+    snipPin: "▲",
+    reportDoneMark: "✓",
+    reportColText: "内容",
+    reportColBefore: "変更前",
+    reportColAfter: "変更後",
+    reportColDone: "確認",
+    reportColMemo: "メモ",
+    reportPrintHint: "印刷画面で送信先に「PDFに保存」を選ぶと、PDFファイルになります。",
+    reportPrintBtn: "印刷／PDFに保存",
+    reportBusy: "レポートを作成しています（変更箇所の画像 {done} / {total}）",
+    reportWait: "レポートを作成しています…",
+    reportSaved: "レポートを保存しました",
+    reportFailed: "レポートを作れませんでした（{msg}）",
+    xlsxFile: "比較レポート_{stamp}.xlsx",
+    xlsxSheetSum: "サマリー",
+    xlsxSheetItems: "変更箇所",
+    xlsxSumHead: ["No.", "変更前ファイル", "変更後ファイル", "形式", "変更", "追加", "削除", "変更箇所", "確認済み", "注意・メモ"],
+    xlsxItemHead: ["No.", "ファイル", "種類", "内容", "変更前（抜粋）", "変更後（抜粋）", "確認", "メモ", "変更前の画像", "変更後の画像"],
+    xlsxTypeChg: "変更",
+    xlsxTypeAdd: "追加",
+    xlsxTypeDel: "削除",
   },
   messages: {
     change: "{loc}：『{from}』が『{to}』に変更されました",
@@ -1267,6 +1469,9 @@ const USER_SETTINGS = {
         { h: "色の意味", d: "変更は橙、追加は緑、削除は赤。同じ色のボタンで絞り込めます。" },
         { h: "変更箇所の拡大", d: "一覧で項目を選ぶと、各欄の同じ場所を拡大して並べます。" },
         { h: "組み合わせの切り替え", d: "「①②③ 並べて」と「①→②」「①→③」「②⇔③」を切り替えられます。" },
+        { h: "キーボード操作", d: "↑↓ で変更箇所を移動、←→ で前後のファイルへ移動します。Enter で選んでいる箇所を確認済みにして次へ進み、ファイルの最後まで来ると次のファイルへ移ります。" },
+        { h: "確認済み・メモ", d: "各項目の右のチェックで確認済みにし、吹き出しのボタンでメモを書けます（Ctrl+Enter で保存）。確認の進み具合は一覧の「確認」欄に出ます。内容はこのブラウザに保存され、レポートにも載ります。" },
+        { h: "ページへ移動", d: "PDFでは詳細の上の「ページ」欄に番号を入れて Enter で、そのページへ移動します。ノンブルを指定していればノンブルの番号で、別のファイルにあるページにも移動します。" },
         { h: "一覧の表示", d: "「詳細表示」は説明文、「簡易表示」は変更のあるページだけを表示します。" },
         { h: "見た目どおりに確認", d: "PowerPoint・Word のプレビューは簡易表示です。付属の「PDF変換.bat」でPDFにしてから比べると実物どおりです。" },
       ] },
@@ -1277,6 +1482,14 @@ const USER_SETTINGS = {
         { h: "字間・行間", d: "オンのときだけ検出し、ページの左右の端に縦の印で示します。" },
         { h: "色の差の許容範囲", d: "大きくすると、グレーの濃淡などわずかな色の違いを無視します。" },
         { h: "オフにしたとき", d: "比べ直さず、その分の表示を消すだけです。" },
+        { h: "説明の表示", d: "各設定にマウスを重ねると、オン・オフで何が変わるかを表示します。" },
+      ] },
+      { title: "範囲・ノンブル（PDF）", lead: "検出の設定の「範囲・ノンブルを指定…」で、①のPDFを見ながら枠を描きます。", items: [
+        { h: "ノンブルの位置", d: "ページ番号（ノンブル）を囲む小さな枠を描くと、ページをPDFの枚数ではなくノンブルの番号で表示します。章ごとに分かれた複数のファイルでも、本の通し番号で確認できます。" },
+        { h: "比較する範囲", d: "本文を囲む枠を描くと、枠の外（柱・ノンブル・余白の書き込みなど）は比較しません。" },
+        { h: "左右のページ", d: "「対象」で共通・左ページ・右ページを選んで描き分けます。「PDFの1枚目」で1枚目が右ページか左ページかを決めます。" },
+        { h: "比較するページ", d: "「1-238, 巻末1-4」のようにノンブルで指定します。巻頭・口絵・巻末・付録の番号にも対応します。" },
+        { h: "ノンブルの無いページ", d: "扉や白ページなど、指定した位置にノンブルが無いページを比較から外せます。読み取れない番号は前後のページから推定します。" },
       ] },
       { title: "表示の調整", items: [
         { h: "大きさを変える", d: "一覧とプレビューの境目、プレビューの下の線をドラッグ（ダブルクリックで元に戻ります）。" },
@@ -1287,8 +1500,10 @@ const USER_SETTINGS = {
         { h: "煽り検版", d: "並べたファイルを同じ位置に重ね、順番に切り替え続けて違いを探します。" },
       ] },
       { title: "書き出し・オフライン", items: [
-        { h: "HTMLレポート", d: "全ペアのサマリーと変更箇所の一覧を1つのHTMLに書き出します。" },
-        { h: "CSV（サマリー）", d: "サマリーの表だけを書き出します（Excelで開けます）。" },
+        { h: "HTML", d: "全ペアのサマリーと変更箇所の一覧を1つのHTMLに書き出します。PDFは変更箇所の切り抜き画像つきです。" },
+        { h: "PDF", d: "印刷用の画面を開きます。印刷画面で「PDFに保存」を選ぶとPDFファイルになります。" },
+        { h: "Excel", d: "サマリーと変更箇所の一覧（抜粋・確認済み・メモ・切り抜き画像）を .xlsx に書き出します。" },
+        { h: "CSV", d: "サマリーの表だけを書き出します。" },
         { h: "オフライン", d: "上部の丸がすべて緑になれば、ネットワークを切っても比較できます。" },
         { h: "安全性", d: "ファイルはブラウザの中だけで処理し、外へ送ることはありません。" },
       ] },
@@ -1299,6 +1514,7 @@ const USER_SETTINGS = {
 // ===== UTILITIES =====
 const Util = {
   fmt(tpl, vars = {}) { return String(tpl).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)); },
+  pageLabel(u) { return u ? (u.label || String(u.page ?? "")) : ""; },
   esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
   squash(s) { return String(s ?? "").replace(/\s+/g, " ").trim(); },
   quote(s, max = USER_SETTINGS.diff.quoteMaxLen) {
@@ -2063,6 +2279,7 @@ class PdfExtractor {
       for (let p = 1; p <= doc.numPages; p++) {
         const page = await doc.getPage(p);
         const tc = await page.getTextContent();
+        const vp = page.getViewport({ scale: 1 });
         let s = "";
         let ns = 0;
         const items = [];
@@ -2072,6 +2289,7 @@ class PdfExtractor {
           if (fixed.changed) radicals = true;
           const len = Util.stripWs(fixed.text).length;
           if (len) items.push({ ns, len, str: fixed.text, t: it.transform, w: it.width, h: it.height });
+          if (it.hasEOL && items.length) items[items.length - 1].eol = true;
           ns += len;
           s += fixed.text;
           if (it.hasEOL) s += "\n";
@@ -2080,7 +2298,7 @@ class PdfExtractor {
         const text = s.replace(/[ \t]+\n/g, "\n").trim();
         if (Util.stripWs(text).length < USER_SETTINGS.pdf.scanCharsPerPage) empty.push(p);
         else if (PdfText.looksGarbled(text)) garbled.push(p);
-        units.push({ text, key: Util.stripWs(text), page: p, idx: p - 1, items });
+        units.push({ text, key: Util.stripWs(text), page: p, idx: p - 1, items, vt: vp.transform, vw: vp.width, vh: vp.height });
         if (onProgress) onProgress(p, doc.numPages);
       }
       info = ((await doc.getMetadata().catch(() => null)) || {}).info || null;
@@ -3257,7 +3475,8 @@ class PdfFlowComparer {
     const items = [];
     const push = (row, it) => { it.row = row; it.id = items.length; items.push(it); row.items.push(it); return it; };
     const pageLoc = (side, pages) => {
-      const nums = [...new Set(pages)].map((p) => p + 1);
+      const U = side === "B" ? B.units : A.units;
+      const nums = [...new Set(pages)].map((p) => Util.pageLabel(U[p]));
       const n = nums.length > 1 ? `${nums[0]}〜${nums[nums.length - 1]}` : String(nums[0]);
       return Util.fmt(side === "B" ? M.locPage : M.locPageBefore, { n });
     };
@@ -3269,7 +3488,7 @@ class PdfFlowComparer {
       row.items = [];
       if (row.type === "same" && !byHome.has(row)) continue;
       if (row.type === "same") row.type = "changed";
-      row.loc = row.b !== null ? Util.fmt(M.locPage, { n: row.b + 1 }) : Util.fmt(M.locPageBefore, { n: row.a + 1 });
+      row.loc = row.b !== null ? Util.fmt(M.locPage, { n: Util.pageLabel(B.units[row.b]) }) : Util.fmt(M.locPageBefore, { n: Util.pageLabel(A.units[row.a]) });
       if (row.type === "added" || row.type === "deleted") {
         const u = row.type === "added" ? B.units[row.b] : A.units[row.a];
         const add = row.type === "added";
@@ -3381,6 +3600,14 @@ class PdfImageDiff {
     const H = Math.max(1, Math.round(vp.height));
     const { ctx } = PixelDiff.canvas(width, H);
     await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    if (unit.clip) {
+      const c = unit.clip;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.rect(0, 0, width, H);
+      ctx.rect(c.x0 * width, c.y0 * H, (c.x1 - c.x0) * width, (c.y1 - c.y0) * H);
+      ctx.fill("evenodd");
+    }
     const data = ctx.getImageData(0, 0, width, H).data;
     page.cleanup();
     return { data, w: width, h: H, vp };
@@ -4002,7 +4229,7 @@ class UnitComparer {
     const M = USER_SETTINGS.messages;
     let lastAfterPage = 1;
     const loc = (row) => {
-      if (kind === "pdf") return row.b !== null ? Util.fmt(M.locPage, { n: B.units[row.b].page }) : Util.fmt(M.locPageBefore, { n: A.units[row.a].page });
+      if (kind === "pdf") return row.b !== null ? Util.fmt(M.locPage, { n: Util.pageLabel(B.units[row.b]) }) : Util.fmt(M.locPageBefore, { n: Util.pageLabel(A.units[row.a]) });
       if (kind === "pptx") return row.b !== null ? Util.fmt(M.locSlide, { n: B.units[row.b].slide }) : Util.fmt(M.locSlideBefore, { n: A.units[row.a].slide });
       if (UnitComparer.paraKind(kind)) return row.b !== null ? B.units[row.b].loc : Util.fmt(M.locBefore, { loc: A.units[row.a].loc });
       return Util.fmt(M.locPageEst, { n: row.b !== null ? B.units[row.b].page : lastAfterPage });
@@ -4235,6 +4462,172 @@ class SheetComparer {
   }
 }
 
+// ===== PDF SCOPE =====
+class PageNo {
+  static prefixes() { const p = USER_SETTINGS.scope.prefixes; return [...p.before, "", ...p.after]; }
+  static pattern() { const p = USER_SETTINGS.scope.prefixes; return [...p.before, ...p.after].map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"); }
+  static key(prefix, n) { const g = PageNo.prefixes(); return (Math.max(0, g.indexOf(prefix || "")) - g.indexOf("")) * USER_SETTINGS.scope.groupSpan + n; }
+  static group(key) { const g = PageNo.prefixes(); return g[g.indexOf("") + Math.floor(key / USER_SETTINGS.scope.groupSpan)] ?? ""; }
+  static number(key) { const s = USER_SETTINGS.scope.groupSpan; return ((key % s) + s) % s; }
+  static label(key) { return `${PageNo.group(key)}${PageNo.number(key)}`; }
+  static norm(text) { return String(text || "").normalize("NFKC").replace(/\s+/g, " ").trim().replace(new RegExp(`(${PageNo.pattern()})\\s+(?=\\d)`, "g"), "$1"); }
+  static parse(text) {
+    const m = PageNo.norm(text).replace(/^p\.?\s*/i, "").match(new RegExp(`^(${PageNo.pattern()})?(\\d+)$`));
+    return m ? PageNo.key(m[1] || "", parseInt(m[2], 10)) : null;
+  }
+  static find(text) {
+    const m = String(text || "").normalize("NFKC").replace(/\s+/g, "").match(new RegExp(`(${PageNo.pattern()})?(\\d+)`));
+    return m ? PageNo.key(m[1] || "", parseInt(m[2], 10)) : null;
+  }
+}
+
+class PageRange {
+  constructor(text) {
+    this.text = String(text || "").trim();
+    this.ranges = [];
+    this.invalid = [];
+    if (!this.text) return;
+    const pre = PageNo.pattern();
+    const norm = PageNo.norm(this.text).replace(/[〜～~―−–—]/g, "-").replace(/\s*-\s*/g, "-").replace(/p\.?/gi, "");
+    const re = new RegExp(`^(${pre})?(\\d+)(?:-(${pre})?(\\d+))?$`);
+    for (const part of norm.split(/[,、，\s]+/).filter(Boolean)) {
+      const m = part.match(re);
+      if (!m) { this.invalid.push(part); continue; }
+      const a = PageNo.key(m[1] || "", parseInt(m[2], 10));
+      const b = m[4] ? PageNo.key(m[3] || m[1] || "", parseInt(m[4], 10)) : a;
+      this.ranges.push([Math.min(a, b), Math.max(a, b)]);
+    }
+  }
+  get active() { return this.ranges.length > 0; }
+  contains(n) {
+    if (!this.active) return true;
+    const g = PageNo.group(n);
+    if (!this.ranges.some(([a, b]) => PageNo.group(a) === g || PageNo.group(b) === g)) return true;
+    return this.ranges.some(([a, b]) => n >= a && n <= b);
+  }
+  label() { return this.ranges.map(([a, b]) => (a === b ? PageNo.label(a) : `${PageNo.label(a)}〜${PageNo.label(b)}`)).join("、"); }
+}
+
+class PdfScope {
+  static empty() { return { firstSide: "right", nombre: { common: null, left: null, right: null }, area: { common: null, left: null, right: null }, pages: "", skipNoNombre: true, estimate: true }; }
+  static any(set) { return !!(set && (set.common || set.left || set.right)); }
+  static active(s) { return !!s && (PdfScope.any(s.nombre) || PdfScope.any(s.area) || new PageRange(s.pages).active); }
+  static sideOf(i, firstSide) { return (i + (firstSide === "left" ? 0 : 1)) % 2 === 0 ? "left" : "right"; }
+  static sourceFor(set, side) { return !set ? null : set[side] ? side : set.common ? "common" : null; }
+  static rectFor(set, side) { const k = PdfScope.sourceFor(set, side); return k ? set[k] : null; }
+  static norm(u, x, y) {
+    const t = u.vt;
+    if (!t) return [-1, -1];
+    return [(t[0] * x + t[2] * y + t[4]) / u.vw, (t[1] * x + t[3] * y + t[5]) / u.vh];
+  }
+  static inside(p, r) { return p[0] >= r.x0 && p[0] <= r.x1 && p[1] >= r.y0 && p[1] <= r.y1; }
+  static geom(it) {
+    const [a, b, c, d] = it.t;
+    const vertical = Math.abs(b) > Math.abs(a);
+    return { vertical, len: vertical ? (it.h || it.w) : it.w, fh: Math.hypot(c, d) || it.h || 10, L: it.str.length || 1 };
+  }
+  static charPoints(u, it) {
+    const g = PdfScope.geom(it);
+    const e = it.t[4], f = it.t[5];
+    const out = [];
+    for (let k = 0; k < it.str.length; k++) {
+      const m = g.len * (k + 0.5) / g.L;
+      out.push(g.vertical ? PdfScope.norm(u, e, f - m) : PdfScope.norm(u, e + m, f + g.fh * 0.35));
+    }
+    return out;
+  }
+  static readNombre(u, r) {
+    if (!r) return null;
+    const hits = [];
+    for (const it of u.items || []) {
+      const pts = PdfScope.charPoints(u, it);
+      let s = "";
+      pts.forEach((p, k) => { if (PdfScope.inside(p, r)) s += it.str[k]; });
+      if (s.trim()) hits.push({ s, x: pts[0][0], y: pts[0][1] });
+    }
+    hits.sort((p, q) => p.x - q.x || p.y - q.y);
+    return PageNo.find(hits.map((h) => h.s).join(""));
+  }
+  static clip(u, r) {
+    const items = [];
+    let s = "", ns = 0;
+    for (const it of u.items || []) {
+      const pts = PdfScope.charPoints(u, it);
+      const g = PdfScope.geom(it);
+      let k = 0;
+      while (k < it.str.length) {
+        while (k < it.str.length && !PdfScope.inside(pts[k], r)) k++;
+        const c0 = k;
+        while (k < it.str.length && PdfScope.inside(pts[k], r)) k++;
+        if (k <= c0) continue;
+        const str = it.str.slice(c0, k);
+        const n = Util.stripWs(str).length;
+        s += str;
+        if (!n) continue;
+        const t = [...it.t];
+        const sub = { ns, len: n, str, t, w: it.w, h: it.h };
+        if (g.vertical) { t[5] = it.t[5] - g.len * c0 / g.L; sub.h = g.len * (k - c0) / g.L; } else { t[4] = it.t[4] + g.len * c0 / g.L; sub.w = g.len * (k - c0) / g.L; }
+        if (it.eol && k >= it.str.length) sub.eol = true;
+        items.push(sub);
+        ns += n;
+      }
+      if (it.eol && s && !s.endsWith("\n")) s += "\n";
+    }
+    const text = s.replace(/[ \t]+\n/g, "\n").trim();
+    return { ...u, text, key: Util.stripWs(text), items };
+  }
+  static numbers(units, s) {
+    const detected = units.map((u, i) => PdfScope.readNombre(u, PdfScope.rectFor(s.nombre, PdfScope.sideOf(i, s.firstSide))));
+    const numbers = [...detected];
+    const estimated = new Set();
+    const found = detected.map((v, i) => (v === null ? -1 : i)).filter((i) => i >= 0);
+    if (s.estimate && found.length) {
+      for (let i = 0; i < units.length; i++) {
+        if (detected[i] !== null) continue;
+        const prev = [...found].reverse().find((j) => j < i);
+        const ref = prev !== undefined ? prev : found.find((j) => j > i);
+        const guess = detected[ref] + (i - ref);
+        if (PageNo.group(guess) !== PageNo.group(detected[ref]) || PageNo.number(guess) < 1) continue;
+        numbers[i] = guess;
+        estimated.add(i);
+      }
+    }
+    const vals = found.map((i) => detected[i]);
+    return { detected, numbers, estimated, found: found.length, total: units.length, min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null };
+  }
+  static apply(D, s) {
+    if (!D || D.kind !== "pdf" || !PdfScope.active(s)) return D;
+    const hasN = PdfScope.any(s.nombre);
+    const range = new PageRange(s.pages);
+    const nb = hasN ? PdfScope.numbers(D.units, s) : null;
+    const useN = !!(nb && nb.found);
+    const units = [];
+    let skipped = 0;
+    D.units.forEach((u, i) => {
+      const n = useN ? nb.numbers[i] : null;
+      if (useN && s.skipNoNombre && nb.detected[i] === null) { skipped++; return; }
+      const key = useN ? n : u.page;
+      if (range.active && (key === null || !range.contains(key))) { skipped++; return; }
+      const area = PdfScope.rectFor(s.area, PdfScope.sideOf(i, s.firstSide));
+      const v = area ? PdfScope.clip(u, area) : { ...u };
+      v.idx = units.length;
+      v.clip = area;
+      if (n !== null) { v.nombre = n; v.label = PageNo.label(n); v.estimated = nb.estimated.has(i); }
+      units.push(v);
+    });
+    const kept = new Set(units.map((u) => u.page));
+    return {
+      ...D, units, pageCount: units.length,
+      emptyPages: D.emptyPages.filter((p) => kept.has(p)), garbledPages: D.garbledPages.filter((p) => kept.has(p)),
+      scope: { skipped, nombre: hasN, found: nb ? nb.found : 0, min: nb ? nb.min : null, max: nb ? nb.max : null, area: PdfScope.any(s.area) },
+    };
+  }
+  static unitKey(D, u) {
+    if (u.nombre !== undefined) return u.nombre;
+    return D.scope && D.scope.found ? null : u.page;
+  }
+}
+
 // ===== COMPARE SERVICE =====
 class CompareService {
   constructor(libs) {
@@ -4265,9 +4658,10 @@ class CompareService {
     const kind = pair.before.kind;
     const pageCb = (side) => (done, total) => onStage(side, Util.fmt(T.stagePage, { done, total }), done / total);
     onStage(T.stageReadBefore, "", 0);
-    const A = await this.extract(pair.before, pageCb(T.stageReadBefore));
+    let A = await this.extract(pair.before, pageCb(T.stageReadBefore));
     onStage(T.stageReadAfter, "", 0);
-    const B = await this.extract(pair.after, pageCb(T.stageReadAfter));
+    let B = await this.extract(pair.after, pageCb(T.stageReadAfter));
+    if (kind === "pdf" && o.scope) { A = PdfScope.apply(A, o.scope); B = PdfScope.apply(B, o.scope); }
     onStage(T.stageCompare, "", 0);
     await Yielder.tick();
     if (kind === "image") { const r = await this.imageComparer.compare(A, B, o); r.A = A; r.B = B; return r; }
@@ -4297,6 +4691,16 @@ class CompareService {
         if (D.garbledPages.length) { res.warnings.push(Util.fmt(T.garbled, { side, pages: D.garbledPages.map((p) => "p." + p).join("、") })); res.warnShort.push(Util.fmt(T.garbledShort, { side })); }
       }
       if (A.radicals || B.radicals) res.notes.push(T.radicalNote);
+      if (A.scope || B.scope) {
+        const parts = [];
+        for (const [side, D] of [[T.sideBefore, A], [T.sideAfter, B]]) if (D.scope && D.scope.nombre && !D.scope.found) res.warnings.push(Util.fmt(T.scopeNoNombre, { side }));
+        const sc = (B.scope && B.scope.found ? B : A).scope;
+        if (sc && sc.found) parts.push(Util.fmt(T.scopeNoteNombre, { min: PageNo.label(sc.min), max: PageNo.label(sc.max) }));
+        const skipped = [[T.sideBefore, A], [T.sideAfter, B]].filter(([, D]) => D.scope && D.scope.skipped).map(([side, D]) => Util.fmt(T.scopeNoteSkippedSide, { side, n: D.scope.skipped }));
+        if (skipped.length) parts.push(Util.fmt(T.scopeNoteSkipped, { v: skipped.join("・") }));
+        if (sc && sc.area) parts.push(T.scopeNoteArea);
+        if (parts.length) res.notes.push(Util.fmt(T.scopeNote, { parts: parts.join("、") }));
+      }
     }
     if (kind === "docx") {
       res.notes.push(T.docxEstimateNote);
@@ -4503,7 +4907,7 @@ class PageViewBase {
     const M = USER_SETTINGS.messages;
     if (row.loc) return row.loc;
     const ub = this.res.B.units[row.b];
-    return this.res.kind === "pptx" ? Util.fmt(M.locSlide, { n: ub.slide }) : Util.fmt(M.locPage, { n: ub.page });
+    return this.res.kind === "pptx" ? Util.fmt(M.locSlide, { n: ub.slide }) : Util.fmt(M.locPage, { n: Util.pageLabel(ub) });
   }
   rowItemIds(row) { return (row.items || []).map((i) => i.id).join(" "); }
   emptyHtml(row, side, prefix = "") {
@@ -4603,6 +5007,13 @@ class PdfPageView extends PageViewBase {
       ph.appendChild(canvas);
       await page.render({ canvasContext: canvas.getContext("2d"), viewport: page.getViewport({ scale: scale * dpr }) }).promise;
       if (this.destroyed) return;
+      if (unit.clip) {
+        const c = unit.clip, el = document.createElement("div");
+        el.className = "pv-clip";
+        el.style.cssText = `left:${c.x0 * 100}%;top:${c.y0 * 100}%;width:${(c.x1 - c.x0) * 100}%;height:${(c.y1 - c.y0) * 100}%`;
+        ph.appendChild(el);
+        ph.classList.add("has-clip");
+      }
       for (const { row, side, k } of sources) {
         const pid = (id) => k === null ? id : k + ":" + id;
         for (const h of Highlighter.rowHighlights(row, side, this.filter)) {
@@ -4996,8 +5407,9 @@ const MultiRows = {
     return out;
   },
   ids(m) { return m.rows.flatMap(({ row, k }) => (row.items || []).map((i) => k + ":" + i.id)).join(" "); },
-  label(m, cols, unitLabel) {
-    return m.cells.map((c, i) => c ? `${cols[i].mark}${Util.fmt(unitLabel, { n: c.idx + 1 })}` : "").filter(Boolean).join("　");
+  label(m, cols, unitLabel, units) {
+    const n = (c, i) => { const u = units && units[i] && units[i][c.idx]; return u && u.label ? u.label : c.idx + 1; };
+    return m.cells.map((c, i) => c ? `${cols[i].mark}${Util.fmt(unitLabel, { n: n(c, i) })}` : "").filter(Boolean).join("　");
   },
 };
 
@@ -5041,7 +5453,7 @@ const MultiMixin = {
         const id = this.cellData.push({ col: ci, idx: c.idx, sources: c.sources }) - 1;
         return this.cellHtml(id);
       }).join("");
-      parts.push(`<div class="cmp-label">${Util.esc(MultiRows.label(m, cols, unitLabel.fmt))}</div><div class="pv-row" data-items="${MultiRows.ids(m)}">${cells}</div>`);
+      parts.push(`<div class="cmp-label">${Util.esc(MultiRows.label(m, cols, unitLabel.fmt, this.units))}</div><div class="pv-row" data-items="${MultiRows.ids(m)}">${cells}</div>`);
     }
     return parts.join("");
   },
@@ -5545,26 +5957,36 @@ class DetectSettings {
     this.onChange(key, before, value);
   }
   save() { Store.save(USER_SETTINGS.detect.storageKey, this.v); }
-  seg(key, label, opts) {
-    return `<div class="opt"><span class="opt-label">${label}</span><div class="seg" data-opt="${key}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${this.v[key] === v}">${l}</button>`).join("")}</div></div>`;
+  static mark() { return `<span class="opt-i" aria-hidden="true">${USER_SETTINGS.text.optTipMark}</span>`; }
+  static tipHtml(key) {
+    const lines = USER_SETTINGS.text.tips[key] || [];
+    return lines.length ? `<span class="tip" role="tooltip">${lines.map(([h, d]) => `<span class="tip-line">${h ? `<b>${h}</b>` : ""}<span>${d}</span></span>`).join("")}</span>` : "";
   }
-  sw(key, label) {
-    return `<label class="switch"><input type="checkbox" data-opt="${key}"${this.v[key] ? " checked" : ""}><span>${label}</span></label>`;
+  seg(key, label, opts, off = false) {
+    return `<div class="opt${off ? " dim" : ""}" tabindex="0"><span class="opt-label">${label}${DetectSettings.mark()}</span><div class="seg" data-opt="${key}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${this.v[key] === v}">${l}</button>`).join("")}</div>${DetectSettings.tipHtml(key)}</div>`;
+  }
+  sw(key, label, off = false) {
+    return `<div class="opt${off ? " dim" : ""}"><label class="switch"><input type="checkbox" data-opt="${key}"${this.v[key] ? " checked" : ""}><span>${label}</span></label>${DetectSettings.mark()}${DetectSettings.tipHtml(key)}</div>`;
   }
   render() {
     const T = USER_SETTINGS.text;
     const max = USER_SETTINGS.detect.colorTolMax;
+    const off = !this.v.images;
+    const card = (title, rows) => `<section class="opt-card"><h3>${title}</h3>${rows.join("")}</section>`;
     this.body.innerHTML = [
-      this.seg("unit", T.optUnit, [["phrase", T.optUnitPhrase], ["char", T.optUnitChar]]),
-      this.seg("space", T.optSpace, [["ignore", T.optSpaceIgnore], ["detect", T.optSpaceDetect]]),
-      this.sw("ignoreCase", T.optCase),
-      this.sw("ignoreWidth", T.optWidth),
-      this.sw("images", T.optImages),
-      this.sw("textLook", T.optTextLook),
-      this.sw("spacing", T.optSpacing),
-      this.seg("imgRes", T.optImgRes, [["fast", T.optImgResFast], ["normal", T.optImgResNormal], ["fine", T.optImgResFine]]),
-      `<div class="opt${this.v.images ? "" : " disabled"}"><span class="opt-label">${T.optColorTol}</span><input type="range" min="0" max="${max}" step="1" value="${this.v.colorTol}" data-opt="colorTol" aria-label="${T.optColorTol}"${this.v.images ? "" : " disabled"}><output>${this.v.colorTol}%</output></div>`,
-      `<p class="note">${T.optColorHint}</p>`,
+      card(T.optGroupText, [
+        this.seg("unit", T.optUnit, [["phrase", T.optUnitPhrase], ["char", T.optUnitChar]]),
+        this.seg("space", T.optSpace, [["ignore", T.optSpaceIgnore], ["detect", T.optSpaceDetect]]),
+        this.sw("ignoreCase", T.optCase),
+        this.sw("ignoreWidth", T.optWidth),
+      ]),
+      card(T.optGroupImage, [
+        this.sw("images", T.optImages),
+        this.sw("textLook", T.optTextLook, off),
+        this.sw("spacing", T.optSpacing, off),
+        this.seg("imgRes", T.optImgRes, [["fast", T.optImgResFast], ["normal", T.optImgResNormal], ["fine", T.optImgResFine]], off),
+        `<div class="opt${off ? " disabled" : ""}" tabindex="0"><span class="opt-label">${T.optColorTol}${DetectSettings.mark()}</span><span class="opt-range"><input type="range" min="0" max="${max}" step="1" value="${this.v.colorTol}" data-opt="colorTol" aria-label="${T.optColorTol}"${off ? " disabled" : ""}><output>${this.v.colorTol}%</output></span>${DetectSettings.tipHtml("colorTol")}</div>`,
+      ]),
     ].join("");
   }
   describe(v = this.v) {
@@ -5580,6 +6002,336 @@ class DetectSettings {
     if (v.images && v.spacing) parts.push(T.descSpacing);
     if (v.images) parts.push(Util.fmt(T.descImgRes, { v: { fast: T.optImgResFast, normal: T.optImgResNormal, fine: T.optImgResFine }[v.imgRes] || T.optImgResNormal }));
     return Util.fmt(T.descPrefix, { text: parts.join("、") });
+  }
+}
+
+// ===== SCOPE SETTINGS =====
+class ScopeSettings {
+  constructor(onChange) {
+    this.onChange = onChange;
+    const saved = Store.load(USER_SETTINGS.scope.storageKey);
+    const base = PdfScope.empty();
+    this.v = { ...base, ...saved, nombre: { ...base.nombre, ...(saved.nombre || {}) }, area: { ...base.area, ...(saved.area || {}) } };
+  }
+  get values() { return JSON.parse(JSON.stringify(this.v)); }
+  get active() { return PdfScope.active(this.v); }
+  replace(v) {
+    const before = JSON.stringify(this.v);
+    this.v = JSON.parse(JSON.stringify(v));
+    if (JSON.stringify(this.v) === before) return;
+    Store.save(USER_SETTINGS.scope.storageKey, this.v);
+    this.onChange();
+  }
+  clear() { this.replace({ ...PdfScope.empty(), firstSide: this.v.firstSide }); }
+  sideNames(set) {
+    const T = USER_SETTINGS.text;
+    return [["common", T.sideCommon], ["left", T.sideLeft], ["right", T.sideRight]].filter(([k]) => set[k]).map(([, l]) => l).join("・");
+  }
+  summary() {
+    const T = USER_SETTINGS.text;
+    const v = this.v;
+    const out = [];
+    if (PdfScope.any(v.nombre)) out.push(Util.fmt(T.scopeSumNombre, { v: this.sideNames(v.nombre) }));
+    if (PdfScope.any(v.area)) out.push(Util.fmt(T.scopeSumArea, { v: this.sideNames(v.area) }));
+    const r = new PageRange(v.pages);
+    if (r.active) out.push(Util.fmt(T.scopeSumPages, { v: r.label() }));
+    if (PdfScope.any(v.nombre) && v.skipNoNombre) out.push(T.scopeSumSkip);
+    return out;
+  }
+}
+
+// ===== SCOPE EDITOR =====
+class ScopeEditor {
+  constructor(app, signal) {
+    const T = USER_SETTINGS.text;
+    this.app = app;
+    this.card = Dom.byId("scope-card");
+    this.dlg = Dom.byId("dlg-scope");
+    this.stage = Dom.byId("sd-stage");
+    this.bar = Dom.byId("sd-bar");
+    this.opts = Dom.byId("sd-opts");
+    this.fileSel = Dom.byId("sd-file");
+    this.draft = null;
+    this.doc = null;
+    this.data = null;
+    this.rec = null;
+    this.nb = null;
+    this.spread = 0;
+    this.mode = "nombre";
+    this.target = "left";
+    this.seq = 0;
+    this.drag = null;
+    Dom.byId("sd-title").textContent = T.scopeTitle;
+    Dom.byId("sd-hint").textContent = T.scopeHint;
+    Dom.byId("sd-cancel").textContent = T.scopeCancel;
+    Dom.byId("sd-done").textContent = T.scopeDone;
+    Dom.byId("sd-prev").title = T.scopePrev;
+    Dom.byId("sd-next").title = T.scopeNext;
+    this.card.addEventListener("click", (e) => {
+      if (e.target.closest("#btn-scope")) this.open();
+      if (e.target.closest("#btn-scope-clear")) this.app.scope.clear();
+    }, { signal });
+    this.bar.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-v]");
+      if (b) { this.pick(b.parentElement.dataset.k, b.dataset.v); return; }
+      if (e.target.closest("#sd-clear")) { this.draft[this.mode][this.target] = null; this.changed(); }
+      if (e.target.closest("#sd-reset")) { this.draft = { ...PdfScope.empty(), firstSide: this.draft.firstSide }; this.renderOpts(); this.changed(); }
+    }, { signal });
+    this.opts.addEventListener("input", (e) => {
+      if (e.target.id === "sd-pages") { this.draft.pages = e.target.value; this.updateReadout(); }
+    }, { signal });
+    this.opts.addEventListener("change", (e) => {
+      if (e.target.id === "sd-skip") this.draft.skipNoNombre = e.target.checked;
+      if (e.target.id === "sd-est") { this.draft.estimate = e.target.checked; this.changed(); }
+    }, { signal });
+    Dom.byId("sd-prev").addEventListener("click", () => this.go(-1), { signal });
+    Dom.byId("sd-next").addEventListener("click", () => this.go(1), { signal });
+    Dom.byId("sd-cancel").addEventListener("click", () => this.close(false), { signal });
+    Dom.byId("sd-done").addEventListener("click", () => this.close(true), { signal });
+    this.dlg.addEventListener("cancel", (e) => { e.preventDefault(); this.close(false); }, { signal });
+    this.dlg.addEventListener("keydown", (e) => {
+      if (e.target.closest("input, select, textarea")) return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); this.go(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); this.go(1); }
+    }, { signal });
+    this.fileSel.addEventListener("change", () => this.load(this.fileSel.value), { signal });
+    this.stage.addEventListener("pointerdown", (e) => this.onDown(e), { signal });
+    this.stage.addEventListener("pointermove", (e) => this.onMove(e), { signal });
+    this.stage.addEventListener("pointerup", (e) => this.onUp(e), { signal });
+    this.stage.addEventListener("pointercancel", () => this.cancelDrag(), { signal });
+    this.renderCard();
+  }
+  destroy() { this.closeDoc(); }
+  pdfRecs() {
+    const all = [...this.app.store.files.values()].filter((r) => r.kind === "pdf").sort((a, b) => this.app.store.byName(a.id, b.id));
+    const before = all.filter((r) => r.side === "before");
+    return before.length ? before : all;
+  }
+  tip(key) { return DetectSettings.tipHtml(key); }
+  renderCard() {
+    const T = USER_SETTINGS.text;
+    const has = this.pdfRecs().length > 0;
+    const sum = this.app.scope.summary();
+    this.card.innerHTML = `<h3>${T.optGroupScope}</h3>` +
+      `<div class="opt opt-col" tabindex="0"><span class="opt-label">${sum.length ? sum.map((s) => `<span class="scope-line">${Util.esc(s)}</span>`).join("") : `<span class="scope-line muted">${T.scopeNone}</span>`}${DetectSettings.mark()}</span>${this.tip("scope")}</div>` +
+      `<div class="scope-actions"><button class="mini" id="btn-scope"${has ? "" : " disabled"}>${T.scopeBtn}</button>${sum.length ? `<button class="mini danger-text" id="btn-scope-clear">${T.scopeClear}</button>` : ""}</div>` +
+      (has ? "" : `<p class="note">${T.scopeNeedPdf}</p>`);
+  }
+  async open() {
+    const recs = this.pdfRecs();
+    if (!recs.length) return;
+    this.draft = this.app.scope.values;
+    this.mode = "nombre";
+    this.target = "left";
+    this.fileSel.innerHTML = recs.map((r) => `<option value="${r.id}">${Util.esc(r.path)}</option>`).join("");
+    this.renderBar();
+    this.renderOpts();
+    this.dlg.showModal();
+    await this.load(recs[0].id);
+  }
+  closeDoc() {
+    if (this.doc) this.doc.destroy();
+    this.doc = null;
+  }
+  close(commit) {
+    if (commit && this.draft) this.app.scope.replace(this.draft);
+    this.seq++;
+    this.cancelDrag();
+    this.closeDoc();
+    this.data = null;
+    this.rec = null;
+    this.stage.innerHTML = "";
+    if (this.dlg.open) this.dlg.close();
+  }
+  async load(id) {
+    const T = USER_SETTINGS.text;
+    const rec = this.app.store.files.get(id);
+    if (!rec) return;
+    this.rec = rec;
+    this.closeDoc();
+    this.data = null;
+    this.nb = null;
+    const seq = ++this.seq;
+    this.stage.innerHTML = `<div class="pv-loading">${T.scopeLoading}</div>`;
+    try {
+      await this.app.libs.require("pdfjs");
+      const [doc, data] = await Promise.all([this.app.service.pdfImages.open(rec.file), this.app.service.extract(rec)]);
+      if (seq !== this.seq) { doc.destroy(); return; }
+      this.doc = doc;
+      this.data = data;
+      this.spread = Math.min(1, this.spreadCount() - 1);
+      this.updateReadout();
+      await this.drawSpread();
+    } catch (err) {
+      console.error(err);
+      if (seq === this.seq) this.stage.innerHTML = `<div class="alert error">${Util.esc(Util.fmt(T.pvFailed, { msg: err && err.message ? err.message : String(err) }))}</div>`;
+    }
+  }
+  offset() { return this.draft.firstSide === "left" ? 0 : 1; }
+  spreadCount() { return this.data ? Math.floor((this.data.units.length - 1 + this.offset()) / 2) + 1 : 0; }
+  slots(k) { const o = this.offset(); return { left: 2 * k - o, right: 2 * k + 1 - o }; }
+  go(d) {
+    if (!this.data) return;
+    const k = Math.max(0, Math.min(this.spreadCount() - 1, this.spread + d));
+    if (k === this.spread) return;
+    this.spread = k;
+    this.drawSpread();
+  }
+  sideName(k) { const T = USER_SETTINGS.text; return { common: T.sideCommon, left: T.sideLeft, right: T.sideRight }[k] || ""; }
+  numbers() {
+    if (!this.nb && this.data && PdfScope.any(this.draft.nombre)) this.nb = PdfScope.numbers(this.data.units, this.draft);
+    return this.nb;
+  }
+  async drawSpread() {
+    const T = USER_SETTINGS.text;
+    const S = USER_SETTINGS.scope;
+    if (!this.data || !this.doc) return;
+    const seq = this.seq;
+    const n = this.data.units.length;
+    const slots = this.slots(this.spread);
+    this.stage.innerHTML = ["left", "right"].map((side) => {
+      const i = slots[side];
+      return i >= 0 && i < n ? `<div class="sd-page" data-side="${side}" data-idx="${i}"><div class="sd-sheet"></div><div class="sd-cap"></div></div>` : `<div class="sd-page sd-blank"></div>`;
+    }).join("");
+    Dom.byId("sd-spread").textContent = Util.fmt(T.scopeSpread, { n: this.spread + 1, total: this.spreadCount() });
+    Dom.byId("sd-prev").disabled = this.spread <= 0;
+    Dom.byId("sd-next").disabled = this.spread >= this.spreadCount() - 1;
+    await new Promise((r) => requestAnimationFrame(r));
+    if (seq !== this.seq) return;
+    const availW = (this.stage.clientWidth - S.stageGap) / 2;
+    const availH = this.stage.parentElement.clientHeight - S.capH;
+    const dpr = window.devicePixelRatio || 1;
+    for (const pg of this.stage.querySelectorAll(".sd-page[data-idx]")) {
+      const unit = this.data.units[Number(pg.dataset.idx)];
+      const page = await this.doc.getPage(unit.page);
+      if (seq !== this.seq || !pg.isConnected) return;
+      const base = page.getViewport({ scale: 1 });
+      const scale = Math.max(0.05, Math.min(availW / base.width, availH / base.height));
+      const vp = page.getViewport({ scale });
+      const sheet = pg.querySelector(".sd-sheet");
+      sheet.style.width = vp.width + "px";
+      sheet.style.height = vp.height + "px";
+      const c = document.createElement("canvas");
+      c.width = Math.round(vp.width * dpr);
+      c.height = Math.round(vp.height * dpr);
+      sheet.appendChild(c);
+      await page.render({ canvasContext: c.getContext("2d"), viewport: page.getViewport({ scale: scale * dpr }) }).promise;
+      page.cleanup();
+    }
+    if (seq === this.seq) this.drawBoxes();
+  }
+  drawBoxes() {
+    const T = USER_SETTINGS.text;
+    const nb = this.numbers();
+    for (const pg of this.stage.querySelectorAll(".sd-page[data-idx]")) {
+      const sheet = pg.querySelector(".sd-sheet");
+      const side = pg.dataset.side;
+      const i = Number(pg.dataset.idx);
+      for (const b of sheet.querySelectorAll(".sd-box")) b.remove();
+      for (const [kind, label] of [["area", T.scopeLabelA], ["nombre", T.scopeLabelN]]) {
+        const src = PdfScope.sourceFor(this.draft[kind], side);
+        if (!src) continue;
+        const r = this.draft[kind][src];
+        const el = document.createElement("div");
+        el.className = `sd-box sd-${kind}${kind === this.mode ? " on" : ""}`;
+        el.style.cssText = `left:${r.x0 * 100}%;top:${r.y0 * 100}%;width:${(r.x1 - r.x0) * 100}%;height:${(r.y1 - r.y0) * 100}%`;
+        el.innerHTML = `<span>${label}（${this.sideName(src)}）</span>`;
+        sheet.appendChild(el);
+      }
+      let nTxt = "";
+      if (nb) {
+        const v = nb.numbers[i];
+        nTxt = v === null ? T.scopePageNombreNone : Util.fmt(nb.estimated.has(i) ? T.scopePageNombreEst : T.scopePageNombre, { v: PageNo.label(v) });
+      }
+      pg.querySelector(".sd-cap").textContent = Util.fmt(T.scopePageCap, { side: this.sideName(side), n: this.data.units[i].page }) + (nTxt ? "　" + nTxt : "");
+    }
+  }
+  seg(k, label, opts, cur) {
+    return `<div class="sd-group"><span class="opt-label">${label}</span><div class="seg" data-k="${k}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join("")}</div></div>`;
+  }
+  renderBar() {
+    const T = USER_SETTINGS.text;
+    this.bar.innerHTML =
+      this.seg("mode", T.scopeMode, [["nombre", T.scopeModeNombre], ["area", T.scopeModeArea]], this.mode) +
+      this.seg("target", T.scopeTarget, [["common", T.sideCommon], ["left", T.sideLeft], ["right", T.sideRight]], this.target) +
+      this.seg("first", T.scopeFirst, [["right", T.sideRight], ["left", T.sideLeft]], this.draft.firstSide) +
+      `<span class="spacer"></span><button type="button" class="mini" id="sd-clear"${this.draft[this.mode][this.target] ? "" : " disabled"}>${T.scopeClearRect}</button>` +
+      `<button type="button" class="mini danger-text" id="sd-reset">${T.scopeResetAll}</button>`;
+  }
+  renderOpts() {
+    const T = USER_SETTINGS.text;
+    this.opts.innerHTML =
+      `<label class="sd-field"><span class="opt-label">${T.scopePages}</span><input type="text" id="sd-pages" placeholder="${Util.esc(T.scopePagesPh)}" value="${Util.esc(this.draft.pages || "")}" autocomplete="off"><span class="note" id="sd-pages-note"></span></label>` +
+      `<label class="switch"><input type="checkbox" id="sd-skip"${this.draft.skipNoNombre ? " checked" : ""}><span>${T.scopeSkip}</span></label>` +
+      `<label class="switch"><input type="checkbox" id="sd-est"${this.draft.estimate ? " checked" : ""}><span>${T.scopeEstimate}</span></label>` +
+      `<p class="sd-readout" id="sd-readout"></p>`;
+  }
+  pick(k, v) {
+    if (k === "mode") { this.mode = v; this.target = v === "nombre" ? "left" : "common"; this.renderBar(); this.drawBoxes(); return; }
+    if (k === "target") { this.target = v; this.renderBar(); return; }
+    if (k === "first") { this.draft.firstSide = v; this.spread = Math.min(this.spread, Math.max(0, this.spreadCount() - 1)); this.changed(); this.drawSpread(); }
+  }
+  changed() {
+    this.nb = null;
+    this.renderBar();
+    this.drawBoxes();
+    this.updateReadout();
+  }
+  updateReadout() {
+    const T = USER_SETTINGS.text;
+    const out = Dom.byId("sd-readout");
+    const note = Dom.byId("sd-pages-note");
+    if (!out || !note) return;
+    const hasN = PdfScope.any(this.draft.nombre);
+    const r = new PageRange(this.draft.pages);
+    note.textContent = r.invalid.length ? Util.fmt(T.scopePagesBad, { v: r.invalid.join("、") }) : hasN ? T.scopePagesNoteN : T.scopePagesNoteP;
+    note.classList.toggle("bad", r.invalid.length > 0);
+    const nb = this.numbers();
+    out.textContent = !hasN ? T.scopeReadoutOff : !nb ? "" : nb.found ? Util.fmt(T.scopeReadout, { found: nb.found, total: nb.total, min: PageNo.label(nb.min), max: PageNo.label(nb.max) }) : T.scopeReadoutNone;
+    out.classList.toggle("bad", !!(hasN && nb && !nb.found));
+  }
+  point(sheet, e) {
+    const r = sheet.getBoundingClientRect();
+    return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))];
+  }
+  onDown(e) {
+    const sheet = e.target.closest(".sd-sheet");
+    if (!sheet || e.button !== 0) return;
+    e.preventDefault();
+    this.stage.setPointerCapture(e.pointerId);
+    const el = document.createElement("div");
+    el.className = `sd-box sd-${this.mode} on sd-draft`;
+    sheet.appendChild(el);
+    this.drag = { sheet, side: sheet.parentElement.dataset.side, p0: this.point(sheet, e), p1: this.point(sheet, e), el };
+    this.paintDrag();
+  }
+  onMove(e) {
+    if (!this.drag) return;
+    this.drag.p1 = this.point(this.drag.sheet, e);
+    this.paintDrag();
+  }
+  dragRect() {
+    const { p0, p1 } = this.drag;
+    return { x0: Math.min(p0[0], p1[0]), y0: Math.min(p0[1], p1[1]), x1: Math.max(p0[0], p1[0]), y1: Math.max(p0[1], p1[1]) };
+  }
+  paintDrag() {
+    const r = this.dragRect();
+    this.drag.el.style.cssText = `left:${r.x0 * 100}%;top:${r.y0 * 100}%;width:${(r.x1 - r.x0) * 100}%;height:${(r.y1 - r.y0) * 100}%`;
+  }
+  onUp() {
+    if (!this.drag) return;
+    const r = this.dragRect();
+    const side = this.drag.side;
+    this.cancelDrag();
+    const min = USER_SETTINGS.scope.minRect;
+    if (r.x1 - r.x0 < min || r.y1 - r.y0 < min) return;
+    if (this.target !== "common") this.target = side;
+    this.draft[this.mode][this.target] = r;
+    this.changed();
+  }
+  cancelDrag() {
+    if (this.drag) this.drag.el.remove();
+    this.drag = null;
   }
 }
 
@@ -6439,6 +7191,7 @@ class PairEditorView {
       return `<li class="${r.kind ? "" : "unsupported"}">${cb}${sideTag}${badge}<span class="name">${Util.esc(r.path)}</span><span class="reason">— ${reason}</span>${this.removeBtn(r.id)}</li>`;
     }).join("") : `<li class="empty">${T.nothing}</li>`;
     this.updateMakeBtn();
+    if (this.onRendered) this.onRendered();
     const n = groups.length;
     this.startBtn.disabled = n === 0;
     this.startNote.textContent = n ? Util.fmt(T.startNote, { n }) : T.noPairs;
@@ -6561,7 +7314,16 @@ class ResultView {
       if (this.syncRaf) return;
       this.syncRaf = requestAnimationFrame(() => { this.syncRaf = 0; this.syncList(); });
     }, { signal, passive: true });
+    this.review = null;
+    this.onReviewChanged = () => { };
+    this.listEl.addEventListener("change", (e) => {
+      const cb = e.target.closest(".rv-check");
+      if (cb) this.setDone(cb.dataset.check, cb.checked);
+    }, { signal });
     this.listEl.addEventListener("click", (e) => {
+      if (e.target.closest(".rv-check, .rv-edit")) return;
+      const memo = e.target.closest("[data-memo]");
+      if (memo) { this.openMemo(memo.dataset.memo); return; }
       const li = e.target.closest("li[data-item]");
       if (!li) return;
       const kind = e.target.closest("[data-item]");
@@ -6571,6 +7333,7 @@ class ResultView {
     }, { signal });
     this.flicker = new FlickerController(this.compareEl, Dom.byId("flicker-ind"));
     this.lens = new PageLens(Dom.byId("lens"), this.compareEl);
+    Dom.byId("key-hint").textContent = USER_SETTINGS.text.keyHint;
     this.initPreviewControls(signal);
     this.initSplitters(signal);
   }
@@ -6718,7 +7481,7 @@ class ResultView {
     const T = USER_SETTINGS.text;
     let lastGroup = null, setNo = 0;
     this.summaryBody.innerHTML = pairs.map((p) => {
-      const head = p.group === lastGroup ? "" : `<tr class="set-head"><td colspan="10"><span class="set-no">${Util.fmt(T.setHead, { n: ++setNo })}</span><span class="set-name">${Util.esc(p.before.name)}</span></td></tr>`;
+      const head = p.group === lastGroup ? "" : `<tr class="set-head"><td colspan="11"><span class="set-no">${Util.fmt(T.setHead, { n: ++setNo })}</span><span class="set-name">${Util.esc(p.before.name)}</span></td></tr>`;
       lastGroup = p.group;
       const st = states.get(p.id) || { state: "wait" };
       const res = results.get(p.cacheKey);
@@ -6728,6 +7491,8 @@ class ResultView {
       const cells = res && st.state === "done"
         ? `<td class="num">${this.unitCell(res, res.changedUnits, unitWord)}</td><td class="num">${this.unitCell(res, res.addedUnits, unitWord)}</td><td class="num">${this.unitCell(res, res.deletedUnits, unitWord)}</td><td class="num">${res.items.length}</td>`
         : `<td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>`;
+      const rc = res && st.state === "done" && this.review ? this.review.counts(p, res) : null;
+      const review = rc && rc.total ? `<td class="num rv-cell${rc.done === rc.total ? " rv-all" : ""}">${Util.fmt(T.reviewCount, rc)}</td>` : `<td class="num">—</td>`;
       const done = res && st.state === "done";
       const warn = st.state === "error" ? T.errorShort : done ? (res.warnShort || res.warnings).join("／") : "";
       const warnFull = st.state === "error" ? st.error : done ? res.warnings.join("\n") : "";
@@ -6738,6 +7503,7 @@ class ResultView {
         <td class="name">${Util.esc(p.before.path)}</td>
         <td class="name">${Util.esc(p.after.path)}</td>
         ${cells}
+        ${review}
         <td class="warn" title="${Util.esc(warnFull)}">${Util.esc(warn)}</td>
       </tr>`;
     }).join("");
@@ -6785,6 +7551,7 @@ class ResultView {
     badge.textContent = USER_SETTINGS.kinds[pair.before.kind].label;
 
     this.showSame.closest(".switch").hidden = res.kind === "xlsx";
+    Dom.byId("page-jump-wrap").hidden = res.kind !== "pdf";
     const meta = { pdf: T.metaPdf, docx: T.metaDocx, xlsx: T.metaXlsx, pptx: T.metaPptx, image: T.metaImage, html: T.metaHtml, text: T.metaText, epub: T.metaEpub, odf: T.metaOdf }[res.kind];
     Dom.byId("detail-meta").textContent = Util.fmt(meta, { a: res.beforeCount, b: res.afterCount, pa: res.paraBefore, pb: res.paraAfter }) + (res.optText ? "　" + res.optText : "");
     Dom.byId("detail-alerts").innerHTML =
@@ -6792,6 +7559,11 @@ class ResultView {
       res.notes.map((w) => `<div class="alert">${Util.esc(w)}</div>`).join("");
     this.renderList();
     this.renderCompare(keep);
+    if (this.pendingFirst) {
+      this.pendingFirst = false;
+      const li = this.listEl.querySelector("li[data-item]");
+      if (li) requestAnimationFrame(() => this.activate(li));
+    }
     if (!keep) {
       this.listEl.scrollTop = 0;
       this.compareEl.scrollTop = 0;
@@ -6801,8 +7573,8 @@ class ResultView {
     const { res } = this.current;
     const g = this.group;
     const all = this.viewMode === "multi"
-      ? g.results.flatMap((r, k) => r.items.map((it) => ({ id: k + ":" + it.id, type: it.type, text: it.text, tag: g.labels[k] })))
-      : res.items.map((it) => ({ id: String(it.id), type: it.type, text: it.text, tag: it.tag || "" }));
+      ? g.results.flatMap((r, k) => r.items.map((it) => ({ id: k + ":" + it.id, type: it.type, text: it.text, tag: g.labels[k], pair: g.pairs[k], src: it })))
+      : res.items.map((it) => ({ id: String(it.id), type: it.type, text: it.text, tag: it.tag || "", pair: this.current.pair, src: it }));
     return this.filter === "all" ? all : all.filter((it) => it.type === this.filter);
   }
   static locOf(text) {
@@ -6831,8 +7603,9 @@ class ResultView {
     if (!items.length) { this.listEl.innerHTML = `<div class="empty">${T.noChanges}</div>`; return; }
     const max = USER_SETTINGS.view.maxListItems;
     const shown = items.slice(0, max);
+    this.listMap = new Map(items.map((it) => [it.id, it]));
     const body = (list) => this.listMode === "simple" ? this.simpleHtml(list)
-      : `<ol>${list.map((it) => `<li data-item="${it.id}"><span class="mark ${it.type}"></span><span>${it.tag ? `<span class="tag">${Util.esc(it.tag)}</span>` : ""}${Util.esc(it.text)}</span></li>`).join("")}</ol>`;
+      : `<ol>${list.map((it) => this.itemHtml(it)).join("")}</ol>`;
     const blocks = [];
     for (const it of shown) {
       const last = blocks[blocks.length - 1];
@@ -6842,6 +7615,115 @@ class ResultView {
       ? blocks.map((b) => `<section class="list-block">${b.tag ? `<div class="list-block-head">${Util.esc(b.tag)}</div>` : ""}${body(b.items)}</section>`).join("")
       : body(shown)) +
       (items.length > max ? `<div class="more">${Util.fmt(T.listTruncated, { n: max })}</div>` : "");
+  }
+  itemHtml(it) {
+    const T = USER_SETTINGS.text;
+    const rv = this.review ? this.review.entry(it.pair, it.src) : {};
+    return `<li data-item="${it.id}" class="${rv.done ? "rv-done" : ""}"><span class="mark ${it.type}"></span><span class="li-body">${it.tag ? `<span class="tag">${Util.esc(it.tag)}</span>` : ""}${Util.esc(it.text)}${rv.note ? `<span class="rv-note">${Util.esc(rv.note)}</span>` : ""}</span>` +
+      `<span class="rv-tools"><button type="button" class="rv-memo${rv.note ? " has" : ""}" data-memo="${it.id}" title="${T.reviewMemoTitle}" aria-label="${T.reviewMemoTitle}">${USER_SETTINGS.ui.memoIcon}</button><input type="checkbox" class="rv-check" data-check="${it.id}" title="${T.reviewCheckTitle}" aria-label="${T.reviewDone}"${rv.done ? " checked" : ""}></span></li>`;
+  }
+  setDone(id, done) {
+    const it = this.listMap && this.listMap.get(id);
+    if (!it || !this.review) return;
+    this.review.update(it.pair, it.src, { done });
+    const li = this.listEl.querySelector(`li[data-item="${CSS.escape(id)}"]`);
+    if (li) { li.classList.toggle("rv-done", done); const cb = li.querySelector(".rv-check"); if (cb) cb.checked = done; }
+    this.onReviewChanged();
+  }
+  openMemo(id) {
+    const T = USER_SETTINGS.text;
+    const it = this.listMap && this.listMap.get(id);
+    const li = this.listEl.querySelector(`li[data-item="${CSS.escape(id)}"]`);
+    if (!it || !li || li.querySelector(".rv-edit")) return;
+    const box = document.createElement("div");
+    box.className = "rv-edit";
+    box.innerHTML = `<textarea rows="3" placeholder="${Util.esc(T.reviewMemoPlaceholder)}"></textarea><div class="row"><button type="button" class="mini" data-memo-act="save">${T.reviewMemoSave}</button><button type="button" class="mini danger-text" data-memo-act="delete">${T.reviewMemoDelete}</button></div>`;
+    li.appendChild(box);
+    const ta = box.querySelector("textarea");
+    ta.value = this.review.entry(it.pair, it.src).note || "";
+    const close = (save) => {
+      if (save !== null) { this.review.update(it.pair, it.src, { note: save }); this.onReviewChanged(); }
+      const fresh = document.createElement("template");
+      fresh.innerHTML = this.itemHtml(it);
+      const nli = fresh.content.firstElementChild;
+      if (li.classList.contains("active")) nli.classList.add("active");
+      li.replaceWith(nli);
+    };
+    box.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const b = e.target.closest("[data-memo-act]");
+      if (b) close(b.dataset.memoAct === "save" ? ta.value.trim() : "");
+    });
+    ta.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Escape") close(null);
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) close(ta.value.trim());
+    });
+    ta.focus();
+  }
+  revealUnit(side, idx) {
+    if (!this.current) return;
+    const res = this.current.res;
+    const row = res.rows.find((r) => (side === "B" ? r.b : r.a) === idx);
+    if (this.viewMode === "text") { this.mode = "page"; this.renderCompare(); }
+    else if (row && row.type === "same" && !this.showSame.checked) { this.showSame.checked = true; this.renderCompare(); }
+    else if (this.filter !== "all" && row && !Util.rowMatches(row, this.filter)) { const b = this.seg.querySelector('button[data-filter="all"]'); if (b) b.click(); }
+    let tries = USER_SETTINGS.scope.revealTries;
+    const find = () => {
+      const el = this.compareEl.querySelector(`.pv-page[data-side="${side}"][data-unit="${idx}"]`) || (row ? this.compareEl.querySelector(`.pv-page[data-row="${res.rows.indexOf(row)}"]`) : null);
+      if (el) { Util.scrollPaneTo(this.compareEl, el, true); Util.flashEls([el]); return; }
+      if (--tries > 0) requestAnimationFrame(find);
+    };
+    requestAnimationFrame(find);
+  }
+  activeLi() { return this.listEl.querySelector("li.active"); }
+  activate(li, focus = true) {
+    for (const x of this.listEl.querySelectorAll("li.active")) x.classList.remove("active");
+    li.classList.add("active");
+    li.scrollIntoView({ block: "nearest" });
+    if (focus) this.focusItem(li.dataset.item);
+  }
+  moveItem(d) {
+    const lis = [...this.listEl.querySelectorAll("li[data-item]")];
+    if (!lis.length) return false;
+    const i = lis.indexOf(this.activeLi());
+    const next = i < 0 ? lis[d > 0 ? 0 : lis.length - 1] : lis[i + d];
+    if (!next) return false;
+    this.activate(next);
+    return true;
+  }
+  keyContext(e) {
+    if (!this.current || this.detail.hidden) return false;
+    const t = e.target;
+    if (t && t.closest && t.closest("textarea, select, input:not([type=checkbox]), [contenteditable=true], dialog[open]")) return false;
+    if (e.altKey || e.ctrlKey || e.metaKey) return false;
+    if (e.key === "Enter" && t && t.closest && t.closest("button, a, summary, input[type=checkbox]")) return false;
+    if (t && t.ownerDocument && t.ownerDocument !== document) return true;
+    if (this.detail.ownerDocument !== document) return true;
+    const r = this.detail.getBoundingClientRect();
+    return r.top < window.innerHeight * 0.6 && r.bottom > 0;
+  }
+  handleKey(e) {
+    if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"].includes(e.key) || !this.keyContext(e)) return;
+    e.preventDefault();
+    if (e.key === "ArrowDown") this.moveItem(1);
+    else if (e.key === "ArrowUp") this.moveItem(-1);
+    else if (e.key === "ArrowLeft") this.stepPair(-1);
+    else if (e.key === "ArrowRight") this.stepPair(1);
+    else this.confirmNext();
+  }
+  stepPair(d, first = false) {
+    const i = this.navKeys.indexOf(this.navSel.value) + d;
+    if (i < 0 || i >= this.navKeys.length) return false;
+    this.pendingFirst = first;
+    this.onNavigate(this.navKeys[i]);
+    return true;
+  }
+  confirmNext() {
+    const li = this.activeLi();
+    if (!li) { this.moveItem(1); return; }
+    if (li.querySelector(".rv-check")) this.setDone(li.dataset.item, true);
+    if (!this.moveItem(1)) this.stepPair(1, true);
   }
   segHtml(segs) {
     return segs.map((s) => {
@@ -6952,7 +7834,7 @@ class ResultView {
   }
   sameLabel(kind, ua, ub) {
     const M = USER_SETTINGS.messages;
-    if (kind === "pdf") return Util.fmt(M.locPage, { n: ub.page });
+    if (kind === "pdf") return Util.fmt(M.locPage, { n: Util.pageLabel(ub) });
     if (kind === "pptx") return Util.fmt(M.locSlide, { n: ub.slide });
     if (ub && ub.loc) return ub.loc;
     return Util.fmt(M.locPageEst, { n: ub.page });
@@ -7036,6 +7918,42 @@ class ResultView {
     if (res && res.kind === "xlsx") anchor = row || target;
     Util.scrollPaneTo(this.compareEl, anchor);
     Util.flashEls(els.length ? els : [target]);
+  }
+}
+
+// ===== REVIEW STORE =====
+class ReviewStore {
+  constructor() {
+    const R = USER_SETTINGS.review;
+    this.data = Store.load(R.storageKey);
+  }
+  static fileKey(r) { return `${r.path}:${r.file.size}:${r.file.lastModified || 0}`; }
+  static pairKey(p) { return ReviewStore.fileKey(p.before) + ">" + ReviewStore.fileKey(p.after); }
+  static itemKey(it) { return it.type + "|" + it.text; }
+  entry(p, it) { return ((this.data[ReviewStore.pairKey(p)] || {}).items || {})[ReviewStore.itemKey(it)] || {}; }
+  update(p, it, patch) {
+    const pk = ReviewStore.pairKey(p);
+    const rec = this.data[pk] || { items: {} };
+    const ik = ReviewStore.itemKey(it);
+    const next = { ...(rec.items[ik] || {}), ...patch };
+    if (!next.done) delete next.done;
+    if (!next.note) delete next.note;
+    if (Object.keys(next).length) rec.items[ik] = next; else delete rec.items[ik];
+    rec.t = Date.now();
+    this.data[pk] = rec;
+    this.prune();
+    Store.save(USER_SETTINGS.review.storageKey, this.data);
+  }
+  prune() {
+    const keys = Object.keys(this.data);
+    const max = USER_SETTINGS.review.maxPairs;
+    if (keys.length <= max) return;
+    keys.sort((a, b) => (this.data[a].t || 0) - (this.data[b].t || 0)).slice(0, keys.length - max).forEach((k) => delete this.data[k]);
+  }
+  counts(p, res) {
+    const total = res.items.length;
+    const done = res.items.filter((it) => this.entry(p, it).done).length;
+    return { done, total };
   }
 }
 
@@ -7170,44 +8088,232 @@ class PageLens {
   destroy() { this.clear(); }
 }
 
+// ===== REPORT BUILDER =====
+class CaptureRenderer {
+  constructor(opener) { this.opener = opener; this.count = 0; }
+  static color(cls) { const C = USER_SETTINGS.report.colors; return cls.includes("add") ? C.add : cls.includes("del") ? C.del : C.chg; }
+  async page(doc, unit, cache, key) {
+    if (cache.has(key)) return cache.get(key);
+    const R = USER_SETTINGS.report;
+    const page = await doc.getPage(unit.page);
+    const base = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: R.pageW / base.width });
+    const c = document.createElement("canvas");
+    c.width = Math.round(vp.width);
+    c.height = Math.round(vp.height);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    page.cleanup();
+    const out = { c, vp };
+    if (cache.size >= R.pageCache) cache.delete(cache.keys().next().value);
+    cache.set(key, out);
+    return out;
+  }
+  marks(res, row, side, it, unit, vp) {
+    const boxes = [];
+    let whole = null;
+    for (const h of Highlighter.rowHighlights(row, side)) {
+      if (h.id !== it.id) continue;
+      if (h.whole) { whole = h.cls; continue; }
+      for (const r of PdfPageView.prototype.rects(unit.items, h.range[0], h.range[1], vp)) boxes.push({ x: r.left, y: r.top, w: Math.max(r.width, 3), h: r.height, cls: h.cls });
+    }
+    const d = row.imgDiff;
+    if (d && d.item === it) {
+      const hs = side === "A" ? d.hA : d.hB;
+      for (const b of (side === "A" ? d.boxesA : d.boxesB) || d.boxes || []) boxes.push({ x: b.x / d.w * vp.width, y: b.y / hs * vp.height, w: b.w / d.w * vp.width, h: b.h / hs * vp.height, cls: "hl-chg" });
+      for (const b of (side === "A" ? d.spaceA : d.spaceB) || []) boxes.push({ x: 0, y: b.y / hs * vp.height, w: vp.width, h: b.h / hs * vp.height, cls: "hl-chg" });
+    }
+    return { boxes, whole };
+  }
+  crop(pg, boxes, whole) {
+    const R = USER_SETTINGS.report;
+    const W = pg.c.width, H = pg.c.height;
+    let x0 = 0, y0 = 0, x1 = W, y1 = H;
+    if (!whole) {
+      x0 = Math.min(...boxes.map((b) => b.x)) - R.capPad; x1 = Math.max(...boxes.map((b) => b.x + b.w)) + R.capPad;
+      y0 = Math.min(...boxes.map((b) => b.y)) - R.capPad; y1 = Math.max(...boxes.map((b) => b.y + b.h)) + R.capPad;
+      const grow = (a, b, min, max) => {
+        if (b - a < min) { const m = (a + b) / 2; a = m - min / 2; b = m + min / 2; }
+        if (a < 0) { b -= a; a = 0; }
+        if (b > max) { a -= b - max; b = max; }
+        return [Math.max(0, a), Math.min(max, b)];
+      };
+      [x0, x1] = grow(x0, x1, W * R.capMinW, W);
+      [y0, y1] = grow(y0, y1, R.capMinH, H);
+    }
+    const cw = x1 - x0, ch = y1 - y0;
+    const k = Math.min(1, (whole ? R.wholeW : R.capMaxW) / cw);
+    const out = document.createElement("canvas");
+    out.width = Math.max(1, Math.round(cw * k));
+    out.height = Math.max(1, Math.round(ch * k));
+    const ctx = out.getContext("2d");
+    ctx.drawImage(pg.c, x0, y0, cw, ch, 0, 0, out.width, out.height);
+    const line = R.capLine;
+    if (whole) {
+      ctx.strokeStyle = CaptureRenderer.color(whole);
+      ctx.lineWidth = line * 2;
+      ctx.strokeRect(line, line, out.width - line * 2, out.height - line * 2);
+    }
+    for (const b of boxes) {
+      const col = CaptureRenderer.color(b.cls);
+      const r = [(b.x - x0) * k - 2, (b.y - y0) * k - 2, b.w * k + 4, b.h * k + 4];
+      ctx.globalAlpha = R.capFill;
+      ctx.fillStyle = col;
+      ctx.fillRect(...r);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = line;
+      ctx.strokeRect(...r);
+    }
+    return { url: out.toDataURL("image/jpeg", R.jpeg), w: out.width, h: out.height };
+  }
+  async pdfPair(pair, res, entries, onStep) {
+    const R = USER_SETTINGS.report;
+    const [da, db] = await Promise.all([this.opener.open(pair.before.file), this.opener.open(pair.after.file)]);
+    const cache = new Map();
+    try {
+      for (const e of entries) {
+        if (this.count >= R.maxCaptures) break;
+        const row = e.it.row;
+        if (!row) continue;
+        for (const side of ["A", "B"]) {
+          const idx = side === "A" ? row.a : row.b;
+          if (idx === null || idx === undefined) continue;
+          const unit = res[side].units[idx];
+          if (!unit) continue;
+          const pg = await this.page(side === "A" ? da : db, unit, cache, side + unit.page);
+          const m = this.marks(res, row, side, e.it, unit, pg.vp);
+          const pageItem = e.it === row.pageItem || (row.items && row.items[0] === e.it);
+          const whole = m.whole || (!m.boxes.length && pageItem && ((row.type === "added" && side === "B") || (row.type === "deleted" && side === "A")) ? (row.type === "added" ? "hl-add" : "hl-del") : m.whole);
+          const boxes = m.boxes;
+          if (!boxes.length && !whole) continue;
+          e["cap" + side] = this.crop(pg, boxes, whole);
+        }
+        this.count++;
+        onStep();
+        await Yielder.tick();
+      }
+    } finally {
+      await Promise.all([da.destroy(), db.destroy()]);
+    }
+  }
+}
+
+class ReportBuilder {
+  constructor(app) { this.app = app; }
+  static snippet(res, it) {
+    const row = it.row;
+    const N = USER_SETTINGS.report.ctxChars;
+    const clean = (s) => String(s || "").replace(/\s+/g, " ");
+    const pack = (pre, mid, post, mark, cutPre, cutPost) => [{ text: (cutPre ? "…" : "") + clean(pre) }, { text: clean(mid), mark: mid ? it.type : "pin" }, { text: clean(post) + (cutPost ? "…" : "") }];
+    if (!row) return null;
+    if (row.diff && row.diff.groups) {
+      const gi = row.diff.groups.findIndex((g) => g.item === it);
+      if (gi < 0) return null;
+      const side = (segs) => {
+        const k = segs.findIndex((s) => s.g === gi);
+        if (k < 0) return null;
+        let pre = "", post = "";
+        for (let j = k - 1; j >= 0 && pre.length < N; j--) pre = (segs[j].text || "") + pre;
+        for (let j = k + 1; j < segs.length && post.length < N; j++) post += segs[j].text || "";
+        return pack(pre.slice(-N), segs[k].pin ? "" : segs[k].text, post.slice(0, N), it.type, pre.length > N, post.length > N);
+      };
+      return { A: side(row.diff.left), B: side(row.diff.right) };
+    }
+    if (row.hl) {
+      const side = (S) => {
+        const h = (row.hl[S] || []).find((x) => x.g.item === it);
+        const u = h && res[S].units[S === "A" ? row.a : row.b];
+        if (!u) return null;
+        const t = u.text || "";
+        const s = PdfPageView.charIndex(t, h.range[0]);
+        const e = h.range[1] > h.range[0] ? PdfPageView.charIndex(t, h.range[1] - 1) + 1 : s;
+        return pack(t.slice(Math.max(0, s - N), s), t.slice(s, e), t.slice(e, e + N), it.type, s > N, t.length > e + N);
+      };
+      return { A: side("A"), B: side("B") };
+    }
+    return null;
+  }
+  async build(withImages, onProgress) {
+    const app = this.app;
+    const pairs = app.pairs().filter((p) => app.results.get(p.cacheKey));
+    const R = USER_SETTINGS.report;
+    const out = pairs.map((p) => {
+      const res = app.results.get(p.cacheKey);
+      return { p, res, entries: res.items.map((it) => ({ it, rv: app.review.entry(p, it), snip: ReportBuilder.snippet(res, it) })) };
+    });
+    if (!withImages) return out;
+    const total = Math.min(R.maxCaptures, out.filter((g) => g.res.kind === "pdf").reduce((s, g) => s + g.entries.length, 0));
+    const cap = new CaptureRenderer(app.service.pdfImages);
+    if (total) await app.libs.require("pdfjs");
+    for (const g of out) {
+      if (g.res.kind !== "pdf" || cap.count >= R.maxCaptures) continue;
+      try { await cap.pdfPair(g.p, g.res, g.entries, () => onProgress(cap.count, total)); } catch (err) { console.error(err); }
+    }
+    return out;
+  }
+}
+
 // ===== REPORT EXPORTER =====
 class ReportExporter {
   static row(p, res) {
     const unit = USER_SETTINGS.kinds[p.before.kind].unit;
     return { kind: USER_SETTINGS.kinds[p.before.kind].label, unit, res };
   }
-  static html(pairs, results) {
+  static reviewText(g) {
+    const done = g.entries.filter((e) => e.rv.done).length;
+    return g.entries.length ? `${done}/${g.entries.length}` : "—";
+  }
+  static snipHtml(runs) {
+    const esc = Util.esc;
+    if (!runs) return "";
+    return `<div class="snip">${runs.map((r) => r.mark ? `<mark class="${r.mark}">${r.mark === "pin" ? USER_SETTINGS.text.snipPin : esc(r.text)}</mark>` : esc(r.text)).join("")}</div>`;
+  }
+  static cellHtml(e, side) {
+    const cap = e["cap" + side];
+    const snip = e.snip ? e.snip[side] : null;
+    if (cap) return `<img src="${cap.url}" width="${cap.w}" height="${cap.h}" alt="">${ReportExporter.snipHtml(snip)}`;
+    return snip ? ReportExporter.snipHtml(snip) : `<span class="none">—</span>`;
+  }
+  static html(groups, print = false) {
     const T = USER_SETTINGS.text;
     const esc = Util.esc;
-    const done = pairs.filter((p) => results.get(p.cacheKey));
-    const summaryRows = done.map((p) => {
-      const res = results.get(p.cacheKey);
+    const summaryRows = groups.map(({ p, res, entries }, i) => {
       const { kind, unit } = ReportExporter.row(p, res);
       const est = res.estimated ? `（${T.estimated}）` : "";
-      return `<tr><td>${esc(p.label || "")}</td><td>${esc(p.before.path)}</td><td>${esc(p.after.path)}</td><td>${kind}</td><td class="n">${res.changedUnits} ${unit}${est}</td><td class="n">${res.addedUnits} ${unit}${est}</td><td class="n">${res.deletedUnits} ${unit}${est}</td><td class="n">${res.items.length}</td><td>${esc(res.warnings.join(" "))}</td></tr>`;
+      return `<tr><td class="n">${i + 1}</td><td>${esc(p.before.path)}</td><td>${esc(p.after.path)}</td><td>${kind}</td><td class="n">${res.changedUnits} ${unit}${est}</td><td class="n">${res.addedUnits} ${unit}${est}</td><td class="n">${res.deletedUnits} ${unit}${est}</td><td class="n">${entries.length}</td><td class="n">${ReportExporter.reviewText({ entries })}</td><td>${esc(res.warnings.join(" "))}</td></tr>`;
     }).join("");
-    const details = done.map((p, i) => {
-      const res = results.get(p.cacheKey);
+    const details = groups.map(({ p, res, entries }, i) => {
       const notes = [...res.warnings, ...res.notes].map((n) => `<p class="note">${esc(n)}</p>`).join("");
-      const list = res.items.length ? `<ol>${res.items.map((it) => `<li class="${it.type}">${esc((it.tag ? "［" + it.tag + "］" : "") + it.text)}</li>`).join("")}</ol>` : `<p>${T.noChanges}</p>`;
-      return `<section><h3>${i + 1}. ${esc(p.label ? p.label + " " : "")}${esc(p.before.path)} → ${esc(p.after.path)}</h3>${notes}${list}</section>`;
+      const rows = entries.map((e, k) => `<tr class="${e.it.type}${e.rv.done ? " done" : ""}"><td class="n">${k + 1}</td><td class="txt">${esc((e.it.tag ? "［" + e.it.tag + "］" : "") + e.it.text)}</td><td class="cap">${ReportExporter.cellHtml(e, "A")}</td><td class="cap">${ReportExporter.cellHtml(e, "B")}</td><td class="c">${e.rv.done ? T.reportDoneMark : ""}</td><td class="memo">${esc(e.rv.note || "")}</td></tr>`).join("");
+      const table = entries.length ? `<table class="items"><colgroup><col class="w-no"><col class="w-txt"><col class="w-cap"><col class="w-cap"><col class="w-ok"><col class="w-memo"></colgroup><thead><tr><th>No.</th><th>${T.reportColText}</th><th>${T.reportColBefore}</th><th>${T.reportColAfter}</th><th>${T.reportColDone}</th><th>${T.reportColMemo}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p>${T.noChanges}</p>`;
+      return `<section class="pair"><h3>${i + 1}. ${esc(p.before.path)} → ${esc(p.after.path)}<span class="rv">${T.reportColDone} ${ReportExporter.reviewText({ entries })}</span></h3>${notes}${table}</section>`;
     }).join("");
+    const opt = [...new Set(groups.map((g) => g.res.optText).filter(Boolean))].map((t) => `<div class="meta">${esc(t)}</div>`).join("");
+    const bar = print ? `<div class="printbar"><span>${T.reportPrintHint}</span><button onclick="window.print()">${T.reportPrintBtn}</button></div>` : "";
     return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${T.reportTitle}</title>
 <style>
-body{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:13px;line-height:1.6;color:#000;background:#fff;max-width:1200px;margin:24px auto;padding:0 16px}
-h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px;padding-bottom:4px;border-bottom:2px solid #000}h3{font-size:14px;margin:20px 0 6px}
-table{border-collapse:collapse;width:100%}th,td{border:1px solid #d4d4d4;padding:4px 8px;text-align:left;vertical-align:top}th{background:#f7f7f7}td.n{text-align:right;white-space:nowrap}
-ol{margin:0;padding-left:28px}li{margin:2px 0;padding-left:4px}li.chg{border-left:4px solid #e68619}li.add{border-left:4px solid #2f7d33}li.del{border-left:4px solid #c9303a}
-.note{color:#4b3900;background:#fae19e;padding:4px 8px;margin:4px 0}.meta{color:#474747}
-@media print{body{margin:0}section{break-inside:auto}}
-</style></head><body>
-<h1>${T.reportTitle}</h1><div class="meta">${esc(Util.fmt(T.reportCreated, { date: Util.dateText() }))}</div>${[...new Set(done.map((p) => results.get(p.cacheKey).optText).filter(Boolean))].map((t) => `<div class="meta">${esc(t)}</div>`).join("")}
+body{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:12px;line-height:1.55;color:#000;background:#fff;max-width:1400px;margin:24px auto;padding:0 16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px;padding-bottom:4px;border-bottom:2px solid #000}h3{font-size:14px;margin:22px 0 6px;display:flex;gap:12px;align-items:baseline}h3 .rv{font-size:12px;font-weight:400;color:#474747}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #d4d4d4;padding:4px 8px;text-align:left;vertical-align:top}th{background:#f3f3f3}td.n{text-align:right;white-space:nowrap}td.c{text-align:center;font-weight:700;color:#2f7d33}
+.items col.w-no{width:40px}.items col.w-txt{width:24%}.items col.w-cap{width:30%}.items col.w-ok{width:60px}.items col.w-memo{width:14%}
+.items tr.chg td.txt{border-left:4px solid #e68619}.items tr.add td.txt{border-left:4px solid #2f7d33}.items tr.del td.txt{border-left:4px solid #c9303a}.items tr.done td{background:#f2f8f2}
+td.cap img{display:block;max-width:100%;height:auto;border:1px solid #d4d4d4}.snip{margin-top:4px;font-size:11.5px;color:#333;word-break:break-all}.none{color:#999}
+mark{padding:0 1px;border-radius:2px}mark.chg{background:#fde3bf}mark.add{background:#cfe9cf}mark.del{background:#f6cfd2;text-decoration:line-through}mark.pin{background:none;color:#c9303a;font-weight:700}
+td.memo{white-space:pre-wrap}.note{color:#4b3900;background:#fae19e;padding:4px 8px;margin:4px 0}.meta{color:#474747}
+.printbar{position:sticky;top:0;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 12px;margin:-24px -16px 16px;background:#1e1e1e;color:#fff}.printbar button{font:inherit;padding:6px 16px;border-radius:6px;border:0;background:#fff;color:#000;cursor:pointer}
+@page{size:A4 landscape;margin:10mm}
+@media print{body{margin:0;max-width:none;padding:0}.printbar{display:none}thead{display:table-header-group}tr{break-inside:avoid}h3{break-after:avoid}}
+</style></head><body>${bar}
+<h1>${T.reportTitle}</h1><div class="meta">${esc(Util.fmt(T.reportCreated, { date: Util.dateText() }))}</div>${opt}
 <h2>${T.reportSummary}</h2>
-<table><thead><tr><th>比較</th><th>変更前</th><th>変更後</th><th>形式</th><th>変更</th><th>追加</th><th>削除</th><th>変更箇所</th><th>注意</th></tr></thead><tbody>${summaryRows}</tbody></table>
+<table><thead><tr><th>No.</th><th>変更前</th><th>変更後</th><th>形式</th><th>変更</th><th>追加</th><th>削除</th><th>変更箇所</th><th>${T.reportColDone}</th><th>注意</th></tr></thead><tbody>${summaryRows}</tbody></table>
 <h2>${T.reportDetails}</h2>${details}
 </body></html>`;
   }
-  static csv(pairs, results) {
+  static csv(pairs, results, review) {
     const T = USER_SETTINGS.text;
     const cell = (v) => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const lines = [T.csvHeader.map(cell).join(",")];
@@ -7215,9 +8321,78 @@ ol{margin:0;padding-left:28px}li{margin:2px 0;padding-left:4px}li.chg{border-lef
       const res = results.get(p.cacheKey);
       if (!res) continue;
       const { kind, unit } = ReportExporter.row(p, res);
-      lines.push([p.label || "", p.before.path, p.after.path, kind, unit, res.beforeCount, res.afterCount, res.changedUnits, res.addedUnits, res.deletedUnits, res.items.length, res.estimated ? T.estimated : "", res.warnings.join(" ")].map(cell).join(","));
+      const rc = review.counts(p, res);
+      lines.push([p.label || "", p.before.path, p.after.path, kind, unit, res.beforeCount, res.afterCount, res.changedUnits, res.addedUnits, res.deletedUnits, res.items.length, rc.total ? `${rc.done}/${rc.total}` : "", res.estimated ? T.estimated : "", res.warnings.join(" ")].map(cell).join(","));
     }
     return "﻿" + lines.join("\r\n") + "\r\n";
+  }
+}
+
+// ===== XLSX WRITER =====
+class XlsxWriter {
+  static esc(s) { return String(s ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+  static col(i) { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+  static cell(ref, v, style) {
+    const s = style ? ` s="${style}"` : "";
+    if (v === null || v === undefined || v === "") return `<c r="${ref}"${s}/>`;
+    if (typeof v === "number") return `<c r="${ref}"${s}><v>${v}</v></c>`;
+    if (Array.isArray(v)) return `<c r="${ref}"${s} t="inlineStr"><is>${v.map((r) => `<r><rPr>${r.mark ? `<b/><color rgb="${USER_SETTINGS.report.xlsxMark[r.mark] || "FF000000"}"/>` : ""}<sz val="10"/><rFont val="Meiryo UI"/></rPr><t xml:space="preserve">${XlsxWriter.esc(r.mark === "pin" ? USER_SETTINGS.text.snipPin : r.text)}</t></r>`).join("")}</is></c>`;
+    return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${XlsxWriter.esc(v)}</t></is></c>`;
+  }
+  static sheet(rows, widths, heights, drawing) {
+    const cols = `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>`;
+    const data = rows.map((r, i) => `<row r="${i + 1}"${heights[i] ? ` ht="${heights[i]}" customHeight="1"` : ""}>${r.map((c, j) => XlsxWriter.cell(XlsxWriter.col(j) + (i + 1), c.v, c.s)).join("")}</row>`).join("");
+    const last = XlsxWriter.col(widths.length - 1) + rows.length;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/>${cols}<sheetData>${data}</sheetData><autoFilter ref="A1:${last}"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape"/>${drawing ? `<drawing r:id="rId1"/>` : ""}</worksheet>`;
+  }
+  static async build(groups) {
+    const T = USER_SETTINGS.text;
+    const R = USER_SETTINGS.report;
+    const zip = new window.JSZip();
+    const H = (v) => ({ v, s: 2 });
+    const C = (v, s = 1) => ({ v, s });
+    const sumRows = [T.xlsxSumHead.map(H)];
+    groups.forEach(({ p, res, entries }, i) => {
+      const { kind } = ReportExporter.row(p, res);
+      sumRows.push([C(i + 1), C(p.before.path), C(p.after.path), C(kind), C(res.changedUnits), C(res.addedUnits), C(res.deletedUnits), C(entries.length), C(ReportExporter.reviewText({ entries })), C([...res.warnings, ...res.notes].join("\n"))]);
+    });
+    const itemRows = [T.xlsxItemHead.map(H)];
+    const heights = [R.xlsxHeadH];
+    const pics = [];
+    const px2pt = 0.75;
+    groups.forEach(({ p, entries }) => {
+      entries.forEach((e, k) => {
+        const r = itemRows.length;
+        const st = e.rv.done ? 3 : 1;
+        itemRows.push([C(k + 1, st), C(p.before.path, st), C(e.it.type === "add" ? T.xlsxTypeAdd : e.it.type === "del" ? T.xlsxTypeDel : T.xlsxTypeChg, st), C((e.it.tag ? "［" + e.it.tag + "］" : "") + e.it.text, st), C(e.snip && e.snip.A ? e.snip.A : "", st), C(e.snip && e.snip.B ? e.snip.B : "", st), C(e.rv.done ? T.reportDoneMark : "", e.rv.done ? 4 : 1), C(e.rv.note || "", st), C("", st), C("", st)]);
+        let h = R.xlsxRowH;
+        for (const [side, col] of [["A", 8], ["B", 9]]) {
+          const cap = e["cap" + side];
+          if (!cap) continue;
+          const k2 = Math.min(1, R.xlsxImgW / cap.w);
+          const w = Math.round(cap.w * k2), ih = Math.round(cap.h * k2);
+          pics.push({ row: r, col, w, h: ih, data: cap.url.split(",")[1] });
+          h = Math.max(h, (ih + R.xlsxImgPad * 2) * px2pt);
+        }
+        heights[r] = Math.round(h * 10) / 10;
+      });
+    });
+    zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${pics.length ? `<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>` : ""}</Types>`);
+    zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+    zip.file("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="1"/></bookViews><sheets><sheet name="${XlsxWriter.esc(T.xlsxSheetSum)}" sheetId="1" r:id="rId1"/><sheet name="${XlsxWriter.esc(T.xlsxSheetItems)}" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${XlsxWriter.esc(T.xlsxSheetSum)}'!$A$1:$J$${sumRows.length}</definedName><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">'${XlsxWriter.esc(T.xlsxSheetItems)}'!$A$1:$J$${itemRows.length}</definedName></definedNames></workbook>`);
+    zip.file("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+    zip.file("xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="10"/><name val="Meiryo UI"/></font><font><b/><sz val="10"/><name val="Meiryo UI"/></font><font><b/><sz val="10"/><color rgb="FF2F7D33"/><name val="Meiryo UI"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF0F0F0"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF7EE"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD4D4D4"/></left><right style="thin"><color rgb="FFD4D4D4"/></right><top style="thin"><color rgb="FFD4D4D4"/></top><bottom style="thin"><color rgb="FFD4D4D4"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+    zip.file("xl/worksheets/sheet1.xml", XlsxWriter.sheet(sumRows, R.xlsxSumW, [R.xlsxHeadH], false));
+    zip.file("xl/worksheets/sheet2.xml", XlsxWriter.sheet(itemRows, R.xlsxItemW, heights, pics.length > 0));
+    if (pics.length) {
+      const emu = 9525;
+      zip.file("xl/worksheets/_rels/sheet2.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>`);
+      const anchors = pics.map((pc, i) => `<xdr:oneCellAnchor><xdr:from><xdr:col>${pc.col}</xdr:col><xdr:colOff>${R.xlsxImgPad * emu}</xdr:colOff><xdr:row>${pc.row}</xdr:row><xdr:rowOff>${R.xlsxImgPad * emu}</xdr:rowOff></xdr:from><xdr:ext cx="${pc.w * emu}" cy="${pc.h * emu}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i + 2}" name="Picture ${i + 1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${i + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${pc.w * emu}" cy="${pc.h * emu}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`).join("");
+      zip.file("xl/drawings/drawing1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anchors}</xdr:wsDr>`);
+      zip.file("xl/drawings/_rels/drawing1.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${pics.map((pc, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${i + 1}.jpeg"/>`).join("")}</Relationships>`);
+      pics.forEach((pc, i) => zip.file(`xl/media/image${i + 1}.jpeg`, pc.data, { base64: true }));
+    }
+    return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", compression: "DEFLATE" });
   }
 }
 
@@ -7245,7 +8420,19 @@ class App {
     this.zones.onSwap = (a, b) => this.swapZones(a, b);
     this.zones.onChange = () => { if (this.store.mode === "manual") this.store.applyManual(this.zones.sides); this.editor.render(); this.updateCounts(); };
     this.detect = new DetectSettings(signal, (key, before, after) => this.onDetectChanged(key, before, after));
+    this.scope = new ScopeSettings(() => { this.scopeEd.renderCard(); this.onDetectChangedFull(); });
+    this.scopeEd = new ScopeEditor(this, signal);
+    this.editor.onRendered = () => this.scopeEd.renderCard();
+    Dom.byId("page-jump-label").textContent = USER_SETTINGS.text.pageJumpLabel;
+    Dom.byId("export-label").textContent = USER_SETTINGS.text.exportLabel;
+    for (const [id, key] of [["btn-report", "exportHtmlTitle"], ["btn-pdf", "exportPdfTitle"], ["btn-xlsx", "exportXlsxTitle"], ["btn-csv", "exportCsvTitle"]]) Dom.byId(id).title = USER_SETTINGS.text[key];
+    Dom.byId("page-jump").placeholder = USER_SETTINGS.text.pageJumpPh;
+    Dom.byId("page-jump-wrap").title = USER_SETTINGS.text.pageJumpTitle;
+    this.review = new ReviewStore();
     this.view = new ResultView(signal, (id) => this.select(id), this.libs, this.prefs);
+    this.view.review = this.review;
+    this.view.onReviewChanged = () => this.view.renderSummary(this.pairs(), this.states, this.results, this.selectedPairId);
+    document.addEventListener("keydown", (e) => this.view.handleKey(e), { signal });
     this.view.onNavigate = (key) => this.navigate(key);
     this.areas = new AreaManager(this.prefs, (id, act) => this.onAreaChanged(id, act));
     this.rerunTimer = 0;
@@ -7257,7 +8444,13 @@ class App {
     this.buildHelp(this.abort.signal);
     this.libs.init();
   }
-  destroy() { this.abort.abort(); this.areas.destroy(); this.view.flicker.stop(); }
+  destroy() { this.abort.abort(); this.areas.destroy(); this.view.flicker.stop(); this.scopeEd.destroy(); }
+  optValues() {
+    const opts = this.detect.values;
+    opts.scope = this.scope.active ? this.scope.values : null;
+    return opts;
+  }
+  optText(opts) { return this.detect.describe(opts) + (opts.scope ? USER_SETTINGS.text.scopeDesc : ""); }
   toast(msg) {
     const el = Dom.byId("toast");
     el.textContent = msg;
@@ -7273,6 +8466,10 @@ class App {
       rec.ph.querySelector(".area-title").textContent = USER_SETTINGS.text.lensSlotTitle;
       this.view.lens.dock(rec.ph);
       this.areas.layout();
+    }
+    if (act === "detach") {
+      const rec = this.areas.popups.get(id);
+      if (rec) rec.doc.addEventListener("keydown", (e) => this.view.handleKey(e), { signal: this.abort.signal });
     }
     if (id === "preview" && act === "attach") {
       this.areas.keepSlot.delete("preview");
@@ -7290,8 +8487,8 @@ class App {
   }
   refilter() {
     const T = USER_SETTINGS.text;
-    const opts = this.detect.values;
-    const optText = this.detect.describe(opts);
+    const opts = this.optValues();
+    const optText = this.optText(opts);
     for (const res of this.results.values()) { ResultFilter.apply(res, opts); res.optText = optText; }
     const pairs = this.pairs();
     const done = pairs.filter((p) => this.results.has(p.cacheKey));
@@ -7299,6 +8496,26 @@ class App {
     this.progress.set(Util.fmt(T.statusDone, { n: done.length, total }), 1, true);
     this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
     if (this.selectedPairId && this.view.current) this.select(this.selectedPairId, true);
+  }
+  jumpPage(text) {
+    const T = USER_SETTINGS.text;
+    const key = PageNo.parse(text);
+    if (key === null) { this.toast(T.pageJumpBad); return; }
+    const pairs = this.pairs();
+    const cur = pairs.findIndex((p) => p.id === this.selectedPairId);
+    const order = cur < 0 ? pairs : [...pairs.slice(cur), ...pairs.slice(0, cur)];
+    for (const p of order) {
+      const res = this.results.get(p.cacheKey);
+      if (!res || res.kind !== "pdf") continue;
+      for (const side of ["B", "A"]) {
+        const idx = res[side].units.findIndex((u) => PdfScope.unitKey(res[side], u) === key);
+        if (idx < 0) continue;
+        if (p.id !== this.selectedPairId) this.select(p.id);
+        this.view.revealUnit(side, idx);
+        return;
+      }
+    }
+    this.toast(Util.fmt(T.pageJumpNotFound, { v: PageNo.label(key) }));
   }
   onDetectChangedFull() {
     const had = this.results.size > 0;
@@ -7368,8 +8585,11 @@ class App {
     this.setPairMode("auto");
     on(Dom.byId("btn-clear"), "click", () => this.clearAll());
     on(Dom.byId("btn-start"), "click", () => this.start());
+    on(Dom.byId("page-jump"), "keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); this.jumpPage(e.target.value); } });
     on(Dom.byId("btn-report"), "click", () => this.exportHtml());
     on(Dom.byId("btn-csv"), "click", () => this.exportCsv());
+    on(Dom.byId("btn-pdf"), "click", () => this.exportPdf());
+    on(Dom.byId("btn-xlsx"), "click", () => this.exportXlsx());
     const dlg = Dom.byId("dlg-help");
     on(Dom.byId("btn-help"), "click", () => dlg.showModal());
     on(Dom.byId("btn-help-close"), "click", () => dlg.close());
@@ -7638,8 +8858,10 @@ class App {
   }
   updateExportButtons() {
     const has = this.pairs().some((p) => this.results.has(p.cacheKey));
-    Dom.byId("btn-report").disabled = !has || this.running;
     Dom.byId("btn-csv").disabled = !has || this.running;
+    Dom.byId("btn-pdf").disabled = !has || this.running || this.exporting;
+    Dom.byId("btn-xlsx").disabled = !has || this.running || this.exporting;
+    Dom.byId("btn-report").disabled = !has || this.running || this.exporting;
   }
   async start(rerun = false) {
     if (this.running) return;
@@ -7654,8 +8876,8 @@ class App {
     Dom.byId("sec-result").hidden = false;
     this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
     if (!rerun) Dom.byId("sec-result").scrollIntoView({ behavior: "smooth", block: "start" });
-    const opts = this.detect.values;
-    const optText = this.detect.describe(opts);
+    const opts = this.optValues();
+    const optText = this.optText(opts);
     const n = pairs.length;
     for (let i = 0; i < n; i++) {
       const p = pairs[i];
@@ -7737,17 +8959,62 @@ class App {
       cols: [{ rec: members[0].before, label: this.zones.label("before") }, ...members.map((x) => ({ rec: x.after, label: this.zones.label(x.slot) }))],
       results: members.map((x) => this.results.get(x.cacheKey)),
       labels: members.map((x) => x.label || ""),
+      pairs: members,
       combos,
       focus,
     };
   }
-  exportHtml() {
+  async buildReport() {
     const T = USER_SETTINGS.text;
-    Util.download(Util.fmt(T.reportFile, { stamp: Util.stamp() }), ReportExporter.html(this.pairs(), this.results), "text/html;charset=utf-8");
+    this.exporting = true;
+    this.updateExportButtons();
+    this.progress.set(T.reportWait, 0);
+    try {
+      return await new ReportBuilder(this).build(true, (done, total) => this.progress.set(Util.fmt(T.reportBusy, { done, total }), total ? done / total : 1));
+    } finally {
+      this.exporting = false;
+      this.updateExportButtons();
+      const pairs = this.pairs();
+      this.progress.set(Util.fmt(T.statusDone, { n: pairs.length, total: pairs.reduce((s, p) => s + (this.results.get(p.cacheKey)?.items.length || 0), 0) }), 1, true);
+    }
+  }
+  async exportHtml() {
+    const T = USER_SETTINGS.text;
+    if (this.exporting) return;
+    try {
+      const groups = await this.buildReport();
+      Util.download(Util.fmt(T.reportFile, { stamp: Util.stamp() }), ReportExporter.html(groups), "text/html;charset=utf-8");
+    } catch (err) { console.error(err); this.toast(Util.fmt(T.reportFailed, { msg: err && err.message ? err.message : String(err) })); }
+  }
+  async exportPdf() {
+    const T = USER_SETTINGS.text;
+    if (this.exporting) return;
+    const win = window.open("", "_blank");
+    if (!win) { this.toast(T.popupBlocked); return; }
+    win.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>${T.reportTitle}</title><p style="font-family:sans-serif;padding:24px">${T.reportWait}</p>`);
+    try {
+      const groups = await this.buildReport();
+      if (win.closed) return;
+      win.document.open();
+      win.document.write(ReportExporter.html(groups, true));
+      win.document.close();
+      win.focus();
+      setTimeout(() => { if (!win.closed) win.print(); }, USER_SETTINGS.ui.printDelay);
+    } catch (err) { console.error(err); if (!win.closed) win.close(); this.toast(Util.fmt(T.reportFailed, { msg: err && err.message ? err.message : String(err) })); }
+  }
+  async exportXlsx() {
+    const T = USER_SETTINGS.text;
+    if (this.exporting) return;
+    try {
+      await this.libs.require("jszip");
+      const groups = await this.buildReport();
+      const blob = await XlsxWriter.build(groups);
+      Util.download(Util.fmt(T.xlsxFile, { stamp: Util.stamp() }), blob, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    } catch (err) { console.error(err); this.toast(Util.fmt(T.reportFailed, { msg: err && err.message ? err.message : String(err) })); }
   }
   exportCsv() {
     const T = USER_SETTINGS.text;
-    Util.download(Util.fmt(T.csvFile, { stamp: Util.stamp() }), ReportExporter.csv(this.pairs(), this.results), "text/csv;charset=utf-8");
+    Util.download(Util.fmt(T.csvFile, { stamp: Util.stamp() }), ReportExporter.csv(this.pairs(), this.results, this.review), "text/csv;charset=utf-8");
   }
 }
 
