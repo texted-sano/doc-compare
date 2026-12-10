@@ -1138,6 +1138,8 @@ const USER_SETTINGS = {
     scopeNoteSkippedSide: "{side}{n}枚",
     scopeNoteArea: "枠の外は比較しない",
     scopeNoNombre: "{side}のPDFでノンブルを読み取れませんでした。ページはPDFのページ番号で表示しています。",
+    scopeNameMismatch: "{side}のファイル名は p{a}〜{b} ですが、ノンブルは p{min}〜{max} です。ファイル名のページ番号が違っているかもしれません（ノンブルを正として表示しています）。",
+    scopeNameMismatchShort: "ファイル名とノンブルが不一致（{side}）",
     pageJumpLabel: "ページ",
     pageJumpPh: "番号",
     pageJumpTitle: "ノンブル（指定がなければPDFのページ番号）を入れて Enter で、そのページへ移動します",
@@ -4585,9 +4587,10 @@ class BookOrder {
     const range = pm && pm[2] ? [parseInt(pm[1], 10), parseInt(pm[2], 10)] : null;
     return { rank, page, range, front: front.map((x) => x.m[0]), back: back.map((x) => x.m[0]) };
   }
-  static compare(a, b) {
+  static compare(a, b, pa = null, pb = null) {
     const x = BookOrder.info(a), y = BookOrder.info(b);
-    return (x.rank - y.rank) || ((x.page ?? Infinity) - (y.page ?? Infinity)) || String(a).localeCompare(String(b), "ja", { numeric: true });
+    const ka = pa ?? x.page ?? Infinity, kb = pb ?? y.page ?? Infinity;
+    return (x.rank - y.rank) || (ka - kb) || String(a).localeCompare(String(b), "ja", { numeric: true });
   }
 }
 
@@ -4703,7 +4706,9 @@ class PdfScope {
       }
     }
     const info = BookOrder.info(path);
-    if (info.range) {
+    const plain = found.map((i) => detected[i]).filter((v) => PageNo.group(v) === "");
+    const mismatch = !!(info.range && plain.length && (Math.min(...plain) < PageNo.key("", info.range[0]) || Math.max(...plain) > PageNo.key("", info.range[1])));
+    if (info.range && !mismatch) {
       const lo = PageNo.key("", info.range[0]), hi = PageNo.key("", info.range[1]);
       for (const i of [...estimated]) if (PageNo.group(numbers[i]) === "" && (numbers[i] < lo || numbers[i] > hi)) { numbers[i] = null; estimated.delete(i); }
     }
@@ -4713,7 +4718,9 @@ class PdfScope {
       for (let k = 0; k < cnt && start + k < n; k++) { numbers[start + k] = PageNo.key("", a + k); estimated.add(start + k); }
     }
     const vals = found.map((i) => detected[i]);
-    return { detected, numbers, estimated, info, found: found.length, guessed: estimated.size, total: units.length, min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null };
+    const shown = numbers.filter((v) => v !== null && v !== undefined && PageNo.group(v) === "");
+    const pmin = shown.length ? Math.min(...shown) : null, pmax = shown.length ? Math.max(...shown) : null;
+    return { detected, numbers, estimated, info, mismatch, pmin, pmax, found: found.length, guessed: estimated.size, total: units.length, min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null };
   }
   static blockLabels(nb) {
     const T = USER_SETTINGS.text, L = USER_SETTINGS.scope.blockLabel;
@@ -4754,7 +4761,7 @@ class PdfScope {
     return {
       ...D, units, pageCount: units.length,
       emptyPages: D.emptyPages.filter((p) => kept.has(p)), garbledPages: D.garbledPages.filter((p) => kept.has(p)),
-      scope: { skipped, nombre: hasN, found: nb ? nb.found || nb.guessed : 0, min: nb ? nb.min : null, max: nb ? nb.max : null, area: PdfScope.any(s.area) },
+      scope: { skipped, nombre: hasN, mismatch: nb && nb.mismatch ? { a: nb.info.range[0], b: nb.info.range[1], min: PageNo.number(nb.pmin), max: PageNo.number(nb.pmax) } : null, first: units.length && units.find((u) => u.nombre !== undefined) ? units.find((u) => u.nombre !== undefined).nombre : null, found: nb ? nb.found || nb.guessed : 0, min: nb ? nb.min : null, max: nb ? nb.max : null, area: PdfScope.any(s.area) },
     };
   }
   static unitKey(D, u) {
@@ -4829,7 +4836,10 @@ class CompareService {
       if (A.radicals || B.radicals) res.notes.push(T.radicalNote);
       if (A.scope || B.scope) {
         const parts = [];
-        for (const [side, D] of [[T.sideBefore, A], [T.sideAfter, B]]) if (D.scope && D.scope.nombre && !D.scope.found) res.warnings.push(Util.fmt(T.scopeNoNombre, { side }));
+        for (const [side, D] of [[T.sideBefore, A], [T.sideAfter, B]]) {
+          if (D.scope && D.scope.nombre && !D.scope.found) res.warnings.push(Util.fmt(T.scopeNoNombre, { side }));
+          if (D.scope && D.scope.mismatch) { res.warnings.push(Util.fmt(T.scopeNameMismatch, { side, ...D.scope.mismatch })); res.warnShort.push(Util.fmt(T.scopeNameMismatchShort, { side })); }
+        }
         const sc = (B.scope && B.scope.found ? B : A).scope;
         if (sc && sc.found && sc.min !== null) parts.push(Util.fmt(T.scopeNoteNombre, { min: PageNo.label(sc.min), max: PageNo.label(sc.max) }));
         const skipped = [[T.sideBefore, A], [T.sideAfter, B]].filter(([, D]) => D.scope && D.scope.skipped).map(([side, D]) => Util.fmt(T.scopeNoteSkippedSide, { side, n: D.scope.skipped }));
@@ -6924,7 +6934,7 @@ class PairStore {
     this.mode = "auto";
     this.order = {};
   }
-  byName(a, b) { return BookOrder.compare(this.files.get(a).path, this.files.get(b).path); }
+  byName(a, b) { const h = this.pageHint || new Map(); return BookOrder.compare(this.files.get(a).path, this.files.get(b).path, h.get(a), h.get(b)); }
   static seqOf(id) { return Number(id.slice(1)); }
   orderOf(side) {
     if (!this.order[side]) this.order[side] = [];
@@ -8575,7 +8585,7 @@ class App {
     this.zones.onSwap = (a, b) => this.swapZones(a, b);
     this.zones.onChange = () => { if (this.store.mode === "manual") this.store.applyManual(this.zones.sides); this.editor.render(); this.updateCounts(); };
     this.detect = new DetectSettings(signal, (key, before, after) => this.onDetectChanged(key, before, after));
-    this.scope = new ScopeSettings(() => { this.scopeEd.renderCard(); this.onDetectChangedFull(); });
+    this.scope = new ScopeSettings(() => { this.store.pageHint = new Map(); this.scopeEd.renderCard(); this.onDetectChangedFull(); });
     this.scopeEd = new ScopeEditor(this, signal);
     this.editor.onRendered = () => this.scopeEd.renderCard();
     Dom.byId("page-jump-label").textContent = USER_SETTINGS.text.pageJumpLabel;
@@ -9048,6 +9058,7 @@ class App {
         }, opts);
         res.optText = optText;
         this.results.set(p.cacheKey, res);
+        if (res.kind === "pdf") this.setPageHint([[p.before.id, res.A], [p.after.id, res.B]]);
         this.states.set(p.id, { state: "done" });
       } catch (err) {
         console.error(err);
@@ -9059,6 +9070,7 @@ class App {
     const total = pairs.reduce((s, p) => s + (this.results.get(p.cacheKey)?.items.length || 0), 0);
     this.progress.set(Util.fmt(T.statusDone, { n, total }), 1, true);
     this.running = false;
+    if (this.store.mode === "auto" && this.store.pageHint && this.store.pageHint.size) this.store.resetOrder();
     this.setBusy(false);
     this.updateExportButtons();
     if (this.rerunPending) {
@@ -9069,6 +9081,13 @@ class App {
     }
     const first = this.selectedPairId && pairs.some((p) => p.id === this.selectedPairId) ? this.selectedPairId : (pairs.find((p) => this.results.has(p.cacheKey)) || {}).id;
     if (first) this.select(first, rerun);
+  }
+  setPageHint(list) {
+    this.store.pageHint = this.store.pageHint || new Map();
+    for (const [id, D] of list) {
+      const f = D && D.scope ? D.scope.first : null;
+      if (id && f !== null && f !== undefined && PageNo.group(f) === "") this.store.pageHint.set(id, PageNo.number(f));
+    }
   }
   setBusy(b) {
     for (const id of ["btn-start", "btn-repair", "btn-clear"]) Dom.byId(id).disabled = b;
