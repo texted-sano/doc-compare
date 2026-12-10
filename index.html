@@ -5166,9 +5166,9 @@ class PdfPageView extends PageViewBase {
       canvas.style.width = vp.width + "px";
       canvas.style.height = vp.height + "px";
       ph.style.aspectRatio = `${base.width} / ${base.height}`;
-      ph.appendChild(canvas);
       await page.render({ canvasContext: canvas.getContext("2d"), viewport: page.getViewport({ scale: scale * dpr }) }).promise;
       if (this.destroyed) return;
+      ph.appendChild(canvas);
       if (unit.clip) {
         const c = unit.clip, el = document.createElement("div");
         el.className = "pv-clip";
@@ -7429,12 +7429,8 @@ class ResultView {
     this.navPrev.textContent = T.pairPrev;
     this.navNext.textContent = T.pairNext;
     this.navSel.addEventListener("change", () => this.onNavigate(this.navSel.value), { signal });
-    const step = (d) => {
-      const i = this.navKeys.indexOf(this.navSel.value) + d;
-      if (i >= 0 && i < this.navKeys.length) this.onNavigate(this.navKeys[i]);
-    };
-    this.navPrev.addEventListener("click", () => step(-1), { signal });
-    this.navNext.addEventListener("click", () => step(1), { signal });
+    this.navPrev.addEventListener("click", () => this.stepPair(-1), { signal });
+    this.navNext.addEventListener("click", () => this.stepPair(1), { signal });
     this.comboSeg.title = T.comboTitle;
     this.comboSeg.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-combo]");
@@ -7879,6 +7875,7 @@ class ResultView {
     const i = this.navKeys.indexOf(this.navSel.value) + d;
     if (i < 0 || i >= this.navKeys.length) return false;
     this.pendingFirst = first;
+    this.multi = true;
     this.onNavigate(this.navKeys[i]);
     return true;
   }
@@ -9121,8 +9118,8 @@ class App {
     const cur = pairs.find((x) => x.id === this.selectedPairId);
     const list = pairs.filter((x) => x.group === groupKey && this.results.has(x.cacheKey));
     if (!list.length) return;
-    const same = cur && list.find((x) => x.reason === cur.reason && x.slot === cur.slot && (x.reason !== "cross" || x.label === cur.label));
-    this.select((same || list[0]).id);
+    const same = !this.view.multi && cur && list.find((x) => x.reason === cur.reason && x.slot === cur.slot && (x.reason !== "cross" || x.label === cur.label));
+    this.select((same || list.find((x) => x.reason !== "cross") || list[0]).id);
   }
   groupOf(p, pairs) {
     const members = pairs.filter((x) => x.group === p.group && x.reason !== "cross");
