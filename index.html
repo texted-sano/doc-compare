@@ -964,7 +964,7 @@ const USER_SETTINGS = {
     maskPad: 2,
     mergeCells: 3,
     maxBoxes: 40,
-    gap: { maxCells: 9000000, maxMarks: 600, tolPt: 0.2, tolRatio: 0.015, lineRatio: 0.5, minSpan: 0.55, lineChars: 6, runMin: 3, runH: 0.42, runGap: 1, chevron: 0.45, sep: 0.5, pitchFill: 0.85, leadChars: 1.3 },
+    gap: { maxCells: 9000000, maxMarks: 600, tolPt: 0.2, tolRatio: 0.015, lineRatio: 0.5, runMin: 3, markW: 0.5, markH: 0.42, lineMarkW: 0.6, markGap: 1.5, pitchFill: 0.8 },
     imageMaxSide: 384,
     aspectTol: 0.02,
   },
@@ -998,7 +998,7 @@ const USER_SETTINGS = {
     xlsxImgW: 320, xlsxImgPad: 4, xlsxRowH: 36, xlsxHeadH: 22,
     xlsxSumW: [6, 36, 36, 10, 8, 8, 8, 10, 10, 60], xlsxItemW: [6, 26, 8, 50, 30, 30, 8, 24, 48, 48],
   },
-  scope: { storageKey: "doccompare.scope.v1", prefixes: { before: ["巻頭", "口絵", "前付"], after: ["巻末", "付録", "後付"] }, groupSpan: 100000, minRect: 0.004, stageGap: 16, capH: 26, revealTries: 60 },
+  scope: { blocks: { front: ["表1(?!\\d)", "表紙", "前見返し", "表2(?!\\d)", "口絵", "巻頭", "前付"], back: ["巻末", "付録", "後付", "後見返し", "表3(?!\\d)", "裏表紙", "表4(?!\\d)"] }, blockLabel: { front: "前付", back: "後付" }, storageKey: "doccompare.scope.v1", prefixes: { before: ["巻頭", "口絵", "前付"], after: ["巻末", "付録", "後付"] }, groupSpan: 100000, minRect: 0.004, stageGap: 16, capH: 26, revealTries: 60 },
   view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
   ui: {
     storageKey: "docCompare.ui",
@@ -1082,7 +1082,7 @@ const USER_SETTINGS = {
       ignoreWidth: [["オン", "「Ａ」と「A」、「１」と「1」など、全角・半角の違いを無視します。"], ["オフ", "全角・半角の違いも変更として表示します。"]],
       images: [["オン", "写真・図・表などをページの画像として比べ、見た目の違いも検出します。比較に時間がかかります。"], ["オフ", "文字だけを比べます。図版の差し替えや色の変更は検出しません。"]],
       textLook: [["オン", "文字は同じでも、色・太さ・書体が変わった箇所を検出します。「画像・図形も比較する」がオンのときに働きます。"], ["オフ", "文字の見た目の違いは無視します。"]],
-      spacing: [["オン", "字間・行間・文字の位置がずれた箇所も検出します。広がった隙間に「＜＞」、詰まった隙間に「＞＜」の印を付けます。「画像・図形も比較する」がオンのときに働きます。"], ["オフ", "位置のずれは無視し、文字の内容だけを見ます。"]],
+      spacing: [["オン", "字間・行間・文字の位置がずれた箇所も検出します。広がった隙間に上（行間は行の右）に「＞」形の印を付けます。広がったときは開いた側、詰まったときはとがった側を隙間に向けます。「画像・図形も比較する」がオンのときに働きます。"], ["オフ", "位置のずれは無視し、文字の内容だけを見ます。"]],
       imgRes: [["速い", "粗い画像で比べます。小さな違いを見落とすことがあります。"], ["標準", "通常はこちらを使います。"], ["細かい", "高い解像度で比べます。細かい違いも拾えますが、時間がかかります。"]],
       colorTol: [["", "数値を上げるほど、わずかな色の違いを無視します。0% はわずかな色の違いも検出します。グレーの画像が少し濃く・薄くなった程度の違いを無視したいときは 10〜20% にします。"]],
       scope: [["指定すると", "PDFにだけ効きます。ノンブルの位置を指定すると、ページをPDFの枚数ではなくノンブルの番号で表示し、番号でページを移動できます。比較する範囲を指定すると、枠の外（柱・ノンブル・余白の書き込みなど）を比較しません。"], ["指定しないと", "PDFのページ全体を、PDFのページ番号で比較します。"]],
@@ -1122,7 +1122,9 @@ const USER_SETTINGS = {
     scopePagesNoteP: "ノンブルの位置が未指定のため、PDFのページ番号で指定します。",
     scopePagesBad: "読み取れない指定：{v}",
     scopeSkip: "指定した位置にノンブルが無いページは比較しない",
-    scopeEstimate: "読み取れないノンブルは前後のページから推定する",
+    scopeEstimate: "読み取れないノンブルはページ順から逆算する（ファイル名の「p007-020」なども使う）",
+    scopeBlockPage: "{block}-{n}",
+    scopePdfPage: "{n}枚目",
     scopeReadout: "このPDFでは {total} ページ中 {found} ページでノンブルを読み取りました（{min}〜{max}）。",
     scopeReadoutNone: "このPDFではノンブルを読み取れませんでした。枠の位置を確かめてください。",
     scopeReadoutOff: "ノンブルの位置を指定すると、読み取った番号をここに表示します。",
@@ -1438,6 +1440,8 @@ const USER_SETTINGS = {
     spaceChange: "{loc}：空白が変更されました（『{ctx}』の付近）",
     locPage: "p.{n}",
     locPageBefore: "変更前p.{n}",
+    locBlock: "{n}",
+    locBlockBefore: "変更前{n}",
     locPageEst: "p.{n}（推定）",
     locSlide: "スライド{n}",
     locSlideBefore: "変更前のスライド{n}",
@@ -1487,7 +1491,7 @@ const USER_SETTINGS = {
         { h: "比較の単位", d: "文節ごと／1文字ごとを選べます。" },
         { h: "無視する違い", d: "空白・大文字小文字・全角半角の違いを無視できます。" },
         { h: "画像・文字の見た目", d: "図・写真・罫線や、文字の色・太さ・書体の違いを検出します。時間がかかるので、急ぐときはオフに。" },
-        { h: "字間・行間", d: "オンのときだけ検出します。広がった隙間には「＜＞」、詰まった隙間には「＞＜」の形の印を、その隙間に沿って表示します（行間は横長の印になります）。" },
+        { h: "字間・行間", d: "オンのときだけ検出します。字間が変わった隙間の上、行間が変わった行の右に「＞」形の印を付けます。広がったときは開いた側を、詰まったときはとがった側を隙間に向けます（字間は「∧」と「∨」、行間は「＞」と「＜」）。" },
         { h: "色の差の許容範囲", d: "大きくすると、グレーの濃淡などわずかな色の違いを無視します。" },
         { h: "オフにしたとき", d: "比べ直さず、その分の表示を消すだけです。" },
         { h: "説明の表示", d: "各設定にマウスを重ねると、オン・オフで何が変わるかを表示します。" },
@@ -1497,7 +1501,8 @@ const USER_SETTINGS = {
         { h: "比較する範囲", d: "本文を囲む枠を描くと、枠の外（柱・ノンブル・余白の書き込みなど）は比較しません。" },
         { h: "左右のページ", d: "「対象」で共通・左ページ・右ページを選んで描き分けます。「PDFの1枚目」で1枚目が右ページか左ページかを決めます。" },
         { h: "比較するページ", d: "「1-238, 巻末1-4」のようにノンブルで指定します。巻頭・口絵・巻末・付録の番号にも対応します。" },
-        { h: "ノンブルの無いページ", d: "扉や白ページなど、指定した位置にノンブルが無いページを比較から外せます。読み取れない番号は前後のページから推定します。" },
+        { h: "ノンブルの無いページ", d: "番号はページ順から逆算します。ファイル名の「p007-020」も手がかりにします。番号の前後にはみ出すページ（表紙・見返しなど）は「表1・前見返し-1」のように、ファイル名の区分と順番で表示します。「指定した位置にノンブルが無いページは比較しない」をオンにすると、そうしたページを比較から外します。" },
+        { h: "ファイルの並び順", d: "ファイル名の「表1・表紙・前見返し・口絵・巻頭」は最初に、「巻末・付録・後見返し・表4・裏表紙」は最後に、そのほかは「p007」などのページ番号の順に並べます。" },
       ] },
       { title: "表示の調整", items: [
         { h: "大きさを変える", d: "一覧とプレビューの境目、プレビューの下の線をドラッグ（ダブルクリックで元に戻ります）。" },
@@ -1523,6 +1528,10 @@ const USER_SETTINGS = {
 const Util = {
   fmt(tpl, vars = {}) { return String(tpl).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)); },
   pageLabel(u) { return u ? (u.label || String(u.page ?? "")) : ""; },
+  pageLoc(u, before = false) {
+    const M = USER_SETTINGS.messages;
+    return Util.fmt(u && u.block ? (before ? M.locBlockBefore : M.locBlock) : (before ? M.locPageBefore : M.locPage), { n: Util.pageLabel(u) });
+  },
   esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
   squash(s) { return String(s ?? "").replace(/\s+/g, " ").trim(); },
   quote(s, max = USER_SETTINGS.diff.quoteMaxLen) {
@@ -3486,7 +3495,8 @@ class PdfFlowComparer {
       const U = side === "B" ? B.units : A.units;
       const nums = [...new Set(pages)].map((p) => Util.pageLabel(U[p]));
       const n = nums.length > 1 ? `${nums[0]}〜${nums[nums.length - 1]}` : String(nums[0]);
-      return Util.fmt(side === "B" ? M.locPage : M.locPageBefore, { n });
+      const blk = U[pages[0]] && U[pages[0]].block;
+      return Util.fmt(side === "B" ? (blk ? M.locBlock : M.locPage) : (blk ? M.locBlockBefore : M.locPageBefore), { n });
     };
     const byHome = new Map();
     for (const g of groups) { const list = byHome.get(g.home) || []; list.push(g); byHome.set(g.home, list); }
@@ -3496,7 +3506,7 @@ class PdfFlowComparer {
       row.items = [];
       if (row.type === "same" && !byHome.has(row)) continue;
       if (row.type === "same") row.type = "changed";
-      row.loc = row.b !== null ? Util.fmt(M.locPage, { n: Util.pageLabel(B.units[row.b]) }) : Util.fmt(M.locPageBefore, { n: Util.pageLabel(A.units[row.a]) });
+      row.loc = row.b !== null ? Util.pageLoc(B.units[row.b]) : Util.pageLoc(A.units[row.a], true);
       if (row.type === "added" || row.type === "deleted") {
         const u = row.type === "added" ? B.units[row.b] : A.units[row.a];
         const add = row.type === "added";
@@ -3834,7 +3844,7 @@ class PdfImageDiff {
   static gapMarks(ua, ub, ra, rb) {
     const G = USER_SETTINGS.detect.gap;
     const ca = Util.stripWs(ua.text || "").split(""), cb = Util.stripWs(ub.text || "").split("");
-    if (!ca.length || !cb.length || ca.length * cb.length > G.maxCells) return { A: [], B: [] };
+    if (!ca.length || !cb.length || ca.length * cb.length > G.maxCells) return { A: [], B: [], runs: 0 };
     const rect = PdfPageView.prototype.itemRect;
     const box = (u, ns, r) => {
       const it = PdfFlowComparer.itemAt(u, ns);
@@ -3852,6 +3862,7 @@ class PdfImageDiff {
     }
     const A = [], B = [];
     const cx = (r) => r.left + r.width / 2, cy = (r) => r.top + r.height / 2;
+    const right = (r) => r.left + r.width, bottom = (r) => r.top + r.height;
     for (let k = 0; k + 1 < chars.length; k++) {
       const p = chars[k], q = chars[k + 1];
       if (!p || !q || p.vert !== q.vert || A.length >= G.maxMarks) continue;
@@ -3865,31 +3876,25 @@ class PdfImageDiff {
         const d = step(p.b, q.b) - step(p.a, q.a);
         if (Math.abs(d) < tol) continue;
         const mark = (r1, r2) => {
-          const s = Math.max(1, v ? r1.width : r1.height);
-          const g = v ? r2.top - (r1.top + r1.height) : r2.left - (r1.left + r1.width);
-          const pitch = v ? (r1.height + r2.height) / 2 : (r1.width + r2.width) / 2;
-          const len = Math.max(Math.abs(g), Math.min(s * G.minSpan, pitch * G.pitchFill));
-          return v
-            ? { o: "h", x: Math.min(r1.left, r2.left), w: Math.max(r1.width, r2.width), y: r1.top + r1.height + g / 2 - len / 2, h: len }
-            : { o: "v", x: r1.left + r1.width + g / 2 - len / 2, w: len, y: Math.min(r1.top, r2.top), h: Math.max(r1.height, r2.height) };
+          const s = Math.max(1, v ? Math.max(r1.width, r2.width) : Math.max(r1.height, r2.height));
+          const pitch = Math.abs(step(r1, r2));
+          const along = Math.min(s * G.markW, pitch * G.pitchFill), depth = s * G.markH;
+          if (v) { const c = (bottom(r1) + r2.top) / 2; return { o: "left", x: Math.max(right(r1), right(r2)) + G.markGap, w: depth, y: c - along / 2, h: along }; }
+          const c = (right(r1) + r2.left) / 2;
+          return { o: "down", x: c - along / 2, w: along, y: Math.min(r1.top, r2.top) - G.markGap - depth, h: depth };
         };
-        const edge = (r1, r2) => v ? { base: Math.min(r1.left, r2.left), size: Math.max(r1.width, r2.width) } : { base: Math.max(r1.top + r1.height, r2.top + r2.height), size: Math.max(r1.height, r2.height) };
-        A.push({ ...mark(p.a, q.a), ...edge(p.a, q.a), wide: d > 0, k });
-        B.push({ ...mark(p.b, q.b), ...edge(p.b, q.b), wide: d > 0, k });
+        A.push({ ...mark(p.a, q.a), wide: d > 0, k });
+        B.push({ ...mark(p.b, q.b), wide: d > 0, k });
       } else if (!sA && !sB) {
         const pitch = (r1, r2) => v ? cx(r1) - cx(r2) : cy(r2) - cy(r1);
         const d = pitch(p.b, q.b) - pitch(p.a, q.a);
         if (Math.abs(d) < tol || pitch(p.a, q.a) <= 0 || pitch(p.b, q.b) <= 0) continue;
         const mark = (r1, r2) => {
           const s = Math.max(1, v ? r1.width : r1.height);
-          if (v) {
-            const g = r1.left - (r2.left + r2.width), len = Math.max(Math.abs(g), s * G.minSpan);
-            const lead = s * G.leadChars, y0 = r2.top - lead, y1 = Math.max(r1.top + r1.height, r2.top + s * G.lineChars);
-            return { o: "v", x: r2.left + r2.width + g / 2 - len / 2, w: len, y: y0, h: y1 - y0, lead };
-          }
-          const g = r2.top - (r1.top + r1.height), len = Math.max(Math.abs(g), s * G.minSpan);
-          const lead = s * G.leadChars, x0 = r2.left - lead, x1 = Math.max(r1.left + r1.width, r2.left + s * G.lineChars);
-          return { o: "h", x: x0, w: x1 - x0, y: r1.top + r1.height + g / 2 - len / 2, h: len, lead };
+          const along = s * G.lineMarkW, depth = s * G.markH;
+          if (v) { const c = (r1.left + right(r2)) / 2; return { o: "down", x: c - along / 2, w: along, y: Math.min(r1.top, r2.top) - G.markGap - depth, h: depth }; }
+          const c = (bottom(r1) + r2.top) / 2;
+          return { o: "left", x: right(r1) + G.markGap * 2, w: depth, y: c - along / 2, h: along };
         };
         A.push({ ...mark(p.a, q.a), wide: d > 0, line: true });
         B.push({ ...mark(p.b, q.b), wide: d > 0, line: true });
@@ -3904,24 +3909,7 @@ class PdfImageDiff {
     const sizes = new Map(), votes = new Map();
     for (const m of A) { sizes.set(m.run, (sizes.get(m.run) || 0) + 1); votes.set(m.run, (votes.get(m.run) || 0) + (m.wide ? 1 : -1)); }
     const keep = A.map((m) => sizes.get(m.run) < G.runMin || votes.get(m.run) === 0 || (votes.get(m.run) > 0) === m.wide);
-    for (const L of [A, B]) {
-      for (let i = L.length - 1; i >= 0; i--) if (!keep[i]) L.splice(i, 1);
-    }
-    const span = (L) => {
-      const out = [];
-      for (const m of L) {
-        const last = out[out.length - 1];
-        if (m.line || sizes.get(m.run) < G.runMin) { out.push(m); continue; }
-        const t = m.size * G.runH;
-        if (last && last.span && last.run === m.run) {
-          if (m.o === "v") { last.w = m.x + m.w - last.x; last.y = Math.max(last.y, m.base + G.runGap); } else { last.h = m.y + m.h - last.y; last.x = Math.min(last.x, m.base - G.runGap - t); }
-          continue;
-        }
-        out.push(m.o === "v" ? { ...m, y: m.base + G.runGap, h: t, span: true } : { ...m, x: m.base - G.runGap - t, w: t, span: true });
-      }
-      return out;
-    };
-    return { A: span(A), B: span(B), runs: run };
+    return { A: A.filter((m, i) => keep[i]), B: B.filter((m, i) => keep[i]), runs: run };
   }
   static maskOf(o) { return PdfImageDiff.BIT_FIG | (o.textLook ? PdfImageDiff.BIT_LOOK : 0) | (o.spacing ? PdfImageDiff.BIT_SPACE : 0); }
   static select(d, mask) {
@@ -3932,7 +3920,7 @@ class PdfImageDiff {
     const [boxesA, boxesB] = make(mask & ~S);
     const [rawA, rawB] = mask & S ? make(S) : [[], []];
     const gapA = mask & S ? d.gapsA || [] : [], gapB = mask & S ? d.gapsB || [] : [];
-    const keep = (bands, gaps) => bands.filter((b) => !gaps.some((g) => Math.min(b.y + b.h, g.y + g.h) > Math.max(b.y, g.y)));
+    const keep = (bands, gaps) => bands.filter((b) => !gaps.some((g) => { const m = Math.max(g.w, g.h) * 2.5; return Math.min(b.y + b.h, g.y + g.h + m) > Math.max(b.y, g.y - m); }));
     const spaceA = keep(PdfImageDiff.bands(rawA, boxesA), gapA), spaceB = keep(PdfImageDiff.bands(rawB, boxesB), gapB);
     return {
       boxesA: boxesA.slice(0, D.maxBoxes), boxesB: boxesB.slice(0, D.maxBoxes),
@@ -4333,7 +4321,7 @@ class UnitComparer {
     const M = USER_SETTINGS.messages;
     let lastAfterPage = 1;
     const loc = (row) => {
-      if (kind === "pdf") return row.b !== null ? Util.fmt(M.locPage, { n: Util.pageLabel(B.units[row.b]) }) : Util.fmt(M.locPageBefore, { n: Util.pageLabel(A.units[row.a]) });
+      if (kind === "pdf") return row.b !== null ? Util.pageLoc(B.units[row.b]) : Util.pageLoc(A.units[row.a], true);
       if (kind === "pptx") return row.b !== null ? Util.fmt(M.locSlide, { n: B.units[row.b].slide }) : Util.fmt(M.locSlideBefore, { n: A.units[row.a].slide });
       if (UnitComparer.paraKind(kind)) return row.b !== null ? B.units[row.b].loc : Util.fmt(M.locBefore, { loc: A.units[row.a].loc });
       return Util.fmt(M.locPageEst, { n: row.b !== null ? B.units[row.b].page : lastAfterPage });
@@ -4585,6 +4573,24 @@ class PageNo {
   }
 }
 
+class BookOrder {
+  static info(path) {
+    const B = USER_SETTINGS.scope.blocks;
+    const name = String(path || "").split("/").pop().normalize("NFKC").replace(/\.[^.]+$/, "");
+    const find = (list) => list.map((src, i) => ({ i, m: new RegExp(src).exec(name), src })).filter((x) => x.m).sort((a, b) => a.m.index - b.m.index);
+    const front = find(B.front), back = find(B.back);
+    const rank = front.length ? Math.min(...front.map((x) => x.i)) : back.length ? 100 + Math.max(...back.map((x) => x.i)) : 50;
+    const pm = /(?:^|[^a-z])p\.?\s*(\d+)(?:\s*[-_~〜～]\s*p?\.?\s*(\d+))?/i.exec(name);
+    const page = pm ? parseInt(pm[1], 10) : null;
+    const range = pm && pm[2] ? [parseInt(pm[1], 10), parseInt(pm[2], 10)] : null;
+    return { rank, page, range, front: front.map((x) => x.m[0]), back: back.map((x) => x.m[0]) };
+  }
+  static compare(a, b) {
+    const x = BookOrder.info(a), y = BookOrder.info(b);
+    return (x.rank - y.rank) || ((x.page ?? Infinity) - (y.page ?? Infinity)) || String(a).localeCompare(String(b), "ja", { numeric: true });
+  }
+}
+
 class PageRange {
   constructor(text) {
     this.text = String(text || "").trim();
@@ -4613,7 +4619,7 @@ class PageRange {
 }
 
 class PdfScope {
-  static empty() { return { firstSide: "right", nombre: { common: null, left: null, right: null }, area: { common: null, left: null, right: null }, pages: "", skipNoNombre: true, estimate: true }; }
+  static empty() { return { firstSide: "right", nombre: { common: null, left: null, right: null }, area: { common: null, left: null, right: null }, pages: "", skipNoNombre: false, estimate: true }; }
   static any(set) { return !!(set && (set.common || set.left || set.right)); }
   static active(s) { return !!s && (PdfScope.any(s.nombre) || PdfScope.any(s.area) || new PageRange(s.pages).active); }
   static sideOf(i, firstSide) { return (i + (firstSide === "left" ? 0 : 1)) % 2 === 0 ? "left" : "right"; }
@@ -4680,7 +4686,7 @@ class PdfScope {
     const text = s.replace(/[ \t]+\n/g, "\n").trim();
     return { ...u, text, key: Util.stripWs(text), items };
   }
-  static numbers(units, s) {
+  static numbers(units, s, path = "") {
     const detected = units.map((u, i) => PdfScope.readNombre(u, PdfScope.rectFor(s.nombre, PdfScope.sideOf(i, s.firstSide))));
     const numbers = [...detected];
     const estimated = new Set();
@@ -4696,20 +4702,44 @@ class PdfScope {
         estimated.add(i);
       }
     }
+    const info = BookOrder.info(path);
+    if (info.range) {
+      const lo = PageNo.key("", info.range[0]), hi = PageNo.key("", info.range[1]);
+      for (const i of [...estimated]) if (PageNo.group(numbers[i]) === "" && (numbers[i] < lo || numbers[i] > hi)) { numbers[i] = null; estimated.delete(i); }
+    }
+    if (s.estimate && !found.length && info.range) {
+      const [a, b] = info.range, cnt = b - a + 1, n = units.length;
+      const start = cnt >= n || (info.back.length && !info.front.length) ? 0 : n - cnt;
+      for (let k = 0; k < cnt && start + k < n; k++) { numbers[start + k] = PageNo.key("", a + k); estimated.add(start + k); }
+    }
     const vals = found.map((i) => detected[i]);
-    return { detected, numbers, estimated, found: found.length, total: units.length, min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null };
+    return { detected, numbers, estimated, info, found: found.length, guessed: estimated.size, total: units.length, min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null };
   }
-  static apply(D, s) {
+  static blockLabels(nb) {
+    const T = USER_SETTINGS.text, L = USER_SETTINGS.scope.blockLabel;
+    const first = nb.numbers.findIndex((v) => v !== null);
+    let last = -1;
+    nb.numbers.forEach((v, i) => { if (v !== null) last = i; });
+    return nb.numbers.map((v, i) => {
+      if (v !== null) return null;
+      if (first < 0) return Util.fmt(T.scopePdfPage, { n: i + 1 });
+      if (i < first) return Util.fmt(T.scopeBlockPage, { block: nb.info.front.join("・") || L.front, n: i + 1 });
+      if (i > last) return Util.fmt(T.scopeBlockPage, { block: nb.info.back.join("・") || L.back, n: i - last });
+      return Util.fmt(T.scopePdfPage, { n: i + 1 });
+    });
+  }
+  static apply(D, s, path = "") {
     if (!D || D.kind !== "pdf" || !PdfScope.active(s)) return D;
     const hasN = PdfScope.any(s.nombre);
     const range = new PageRange(s.pages);
-    const nb = hasN ? PdfScope.numbers(D.units, s) : null;
-    const useN = !!(nb && nb.found);
+    const nb = hasN ? PdfScope.numbers(D.units, s, path) : null;
+    const useN = !!(nb && (nb.found || nb.guessed));
+    const blocks = useN ? PdfScope.blockLabels(nb) : [];
     const units = [];
     let skipped = 0;
     D.units.forEach((u, i) => {
       const n = useN ? nb.numbers[i] : null;
-      if (useN && s.skipNoNombre && nb.detected[i] === null) { skipped++; return; }
+      if (useN && s.skipNoNombre && nb.detected[i] === null && nb.found) { skipped++; return; }
       const key = useN ? n : u.page;
       if (range.active && (key === null || !range.contains(key))) { skipped++; return; }
       const area = PdfScope.rectFor(s.area, PdfScope.sideOf(i, s.firstSide));
@@ -4717,17 +4747,19 @@ class PdfScope {
       v.idx = units.length;
       v.clip = area;
       if (n !== null) { v.nombre = n; v.label = PageNo.label(n); v.estimated = nb.estimated.has(i); }
+      else if (blocks[i]) { v.label = blocks[i]; v.block = true; }
       units.push(v);
     });
     const kept = new Set(units.map((u) => u.page));
     return {
       ...D, units, pageCount: units.length,
       emptyPages: D.emptyPages.filter((p) => kept.has(p)), garbledPages: D.garbledPages.filter((p) => kept.has(p)),
-      scope: { skipped, nombre: hasN, found: nb ? nb.found : 0, min: nb ? nb.min : null, max: nb ? nb.max : null, area: PdfScope.any(s.area) },
+      scope: { skipped, nombre: hasN, found: nb ? nb.found || nb.guessed : 0, min: nb ? nb.min : null, max: nb ? nb.max : null, area: PdfScope.any(s.area) },
     };
   }
   static unitKey(D, u) {
     if (u.nombre !== undefined) return u.nombre;
+    if (u.block) return null;
     return D.scope && D.scope.found ? null : u.page;
   }
 }
@@ -4765,7 +4797,7 @@ class CompareService {
     let A = await this.extract(pair.before, pageCb(T.stageReadBefore));
     onStage(T.stageReadAfter, "", 0);
     let B = await this.extract(pair.after, pageCb(T.stageReadAfter));
-    if (kind === "pdf" && o.scope) { A = PdfScope.apply(A, o.scope); B = PdfScope.apply(B, o.scope); }
+    if (kind === "pdf" && o.scope) { A = PdfScope.apply(A, o.scope, pair.before.path); B = PdfScope.apply(B, o.scope, pair.after.path); }
     onStage(T.stageCompare, "", 0);
     await Yielder.tick();
     if (kind === "image") { const r = await this.imageComparer.compare(A, B, o); r.A = A; r.B = B; return r; }
@@ -4799,7 +4831,7 @@ class CompareService {
         const parts = [];
         for (const [side, D] of [[T.sideBefore, A], [T.sideAfter, B]]) if (D.scope && D.scope.nombre && !D.scope.found) res.warnings.push(Util.fmt(T.scopeNoNombre, { side }));
         const sc = (B.scope && B.scope.found ? B : A).scope;
-        if (sc && sc.found) parts.push(Util.fmt(T.scopeNoteNombre, { min: PageNo.label(sc.min), max: PageNo.label(sc.max) }));
+        if (sc && sc.found && sc.min !== null) parts.push(Util.fmt(T.scopeNoteNombre, { min: PageNo.label(sc.min), max: PageNo.label(sc.max) }));
         const skipped = [[T.sideBefore, A], [T.sideAfter, B]].filter(([, D]) => D.scope && D.scope.skipped).map(([side, D]) => Util.fmt(T.scopeNoteSkippedSide, { side, n: D.scope.skipped }));
         if (skipped.length) parts.push(Util.fmt(T.scopeNoteSkipped, { v: skipped.join("・") }));
         if (sc && sc.area) parts.push(T.scopeNoteArea);
@@ -4946,25 +4978,14 @@ class Highlighter {
     const sx = vp.width / w, sy = vp.height / hs;
     const W = Math.max(2, g.w * sx), H = Math.max(2, g.h * sy);
     const d = document.createElement("div");
-    d.className = "hl-gap" + (g.wide ? " wide" : " narrow") + (g.span ? " span" : "");
+    d.className = "hl-gap" + (g.wide ? " wide" : " narrow");
     d.dataset.item = String(id);
     d.style.cssText = `left:${g.x * sx}px;top:${g.y * sy}px;width:${W}px;height:${H}px`;
-    const across = g.o === "v";
-    const L = across ? W : H, S = across ? H : W;
-    const G = USER_SETTINGS.detect.gap;
-    const lead = g.lead ? Math.min(S, g.lead * (across ? sy : sx)) : 0;
-    const SS = lead || S;
-    const c = Math.min(L / 3, SS * (g.span ? 1 : G.chevron));
-    const pt = (a, b) => across ? `${a.toFixed(1)} ${b.toFixed(1)}` : `${b.toFixed(1)} ${a.toFixed(1)}`;
-    const m = L / 2, q = Math.max(1.5, c * G.sep);
-    const parts = g.span ? (g.wide
-      ? [`M${pt(c, 0)} L${pt(0, S / 2)} L${pt(c, S)}`, `M${pt(L - c, 0)} L${pt(L, S / 2)} L${pt(L - c, S)}`]
-      : [`M${pt(0, 0)} L${pt(c, S / 2)} L${pt(0, S)}`, `M${pt(L, 0)} L${pt(L - c, S / 2)} L${pt(L, S)}`]) : g.wide
-      ? [`M${pt(m - q, 0)} L${pt(m - q - c, SS / 2)} L${pt(m - q, SS)}`, `M${pt(m + q, 0)} L${pt(m + q + c, SS / 2)} L${pt(m + q, SS)}`]
-      : [`M${pt(m - q - c, 0)} L${pt(m - q, SS / 2)} L${pt(m - q - c, SS)}`, `M${pt(m + q + c, 0)} L${pt(m + q, SS / 2)} L${pt(m + q + c, SS)}`];
-    if (g.span || (!lead && L > c * 4)) parts.push(`M${pt(0, S / 2)} L${pt(L, S / 2)}`);
-    const guide = lead ? `<path class="guide" d="M${pt(m, lead + 2)} L${pt(m, S)}"/>` : "";
-    d.innerHTML = `<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" aria-hidden="true"><path d="${parts.join(" ")}"/>${guide}</svg>`;
+    const f = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    const path = g.o === "down"
+      ? (g.wide ? `M${f(0, H)} L${f(W / 2, 0)} L${f(W, H)}` : `M${f(0, 0)} L${f(W / 2, H)} L${f(W, 0)}`)
+      : (g.wide ? `M${f(0, 0)} L${f(W, H / 2)} L${f(0, H)}` : `M${f(W, 0)} L${f(0, H / 2)} L${f(W, H)}`);
+    d.innerHTML = `<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" aria-hidden="true"><path d="${path}"/></svg>`;
     return d;
   }
   static gutter(top, height, edge, cls, id) {
@@ -5036,7 +5057,7 @@ class PageViewBase {
     const M = USER_SETTINGS.messages;
     if (row.loc) return row.loc;
     const ub = this.res.B.units[row.b];
-    return this.res.kind === "pptx" ? Util.fmt(M.locSlide, { n: ub.slide }) : Util.fmt(M.locPage, { n: Util.pageLabel(ub) });
+    return this.res.kind === "pptx" ? Util.fmt(M.locSlide, { n: ub.slide }) : Util.pageLoc(ub);
   }
   rowItemIds(row) { return (row.items || []).map((i) => i.id).join(" "); }
   emptyHtml(row, side, prefix = "") {
@@ -6309,7 +6330,7 @@ class ScopeEditor {
   }
   sideName(k) { const T = USER_SETTINGS.text; return { common: T.sideCommon, left: T.sideLeft, right: T.sideRight }[k] || ""; }
   numbers() {
-    if (!this.nb && this.data && PdfScope.any(this.draft.nombre)) this.nb = PdfScope.numbers(this.data.units, this.draft);
+    if (!this.nb && this.data && PdfScope.any(this.draft.nombre)) this.nb = PdfScope.numbers(this.data.units, this.draft, this.rec ? this.rec.path : "");
     return this.nb;
   }
   async drawSpread() {
@@ -6903,7 +6924,7 @@ class PairStore {
     this.mode = "auto";
     this.order = {};
   }
-  byName(a, b) { return this.files.get(a).path.localeCompare(this.files.get(b).path, "ja", { numeric: true }); }
+  byName(a, b) { return BookOrder.compare(this.files.get(a).path, this.files.get(b).path); }
   static seqOf(id) { return Number(id.slice(1)); }
   orderOf(side) {
     if (!this.order[side]) this.order[side] = [];
@@ -7896,8 +7917,8 @@ class ResultView {
       const li = this.activeLi();
       if (li && this.viewMode !== "text") this.lens.show(li.dataset.item);
     }).catch((err) => {
-      console.error(err);
       if (this.pageView !== view) return;
+      console.error(err);
       this.compareEl.innerHTML = `<div class="alert error">${Util.esc(Util.fmt(T.pvFailed, { msg: err && err.message ? err.message : String(err) }))}</div>`;
     });
   }
@@ -7967,7 +7988,7 @@ class ResultView {
   }
   sameLabel(kind, ua, ub) {
     const M = USER_SETTINGS.messages;
-    if (kind === "pdf") return Util.fmt(M.locPage, { n: Util.pageLabel(ub) });
+    if (kind === "pdf") return Util.pageLoc(ub);
     if (kind === "pptx") return Util.fmt(M.locSlide, { n: ub.slide });
     if (ub && ub.loc) return ub.loc;
     return Util.fmt(M.locPageEst, { n: ub.page });
