@@ -4707,8 +4707,8 @@ class PdfScope {
     }
     const info = BookOrder.info(path);
     const plain = found.map((i) => detected[i]).filter((v) => PageNo.group(v) === "");
-    const mismatch = !!(info.range && plain.length && (Math.min(...plain) < PageNo.key("", info.range[0]) || Math.max(...plain) > PageNo.key("", info.range[1])));
-    if (info.range && !mismatch) {
+    const over = !!(info.range && plain.length && (Math.min(...plain) < PageNo.key("", info.range[0]) || Math.max(...plain) > PageNo.key("", info.range[1])));
+    if (info.range && !over) {
       const lo = PageNo.key("", info.range[0]), hi = PageNo.key("", info.range[1]);
       for (const i of [...estimated]) if (PageNo.group(numbers[i]) === "" && (numbers[i] < lo || numbers[i] > hi)) { numbers[i] = null; estimated.delete(i); }
     }
@@ -4720,6 +4720,8 @@ class PdfScope {
     const vals = found.map((i) => detected[i]);
     const shown = numbers.filter((v) => v !== null && v !== undefined && PageNo.group(v) === "");
     const pmin = shown.length ? Math.min(...shown) : null, pmax = shown.length ? Math.max(...shown) : null;
+    const short = !!(info.range && plain.length && shown.length && (pmin > PageNo.key("", info.range[0]) || pmax < PageNo.key("", info.range[1])));
+    const mismatch = over || short;
     return { detected, numbers, estimated, info, mismatch, pmin, pmax, found: found.length, guessed: estimated.size, total: units.length, min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null };
   }
   static blockLabels(nb) {
