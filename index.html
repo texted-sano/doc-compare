@@ -677,6 +677,54 @@ td.hl-cell.hl-del { outline-color: var(--hl-del-line); background: var(--hl-del-
 .pv-obj span { padding: 1px 4px; }
 .pv-loading { padding: 24px; color: var(--muted); }
 
+/* ===== DELIVERY CHECK ===== */
+dialog.dlg-check { width: min(1400px, 97vw); height: min(960px, 95dvh); max-height: none; display: none; position: relative; }
+dialog.dlg-check[open] { display: flex; flex-direction: column; }
+.dlg-check .dlg-head h2 { flex: none; }
+.dlg-check .dlg-head .spacer { flex: 1; }
+.ck-tabs { margin: 8px 20px 0; align-self: flex-start; flex-wrap: wrap; }
+.ck-body { flex: 1; min-height: 0; overflow: auto; padding: 10px 20px 24px; }
+.ck-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 4px 0 8px; }
+.ck-field { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.ck-field.ck-col { display: flex; flex-direction: column; align-items: stretch; gap: 4px; flex: 1; }
+.ck-field input[type="text"], .ck-field textarea { min-height: 30px; padding: 4px 8px; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); }
+.ck-field input.ck-wide { width: 360px; }
+.ck-field textarea { width: 100%; resize: vertical; }
+.ck-instr { display: flex; align-items: flex-end; gap: 10px; margin: 4px 0 8px; }
+.ck-p { margin: 4px 0 8px; font-size: 13px; }
+.ck-h { font-size: 14px; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 2px solid var(--line); }
+.ck-scroll { overflow-x: auto; }
+.ck-table td { vertical-align: top; }
+.ck-table .ck-name { word-break: break-all; min-width: 160px; }
+.ck-ul { margin: 4px 0 0; padding-left: 18px; font-size: 12px; }
+.ck-ok { color: var(--ok); }
+.ck-warn { background: var(--warn-soft); }
+.ck-bad { color: var(--danger); font-weight: 600; }
+td.ck-bad { background: var(--danger-soft); }
+.link-btn { min-height: 0; padding: 0; background: transparent; color: inherit; text-decoration: underline; font-weight: inherit; }
+.ck-cards { display: flex; flex-wrap: wrap; gap: 14px; }
+.ck-card { margin: 0; width: 220px; display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface-2); }
+.ck-card figcaption { font-size: 11.5px; color: var(--muted); }
+.ck-card.ck-lv-ng { border-color: var(--danger); }
+.ck-card.ck-lv-ng figcaption b { color: var(--danger); }
+.ck-thumb { position: relative; background: #fff; outline: 1px solid var(--line-strong); min-height: 120px; cursor: zoom-in; }
+.ck-thumb canvas { display: block; }
+.ck-hit { position: absolute; border: 1.5px solid #e11d48; background: rgba(225, 29, 72, .12); pointer-events: none; }
+.ck-hit-text { border-style: dashed; }
+.ck-spreads { display: flex; flex-direction: column; gap: 14px; }
+.ck-spread { display: flex; align-items: flex-start; gap: 12px; }
+.ck-sp-no { width: 64px; flex: none; font-size: 12px; color: var(--muted); padding-top: 4px; }
+.ck-sp-pair { display: flex; gap: 2px; }
+.ck-sp-page { width: 190px; display: flex; flex-direction: column; gap: 4px; }
+.ck-sp-page.ck-sp-bad .ck-thumb { outline: 2px solid var(--danger); }
+.ck-sp-empty { visibility: hidden; }
+.ck-sp-cap { font-size: 11.5px; color: var(--muted); word-break: break-all; }
+.ck-zoom { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--surface); }
+.ck-zoom-bar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.ck-zoom-bar .spacer { flex: 1; }
+.ck-zoom-stage { flex: 1; overflow: auto; display: flex; justify-content: center; padding: 16px; }
+.ck-zoom-stage .ck-thumb { cursor: default; }
+
 /* ===== DIALOG ===== */
 dialog { border: none; padding: 0; border-radius: var(--radius-l); box-shadow: var(--shadow-high); background: var(--surface); color: var(--ink); width: min(960px, 94vw); max-height: min(900px, 92dvh); }
 dialog::backdrop { background: var(--backdrop); }
@@ -718,6 +766,7 @@ dialog::backdrop { background: var(--backdrop); }
   <div class="libs" id="lib-status"></div>
   <div class="spacer"></div>
   <div class="export-group" role="group" aria-labelledby="export-label"><span class="export-label" id="export-label">レポート出力</span><button id="btn-report" disabled>HTML</button><button id="btn-pdf" disabled>PDF</button><button id="btn-xlsx" disabled>Excel</button><button id="btn-csv" disabled>CSV</button></div>
+  <button id="btn-check"></button>
   <button id="btn-help">？ 使い方</button>
 </header>
 
@@ -842,6 +891,12 @@ dialog::backdrop { background: var(--backdrop); }
   <div class="sd-opts" id="sd-opts"></div>
 </dialog>
 
+<dialog id="dlg-check" class="dlg-check">
+  <div class="dlg-head"><h2 id="ck-title"></h2><span class="note" id="ck-status"></span><span class="spacer"></span><button id="ck-close"></button></div>
+  <div class="seg ck-tabs" id="ck-tabs" role="group"></div>
+  <div class="ck-body" id="ck-body"></div>
+</dialog>
+
 <dialog id="dlg-help">
   <div class="dlg-head"><h2>ツールの使い方</h2><button id="btn-help-close">閉じる</button></div>
   <div class="dlg-body" id="help-body"></div>
@@ -857,6 +912,7 @@ const USER_SETTINGS = {
     docxPreview: { label: "docx-preview", url: "https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js", global: "docx", after: "jszip" },
     emfjs: { label: "EMF", url: "https://cdn.jsdelivr.net/npm/rtf.js@3.0.9/dist/EMFJS.bundle.min.js", global: "EMFJS" },
     wmfjs: { label: "WMF", url: "https://cdn.jsdelivr.net/npm/rtf.js@3.0.9/dist/WMFJS.bundle.min.js", global: "WMFJS" },
+    pdflib: { label: "pdf-lib", url: "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js", global: "PDFLib" },
   },
   pdfWorkerUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js",
   cmapBaseUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",
@@ -1030,6 +1086,208 @@ const USER_SETTINGS = {
     },
   },
   pptx: { defaultSize: { cx: 12192000, cy: 6858000 }, emuPerPt: 12700, titleSize: 40, subTitleSize: 24, bodySize: 22, tableSize: 14, textSize: 18 },
+  check: {
+    sizeTolPt: 0.1,
+    ptPerMm: 72 / 25.4,
+    colorTol: 0.005,
+    rgbTol: 0.02,
+    ngTextRatio: 0.3,
+    ngMinGlyphs: 10,
+    ngCoverage: 0.3,
+    minorCoverage: 0.0005,
+    gridCells: 120,
+    imageSampleMax: 256,
+    imageMinShare: 0.002,
+    maxDepth: 12,
+    headBand: 0.12,
+    headMaxLen: 40,
+    textFallbackLen: 30,
+    nombreBand: 0.1,
+    nombreSideMin: 0.4,
+    nombreSideMax: 0.6,
+    nombreRe: "^[0-9]{1,4}$",
+    thumbW: 200,
+    spreadThumbW: 170,
+    zoomW: 900,
+    matchRatio: 0.6,
+    matchMinLen: 2,
+    pageTextScan: 200,
+    singleMatchRatio: 0.9,
+    roles: [
+      { id: "mext", label: "文科省用", re: "全ページ|単ページ|文科省" },
+      { id: "digital", label: "デジタル教科書用", re: "デジタル|デジ教|教科書用|新訂版" },
+      { id: "figure", label: "本文図版", re: "本文図版|図版|本文PDF|本文ＰＤＦ" },
+      { id: "other", label: "その他", re: "" },
+    ],
+    singleRe: "単ページ",
+    fullRe: "全ページ",
+    listRe: "本文PDFファイル名|本文ＰＤＦファイル名|ファイル名",
+    listHeaderRe: "^(ファイル名|ファイル|名前|No\\.?|番号)$",
+    textbookNoRe: "^(\\d{3})-(\\d{3})$",
+    newEditionWord: "新訂版",
+    modes: [
+      { id: "partial", label: "一部訂正" },
+      { id: "new", label: "新規" },
+      { id: "r8", label: "R8：新訂版" },
+    ],
+    tabs: [
+      { id: "files", label: "ファイルの一覧" },
+      { id: "color", label: "特色・CMY" },
+      { id: "spread", label: "見開き・ページ順" },
+      { id: "chapter", label: "章の区切り" },
+      { id: "names", label: "ファイル名" },
+      { id: "leak", label: "入れ漏れ・訂正ページ" },
+    ],
+    text: {
+      button: "納品チェック",
+      buttonTitle: "読み込んだPDFのページサイズ・フォント・特色・ノンブル・ファイル名・入れ漏れをまとめて確認します",
+      title: "納品チェック",
+      close: "閉じる",
+      noPdf: "PDFが読み込まれていません。先にPDFのファイル・フォルダを読み込んでください。",
+      scanning: "解析中 {done}/{total}：{name}",
+      scanned: "{n} ファイルを解析しました",
+      scanFailed: "解析できませんでした：{msg}",
+      encrypted: "保護されたPDFのため、色・フォントを解析できません",
+      waiting: "解析中…",
+      zone: "欄",
+      file: "ファイル",
+      role: "種類",
+      pages: "ページ数",
+      size: "ページサイズ",
+      range: "ファイル名の範囲／ノンブル",
+      fonts: "フォント",
+      nombrePos: "ノンブルの位置",
+      spots: "特色",
+      cmy: "CMYの残り",
+      sizeMm: "{w}×{h} mm",
+      sizeBox: { trim: "仕上がり", crop: "表示範囲", media: "用紙" },
+      sizeMixed: "サイズが混在：{list}",
+      sizePages: "{size}（{pages}）",
+      fontsNone: "なし（アウトライン化済み）",
+      fontsSome: "{n} 書体",
+      fontsInvisible: "見えない文字だけ（{n} 字）",
+      fontEmbedded: "埋め込み",
+      fontNotEmbedded: "埋め込みなし",
+      nombreOk: "すべて小口側（{n} ページ）",
+      nombreBad: "ノド側：{pages}",
+      nombreNone: "読み取れず",
+      nombreCenter: "中央：{pages}",
+      bindRight: "右開き（縦書き）",
+      bindLeft: "左開き（横書き）",
+      bindAuto: "自動",
+      bindLabel: "綴じ方向",
+      bindGuess: "（{b}と判定）",
+      spotsNone: "なし",
+      cmyNoSpot: "特色なし（確認不要）",
+      cmyNone: "なし",
+      cmyMinor: "ごく一部 {n} ページ",
+      cmyNg: "要確認 {n} ページ",
+      rangeName: "名前 {a}〜{b}",
+      rangeNombre: "ノンブル {a}〜{b}",
+      rangeMismatch: "食い違い",
+      sizeCompareTitle: "版どうしのページサイズ",
+      sizeCompareHead: ["比較", "ファイル", "結果"],
+      sizeSame: "一致",
+      sizeTiny: "誤差だけ（最大 {d}pt。0.1pt 未満は問題なし）",
+      sizeDiff: "サイズ違い：{pages}",
+      sizeCover: "（最初・最後のページは表紙なら背表紙の有無による想定内の差）",
+      sizeCount: "ページ数が違います（{a} → {b}）",
+      sizeCell: "p.{p}（{a} → {b}）",
+      roleTitle: "種類はファイル名・フォルダ名から自動で判定しています。違うときは選び直してください。",
+      colorFile: "ファイル",
+      colorSpots: "特色：{v}",
+      colorSummary: "要確認 {ng} ページ・ごく一部 {minor} ページ・CMYなし {ok} ページ",
+      colorNoSpot: "このPDFには特色がありません（4色または1色のPDF）。参考として CMY を使っているページを表示します。",
+      colorFilter: [["ng", "要確認"], ["minor", "ごく一部"], ["all", "すべて"]],
+      colorHint: "赤い枠が、K・特色以外（C・M・Y）を使っている文字・図形・画像の場所です。ページ全体の文字やパーツが3色以上で作られているページは「要確認」、イラスト・細い線・小さなパーツなど一部だけのページは「ごく一部」に分けます。許容できるかは画面で確認してください。",
+      colorCap: "{page}　CMYの文字 {g} 字／{tg} 字・面積 {cov}%",
+      colorCapRgb: "・RGB を含む",
+      colorCapImg: "・画像 {n}",
+      colorCapUnknown: "・中身を判定できない画像・グラデーション {n}",
+      colorEmpty: "該当するページはありません",
+      levelNg: "要確認",
+      levelMinor: "ごく一部",
+      levelOk: "CMYなし",
+      pageLabel: "p.{n}",
+      pageLabelNombre: "p.{n}（ノンブル {v}）",
+      zoomClose: "閉じる",
+      spreadFile: "ファイル",
+      spreadSingle: "1枚目を単独で表示",
+      spreadInstr: "申し送りの見返しの指示（貼り付け）",
+      spreadInstrPh: "例：前見返しは数と式／２次関数の見開き→図形と計量／本冊p.1（データの分析）の見開き　になります。",
+      spreadMatch: "照合",
+      spreadHint: "見開きは左・右の順に並べています（右開きは右のページが先）。各ページの上部の見出しを下に表示します。ノンブルがノド側（見開きの中央寄り）にあるページは赤で示します。",
+      spreadNo: "見開き {n}",
+      spreadBlank: "（白ページ）",
+      spreadNoText: "（文字なし）",
+      spreadNombreGutter: "ノンブルがノド側",
+      instrHead: ["指示の見開き", "左", "右", "結果"],
+      instrFound: "見開き {n}（PDF p.{a}・p.{b}）で一致",
+      instrSwapped: "見開き {n} で左右が逆です",
+      instrMissing: "見つかりません",
+      instrOrder: "前の見開きの次に並んでいません（見開き {prev} → {n}）",
+      instrEmpty: "見返しの指示を貼り付けて「照合」を押すと、指示の見開きがPDFのどこにあるかを照合します。",
+      chapterHint: "ファイルごとに、ファイル名のページ範囲・読み取ったノンブル・最初と最後のページの見出しを並べます。章（節）の区切りの確認に使ってください。",
+      chapterHead: ["ファイル", "ファイル名の範囲", "ノンブル", "ページ数", "最初のページの見出し", "最後のページの見出し", "注意"],
+      chapterGap: "前のファイルとの間が空いています（{a}〜{b}）",
+      chapterOverlap: "前のファイルと重なっています（{a}〜{b}）",
+      chapterMismatch: "ファイル名の範囲とノンブルが違います",
+      namesMode: "作業の種類",
+      namesNo: "教科書番号",
+      namesNoPh: "例：007-901",
+      namesNoBad: "教科書番号は「007-901」の形で入力してください",
+      namesList: "指定のファイル名の一覧（xlsx）",
+      namesListNone: "（使わない）",
+      namesListPick: "ファイルを選ぶ…",
+      namesPaste: "指定のファイル名（1行に1つ。申し送りの指定など）",
+      namesHint: "前回（①）と今回のファイル名をペアごとに並べ、作業の種類のルールに合っているかを確認します。",
+      namesRuleHead: ["種類", "前回（①）", "今回", "ルールどおりの名前", "結果"],
+      namesListHead: ["指定の名前", "見つかったファイル", "結果"],
+      namesListTitle: "指定のファイル名との照合",
+      namesListEmpty: "xlsx を選ぶか、指定のファイル名を貼り付けると照合します。xlsx は各行の一番右の欄をファイル名として読みます。",
+      namesOk: "OK",
+      namesNg: "違います",
+      namesNoRule: "（ルールなし。指定のファイル名と照合してください）",
+      namesNeedNo: "教科書番号を入力すると確認します",
+      namesFound: "一致",
+      namesNear: "表記ゆれ（{name}）",
+      namesMissing: "ファイルがありません",
+      namesExtra: "一覧にないファイル",
+      namesNoPairs: "前回（①）と組になっているファイルがありません",
+      leakPair: "変更ページを取り出す比較",
+      leakNoResult: "先に「比較を開始」で、旧版と文科省用の全ページを比較してください。比較で変更が出たページを使って確認します。",
+      leakNoPair: "PDFの比較結果がありません",
+      leakChanged: "変更が出たページ（{n}）：{pages}",
+      leakChangedNone: "変更が出たページはありません",
+      leakReq: "訂正申請書類のページ",
+      leakReqPh: "例：12, 15-16, 巻末3",
+      leakReqHint: "訂正申請書類に書かれたページ番号（ノンブル）を入力すると、比較で変更が出たページと照合します。",
+      leakReqBad: "読み取れない番号：{v}",
+      leakReqTitle: "訂正申請のページとの照合",
+      leakReqHead: ["ページ", "訂正申請", "比較の結果", "判定"],
+      leakReqOk: "一致",
+      leakReqMissing: "申請にあるのに変更が出ていません",
+      leakReqExtra: "変更が出たのに申請にありません",
+      leakYes: "あり",
+      leakNo: "なし",
+      leakSingleTitle: "文科省用の単ページ",
+      leakSingleHead: ["ページ", "単ページのファイル", "判定"],
+      leakSingleOk: "あり",
+      leakSingleMissing: "単ページのファイルがありません",
+      leakSingleExtra: "変更のないページの単ページです",
+      leakSingleNone: "単ページのファイル（ファイル名・フォルダ名に「単ページ」）が見つかりません",
+      leakFigTitle: "本文図版PDF",
+      leakFigHead: ["前回（①）の章ファイル", "範囲", "変更が出たページ", "今回のファイル", "判定"],
+      leakFigOk: "あり",
+      leakFigMissing: "変更のある章のファイルがありません",
+      leakFigExtra: "変更のない章のファイルが入っています",
+      leakFigSkip: "変更なし（納品不要）",
+      leakFigOutside: "本文図版の対象外のページ（表紙・目次・奥付など）：{pages}",
+      leakFigNone: "本文図版のファイルが見つかりません",
+      leakPageNo: "ノンブル {v}",
+      leakPdfPage: "PDF p.{v}",
+    },
+  },
   text: {
     privacy: "読み込んだファイルはこのブラウザの中だけで処理します。ファイルの内容を外部へ送ることはありません（通信は解析ライブラリの読み込みだけ）。",
     libLoading: "読み込み中",
@@ -1505,6 +1763,14 @@ const USER_SETTINGS = {
         { h: "比較するページ", d: "「1-238, 巻末1-4」のようにノンブルで指定します。巻頭・口絵・巻末・付録の番号にも対応します。" },
         { h: "ノンブルの無いページ", d: "番号はページ順から逆算します。ファイル名の「p007-020」も手がかりにします。番号の前後にはみ出すページ（表紙・見返しなど）は「表1・前見返し-1」のように、ファイル名の区分と順番で表示します。「指定した位置にノンブルが無いページは比較しない」をオンにすると、そうしたページを比較から外します。" },
         { h: "ファイルの並び順", d: "ファイル名の「表1・表紙・前見返し・口絵・巻頭」は最初に、「巻末・付録・後見返し・表4・裏表紙」は最後に、そのほかは「p007」などのページ番号の順に並べます。" },
+      ] },
+      { title: "納品チェック（PDF）", lead: "上部の「納品チェック」で、読み込んだPDFをまとめて確認します。比較を開始しなくても使えます（入れ漏れ・訂正ページは比較の結果を使います）。", items: [
+        { h: "ファイルの一覧", d: "ページ数、ページサイズ（混在・版どうしの違い。0.1pt 未満は誤差）、ファイル名のページ範囲とノンブル、フォント（アウトライン化の確認）、ノンブルが小口側か、特色名、CMYの残りを並べます。" },
+        { h: "特色・CMY", d: "特色のあるPDFで、K・特色以外の C・M・Y を使っている場所を赤い枠で示し、ページを「要確認」「ごく一部」に分けます。許容できるかは画面で判断します。" },
+        { h: "見開き・ページ順", d: "右開き・左開きの見開きで、各ページの上部の見出しを並べます。申し送りの見返しの指示を貼り付けると、指示の見開きがどこにあるか・左右が逆でないかを照合します。" },
+        { h: "章の区切り", d: "ファイルごとの範囲・ノンブル・最初と最後の見出しと、前のファイルとの抜け・重なりを表示します。" },
+        { h: "ファイル名", d: "一部訂正・新規・R8 新訂版のルールで前回と今回の名前を照合し、本文PDFファイル名の xlsx や貼り付けた指定名とも照合します。" },
+        { h: "入れ漏れ・訂正ページ", d: "比較で変更が出たページを、訂正申請書類のページ（手入力）・単ページのファイル・本文図版の章ファイルと照合します。" },
       ] },
       { title: "表示の調整", items: [
         { h: "大きさを変える", d: "一覧とプレビューの境目、プレビューの下の線をドラッグ（ダブルクリックで元に戻ります）。" },
@@ -8560,6 +8826,1384 @@ class XlsxWriter {
   }
 }
 
+// ===== PDF CONTENT LEXER =====
+class PdfLexer {
+  constructor(bytes) { this.b = bytes; this.i = 0; this.n = bytes.length; }
+  static ws(c) { return c === 0x20 || c === 0x0a || c === 0x0d || c === 0x09 || c === 0x0c || c === 0x00; }
+  static delim(c) { return c === 0x28 || c === 0x29 || c === 0x3c || c === 0x3e || c === 0x5b || c === 0x5d || c === 0x7b || c === 0x7d || c === 0x2f || c === 0x25; }
+  text(a, z) { let s = ""; for (let k = a; k < z; k++) s += String.fromCharCode(this.b[k]); return s; }
+  skipWs() {
+    const b = this.b;
+    for (;;) {
+      while (this.i < this.n && PdfLexer.ws(b[this.i])) this.i++;
+      if (this.i < this.n && b[this.i] === 0x25) { while (this.i < this.n && b[this.i] !== 0x0a && b[this.i] !== 0x0d) this.i++; continue; }
+      return;
+    }
+  }
+  literal() {
+    const b = this.b;
+    let depth = 1, len = 0;
+    this.i++;
+    while (this.i < this.n && depth > 0) {
+      const c = b[this.i++];
+      if (c === 0x5c) {
+        const d = b[this.i];
+        if (d >= 0x30 && d <= 0x37) { let k = 0; while (k < 3 && b[this.i] >= 0x30 && b[this.i] <= 0x37) { this.i++; k++; } len++; }
+        else if (d === 0x0d) { this.i++; if (b[this.i] === 0x0a) this.i++; }
+        else if (d === 0x0a) this.i++;
+        else { this.i++; len++; }
+        continue;
+      }
+      if (c === 0x28) depth++;
+      if (c === 0x29) { depth--; if (!depth) break; }
+      len++;
+    }
+    return { t: "str", len };
+  }
+  hex() {
+    const b = this.b;
+    let digits = 0;
+    this.i++;
+    while (this.i < this.n && b[this.i] !== 0x3e) { if (!PdfLexer.ws(b[this.i])) digits++; this.i++; }
+    this.i++;
+    return { t: "str", len: Math.ceil(digits / 2) };
+  }
+  next() {
+    this.skipWs();
+    if (this.i >= this.n) return null;
+    const b = this.b, c = b[this.i];
+    if (c === 0x2f) {
+      let j = ++this.i;
+      while (j < this.n && !PdfLexer.ws(b[j]) && !PdfLexer.delim(b[j])) j++;
+      const v = this.text(this.i, j).replace(/#([0-9a-fA-F]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+      this.i = j;
+      return { t: "name", v };
+    }
+    if (c === 0x28) return this.literal();
+    if (c === 0x3c) { if (b[this.i + 1] === 0x3c) { this.i += 2; return { t: "<<" }; } return this.hex(); }
+    if (c === 0x3e) { this.i += b[this.i + 1] === 0x3e ? 2 : 1; return { t: ">>" }; }
+    if (c === 0x5b) { this.i++; return { t: "[" }; }
+    if (c === 0x5d) { this.i++; return { t: "]" }; }
+    if (c === 0x7b || c === 0x7d || c === 0x29) { this.i++; return this.next(); }
+    let j = this.i;
+    while (j < this.n && !PdfLexer.ws(b[j]) && !PdfLexer.delim(b[j])) j++;
+    if (j === this.i) j++;
+    const s = this.text(this.i, j);
+    this.i = j;
+    if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return { t: "num", v: parseFloat(s) };
+    if (s === "true" || s === "false") return { t: "bool", v: s === "true" };
+    if (s === "null") return { t: "null" };
+    return { t: "op", v: s };
+  }
+  inlineImage() {
+    const dict = {};
+    let key = null;
+    for (;;) {
+      const tok = this.next();
+      if (!tok || (tok.t === "op" && tok.v === "ID")) break;
+      if (key === null) { if (tok.t === "name") key = tok.v; continue; }
+      dict[key] = tok.t === "name" ? tok.v : tok.t === "num" ? tok.v : tok.t === "bool" ? tok.v : null;
+      if (tok.t === "[") { let d = 1; while (d > 0) { const x = this.next(); if (!x) break; if (x.t === "[") d++; if (x.t === "]") d--; } }
+      key = null;
+    }
+    this.i++;
+    const b = this.b;
+    while (this.i < this.n - 1) {
+      if (b[this.i] === 0x45 && b[this.i + 1] === 0x49 && PdfLexer.ws(b[this.i - 1]) && (this.i + 2 >= this.n || PdfLexer.ws(b[this.i + 2]))) { this.i += 2; break; }
+      this.i++;
+    }
+    return dict;
+  }
+}
+
+// ===== PDF COLOR SCANNER =====
+class PdfMatrix {
+  static id() { return [1, 0, 0, 1, 0, 0]; }
+  static mul(m, n) {
+    return [m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3], m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3], m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5]];
+  }
+  static apply(m, x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
+  static scale(m) { return Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1; }
+  static box(m, x0, y0, x1, y1) {
+    const pts = [PdfMatrix.apply(m, x0, y0), PdfMatrix.apply(m, x1, y0), PdfMatrix.apply(m, x0, y1), PdfMatrix.apply(m, x1, y1)];
+    return [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
+  }
+  static meet(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    return [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+  }
+  static area(r) { return r ? Math.max(0, r[2] - r[0]) * Math.max(0, r[3] - r[1]) : 0; }
+}
+
+class PdfColorScanner {
+  constructor(lib) {
+    this.L = lib;
+    this.C = USER_SETTINGS.check;
+    this.process = { Cyan: "c", Magenta: "m", Yellow: "y", Black: "k" };
+  }
+  look(o) { return o instanceof this.L.PDFRef ? this.ctx.lookup(o) : o; }
+  nm(o) { o = this.look(o); return o instanceof this.L.PDFName ? o.decodeText() : null; }
+  nu(o, d = 0) { o = this.look(o); return o instanceof this.L.PDFNumber ? o.asNumber() : d; }
+  ar(o) { o = this.look(o); return o instanceof this.L.PDFArray ? o.asArray() : null; }
+  dictOf(o) { o = this.look(o); if (o instanceof this.L.PDFDict) return o; return o && o.dict instanceof this.L.PDFDict ? o.dict : null; }
+  get(d, key) { d = this.dictOf(d); return d ? this.look(d.get(this.L.PDFName.of(key))) : undefined; }
+  sub(res, group, name) { return this.get(this.get(res, group), name); }
+  bytes(o) {
+    o = this.look(o);
+    if (!o) return new Uint8Array(0);
+    if (o.asBytes) return o.asBytes();
+    try {
+      if (o instanceof this.L.PDFRawStream) return this.L.decodePDFRawStream(o).decode();
+      if (o.getContents) return o.getContents();
+    } catch (err) { return null; }
+    return new Uint8Array(0);
+  }
+  rect(o) { const a = this.ar(o); return a && a.length === 4 ? a.map((x) => this.nu(x)) : null; }
+
+  // COLOR SPACES
+  space(o, res, depth = 0) {
+    const n = this.nm(o);
+    if (n) {
+      if (["DeviceGray", "G", "CalGray"].includes(n)) return { type: "gray", n: 1 };
+      if (["DeviceRGB", "RGB", "CalRGB"].includes(n)) return { type: "rgb", n: 3 };
+      if (["DeviceCMYK", "CMYK"].includes(n)) return { type: "cmyk", n: 4 };
+      if (n === "Pattern") return { type: "pattern", n: 0, base: null };
+      if (n === "Indexed" || n === "I") return { type: "gray", n: 1 };
+      const ref = this.sub(res, "ColorSpace", n);
+      return ref && depth < this.C.maxDepth ? this.space(ref, res, depth + 1) : { type: "gray", n: 1 };
+    }
+    const a = this.ar(o);
+    if (!a || !a.length) return { type: "gray", n: 1 };
+    const head = this.nm(a[0]);
+    if (head === "ICCBased") { const k = this.nu(this.get(a[1], "N"), 3); return k === 4 ? { type: "cmyk", n: 4 } : k === 1 ? { type: "gray", n: 1 } : { type: "rgb", n: 3 }; }
+    if (head === "CalGray") return { type: "gray", n: 1 };
+    if (head === "CalRGB") return { type: "rgb", n: 3 };
+    if (head === "Lab") return { type: "lab", n: 3 };
+    if (head === "Separation") return { type: "sep", n: 1, names: [this.nm(a[1]) || ""] };
+    if (head === "DeviceN") return { type: "sep", n: (this.ar(a[1]) || []).length, names: (this.ar(a[1]) || []).map((x) => this.nm(x) || "") };
+    if (head === "Indexed" || head === "I") return { type: "indexed", n: 1, base: this.space(a[1], res, depth + 1), lookup: this.bytes(a[3]) || new Uint8Array(0) };
+    if (head === "Pattern") return { type: "pattern", n: 0, base: a[1] ? this.space(a[1], res, depth + 1) : null };
+    return this.space(a[0], res, depth + 1);
+  }
+  initial(cs) {
+    if (cs.type === "cmyk") return [0, 0, 0, 1];
+    if (cs.type === "sep") return new Array(cs.n).fill(1);
+    return new Array(Math.max(1, cs.n)).fill(0);
+  }
+  judge(cs, comps) {
+    const tol = this.C.colorTol;
+    const out = { cmy: false, rgb: false, spots: [] };
+    if (!cs) return out;
+    if (cs.type === "rgb") { const v = comps.slice(0, 3); if (Math.max(...v) - Math.min(...v) > this.C.rgbTol) { out.cmy = true; out.rgb = true; } }
+    if (cs.type === "lab") { if (Math.abs(comps[1] || 0) > 1 || Math.abs(comps[2] || 0) > 1) { out.cmy = true; out.rgb = true; } }
+    if (cs.type === "cmyk") out.cmy = comps.slice(0, 3).some((v) => v > tol);
+    if (cs.type === "sep") {
+      cs.names.forEach((name, k) => {
+        if ((comps[k] ?? 0) <= tol) return;
+        const p = this.process[name];
+        if (p && p !== "k") out.cmy = true;
+        else if (!p && name !== "All" && name !== "None") out.spots.push(name);
+      });
+    }
+    if (cs.type === "indexed" && cs.base) {
+      const n = cs.base.n, i = Math.round(comps[0] || 0);
+      const slice = Array.from(cs.lookup.slice(i * n, i * n + n)).map((v) => v / 255);
+      return this.judge(cs.base, cs.base.type === "lab" ? slice.map((v, k) => (k ? v * 255 - 128 : v * 100)) : slice);
+    }
+    return out;
+  }
+  spaceMayCmy(cs) {
+    if (!cs) return false;
+    if (cs.type === "rgb" || cs.type === "cmyk" || cs.type === "lab") return true;
+    if (cs.type === "sep") return cs.names.some((x) => ["Cyan", "Magenta", "Yellow"].includes(x));
+    if (cs.type === "indexed") return this.spaceMayCmy(cs.base);
+    return false;
+  }
+  spaceSpots(cs) {
+    if (!cs) return [];
+    if (cs.type === "sep") return cs.names.filter((x) => !this.process[x] && x !== "All" && x !== "None");
+    if (cs.type === "indexed") return this.spaceSpots(cs.base);
+    return [];
+  }
+
+  // SHADINGS / PATTERNS
+  shading(o, res) {
+    const sh = this.dictOf(o);
+    if (!sh) return { cmy: false, spots: [], unknown: false };
+    const cs = this.space(sh.get(this.L.PDFName.of("ColorSpace")), res);
+    const fns = [];
+    const collect = (f, depth = 0) => {
+      const arr = this.ar(f);
+      if (arr) { arr.forEach((x) => collect(x, depth + 1)); return; }
+      const d = this.dictOf(f);
+      if (!d || depth > this.C.maxDepth) return;
+      const type = this.nu(this.get(d, "FunctionType"), -1);
+      if (type === 3) { (this.ar(this.get(d, "Functions")) || []).forEach((x) => collect(x, depth + 1)); return; }
+      fns.push({ type, c0: (this.ar(this.get(d, "C0")) || []).map((x) => this.nu(x)), c1: (this.ar(this.get(d, "C1")) || []).map((x) => this.nu(x)) });
+    };
+    collect(sh.get(this.L.PDFName.of("Function")));
+    const r = { cmy: false, spots: this.spaceSpots(cs), unknown: false };
+    if (!this.spaceMayCmy(cs)) return r;
+    if (!fns.length || fns.some((f) => f.type !== 2)) { r.unknown = true; r.cmy = true; return r; }
+    if (fns.length === 1) {
+      const f = fns[0];
+      const c0 = f.c0.length ? f.c0 : [0], c1 = f.c1.length ? f.c1 : [1];
+      r.cmy = this.judge(cs, c0).cmy || this.judge(cs, c1).cmy;
+    } else {
+      r.unknown = true;
+      r.cmy = true;
+    }
+    return r;
+  }
+  pattern(name, res, comps, csBase) {
+    const pat = this.sub(res, "Pattern", name);
+    const d = this.dictOf(pat);
+    if (!d) return { cmy: false, spots: [], unknown: false };
+    const type = this.nu(this.get(d, "PatternType"), 1);
+    if (type === 2) return this.shading(this.get(d, "Shading"), res);
+    if (this.nu(this.get(d, "PaintType"), 1) === 2 && csBase) { const j = this.judge(csBase, comps); return { cmy: j.cmy, spots: j.spots, unknown: false, rgb: j.rgb }; }
+    const key = pat;
+    if (!this.patCache) this.patCache = new Map();
+    if (this.patCache.has(key)) return this.patCache.get(key);
+    const probe = { hits: [], spots: new Set(), glyphs: 0, cmyGlyphs: 0, invisible: 0, fonts: new Map(), images: 0, unknown: 0, rgb: false, sync: true, page: null };
+    this.patCache.set(key, { cmy: false, spots: [], unknown: false });
+    const bytes = this.bytes(pat);
+    if (bytes) this.run(bytes, this.dictOf(this.get(d, "Resources")) || res, PdfMatrix.id(), null, probe, 1);
+    const out = { cmy: probe.hits.length > 0, spots: [...probe.spots], unknown: false, rgb: probe.rgb };
+    this.patCache.set(key, out);
+    return out;
+  }
+
+  // IMAGES
+  unpredict(data, cols, colors, bpc, pred) {
+    if (pred < 10) return data;
+    const bpp = Math.max(1, Math.ceil(colors * bpc / 8)), row = Math.ceil(cols * colors * bpc / 8);
+    const out = new Uint8Array(Math.floor(data.length / (row + 1)) * row);
+    const prev = new Uint8Array(row);
+    for (let r = 0, o = 0; (r + 1) * (row + 1) <= data.length; r++, o += row) {
+      const f = data[r * (row + 1)], src = data.subarray(r * (row + 1) + 1, (r + 1) * (row + 1));
+      const cur = out.subarray(o, o + row);
+      for (let i = 0; i < row; i++) {
+        const a = i >= bpp ? cur[i - bpp] : 0, b = prev[i], c = i >= bpp ? prev[i - bpp] : 0;
+        let v = src[i];
+        if (f === 1) v += a;
+        else if (f === 2) v += b;
+        else if (f === 3) v += (a + b) >> 1;
+        else if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+        cur[i] = v & 255;
+      }
+      prev.set(cur);
+    }
+    return out;
+  }
+  shareRaw(data, cs, w, h, decodeInv) {
+    const n = cs.n, total = w * h;
+    if (!total || data.length < total * n) return null;
+    const step = Math.max(1, Math.floor(total / (this.C.imageSampleMax * this.C.imageSampleMax)));
+    let hit = 0, seen = 0;
+    const comps = new Array(n);
+    for (let p = 0; p < total; p += step) {
+      for (let k = 0; k < n; k++) { const v = data[p * n + k] / 255; comps[k] = decodeInv ? 1 - v : v; }
+      seen++;
+      if (this.judge(cs, comps).cmy) hit++;
+    }
+    return seen ? hit / seen : 0;
+  }
+  async shareJpeg(o) {
+    try {
+      const raw = o.contents || this.bytes(o);
+      const bmp = await createImageBitmap(new Blob([raw], { type: "image/jpeg" }));
+      const s = Math.min(1, this.C.imageSampleMax / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(bmp.width * s)); cv.height = Math.max(1, Math.round(bmp.height * s));
+      const g = cv.getContext("2d", { willReadFrequently: true });
+      g.drawImage(bmp, 0, 0, cv.width, cv.height);
+      bmp.close();
+      const px = g.getImageData(0, 0, cv.width, cv.height).data;
+      let hit = 0;
+      for (let i = 0; i < px.length; i += 4) if (Math.max(px[i], px[i + 1], px[i + 2]) - Math.min(px[i], px[i + 1], px[i + 2]) > this.C.rgbTol * 255) hit++;
+      return hit / (px.length / 4);
+    } catch (err) { return null; }
+  }
+  async image(o, res) {
+    if (!this.imgCache) this.imgCache = new Map();
+    if (this.imgCache.has(o)) return this.imgCache.get(o);
+    const d = this.dictOf(o);
+    const cs = this.space(d.get(this.L.PDFName.of("ColorSpace")) || this.L.PDFName.of("DeviceGray"), res);
+    const r = { share: 0, spots: this.spaceSpots(cs), unknown: false, rgb: cs.type === "rgb" };
+    if (this.spaceMayCmy(cs)) {
+      const filters = (this.ar(this.get(d, "Filter")) || [this.get(d, "Filter")]).map((x) => this.nm(x)).filter(Boolean);
+      const w = this.nu(this.get(d, "Width")), h = this.nu(this.get(d, "Height")), bpc = this.nu(this.get(d, "BitsPerComponent"), 8);
+      const dec = (this.ar(this.get(d, "Decode")) || []).map((x) => this.nu(x));
+      let share = null;
+      if (filters.some((f) => f === "DCTDecode" || f === "DCT")) share = filters.length === 1 ? await this.shareJpeg(o) : null;
+      else if (!filters.some((f) => /JPX|JBIG2|CCITT/.test(f)) && bpc === 8) {
+        let data = this.bytes(o);
+        if (data) {
+          const parms = this.get(d, "DecodeParms");
+          const pd = this.dictOf(this.ar(parms) ? this.ar(parms)[0] : parms);
+          const pred = pd ? this.nu(this.get(pd, "Predictor"), 1) : 1;
+          if (pred >= 10) data = this.unpredict(data, this.nu(this.get(pd, "Columns"), w), this.nu(this.get(pd, "Colors"), cs.n), 8, pred);
+          share = this.shareRaw(data, cs, w, h, dec.length >= 2 && dec[0] > dec[1]);
+        }
+      }
+      if (share === null) { r.unknown = true; r.share = 1; } else r.share = share;
+    }
+    this.imgCache.set(o, r);
+    return r;
+  }
+
+  // CONTENT INTERPRETER
+  fontInfo(ref, res, acc) {
+    const d = this.dictOf(ref);
+    if (!d) return { two: false, vertical: false };
+    const key = ref instanceof this.L.PDFRef ? ref.toString() : d;
+    if (!this.fontCache) this.fontCache = new Map();
+    if (this.fontCache.has(key)) return this.fontCache.get(key);
+    const subtype = this.nm(this.get(d, "Subtype")) || "";
+    const name = (this.nm(this.get(d, "BaseFont")) || this.nm(this.get(d, "Name")) || "").replace(/^[A-Z]{6}\+/, "");
+    const enc = this.nm(this.get(d, "Encoding")) || "";
+    const desc0 = this.ar(this.get(d, "DescendantFonts"));
+    const fd = this.dictOf(this.get(desc0 ? desc0[0] : d, "FontDescriptor"));
+    const embedded = subtype === "Type3" || !!(fd && (this.get(fd, "FontFile") || this.get(fd, "FontFile2") || this.get(fd, "FontFile3")));
+    const f = { name: name || subtype, subtype, embedded, two: subtype === "Type0", vertical: /-V$/.test(enc) };
+    this.fontCache.set(key, f);
+    return f;
+  }
+  newState(ctm, clip) {
+    const g = { type: "gray", n: 1 };
+    return { ctm, clip, fcs: g, scs: g, fc: [0], sc: [0], fpat: null, spat: null, lw: 1, font: null, fs: 0, tc: 0, tw: 0, tz: 1, tl: 0, ts: 0, tr: 0 };
+  }
+  paint(st, how, box, area, acc, res, glyphs = 0) {
+    const kinds = how === "both" ? ["fill", "stroke"] : [how];
+    for (const k of kinds) {
+      const cs = k === "fill" ? st.fcs : st.scs, comps = k === "fill" ? st.fc : st.sc, pat = k === "fill" ? st.fpat : st.spat;
+      const j = cs.type === "pattern" && pat ? this.pattern(pat, res, comps, cs.base) : this.judge(cs, comps);
+      j.spots.forEach((s) => acc.spots.add(s));
+      if (j.unknown) acc.unknown++;
+      if (!j.cmy) continue;
+      if (j.rgb) acc.rgb = true;
+      const b = PdfMatrix.meet(box, st.clip);
+      if (PdfMatrix.area(b) <= 0 && !glyphs) continue;
+      acc.hits.push({ kind: glyphs ? "text" : k, box: b, area: Math.min(area, PdfMatrix.area(b)) || area, glyphs, unknown: !!j.unknown });
+      if (glyphs) acc.cmyGlyphs += glyphs;
+      return;
+    }
+  }
+  textRun(st, tm, count, adv, acc, res) {
+    const fs = st.fs, f = st.font || { two: false, vertical: false };
+    const m = PdfMatrix.mul([st.tz, 0, 0, 1, 0, st.ts], PdfMatrix.mul(tm, st.ctm));
+    const box = f.vertical ? PdfMatrix.box(m, -fs / 2, -adv, fs / 2, 0) : PdfMatrix.box(m, 0, -fs * 0.12, adv, fs * 0.88);
+    const mode = st.tr;
+    if (mode === 3 || mode === 7) { acc.invisible += count; return; }
+    acc.glyphs += count;
+    if (st.font) acc.fonts.set(st.font.name + "|" + st.font.subtype, st.font);
+    const how = [0, 4].includes(mode) ? "fill" : [1, 5].includes(mode) ? "stroke" : "both";
+    this.paint(st, how, box, PdfMatrix.area(box), acc, res, count);
+  }
+  show(st, T, items, acc, res) {
+    const f = st.font || { two: false, vertical: false };
+    const em = f.two ? 1 : 0.5;
+    for (const it of items) {
+      if (typeof it === "number") {
+        const d = -it / 1000 * st.fs * (f.vertical ? 1 : st.tz);
+        T.tm = PdfMatrix.mul(f.vertical ? [1, 0, 0, 1, 0, -d] : [1, 0, 0, 1, d, 0], T.tm);
+        continue;
+      }
+      const count = f.two ? Math.floor(it.len / 2) : it.len;
+      if (!count) continue;
+      const adv = count * (st.fs * em + st.tc);
+      this.textRun(st, T.tm, count, adv, acc, res);
+      T.tm = PdfMatrix.mul(f.vertical ? [1, 0, 0, 1, 0, -adv] : [1, 0, 0, 1, adv * st.tz, 0], T.tm);
+    }
+  }
+  async run(bytes, res, ctm, clip, acc, depth) {
+    if (depth > this.C.maxDepth) return;
+    const lex = new PdfLexer(bytes);
+    const stack = [];
+    let st = this.newState(ctm, clip);
+    const T = { tm: PdfMatrix.id(), tlm: PdfMatrix.id() };
+    let ops = [];
+    let path = [], plen = 0, last = null, start = null, pendingClip = false;
+    const pt = (x, y) => { const p = PdfMatrix.apply(st.ctm, x, y); if (last) plen += Math.hypot(p[0] - last[0], p[1] - last[1]); path.push(p); last = p; return p; };
+    const pbox = () => (path.length ? [Math.min(...path.map((p) => p[0])), Math.min(...path.map((p) => p[1])), Math.max(...path.map((p) => p[0])), Math.max(...path.map((p) => p[1]))] : null);
+    const endPath = (how) => {
+      const b = pbox();
+      if (b && how) {
+        const lw = st.lw * PdfMatrix.scale(st.ctm);
+        if (how === "fill" || how === "both") this.paint({ ...st, scs: { type: "gray", n: 1 }, sc: [0], spat: null }, "fill", b, PdfMatrix.area(b), acc, res);
+        if (how === "stroke" || how === "both") {
+          const sb = [b[0] - lw / 2, b[1] - lw / 2, b[2] + lw / 2, b[3] + lw / 2];
+          this.paint({ ...st, fcs: st.scs, fc: st.sc, fpat: st.spat }, "fill", sb, Math.min(PdfMatrix.area(sb), Math.max(plen, 1) * Math.max(lw, 0.1)), acc, res);
+        }
+      }
+      if (pendingClip && b) st.clip = PdfMatrix.meet(st.clip, b);
+      pendingClip = false; path = []; plen = 0; last = null; start = null;
+    };
+    const arr = [];
+    let inArr = 0;
+    for (;;) {
+      const tok = lex.next();
+      if (!tok) break;
+      if (tok.t === "[") { inArr++; continue; }
+      if (tok.t === "]") { inArr--; if (!inArr) { ops.push({ t: "arr", v: arr.splice(0) }); } continue; }
+      if (inArr) { if (tok.t === "num") arr.push(tok.v); else if (tok.t === "str") arr.push({ len: tok.len }); else if (tok.t === "name") arr.push({ name: tok.v }); continue; }
+      if (tok.t !== "op") { ops.push(tok); if (ops.length > 64) ops.shift(); continue; }
+      const op = tok.v;
+      const a = ops;
+      ops = [];
+      const n = (k) => (a[k] && a[k].t === "num" ? a[k].v : 0);
+      const nums = () => a.filter((x) => x.t === "num").map((x) => x.v);
+      const nameArg = () => { const x = [...a].reverse().find((y) => y.t === "name"); return x ? x.v : null; };
+      switch (op) {
+        case "q": stack.push({ ...st, ctm: [...st.ctm], clip: st.clip && [...st.clip] }); break;
+        case "Q": if (stack.length) st = stack.pop(); break;
+        case "cm": if (a.length >= 6) st.ctm = PdfMatrix.mul([n(a.length - 6), n(a.length - 5), n(a.length - 4), n(a.length - 3), n(a.length - 2), n(a.length - 1)], st.ctm); break;
+        case "w": st.lw = n(a.length - 1); break;
+        case "gs": {
+          const gs = this.sub(res, "ExtGState", nameArg());
+          if (gs) { const lw = this.get(gs, "LW"); if (lw !== undefined) st.lw = this.nu(lw, st.lw); const fa = this.ar(this.get(gs, "Font")); if (fa) { st.font = this.fontInfo(fa[0], res, acc); st.fs = this.nu(fa[1], st.fs); } }
+          break;
+        }
+        case "CS": case "cs": {
+          const cs = this.space(this.L.PDFName.of(nameArg() || "DeviceGray"), res);
+          if (op === "cs") { st.fcs = cs; st.fc = this.initial(cs); st.fpat = null; } else { st.scs = cs; st.sc = this.initial(cs); st.spat = null; }
+          break;
+        }
+        case "sc": case "scn": st.fc = nums(); st.fpat = nameArg(); break;
+        case "SC": case "SCN": st.sc = nums(); st.spat = nameArg(); break;
+        case "g": st.fcs = { type: "gray", n: 1 }; st.fc = nums(); break;
+        case "G": st.scs = { type: "gray", n: 1 }; st.sc = nums(); break;
+        case "rg": st.fcs = { type: "rgb", n: 3 }; st.fc = nums(); break;
+        case "RG": st.scs = { type: "rgb", n: 3 }; st.sc = nums(); break;
+        case "k": st.fcs = { type: "cmyk", n: 4 }; st.fc = nums(); break;
+        case "K": st.scs = { type: "cmyk", n: 4 }; st.sc = nums(); break;
+        case "m": start = pt(n(0), n(1)); break;
+        case "l": pt(n(0), n(1)); break;
+        case "c": pt(n(0), n(1)); pt(n(2), n(3)); pt(n(4), n(5)); break;
+        case "v": case "y": pt(n(0), n(1)); pt(n(2), n(3)); break;
+        case "h": if (start && last) { plen += Math.hypot(start[0] - last[0], start[1] - last[1]); last = start; } break;
+        case "re": { const x = n(0), y = n(1), w = n(2), h = n(3); last = null; pt(x, y); pt(x + w, y); pt(x + w, y + h); pt(x, y + h); start = path[path.length - 4]; plen += Math.hypot(...[0, 1].map((k) => path[path.length - 1][k] - start[k])); break; }
+        case "S": case "s": endPath("stroke"); break;
+        case "f": case "F": case "f*": endPath("fill"); break;
+        case "B": case "B*": case "b": case "b*": endPath("both"); break;
+        case "n": endPath(null); break;
+        case "W": case "W*": pendingClip = true; break;
+        case "BT": T.tm = PdfMatrix.id(); T.tlm = PdfMatrix.id(); break;
+        case "Tf": st.font = this.fontInfo(this.sub(res, "Font", nameArg()), res, acc); st.fs = n(a.length - 1); break;
+        case "Tc": st.tc = n(0); break;
+        case "Tw": st.tw = n(0); break;
+        case "Tz": st.tz = n(0) / 100; break;
+        case "TL": st.tl = n(0); break;
+        case "Ts": st.ts = n(0); break;
+        case "Tr": st.tr = n(0); break;
+        case "Td": T.tlm = PdfMatrix.mul([1, 0, 0, 1, n(0), n(1)], T.tlm); T.tm = [...T.tlm]; break;
+        case "TD": st.tl = -n(1); T.tlm = PdfMatrix.mul([1, 0, 0, 1, n(0), n(1)], T.tlm); T.tm = [...T.tlm]; break;
+        case "Tm": if (a.length >= 6) { T.tlm = a.slice(-6).map((x) => (x.t === "num" ? x.v : 0)); T.tm = [...T.tlm]; } break;
+        case "T*": T.tlm = PdfMatrix.mul([1, 0, 0, 1, 0, -st.tl], T.tlm); T.tm = [...T.tlm]; break;
+        case "Tj": { const s = a.filter((x) => x.t === "str").pop(); if (s) this.show(st, T, [{ len: s.len }], acc, res); break; }
+        case "'": case "\"": {
+          T.tlm = PdfMatrix.mul([1, 0, 0, 1, 0, -st.tl], T.tlm); T.tm = [...T.tlm];
+          const s = a.filter((x) => x.t === "str").pop(); if (s) this.show(st, T, [{ len: s.len }], acc, res);
+          break;
+        }
+        case "TJ": { const x = a.filter((y) => y.t === "arr").pop(); if (x) this.show(st, T, x.v.map((y) => (typeof y === "number" ? y : { len: y.len || 0 })), acc, res); break; }
+        case "sh": {
+          const r = this.shading(this.sub(res, "Shading", nameArg()), res);
+          r.spots.forEach((s) => acc.spots.add(s));
+          if (r.unknown) acc.unknown++;
+          if (r.cmy) { const b = st.clip || acc.page || [0, 0, 1, 1]; acc.hits.push({ kind: "shading", box: b, area: PdfMatrix.area(b), glyphs: 0, unknown: r.unknown }); }
+          break;
+        }
+        case "BI": {
+          const d = lex.inlineImage();
+          const b = PdfMatrix.meet(PdfMatrix.box(st.ctm, 0, 0, 1, 1), st.clip);
+          if (d.IM || d.ImageMask) { this.paint(st, "fill", b, PdfMatrix.area(b), acc, res); break; }
+          const cs = this.space(this.L.PDFName.of(String(d.CS || d.ColorSpace || "DeviceGray")), res);
+          this.spaceSpots(cs).forEach((s) => acc.spots.add(s));
+          if (this.spaceMayCmy(cs)) { acc.images++; acc.unknown++; acc.hits.push({ kind: "image", box: b, area: PdfMatrix.area(b), glyphs: 0, unknown: true }); }
+          break;
+        }
+        case "Do": {
+          const xo = this.sub(res, "XObject", nameArg());
+          const d = this.dictOf(xo);
+          if (!d) break;
+          const subtype = this.nm(this.get(d, "Subtype"));
+          if (subtype === "Image") {
+            const b = PdfMatrix.meet(PdfMatrix.box(st.ctm, 0, 0, 1, 1), st.clip);
+            const im = this.get(d, "ImageMask");
+            if (im && im.asBoolean && im.asBoolean()) { this.paint(st, "fill", b, PdfMatrix.area(b), acc, res); break; }
+            if (acc.sync) { acc.unknown++; acc.hits.push({ kind: "image", box: b, area: PdfMatrix.area(b), glyphs: 0, unknown: true }); break; }
+            const r = await this.image(xo, res);
+            r.spots.forEach((s) => acc.spots.add(s));
+            if (r.unknown) acc.unknown++;
+            if (r.rgb && r.share > 0) acc.rgb = true;
+            if (r.share > this.C.imageMinShare) { acc.images++; acc.hits.push({ kind: "image", box: b, area: PdfMatrix.area(b) * r.share, glyphs: 0, unknown: r.unknown }); }
+          } else if (subtype === "Form") {
+            const mtx = this.rect6(this.get(d, "Matrix")) || PdfMatrix.id();
+            const fctm = PdfMatrix.mul(mtx, st.ctm);
+            const bb = this.rect(this.get(d, "BBox"));
+            const fclip = PdfMatrix.meet(st.clip, bb ? PdfMatrix.box(fctm, ...bb) : null);
+            const data = this.bytes(xo);
+            const fres = this.dictOf(this.get(d, "Resources")) || res;
+            if (data && acc.sync) this.run(data, fres, fctm, fclip, acc, depth + 1);
+            else if (data) await this.run(data, fres, fctm, fclip, acc, depth + 1);
+          }
+          break;
+        }
+        default: break;
+      }
+    }
+  }
+  rect6(o) { const a = this.ar(o); return a && a.length === 6 ? a.map((x) => this.nu(x)) : null; }
+
+  // PAGE SUMMARY
+  coverage(hits, page) {
+    const G = this.C.gridCells;
+    const w = page[2] - page[0], h = page[3] - page[1];
+    if (w <= 0 || h <= 0) return 0;
+    const gh = Math.max(1, Math.round(G * h / w));
+    const cells = new Uint8Array(G * gh);
+    let extra = 0;
+    for (const hit of hits) {
+      const b = PdfMatrix.meet(hit.box, page);
+      if (!b || PdfMatrix.area(b) <= 0) continue;
+      const full = PdfMatrix.area(b);
+      if (hit.area < full * 0.5) { extra += hit.area; continue; }
+      const x0 = Math.floor((b[0] - page[0]) / w * G), x1 = Math.ceil((b[2] - page[0]) / w * G);
+      const y0 = Math.floor((b[1] - page[1]) / h * gh), y1 = Math.ceil((b[3] - page[1]) / h * gh);
+      for (let y = Math.max(0, y0); y < Math.min(gh, y1); y++) for (let x = Math.max(0, x0); x < Math.min(G, x1); x++) cells[y * G + x] = 1;
+    }
+    let on = 0;
+    for (const c of cells) on += c;
+    return Math.min(1, on / cells.length + extra / (w * h));
+  }
+  async scan(bytes, onPage) {
+    const L = this.L;
+    const doc = await L.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false, throwOnInvalidObject: false });
+    this.ctx = doc.context;
+    this.fontCache = new Map(); this.imgCache = new Map(); this.patCache = new Map();
+    const encrypted = !!doc.isEncrypted;
+    const pages = doc.getPages();
+    const out = [];
+    const fonts = new Map(), spots = new Set();
+    for (let p = 0; p < pages.length; p++) {
+      const node = pages[p].node;
+      const inh = (k) => this.look(node.getInheritableAttribute(L.PDFName.of(k)));
+      const media = this.rect(inh("MediaBox")) || [0, 0, 612, 792];
+      const crop = this.rect(inh("CropBox"));
+      const trim = this.rect(node.get(L.PDFName.of("TrimBox")));
+      const rotate = ((this.nu(inh("Rotate")) % 360) + 360) % 360;
+      const view = PdfMatrix.meet(media, crop) || media;
+      const acc = { hits: [], spots: new Set(), glyphs: 0, cmyGlyphs: 0, invisible: 0, fonts: new Map(), images: 0, unknown: 0, rgb: false, page: view };
+      if (!encrypted) {
+        const res = this.dictOf(inh("Resources"));
+        const c = this.look(node.get(L.PDFName.of("Contents")));
+        const parts = c instanceof L.PDFArray ? c.asArray() : c ? [c] : [];
+        const chunks = parts.map((x) => this.bytes(x)).filter(Boolean);
+        const total = chunks.reduce((s, x) => s + x.length + 1, 0);
+        const all = new Uint8Array(total);
+        let o = 0;
+        for (const ch of chunks) { all.set(ch, o); o += ch.length; all[o++] = 0x0a; }
+        try { await this.run(all, res, PdfMatrix.id(), view, acc, 0); } catch (err) { console.error(err); acc.error = true; }
+      }
+      acc.fonts.forEach((f, k) => fonts.set(k, f));
+      acc.spots.forEach((s) => spots.add(s));
+      const box = trim ? { kind: "trim", r: trim } : crop ? { kind: "crop", r: view } : { kind: "media", r: media };
+      const bw = box.r[2] - box.r[0], bh = box.r[3] - box.r[1];
+      const size = rotate % 180 ? { w: bh, h: bw } : { w: bw, h: bh };
+      const textHits = acc.hits.filter((h) => h.kind === "text");
+      out.push({
+        index: p, size, boxKind: box.kind, view, rotate,
+        hits: acc.hits, spots: [...acc.spots], glyphs: acc.glyphs, cmyGlyphs: acc.cmyGlyphs, invisible: acc.invisible,
+        fonts: [...acc.fonts.values()], images: acc.images, unknown: acc.unknown, rgb: acc.rgb,
+        coverage: this.coverage(acc.hits, view), textHits: textHits.length, error: !!acc.error,
+      });
+      if (onPage) await onPage(p + 1, pages.length);
+    }
+    return { pages: out, fonts: [...fonts.values()], spots: [...spots], encrypted };
+  }
+}
+
+// ===== PDF LAYOUT =====
+class PdfLayout {
+  static point(u, it) { return PdfScope.charPoints(u, it)[0] || [-1, -1]; }
+  static heading(u) {
+    const C = USER_SETTINGS.check;
+    const re = new RegExp(C.nombreRe);
+    const top = (u.items || []).map((it) => ({ it, p: PdfLayout.point(u, it) }))
+      .filter(({ it, p }) => p[1] >= 0 && p[1] < C.headBand && !re.test(Util.stripWs(it.str.normalize("NFKC"))))
+      .sort((a, b) => (a.p[1] - b.p[1]) || (a.p[0] - b.p[0]));
+    const head = Util.squash(top.map((x) => x.it.str).join(" "));
+    return head.length > C.headMaxLen ? head.slice(0, C.headMaxLen) + "…" : head;
+  }
+  static nombre(u) {
+    const C = USER_SETTINGS.check;
+    const re = new RegExp(C.nombreRe);
+    let best = null;
+    for (const it of u.items || []) {
+      const s = Util.stripWs(String(it.str).normalize("NFKC"));
+      if (!re.test(s)) continue;
+      const p = PdfLayout.point(u, it);
+      if (!(p[1] < C.nombreBand || p[1] > 1 - C.nombreBand)) continue;
+      const v = parseInt(s, 10);
+      if (!(v > 0)) continue;
+      const score = Math.abs(p[0] - 0.5);
+      if (!best || score > best.score) best = { value: v, x: p[0], y: p[1], score };
+    }
+    if (!best) return null;
+    best.side = best.x < C.nombreSideMin ? "left" : best.x > C.nombreSideMax ? "right" : "center";
+    return best;
+  }
+  static read(D) {
+    const C = USER_SETTINGS.check;
+    return D.units.map((u) => {
+      const text = Util.squash(u.text || "");
+      return { page: u.page, head: PdfLayout.heading(u), text: text.slice(0, C.pageTextScan), short: text.slice(0, C.textFallbackLen), key: u.key || "", nombre: PdfLayout.nombre(u) };
+    });
+  }
+  static expectSide(v, binding) {
+    const odd = v % 2 === 1;
+    return binding === "right" ? (odd ? "left" : "right") : (odd ? "right" : "left");
+  }
+  static binding(layout, choice) {
+    if (choice !== "auto") return { binding: choice, guessed: false };
+    let r = 0, l = 0;
+    for (const p of layout) {
+      const nb = p.nombre;
+      if (!nb || nb.side === "center") continue;
+      if (PdfLayout.expectSide(nb.value, "right") === nb.side) r++; else l++;
+    }
+    return { binding: r >= l ? "right" : "left", guessed: true };
+  }
+}
+
+// ===== FILE ROLES / NAME RULES =====
+class FileRoles {
+  static text(rec) { return String(rec.path || rec.name).normalize("NFKC"); }
+  static detect(rec) {
+    const s = FileRoles.text(rec);
+    for (const r of USER_SETTINGS.check.roles) if (r.re && new RegExp(r.re).test(s)) return r.id;
+    return "other";
+  }
+  static single(rec) { return new RegExp(USER_SETTINGS.check.singleRe).test(FileRoles.text(rec)); }
+  static full(rec) { return new RegExp(USER_SETTINGS.check.fullRe).test(FileRoles.text(rec)); }
+  static label(id) { return (USER_SETTINGS.check.roles.find((r) => r.id === id) || {}).label || id; }
+}
+
+class NameRules {
+  static base(name) { return String(name || "").replace(/\.[^.]+$/, ""); }
+  static norm(s) { return String(s || "").normalize("NFKC").replace(/\.pdf$/i, "").replace(/[\s_\-‐－―ー・]+/g, "").toLowerCase(); }
+  static bump(name) { const m = /^(\d+)(.*)$/.exec(name); return m ? String(parseInt(m[1], 10) + 1) + m[2] : null; }
+  static textbookNo(s) { const m = new RegExp(USER_SETTINGS.check.textbookNoRe).exec(String(s || "").normalize("NFKC").trim()); return m ? { full: `${m[1]}-${m[2]}`, short: m[2] } : null; }
+  static judge(role, oldName, newName, mode, noText) {
+    const T = USER_SETTINGS.check.text, W = USER_SETTINGS.check.newEditionWord;
+    const o = NameRules.base(oldName), n = NameRules.base(newName);
+    const exact = (exp) => ({ expected: exp, ok: exp !== null && exp === n, near: exp !== null && exp !== n && NameRules.norm(exp) === NameRules.norm(n) });
+    if (mode === "new") return { expected: T.namesNoRule, ok: null };
+    if (mode === "partial") return exact(role === "mext" ? NameRules.bump(o) : o);
+    const no = NameRules.textbookNo(noText);
+    if (!no) return { expected: T.namesNeedNo, ok: null };
+    if (role === "mext") {
+      const b = NameRules.bump(o);
+      const ok = !!b && n.includes(no.full) && NameRules.norm(n.replace(no.full, "")) === NameRules.norm(b);
+      return { expected: `${b || o} ＋ ${no.full}`, ok };
+    }
+    if (role === "digital") {
+      const ok = n.includes(W) && NameRules.norm(n.replace(W, "")) === NameRules.norm(o);
+      return { expected: o + W, ok };
+    }
+    if (role === "figure") return exact(/^\d+/.test(o) ? o.replace(/^\d+/, no.short) : no.short + o);
+    return exact(o);
+  }
+  static readList(wb) {
+    const C = USER_SETTINGS.check;
+    const head = new RegExp(C.listHeaderRe);
+    const out = [];
+    for (const name of wb.SheetNames) {
+      const rows = window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: "" });
+      for (const row of rows) {
+        const cells = row.map((v) => String(v ?? "").trim()).filter(Boolean);
+        if (!cells.length) continue;
+        const v = cells[cells.length - 1];
+        if (head.test(v) || v.length < 2) continue;
+        out.push(NameRules.base(v));
+      }
+    }
+    return [...new Set(out)];
+  }
+}
+
+// ===== DELIVERY CHECK =====
+class DeliveryAnalyzer {
+  constructor(app) { this.app = app; this.cache = new Map(); }
+  get(rec, onPage) {
+    if (this.cache.has(rec.id)) return this.cache.get(rec.id);
+    const job = this.run(rec, onPage);
+    this.cache.set(rec.id, job);
+    job.catch(() => this.cache.delete(rec.id));
+    return job;
+  }
+  async run(rec, onPage) {
+    const out = { rec, scan: null, layout: [], error: null };
+    try {
+      const D = await this.app.service.extract(rec);
+      out.layout = PdfLayout.read(D);
+      out.D = D;
+    } catch (err) { out.error = err && err.message ? err.message : String(err); }
+    try {
+      await this.app.libs.require("pdflib");
+      const bytes = new Uint8Array(await rec.file.arrayBuffer());
+      out.scan = await new PdfColorScanner(window.PDFLib).scan(bytes, async (done, total) => { if (onPage) onPage(done, total); await Yielder.tick(); });
+    } catch (err) { console.error(err); out.error = err && err.message ? err.message : String(err); }
+    return out;
+  }
+  forget(ids) { for (const id of [...this.cache.keys()]) if (!ids.has(id)) this.cache.delete(id); }
+}
+
+class CheckDialog {
+  constructor(app, signal) {
+    this.app = app;
+    this.signal = signal;
+    this.C = USER_SETTINGS.check;
+    this.T = this.C.text;
+    this.analyzer = new DeliveryAnalyzer(app);
+    this.dlg = Dom.byId("dlg-check");
+    this.body = Dom.byId("ck-body");
+    this.status = Dom.byId("ck-status");
+    this.tab = "files";
+    this.roles = new Map();
+    this.docs = new Map();
+    this.results = new Map();
+    this.state = { colorFile: null, colorFilter: "ng", spreadFile: null, single: true, binding: "auto", instr: "", mode: "partial", no: "", listId: "", listFile: null, listNames: [], paste: "", req: "", leakPair: "" };
+    this.queue = Promise.resolve();
+    this.observer = null;
+    this.build();
+  }
+  build() {
+    const T = this.T;
+    const on = (el, ev, fn) => el.addEventListener(ev, fn, { signal: this.signal });
+    Dom.byId("ck-title").textContent = T.title;
+    Dom.byId("ck-close").textContent = T.close;
+    const btn = Dom.byId("btn-check");
+    btn.textContent = T.button;
+    btn.title = T.buttonTitle;
+    on(btn, "click", () => this.open());
+    on(Dom.byId("ck-close"), "click", () => this.dlg.close());
+    on(this.dlg, "close", () => this.cleanup());
+    const tabs = Dom.byId("ck-tabs");
+    tabs.innerHTML = this.C.tabs.map((t) => `<button type="button" data-tab="${t.id}">${Util.esc(t.label)}</button>`).join("");
+    on(tabs, "click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) { this.tab = b.dataset.tab; this.render(); } });
+    on(this.body, "change", (e) => this.onChange(e));
+    on(this.body, "click", (e) => this.onClick(e));
+    on(this.body, "input", (e) => { if (e.target.dataset.key) this.state[e.target.dataset.key] = e.target.value; });
+  }
+  pdfs() {
+    const sides = this.app.zones.sides;
+    const out = [];
+    for (const side of sides) for (const id of this.app.store.orderOf(side)) { const r = this.app.store.files.get(id); if (r && r.kind === "pdf") out.push(r); }
+    return out;
+  }
+  role(rec) { return this.roles.get(rec.id) || FileRoles.detect(rec); }
+  zoneMark(side) { return this.app.zones.mark(side); }
+  async open() {
+    const recs = this.pdfs();
+    if (!recs.length) { this.app.toast(this.T.noPdf); return; }
+    this.analyzer.forget(new Set(recs.map((r) => r.id)));
+    if (!this.dlg.open) this.dlg.showModal();
+    this.render();
+    let i = 0;
+    for (const rec of recs) {
+      i++;
+      if (!this.results.has(rec.id)) {
+        this.status.textContent = Util.fmt(this.T.scanning, { done: i, total: recs.length, name: rec.name });
+        this.results.set(rec.id, await this.analyzer.get(rec));
+        if (this.dlg.open) this.render();
+      }
+    }
+    for (const id of [...this.results.keys()]) if (!recs.some((r) => r.id === id)) this.results.delete(id);
+    this.status.textContent = Util.fmt(this.T.scanned, { n: recs.length });
+    if (this.dlg.open) this.render();
+  }
+  cleanup() {
+    if (this.observer) { this.observer.disconnect(); this.observer = null; }
+    for (const job of this.docs.values()) job.then((d) => d.destroy()).catch(() => { });
+    this.docs.clear();
+  }
+  destroy() { this.cleanup(); }
+
+  // RENDER
+  render() {
+    for (const b of Dom.byId("ck-tabs").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.tab === this.tab));
+    if (this.observer) this.observer.disconnect();
+    const fn = { files: "renderFiles", color: "renderColor", spread: "renderSpread", chapter: "renderChapter", names: "renderNames", leak: "renderLeak" }[this.tab];
+    const scroll = this.body.scrollTop;
+    this.body.innerHTML = this[fn]();
+    this.body.scrollTop = scroll;
+    this.observe();
+  }
+  ready(rec) { return this.results.get(rec.id) || null; }
+  waiting() { return `<span class="note">${Util.esc(this.T.waiting)}</span>`; }
+  cls(level) { return level === "ok" ? "ck-ok" : level === "bad" ? "ck-bad" : level === "warn" ? "ck-warn" : ""; }
+  cell(text, level = "", title = "") { return `<td class="${this.cls(level)}"${title ? ` title="${Util.esc(title)}"` : ""}>${text}</td>`; }
+  mm(pt) { return (pt / this.C.ptPerMm).toFixed(1); }
+  sizeText(s) { return Util.fmt(this.T.sizeMm, { w: this.mm(s.w), h: this.mm(s.h) }); }
+  pageList(pages) { return pages.map((p) => Util.fmt(this.T.pageLabel, { n: p })).join("、"); }
+  fileSelect(key, recs, cur) {
+    return `<select class="title-select" data-key="${key}">${recs.map((r) => `<option value="${r.id}"${r.id === cur ? " selected" : ""}>${Util.esc(this.zoneMark(r.side) + " " + r.name)}</option>`).join("")}</select>`;
+  }
+
+  // FILES TAB
+  sizeSummary(scan) {
+    const groups = new Map();
+    for (const p of scan.pages) {
+      const k = this.sizeText(p.size);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(p.index + 1);
+    }
+    if (groups.size <= 1) return { text: Util.esc([...groups.keys()][0] || "") + `<div class="note">${Util.esc(this.T.sizeBox[scan.pages[0] ? scan.pages[0].boxKind : "media"])}</div>`, level: "ok" };
+    const list = [...groups].map(([k, v]) => Util.esc(Util.fmt(this.T.sizePages, { size: k, pages: this.pageList(v) }))).join("<br>");
+    return { text: `${Util.esc(Util.fmt(this.T.sizeMixed, { list: "" }))}<br>${list}`, level: "warn" };
+  }
+  fontSummary(scan) {
+    const T = this.T;
+    const glyphs = scan.pages.reduce((s, p) => s + p.glyphs, 0), inv = scan.pages.reduce((s, p) => s + p.invisible, 0);
+    if (!scan.fonts.length || !glyphs) return { text: Util.esc(inv ? Util.fmt(T.fontsInvisible, { n: inv }) : T.fontsNone), level: "ok" };
+    const items = scan.fonts.map((f) => `<li>${Util.esc(f.name)}（${Util.esc(f.embedded ? T.fontEmbedded : T.fontNotEmbedded)}）</li>`).join("");
+    return { text: `<details><summary>${Util.esc(Util.fmt(T.fontsSome, { n: scan.fonts.length }))}</summary><ul class="ck-ul">${items}</ul></details>`, level: "" };
+  }
+  nombreSummary(res) {
+    const T = this.T;
+    const b = PdfLayout.binding(res.layout, this.state.binding);
+    const bad = [], center = [];
+    let n = 0;
+    for (const p of res.layout) {
+      const nb = p.nombre;
+      if (!nb) continue;
+      n++;
+      if (nb.side === "center") { center.push(p.page); continue; }
+      if (PdfLayout.expectSide(nb.value, b.binding) !== nb.side) bad.push(p.page);
+    }
+    if (!n) return { text: Util.esc(T.nombreNone), level: "" };
+    const parts = [];
+    if (bad.length) parts.push(Util.fmt(T.nombreBad, { pages: this.pageList(bad) }));
+    if (center.length) parts.push(Util.fmt(T.nombreCenter, { pages: this.pageList(center) }));
+    const bl = b.binding === "right" ? T.bindRight : T.bindLeft;
+    const guess = b.guessed ? `<div class="note">${Util.esc(Util.fmt(T.bindGuess, { b: bl }))}</div>` : "";
+    return { text: Util.esc(parts.length ? parts.join(" ") : Util.fmt(T.nombreOk, { n })) + guess, level: bad.length ? "bad" : center.length ? "warn" : "ok" };
+  }
+  levelOf(scan, p) {
+    if (!p.hits.length) return "ok";
+    const ratio = p.glyphs ? p.cmyGlyphs / p.glyphs : 0;
+    if ((p.cmyGlyphs >= this.C.ngMinGlyphs && ratio >= this.C.ngTextRatio) || p.coverage >= this.C.ngCoverage) return "ng";
+    return p.coverage >= this.C.minorCoverage || p.cmyGlyphs ? "minor" : "ok";
+  }
+  cmySummary(scan) {
+    const T = this.T;
+    if (!scan.spots.length) return { text: Util.esc(T.cmyNoSpot), level: "" };
+    const lv = scan.pages.map((p) => this.levelOf(scan, p));
+    const ng = lv.filter((x) => x === "ng").length, minor = lv.filter((x) => x === "minor").length;
+    const parts = [];
+    if (ng) parts.push(Util.fmt(T.cmyNg, { n: ng }));
+    if (minor) parts.push(Util.fmt(T.cmyMinor, { n: minor }));
+    return { text: `<button type="button" class="link-btn" data-color="${scan.recId}">${Util.esc(parts.join("・") || T.cmyNone)}</button>`, level: ng ? "bad" : minor ? "warn" : "ok" };
+  }
+  rangeSummary(res) {
+    const T = this.T;
+    const info = BookOrder.info(res.rec.path || res.rec.name);
+    const vals = res.layout.map((p) => p.nombre && p.nombre.value).filter((v) => v);
+    const parts = [];
+    let level = "";
+    if (info.range) parts.push(Util.fmt(T.rangeName, { a: info.range[0], b: info.range[1] }));
+    if (vals.length) parts.push(Util.fmt(T.rangeNombre, { a: Math.min(...vals), b: Math.max(...vals) }));
+    if (info.range && vals.length) {
+      const bad = Math.min(...vals) !== info.range[0] || Math.max(...vals) !== info.range[1];
+      level = bad ? "bad" : "ok";
+      if (bad) parts.push(T.rangeMismatch);
+    }
+    return { text: Util.esc(parts.join(" ／ ")), level };
+  }
+  renderFiles() {
+    const T = this.T;
+    const recs = this.pdfs();
+    const head = [T.zone, T.file, T.role, T.pages, T.size, T.range, T.fonts, T.nombrePos, T.spots, T.cmy];
+    const rows = recs.map((rec) => {
+      const res = this.ready(rec);
+      const role = this.role(rec);
+      const sel = `<select class="compact" data-role="${rec.id}">${this.C.roles.map((r) => `<option value="${r.id}"${r.id === role ? " selected" : ""}>${Util.esc(r.label)}</option>`).join("")}</select>`;
+      const pre = `<td>${Util.esc(this.zoneMark(rec.side))}</td><td class="ck-name" title="${Util.esc(rec.path || rec.name)}">${Util.esc(rec.name)}</td><td>${sel}</td>`;
+      if (!res) return `<tr>${pre}<td colspan="7">${this.waiting()}</td></tr>`;
+      if (!res.scan) return `<tr>${pre}<td colspan="7" class="ck-bad">${Util.esc(Util.fmt(T.scanFailed, { msg: res.error || "" }))}</td></tr>`;
+      res.scan.recId = rec.id;
+      if (res.scan.encrypted) return `<tr>${pre}<td class="num">${res.scan.pages.length}</td><td colspan="6" class="ck-warn">${Util.esc(T.encrypted)}</td></tr>`;
+      const size = this.sizeSummary(res.scan), font = this.fontSummary(res.scan), nb = this.nombreSummary(res), cmy = this.cmySummary(res.scan), rg = this.rangeSummary(res);
+      return `<tr>${pre}<td class="num">${res.scan.pages.length}</td>${this.cell(size.text, size.level)}${this.cell(rg.text, rg.level)}${this.cell(font.text, font.level)}${this.cell(nb.text, nb.level)}<td>${Util.esc(res.scan.spots.join("、") || T.spotsNone)}</td>${this.cell(cmy.text, cmy.level)}</tr>`;
+    }).join("");
+    const bind = `<label class="ck-field"><span>${Util.esc(T.bindLabel)}</span><select class="compact" data-key="binding">${[["auto", T.bindAuto], ["right", T.bindRight], ["left", T.bindLeft]].map(([v, l]) => `<option value="${v}"${this.state.binding === v ? " selected" : ""}>${Util.esc(l)}</option>`).join("")}</select></label>`;
+    return `<div class="ck-bar">${bind}<span class="note">${Util.esc(T.roleTitle)}</span></div>
+      <div class="ck-scroll"><table class="grid ck-table"><thead><tr>${head.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+      <h3 class="ck-h">${Util.esc(T.sizeCompareTitle)}</h3>${this.renderSizeCompare()}`;
+  }
+  renderSizeCompare() {
+    const T = this.T;
+    const rows = this.app.pairs().filter((p) => p.before && p.after && p.before.kind === "pdf").map((p) => {
+      const a = this.ready(p.before), b = this.ready(p.after);
+      const files = `${Util.esc(p.before.name)}<br>${Util.esc(p.after.name)}`;
+      if (!a || !b || !a.scan || !b.scan) return `<tr><td>${Util.esc(p.label || "")}</td><td>${files}</td><td>${this.waiting()}</td></tr>`;
+      const A = a.scan.pages, B = b.scan.pages;
+      const msgs = [];
+      let level = "ok", maxTiny = 0;
+      if (A.length !== B.length) { msgs.push(Util.fmt(T.sizeCount, { a: A.length, b: B.length })); level = "warn"; }
+      const diff = [];
+      let edge = false;
+      for (let i = 0; i < Math.min(A.length, B.length); i++) {
+        const d = Math.max(Math.abs(A[i].size.w - B[i].size.w), Math.abs(A[i].size.h - B[i].size.h));
+        if (d >= this.C.sizeTolPt) { diff.push(Util.fmt(T.sizeCell, { p: i + 1, a: this.sizeText(A[i].size), b: this.sizeText(B[i].size) })); if (i === 0 || i === Math.min(A.length, B.length) - 1) edge = true; }
+        else maxTiny = Math.max(maxTiny, d);
+      }
+      if (diff.length) { msgs.push(Util.fmt(T.sizeDiff, { pages: diff.join("、") }) + (edge ? T.sizeCover : "")); level = "bad"; }
+      else if (maxTiny > 0) msgs.push(Util.fmt(T.sizeTiny, { d: maxTiny.toFixed(2) }));
+      else msgs.push(T.sizeSame);
+      return `<tr><td>${Util.esc(p.label || "")}</td><td class="ck-name">${files}</td>${this.cell(Util.esc(msgs.join(" ")), level)}</tr>`;
+    }).join("");
+    return `<div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.sizeCompareHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  // COLOR TAB
+  pageName(res, i) {
+    const nb = res.layout[i] && res.layout[i].nombre;
+    return nb ? Util.fmt(this.T.pageLabelNombre, { n: i + 1, v: nb.value }) : Util.fmt(this.T.pageLabel, { n: i + 1 });
+  }
+  renderColor() {
+    const T = this.T;
+    const recs = this.pdfs().filter((r) => this.ready(r) && this.ready(r).scan);
+    if (!recs.length) return this.waiting();
+    if (!recs.some((r) => r.id === this.state.colorFile)) {
+      const score = (r) => { const sc = this.ready(r).scan; return sc.spots.length ? 1 + sc.pages.filter((p) => this.levelOf(sc, p) !== "ok").length : 0; };
+      this.state.colorFile = recs.reduce((a, b) => (score(b) > score(a) ? b : a)).id;
+    }
+    const rec = recs.find((r) => r.id === this.state.colorFile);
+    const res = this.ready(rec), scan = res.scan;
+    const lv = scan.pages.map((p) => this.levelOf(scan, p));
+    const cnt = (k) => lv.filter((x) => x === k).length;
+    const filter = `<div class="seg">${T.colorFilter.map(([v, l]) => `<button type="button" data-cfilter="${v}" aria-pressed="${this.state.colorFilter === v}">${Util.esc(l)}</button>`).join("")}</div>`;
+    const sum = scan.spots.length ? Util.fmt(T.colorSummary, { ng: cnt("ng"), minor: cnt("minor"), ok: cnt("ok") }) : T.colorNoSpot;
+    const show = scan.pages.filter((p, i) => this.state.colorFilter === "all" || lv[i] === this.state.colorFilter || (!scan.spots.length && this.state.colorFilter !== "all" && lv[i] !== "ok"));
+    const cards = show.map((p) => {
+      const lvl = lv[p.index];
+      const cap = Util.fmt(T.colorCap, { page: this.pageName(res, p.index), g: p.cmyGlyphs, tg: p.glyphs, cov: (p.coverage * 100).toFixed(1) })
+        + (p.rgb ? T.colorCapRgb : "") + (p.images ? Util.fmt(T.colorCapImg, { n: p.images }) : "") + (p.unknown ? Util.fmt(T.colorCapUnknown, { n: p.unknown }) : "");
+      const label = lvl === "ng" ? T.levelNg : lvl === "minor" ? T.levelMinor : T.levelOk;
+      return `<figure class="ck-card ck-lv-${lvl}"><div class="ck-thumb" data-rec="${rec.id}" data-page="${p.index}" data-w="${this.C.thumbW}" data-hits="1" data-zoom="1"></div><figcaption><b>${Util.esc(label)}</b> ${Util.esc(cap)}</figcaption></figure>`;
+    }).join("");
+    return `<div class="ck-bar">${this.fileSelect("colorFile", recs, rec.id)}${filter}<span class="note">${Util.esc(Util.fmt(T.colorSpots, { v: scan.spots.join("、") || T.spotsNone }))}</span></div>
+      <p class="note ck-p">${Util.esc(sum)}</p><p class="note ck-p">${Util.esc(T.colorHint)}</p>
+      <div class="ck-cards">${cards || `<p class="note">${Util.esc(T.colorEmpty)}</p>`}</div>`;
+  }
+
+  // SPREAD TAB
+  spreads(n) {
+    const out = [];
+    let i = 0;
+    if (this.state.single && n) { out.push([0]); i = 1; }
+    for (; i < n; i += 2) out.push(i + 1 < n ? [i, i + 1] : [i]);
+    return out;
+  }
+  leftRight(sp, binding) {
+    const [a, b] = sp;
+    if (b === undefined) return binding === "right" ? [a, null] : [null, a];
+    return binding === "right" ? [b, a] : [a, b];
+  }
+  static parseInstr(text) {
+    const segs = [];
+    const clean = String(text || "").normalize("NFKC");
+    for (const line of clean.split(/[\n。]/)) {
+      for (const raw of line.split(/→|->|⇒/)) {
+        if (!/[／/]/.test(raw)) continue;
+        let s = raw.replace(/^.*?(見返し|後見返し|前見返し)\s*は/, "").replace(/^[^)）]*[)）](?=[^(（]*[／/])/, "").replace(/(の)?見開き.*$/, "").replace(/になります.*$/, "").trim();
+        const [l, r] = s.split(/[／/]/).map((x) => x.trim());
+        if (l && r) segs.push({ l, r, chain: segs.length > 0 && !/^\s*$/.test(raw) && line.indexOf(raw) > 0 });
+      }
+    }
+    return segs;
+  }
+  static keys(part) {
+    const out = [part.replace(/[(（][^)）]*[)）]/g, "")];
+    const inner = /[(（]([^)）]+)[)）]/.exec(part);
+    if (inner) out.push(inner[1]);
+    return out.map((x) => Util.stripWs(x)).filter((x) => x.length >= USER_SETTINGS.check.matchMinLen);
+  }
+  static fuzzy(key, text) {
+    const t = Util.stripWs(String(text || "").normalize("NFKC"));
+    if (!key || !t) return false;
+    if (t.includes(key)) return true;
+    const bi = (s) => { const set = new Set(); for (let i = 0; i < s.length - 1; i++) set.add(s.slice(i, i + 2)); return set; };
+    const kb = bi(key), tb = bi(t);
+    if (!kb.size) return false;
+    let hit = 0;
+    for (const x of kb) if (tb.has(x)) hit++;
+    return hit / kb.size >= USER_SETTINGS.check.matchRatio;
+  }
+  pageMatches(res, i, part) {
+    if (i === null || i === undefined) return false;
+    const p = res.layout[i];
+    if (!p) return false;
+    return CheckDialog.keys(part).some((k) => CheckDialog.fuzzy(k, p.head) || CheckDialog.fuzzy(k, p.text));
+  }
+  renderInstr(res, binding) {
+    const T = this.T;
+    const segs = CheckDialog.parseInstr(this.state.instr);
+    if (!segs.length) return `<p class="note ck-p">${Util.esc(T.instrEmpty)}</p>`;
+    const sps = this.spreads(res.layout.length).map((sp) => this.leftRight(sp, binding));
+    let prev = null;
+    const rows = segs.map((sg, k) => {
+      let found = -1, swapped = -1;
+      sps.forEach(([l, r], j) => {
+        if (found < 0 && this.pageMatches(res, l, sg.l) && this.pageMatches(res, r, sg.r)) found = j;
+        if (swapped < 0 && this.pageMatches(res, l, sg.r) && this.pageMatches(res, r, sg.l)) swapped = j;
+      });
+      let msg, level;
+      if (found >= 0) {
+        const [l, r] = sps[found];
+        msg = Util.fmt(T.instrFound, { n: found + 1, a: l + 1, b: r + 1 });
+        level = "ok";
+        if (k > 0 && prev !== null && prev >= 0 && found !== prev + 1 && segs[k].chain) { msg += " " + Util.fmt(T.instrOrder, { prev: prev + 1, n: found + 1 }); level = "warn"; }
+      } else if (swapped >= 0) { msg = Util.fmt(T.instrSwapped, { n: swapped + 1 }); level = "bad"; }
+      else { msg = T.instrMissing; level = "bad"; }
+      prev = found;
+      return `<tr><td>${k + 1}</td><td>${Util.esc(sg.l)}</td><td>${Util.esc(sg.r)}</td>${this.cell(Util.esc(msg), level)}</tr>`;
+    }).join("");
+    return `<table class="grid ck-table"><thead><tr>${T.instrHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  renderSpread() {
+    const T = this.T;
+    const recs = this.pdfs().filter((r) => this.ready(r) && this.ready(r).layout.length);
+    if (!recs.length) return this.waiting();
+    if (!recs.some((r) => r.id === this.state.spreadFile)) this.state.spreadFile = recs[0].id;
+    const rec = recs.find((r) => r.id === this.state.spreadFile);
+    const res = this.ready(rec);
+    const b = PdfLayout.binding(res.layout, this.state.binding).binding;
+    const page = (i) => {
+      if (i === null) return `<div class="ck-sp-page ck-sp-empty"></div>`;
+      const p = res.layout[i];
+      const nb = p.nombre;
+      const bad = nb && nb.side !== "center" && PdfLayout.expectSide(nb.value, b) !== nb.side;
+      const head = p.head || p.short || (p.key ? "" : T.spreadNoText);
+      return `<div class="ck-sp-page${bad ? " ck-sp-bad" : ""}"><div class="ck-thumb" data-rec="${rec.id}" data-page="${i}" data-w="${this.C.spreadThumbW}" data-zoom="1"></div><div class="ck-sp-cap"><b>${Util.esc(this.pageName(res, i))}</b>${bad ? ` <span class="ck-bad">${Util.esc(T.spreadNombreGutter)}</span>` : ""}<br>${Util.esc(head)}</div></div>`;
+    };
+    const rows = this.spreads(res.layout.length).map((sp, k) => {
+      const [l, r] = this.leftRight(sp, b);
+      return `<div class="ck-spread"><div class="ck-sp-no">${Util.esc(Util.fmt(T.spreadNo, { n: k + 1 }))}</div><div class="ck-sp-pair">${page(l)}${page(r)}</div></div>`;
+    }).join("");
+    const bind = `<select class="compact" data-key="binding">${[["auto", T.bindAuto], ["right", T.bindRight], ["left", T.bindLeft]].map(([v, l]) => `<option value="${v}"${this.state.binding === v ? " selected" : ""}>${Util.esc(l)}</option>`).join("")}</select>`;
+    return `<div class="ck-bar">${this.fileSelect("spreadFile", recs, rec.id)}<label class="ck-field"><span>${Util.esc(T.bindLabel)}</span>${bind}</label><label class="switch"><input type="checkbox" data-key="single"${this.state.single ? " checked" : ""}><span>${Util.esc(T.spreadSingle)}</span></label></div>
+      <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.spreadInstr)}</span><textarea rows="3" data-key="instr" placeholder="${Util.esc(T.spreadInstrPh)}">${Util.esc(this.state.instr)}</textarea></label><button type="button" class="primary" data-act="instr">${Util.esc(T.spreadMatch)}</button></div>
+      ${this.renderInstr(res, b)}
+      <p class="note ck-p">${Util.esc(T.spreadHint)}</p><div class="ck-spreads">${rows}</div>`;
+  }
+
+  // CHAPTER TAB
+  renderChapter() {
+    const T = this.T;
+    return this.app.zones.sides.map((side) => {
+      const recs = this.pdfs().filter((r) => r.side === side);
+      if (!recs.length) return "";
+      let prevMax = null;
+      const rows = recs.map((rec) => {
+        const res = this.ready(rec);
+        const info = BookOrder.info(rec.path || rec.name);
+        if (!res) return `<tr><td class="ck-name">${Util.esc(rec.name)}</td><td colspan="6">${this.waiting()}</td></tr>`;
+        const vals = res.layout.map((p) => p.nombre && p.nombre.value).filter((v) => v);
+        const lo = vals.length ? Math.min(...vals) : info.range ? info.range[0] : null, hi = vals.length ? Math.max(...vals) : info.range ? info.range[1] : null;
+        const notes = [];
+        let level = "";
+        if (info.range && vals.length && (lo !== info.range[0] || hi !== info.range[1])) { notes.push(T.chapterMismatch); level = "bad"; }
+        if (prevMax !== null && lo !== null && info.range) {
+          if (lo > prevMax + 1) { notes.push(Util.fmt(T.chapterGap, { a: prevMax + 1, b: lo - 1 })); level = level || "warn"; }
+          if (lo <= prevMax) { notes.push(Util.fmt(T.chapterOverlap, { a: lo, b: prevMax })); level = "bad"; }
+        }
+        if (hi !== null && info.range) prevMax = hi;
+        const first = res.layout[0], last = res.layout[res.layout.length - 1];
+        const hd = (p) => Util.esc(p ? p.head || p.short : "");
+        return `<tr><td class="ck-name">${Util.esc(rec.name)}</td><td>${info.range ? `${info.range[0]}〜${info.range[1]}` : ""}</td><td>${vals.length ? `${lo}〜${hi}` : ""}</td><td class="num">${res.layout.length}</td><td>${hd(first)}</td><td>${hd(last)}</td>${this.cell(Util.esc(notes.join(" ")), level)}</tr>`;
+      }).join("");
+      return `<h3 class="ck-h">${Util.esc(this.zoneMark(side) + " " + this.app.zones.label(side))}</h3><div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.chapterHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    }).join("") + `<p class="note ck-p">${Util.esc(T.chapterHint)}</p>`;
+  }
+
+  // NAMES TAB
+  xlsxFiles() { return [...this.app.store.files.values()].filter((r) => r.kind === "xlsx"); }
+  async loadList() {
+    const id = this.state.listId;
+    this.state.listNames = [];
+    let file = null;
+    if (id === "pick") file = this.state.listFile;
+    else if (id) { const r = this.app.store.files.get(id); file = r && r.file; }
+    if (!file) { this.render(); return; }
+    try {
+      await this.app.libs.require("xlsx");
+      const wb = window.XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: "array" });
+      this.state.listNames = NameRules.readList(wb);
+    } catch (err) { this.app.toast(Util.fmt(this.T.scanFailed, { msg: err.message || String(err) })); }
+    this.render();
+  }
+  renderNames() {
+    const T = this.T, s = this.state;
+    if (!s.listId) { const auto = this.xlsxFiles().find((r) => new RegExp(this.C.listRe).test(r.name.normalize("NFKC"))); if (auto) { s.listId = auto.id; this.loadList(); } }
+    const modes = `<select class="compact" data-key="mode">${this.C.modes.map((m) => `<option value="${m.id}"${s.mode === m.id ? " selected" : ""}>${Util.esc(m.label)}</option>`).join("")}</select>`;
+    const noBad = s.no && !NameRules.textbookNo(s.no);
+    const lists = `<select class="compact" data-key="listId"><option value="">${Util.esc(T.namesListNone)}</option>${this.xlsxFiles().map((r) => `<option value="${r.id}"${s.listId === r.id ? " selected" : ""}>${Util.esc(r.name)}</option>`).join("")}<option value="pick"${s.listId === "pick" ? " selected" : ""}>${Util.esc(s.listFile ? s.listFile.name : T.namesListPick)}</option></select><input type="file" accept=".xlsx,.xlsm,.xls" data-act="listfile" hidden>`;
+    const bar = `<div class="ck-bar"><label class="ck-field"><span>${Util.esc(T.namesMode)}</span>${modes}</label>
+      <label class="ck-field"><span>${Util.esc(T.namesNo)}</span><input type="text" data-key="no" value="${Util.esc(s.no)}" placeholder="${Util.esc(T.namesNoPh)}"></label>${noBad ? `<span class="ck-bad">${Util.esc(T.namesNoBad)}</span>` : ""}
+      <label class="ck-field"><span>${Util.esc(T.namesList)}</span>${lists}</label></div>`;
+    const pairs = this.app.pairs().filter((p) => p.reason !== "cross" && p.before && p.after && p.before.kind === "pdf");
+    const rows = pairs.map((p) => {
+      const role = this.role(p.after);
+      const j = NameRules.judge(role, p.before.name, p.after.name, s.mode, s.no);
+      const res = j.ok === null ? "" : j.ok ? T.namesOk : j.near ? Util.fmt(T.namesNear, { name: j.expected }) : T.namesNg;
+      return `<tr><td>${Util.esc(FileRoles.label(role))}</td><td class="ck-name">${Util.esc(p.before.name)}</td><td class="ck-name">${Util.esc(p.after.name)}</td><td class="ck-name">${Util.esc(j.expected || "")}</td>${this.cell(Util.esc(res), j.ok === null ? "" : j.ok ? "ok" : j.near ? "warn" : "bad")}</tr>`;
+    }).join("");
+    const ruleTable = pairs.length ? `<div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.namesRuleHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="note ck-p">${Util.esc(T.namesNoPairs)}</p>`;
+    return `${bar}<p class="note ck-p">${Util.esc(T.namesHint)}</p>${ruleTable}
+      <h3 class="ck-h">${Util.esc(T.namesListTitle)}</h3>
+      <label class="ck-field ck-col"><span>${Util.esc(T.namesPaste)}</span><textarea rows="3" data-key="paste">${Util.esc(s.paste)}</textarea></label>
+      ${this.renderList()}`;
+  }
+  renderList() {
+    const T = this.T, s = this.state;
+    const pasted = s.paste.split(/\r?\n/).map((x) => NameRules.base(x.trim())).filter(Boolean);
+    const listed = [...new Set([...s.listNames, ...pasted])];
+    if (!listed.length) return `<p class="note ck-p">${Util.esc(T.namesListEmpty)}</p>`;
+    const latest = this.app.zones.sides.filter((x) => x !== "before");
+    const pool = this.pdfs().filter((r) => latest.includes(r.side));
+    const figs = pool.filter((r) => this.role(r) === "figure");
+    const used = new Set();
+    const rows = listed.map((name) => {
+      let hit = pool.find((r) => NameRules.base(r.name) === name), level = "ok", msg = T.namesFound;
+      if (!hit) { hit = pool.find((r) => NameRules.norm(r.name) === NameRules.norm(name)); if (hit) { level = "warn"; msg = Util.fmt(T.namesNear, { name: hit.name }); } }
+      if (!hit) { level = "bad"; msg = T.namesMissing; }
+      else used.add(hit.id);
+      return `<tr><td class="ck-name">${Util.esc(name)}</td><td class="ck-name">${hit ? Util.esc(this.zoneMark(hit.side) + " " + hit.name) : ""}</td>${this.cell(Util.esc(msg), level)}</tr>`;
+    });
+    const extra = s.listNames.length ? figs.filter((r) => !used.has(r.id)).map((r) => `<tr><td></td><td class="ck-name">${Util.esc(this.zoneMark(r.side) + " " + r.name)}</td>${this.cell(Util.esc(T.namesExtra), "warn")}</tr>`) : [];
+    return `<div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.namesListHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${[...rows, ...extra].join("")}</tbody></table></div>`;
+  }
+
+  // LEAK TAB
+  keyOf(res, D, u) {
+    if (u.nombre !== undefined && u.nombre !== null) return { k: "n" + u.nombre, n: u.nombre };
+    const an = res && res.layout[u.page - 1];
+    if (an && an.nombre) { const n = PageNo.key("", an.nombre.value); return { k: "n" + n, n }; }
+    return { k: "p" + u.page, p: u.page };
+  }
+  keyLabel(x) { return x.n !== undefined ? Util.fmt(this.T.leakPageNo, { v: PageNo.label(x.n) }) : Util.fmt(this.T.leakPdfPage, { v: x.p }); }
+  changed(pair) {
+    const res = this.app.results.get(pair.cacheKey);
+    if (!res || res.kind !== "pdf") return null;
+    const an = this.ready(pair.after), bn = this.ready(pair.before);
+    const map = new Map();
+    for (const it of res.items || []) {
+      if (it.off || !it.row) continue;
+      const r = it.row;
+      const x = r.b !== null && r.b !== undefined ? this.keyOf(an, res.B, res.B.units[r.b]) : r.a !== null && r.a !== undefined ? this.keyOf(bn, res.A, res.A.units[r.a]) : null;
+      if (x) map.set(x.k, x);
+    }
+    return [...map.values()].sort((a, b) => (a.n ?? 1e9 + a.p) - (b.n ?? 1e9 + b.p));
+  }
+  ownKey(rec, full) {
+    const res = this.ready(rec);
+    if (res && res.layout[0] && res.layout[0].nombre) { const n = PageNo.key("", res.layout[0].nombre.value); return { k: "n" + n, n }; }
+    const info = BookOrder.info(rec.path || rec.name);
+    if (info.page) { const n = PageNo.key("", info.page); return { k: "n" + n, n }; }
+    if (res && res.layout[0] && full) {
+      const key = res.layout[0].key;
+      const i = full.layout.findIndex((p) => p.key && p.key === key);
+      if (i >= 0) return full.layout[i].nombre ? { k: "n" + PageNo.key("", full.layout[i].nombre.value), n: PageNo.key("", full.layout[i].nombre.value) } : { k: "p" + (i + 1), p: i + 1 };
+    }
+    return null;
+  }
+  rangeOf(rec) {
+    const info = BookOrder.info(rec.path || rec.name);
+    if (info.range) return info.range;
+    const res = this.ready(rec);
+    const vals = res ? res.layout.map((p) => p.nombre && p.nombre.value).filter((v) => v) : [];
+    return vals.length ? [Math.min(...vals), Math.max(...vals)] : null;
+  }
+  renderLeak() {
+    const T = this.T, s = this.state;
+    const pairs = this.app.pairs().filter((p) => p.reason !== "cross" && p.before && p.before.kind === "pdf" && this.app.results.has(p.cacheKey));
+    const input = `<label class="ck-field"><span>${Util.esc(T.leakReq)}</span><input type="text" class="ck-wide" data-key="req" value="${Util.esc(s.req)}" placeholder="${Util.esc(T.leakReqPh)}"></label>`;
+    if (!pairs.length) return `<div class="ck-bar">${input}</div><p class="note ck-p">${Util.esc(T.leakNoResult)}</p>`;
+    if (!pairs.some((p) => p.id === s.leakPair)) s.leakPair = (pairs.find((p) => this.role(p.after) === "mext" && FileRoles.full(p.after)) || pairs[0]).id;
+    const pair = pairs.find((p) => p.id === s.leakPair);
+    const sel = `<select class="title-select" data-key="leakPair">${pairs.map((p) => `<option value="${p.id}"${p.id === pair.id ? " selected" : ""}>${Util.esc(`${p.label || ""} ${p.before.name} → ${p.after.name}`)}</option>`).join("")}</select>`;
+    const changed = this.changed(pair) || [];
+    const set = new Map(changed.map((x) => [x.k, x]));
+    const chText = changed.length ? Util.fmt(T.leakChanged, { n: changed.length, pages: changed.map((x) => this.keyLabel(x)).join("、") }) : T.leakChangedNone;
+    return `<div class="ck-bar"><label class="ck-field"><span>${Util.esc(T.leakPair)}</span>${sel}</label></div>
+      <p class="ck-p">${Util.esc(chText)}</p>
+      <h3 class="ck-h">${Util.esc(T.leakReqTitle)}</h3><div class="ck-bar">${input}</div><p class="note ck-p">${Util.esc(T.leakReqHint)}</p>${this.renderReq(set)}
+      <h3 class="ck-h">${Util.esc(T.leakSingleTitle)}</h3>${this.renderSingles(pair, set)}
+      <h3 class="ck-h">${Util.esc(T.leakFigTitle)}</h3>${this.renderFigures(pair, set)}`;
+  }
+  renderReq(set) {
+    const T = this.T;
+    const pr = new PageRange(this.state.req);
+    if (!pr.active && !pr.invalid.length) return "";
+    const req = new Map();
+    for (const [a, b] of pr.ranges) for (let n = a; n <= b && req.size < 5000; n++) req.set("n" + n, { k: "n" + n, n });
+    const keys = new Map([...req, ...set]);
+    const rows = [...keys.values()].sort((a, b) => (a.n ?? 1e9 + a.p) - (b.n ?? 1e9 + b.p)).map((x) => {
+      const inReq = req.has(x.k), inSet = set.has(x.k);
+      const [msg, level] = inReq && inSet ? [T.leakReqOk, "ok"] : inReq ? [T.leakReqMissing, "bad"] : [T.leakReqExtra, "warn"];
+      return `<tr><td>${Util.esc(this.keyLabel(x))}</td><td>${Util.esc(inReq ? T.leakYes : T.leakNo)}</td><td>${Util.esc(inSet ? T.leakYes : T.leakNo)}</td>${this.cell(Util.esc(msg), level)}</tr>`;
+    }).join("");
+    const bad = pr.invalid.length ? `<p class="ck-bad ck-p">${Util.esc(Util.fmt(T.leakReqBad, { v: pr.invalid.join("、") }))}</p>` : "";
+    return `${bad}<div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.leakReqHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  renderSingles(pair, set) {
+    const T = this.T;
+    const singles = this.pdfs().filter((r) => r.side === pair.after.side && FileRoles.single(r));
+    if (!singles.length) return `<p class="note ck-p">${Util.esc(T.leakSingleNone)}</p>`;
+    const full = this.ready(pair.after);
+    const byKey = new Map();
+    for (const r of singles) { const x = this.ownKey(r, full); const k = x ? x.k : "?" + r.id; if (!byKey.has(k)) byKey.set(k, { x, files: [] }); byKey.get(k).files.push(r); }
+    const rows = [];
+    for (const x of set.values()) {
+      const hit = byKey.get(x.k);
+      rows.push(`<tr><td>${Util.esc(this.keyLabel(x))}</td><td class="ck-name">${hit ? hit.files.map((r) => Util.esc(r.name)).join("<br>") : ""}</td>${this.cell(Util.esc(hit ? T.leakSingleOk : T.leakSingleMissing), hit ? "ok" : "bad")}</tr>`);
+    }
+    for (const [k, v] of byKey) if (!set.has(k)) rows.push(`<tr><td>${v.x ? Util.esc(this.keyLabel(v.x)) : ""}</td><td class="ck-name">${v.files.map((r) => Util.esc(r.name)).join("<br>")}</td>${this.cell(Util.esc(T.leakSingleExtra), "warn")}</tr>`);
+    return `<div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.leakSingleHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  }
+  renderFigures(pair, set) {
+    const T = this.T;
+    const figs = this.pdfs().filter((r) => this.role(r) === "figure");
+    const now = figs.filter((r) => r.side === pair.after.side);
+    const before = figs.filter((r) => r.side === "before");
+    const chapters = before.length ? before : now;
+    if (!chapters.length) return `<p class="note ck-p">${Util.esc(T.leakFigNone)}</p>`;
+    const nums = [...set.values()].filter((x) => x.n !== undefined && PageNo.group(x.n) === "").map((x) => PageNo.number(x.n));
+    const covered = new Set();
+    const usedNow = new Set();
+    const rows = chapters.map((r) => {
+      const range = this.rangeOf(r);
+      const hit = range ? nums.filter((n) => n >= range[0] && n <= range[1]) : [];
+      hit.forEach((n) => covered.add(n));
+      const twin = now.find((x) => x === r || NameRules.base(x.name) === NameRules.base(r.name)) || now.find((x) => { const g = this.rangeOf(x); return g && range && g[0] === range[0] && g[1] === range[1]; });
+      if (twin) usedNow.add(twin.id);
+      const [msg, level] = hit.length ? (twin ? [T.leakFigOk, "ok"] : [T.leakFigMissing, "bad"]) : twin ? [T.leakFigExtra, "warn"] : [T.leakFigSkip, ""];
+      return `<tr><td class="ck-name">${Util.esc(r.name)}</td><td>${range ? `${range[0]}〜${range[1]}` : ""}</td><td>${Util.esc(hit.join("、"))}</td><td class="ck-name">${twin ? Util.esc(twin.name) : ""}</td>${this.cell(Util.esc(msg), level)}</tr>`;
+    });
+    for (const r of now) if (!usedNow.has(r.id) && chapters !== now) rows.push(`<tr><td></td><td></td><td></td><td class="ck-name">${Util.esc(r.name)}</td>${this.cell(Util.esc(T.leakFigExtra), "warn")}</tr>`);
+    const outside = nums.filter((n) => !covered.has(n));
+    const out = outside.length ? `<p class="note ck-p">${Util.esc(Util.fmt(T.leakFigOutside, { pages: outside.join("、") }))}</p>` : "";
+    return `<div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.leakFigHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>${out}`;
+  }
+
+  // EVENTS
+  onChange(e) {
+    const el = e.target;
+    if (el.dataset.role) { this.roles.set(el.dataset.role, el.value); this.render(); return; }
+    if (el.dataset.act === "listfile") { this.state.listFile = el.files && el.files[0] ? el.files[0] : null; this.loadList(); return; }
+    const key = el.dataset.key;
+    if (!key) return;
+    this.state[key] = el.type === "checkbox" ? el.checked : el.value;
+    if (key === "listId") {
+      if (el.value === "pick") { const f = this.body.querySelector('input[data-act="listfile"]'); if (f) f.click(); return; }
+      this.loadList();
+      return;
+    }
+    if (key === "instr") return;
+    this.render();
+  }
+  onClick(e) {
+    const t = e.target;
+    const f = t.closest("[data-cfilter]");
+    if (f) { this.state.colorFilter = f.dataset.cfilter; this.render(); return; }
+    const c = t.closest("[data-color]");
+    if (c) { this.state.colorFile = c.dataset.color; this.tab = "color"; this.render(); return; }
+    if (t.closest('[data-act="instr"]')) { const ta = this.body.querySelector('textarea[data-key="instr"]'); if (ta) this.state.instr = ta.value; this.render(); return; }
+    const th = t.closest(".ck-thumb[data-zoom]");
+    if (th) this.zoom(th.dataset.rec, Number(th.dataset.page), th.dataset.hits === "1");
+  }
+
+  // THUMBNAILS
+  doc(rec) {
+    if (!this.docs.has(rec.id)) {
+      this.docs.set(rec.id, (async () => {
+        await this.app.libs.require("pdfjs");
+        const data = new Uint8Array(await rec.file.arrayBuffer());
+        return window.pdfjsLib.getDocument({
+          data, isEvalSupported: false, disableFontFace: true, useSystemFonts: false, worker: this.app.libs.pdfWorker(),
+          cMapUrl: USER_SETTINGS.cmapBaseUrl, cMapPacked: true, CMapReaderFactory: this.app.libs.cmapFactoryClass(),
+          standardFontDataUrl: USER_SETTINGS.standardFontBaseUrl, StandardFontDataFactory: this.app.libs.standardFontFactoryClass(),
+        }).promise;
+      })());
+    }
+    return this.docs.get(rec.id);
+  }
+  observe() {
+    const els = this.body.querySelectorAll(".ck-thumb:not([data-done])");
+    if (!els.length) return;
+    this.observer = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        if (!en.isIntersecting) continue;
+        this.observer.unobserve(en.target);
+        en.target.dataset.done = "1";
+        this.queue = this.queue.then(() => this.drawThumb(en.target)).catch((err) => console.error(err));
+      }
+    }, { root: this.body, rootMargin: "400px 0px" });
+    els.forEach((el) => this.observer.observe(el));
+  }
+  async drawPage(el, rec, index, width, withHits) {
+    if (!el.isConnected) return;
+    const doc = await this.doc(rec);
+    const page = await doc.getPage(index + 1);
+    const base = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: width / base.width });
+    const cv = document.createElement("canvas");
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(vp.width * dpr); cv.height = Math.round(vp.height * dpr);
+    cv.style.width = vp.width + "px"; cv.style.height = vp.height + "px";
+    const g = cv.getContext("2d");
+    g.scale(dpr, dpr);
+    await page.render({ canvasContext: g, viewport: vp }).promise;
+    page.cleanup();
+    el.innerHTML = "";
+    el.style.width = vp.width + "px"; el.style.height = vp.height + "px";
+    el.appendChild(cv);
+    const res = this.ready(rec);
+    const pg = withHits && res && res.scan ? res.scan.pages[index] : null;
+    if (pg) {
+      for (const h of pg.hits) {
+        const r = vp.convertToViewportRectangle(h.box);
+        const x = Math.min(r[0], r[2]), y = Math.min(r[1], r[3]);
+        const box = document.createElement("div");
+        box.className = "ck-hit" + (h.kind === "text" ? " ck-hit-text" : "");
+        box.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(2, Math.abs(r[2] - r[0]))}px;height:${Math.max(2, Math.abs(r[3] - r[1]))}px`;
+        el.appendChild(box);
+      }
+    }
+  }
+  async drawThumb(el) {
+    const rec = this.app.store.files.get(el.dataset.rec);
+    if (rec) await this.drawPage(el, rec, Number(el.dataset.page), Number(el.dataset.w), el.dataset.hits === "1");
+  }
+  zoom(recId, index, withHits) {
+    const rec = this.app.store.files.get(recId);
+    if (!rec) return;
+    const wrap = document.createElement("div");
+    wrap.className = "ck-zoom";
+    wrap.innerHTML = `<div class="ck-zoom-bar"><b>${Util.esc(rec.name)}</b><span>${Util.esc(this.pageName(this.ready(rec) || { layout: [] }, index))}</span><span class="spacer"></span><button type="button">${Util.esc(this.T.zoomClose)}</button></div><div class="ck-zoom-stage"><div class="ck-thumb"></div></div>`;
+    wrap.querySelector("button").addEventListener("click", () => wrap.remove(), { once: true });
+    this.dlg.appendChild(wrap);
+    const w = Math.min(this.C.zoomW, this.dlg.clientWidth - 80);
+    this.drawPage(wrap.querySelector(".ck-thumb"), rec, index, w, withHits).catch((err) => console.error(err));
+  }
+}
+
 // ===== APP =====
 class App {
   constructor() {
@@ -8586,6 +10230,7 @@ class App {
     this.detect = new DetectSettings(signal, (key, before, after) => this.onDetectChanged(key, before, after));
     this.scope = new ScopeSettings(() => { this.store.pageHint = new Map(); this.scopeEd.renderCard(); this.onDetectChangedFull(); });
     this.scopeEd = new ScopeEditor(this, signal);
+    this.check = new CheckDialog(this, signal);
     this.editor.onRendered = () => this.scopeEd.renderCard();
     Dom.byId("page-jump-label").textContent = USER_SETTINGS.text.pageJumpLabel;
     Dom.byId("export-label").textContent = USER_SETTINGS.text.exportLabel;
@@ -8608,7 +10253,7 @@ class App {
     this.buildHelp(this.abort.signal);
     this.libs.init();
   }
-  destroy() { this.abort.abort(); this.areas.destroy(); this.view.flicker.stop(); this.scopeEd.destroy(); }
+  destroy() { this.abort.abort(); this.areas.destroy(); this.view.flicker.stop(); this.scopeEd.destroy(); this.check.destroy(); }
   optValues() {
     const opts = this.detect.values;
     opts.scope = this.scope.active ? this.scope.values : null;
