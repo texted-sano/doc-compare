@@ -727,6 +727,8 @@ td.ck-bad { background: var(--danger-soft); }
 .ck-zoom-stage { flex: 1; overflow: auto; display: flex; justify-content: center; padding: 16px; }
 .ck-zoom-stage .ck-thumb { cursor: default; }
 
+.follow-tip { position: fixed; left: 0; top: 0; z-index: 10000; max-width: min(640px, 80vw); padding: 5px 9px; border-radius: var(--radius-xs); background: var(--ink); color: var(--surface); font-size: 12px; line-height: 1.5; white-space: normal; word-break: break-all; pointer-events: none; box-shadow: var(--shadow-high); }
+.follow-tip[hidden] { display: none; }
 /* ===== DIALOG ===== */
 dialog { border: none; padding: 0; border-radius: var(--radius-l); box-shadow: var(--shadow-high); background: var(--surface); color: var(--ink); width: min(960px, 94vw); max-height: min(900px, 92dvh); }
 dialog::backdrop { background: var(--backdrop); }
@@ -1070,6 +1072,7 @@ const USER_SETTINGS = {
     reorder: { ms: 200, easing: "cubic-bezier(.2, .8, .2, 1)", edge: 48, step: 12 },
     rerunDelay: 350,
     toastMs: 5000,
+    tip: { x: 14, y: 18, margin: 8, depth: 4 },
     syncHoldMs: 900,
     syncProbe: 0.25,
     syncTopPx: 2,
@@ -6962,6 +6965,8 @@ class ZoneView {
     this.count = Z.min;
     this.mode = "manual";
     this.labels = {};
+    this.autoNamed = new Set();
+    this.onLabel = () => { };
     for (const z of Z.list) this.labels[z.side] = (prefs.data.zoneLabels || {})[z.side] || z.label;
     this.render();
     this.el.addEventListener("change", (e) => {
@@ -6974,8 +6979,8 @@ class ZoneView {
       const t = e.target.closest("input.zone-name");
       if (!t) return;
       this.labels[t.dataset.side] = t.value;
-      this.prefs.data.zoneLabels = { ...this.labels };
-      this.prefs.save();
+      this.autoNamed.delete(t.dataset.side);
+      this.saveLabels();
       this.onChange();
     }, { signal });
     this.el.addEventListener("click", (e) => {
@@ -7033,9 +7038,49 @@ class ZoneView {
   }
   swapLabels(a, b) {
     [this.labels[a], this.labels[b]] = [this.labels[b], this.labels[a]];
-    this.prefs.data.zoneLabels = { ...this.labels };
-    this.prefs.save();
+    const ha = this.autoNamed.has(a), hb = this.autoNamed.has(b);
+    this.autoNamed.delete(a); this.autoNamed.delete(b);
+    if (ha) this.autoNamed.add(b);
+    if (hb) this.autoNamed.add(a);
+    this.saveLabels();
     this.render();
+  }
+  defaultLabel(side) { return (USER_SETTINGS.zones.list.find((z) => z.side === side) || {}).label || ""; }
+  saveLabels() {
+    const out = {};
+    for (const [side, v] of Object.entries(this.labels)) out[side] = this.autoNamed.has(side) ? this.defaultLabel(side) : v;
+    this.prefs.data.zoneLabels = out;
+    this.prefs.save();
+  }
+  static rootDepth(paths) {
+    const dirs = paths.map((p) => String(p || "").split("/").slice(0, -1));
+    if (!dirs.length) return 0;
+    let n = Math.min(...dirs.map((d) => d.length));
+    for (const d of dirs) { let k = 0; while (k < n && d[k] === dirs[0][k]) k++; n = k; }
+    return n;
+  }
+  static commonFolder(paths, root) {
+    let dirs = paths.map((p) => String(p || "").split("/").slice(0, -1)).filter((d) => d.length > root);
+    if (!dirs.length || dirs.length * 2 <= paths.length) return "";
+    const count = new Map();
+    for (const d of dirs) count.set(d[root], (count.get(d[root]) || 0) + 1);
+    const best = [...count].sort((a, b) => b[1] - a[1])[0];
+    if (best[1] * 2 <= paths.length) return "";
+    dirs = dirs.filter((d) => d[root] === best[0]);
+    let name = best[0];
+    for (let k = root + 1; dirs.length === paths.length && dirs.every((d) => d.length > k && d[k] === dirs[0][k]); k++) name = dirs[0][k];
+    return name;
+  }
+  autoLabel(side, paths, root = 0) {
+    const def = this.defaultLabel(side);
+    if (this.labels[side] !== def && !this.autoNamed.has(side)) return false;
+    const name = ZoneView.commonFolder(paths, root);
+    const next = name || def;
+    if (name) this.autoNamed.add(side); else this.autoNamed.delete(side);
+    if (this.labels[side] === next) return false;
+    this.labels[side] = next;
+    for (const el of this.el.querySelectorAll(`input.zone-name[data-side="${side}"]`)) el.value = next;
+    return true;
   }
   get sides() { return USER_SETTINGS.zones.list.slice(0, this.count).map((z) => z.side); }
   setMode(mode) { this.mode = mode; this.render(); }
@@ -10206,6 +10251,70 @@ class CheckDialog {
   }
 }
 
+// ===== OVERFLOW TIP =====
+class OverflowTip {
+  constructor(signal) {
+    this.el = document.createElement("div");
+    this.el.className = "follow-tip";
+    this.el.hidden = true;
+    document.body.appendChild(this.el);
+    this.target = null;
+    document.addEventListener("mousemove", (e) => this.move(e), { signal, passive: true });
+    document.addEventListener("mouseleave", () => this.hide(), { signal });
+    document.addEventListener("scroll", () => this.hide(), { signal, capture: true, passive: true });
+  }
+  static clipped(el) {
+    if (!el || el.nodeType !== 1 || el === document.body) return false;
+    const cs = getComputedStyle(el);
+    if (el.tagName === "INPUT") return el.type === "text" || !el.type ? el.scrollWidth > el.clientWidth + 1 : false;
+    if (el.tagName === "SELECT") return OverflowTip.textWidth(OverflowTip.text(el), cs) > el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1;
+  }
+  static text(el) {
+    if (el.tagName === "INPUT") return el.value;
+    if (el.tagName === "SELECT") { const o = el.options[el.selectedIndex]; return o ? o.textContent : ""; }
+    return Util.squash(el.textContent);
+  }
+  static textWidth(text, cs) {
+    if (!OverflowTip.ctx) OverflowTip.ctx = document.createElement("canvas").getContext("2d");
+    OverflowTip.ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    return OverflowTip.ctx.measureText(text).width;
+  }
+  find(start) {
+    let el = start && start.nodeType === 1 ? start : start && start.parentElement;
+    for (let k = 0; el && k < USER_SETTINGS.ui.tip.depth; k++, el = el.parentElement) if (OverflowTip.clipped(el)) return el;
+    return null;
+  }
+  move(e) {
+    const el = this.find(e.target);
+    if (el !== this.target) {
+      this.restore();
+      this.target = el;
+      if (!el) { this.el.hidden = true; return; }
+      const text = OverflowTip.text(el);
+      if (!text) { this.target = null; this.el.hidden = true; return; }
+      if (el.title) { el.dataset.tipTitle = el.title; el.removeAttribute("title"); }
+      const host = el.closest("dialog[open]") || document.body;
+      if (this.el.parentNode !== host) host.appendChild(this.el);
+      this.el.textContent = text;
+      this.el.hidden = false;
+    }
+    if (!this.target) return;
+    const o = USER_SETTINGS.ui.tip;
+    const w = this.el.offsetWidth, h = this.el.offsetHeight;
+    let x = e.clientX + o.x, y = e.clientY + o.y;
+    if (x + w > window.innerWidth - o.margin) x = Math.max(o.margin, e.clientX - o.x - w);
+    if (y + h > window.innerHeight - o.margin) y = Math.max(o.margin, e.clientY - o.y - h);
+    this.el.style.transform = `translate(${x}px, ${y}px)`;
+  }
+  restore() {
+    const el = this.target;
+    if (el && el.dataset && el.dataset.tipTitle !== undefined) { el.title = el.dataset.tipTitle; delete el.dataset.tipTitle; }
+  }
+  hide() { this.restore(); this.target = null; this.el.hidden = true; }
+  destroy() { this.hide(); this.el.remove(); }
+}
+
 // ===== APP =====
 class App {
   constructor() {
@@ -10233,6 +10342,7 @@ class App {
     this.scope = new ScopeSettings(() => { this.store.pageHint = new Map(); this.scopeEd.renderCard(); this.onDetectChangedFull(); });
     this.scopeEd = new ScopeEditor(this, signal);
     this.check = new CheckDialog(this, signal);
+    this.tip = new OverflowTip(signal);
     this.editor.onRendered = () => this.scopeEd.renderCard();
     Dom.byId("page-jump-label").textContent = USER_SETTINGS.text.pageJumpLabel;
     Dom.byId("export-label").textContent = USER_SETTINGS.text.exportLabel;
@@ -10255,7 +10365,7 @@ class App {
     this.buildHelp(this.abort.signal);
     this.libs.init();
   }
-  destroy() { this.abort.abort(); this.areas.destroy(); this.view.flicker.stop(); this.scopeEd.destroy(); this.check.destroy(); }
+  destroy() { this.abort.abort(); this.areas.destroy(); this.view.flicker.stop(); this.scopeEd.destroy(); this.check.destroy(); this.tip.destroy(); }
   optValues() {
     const opts = this.detect.values;
     opts.scope = this.scope.active ? this.scope.values : null;
@@ -10556,6 +10666,14 @@ class App {
     for (const s of sides) if (bySide.has(s)) this.store.add(bySide.get(s), s);
   }
   updateCounts() {
+    let renamed = false;
+    const recs = [...this.store.files.values()];
+    const root = recs.length && this.zones.sides.filter((side) => recs.some((r) => r.side === side)).length > 1 ? ZoneView.rootDepth(recs.map((r) => r.path || r.name)) : 0;
+    for (const side of this.zones.sides) {
+      const paths = recs.filter((r) => r.side === side).map((r) => r.path || r.name);
+      if (this.zones.autoLabel(side, paths, root)) renamed = true;
+    }
+    if (renamed) this.editor.render();
     for (const side of this.zones.sides) {
       const n = this.store.countSide(side);
       const el = Dom.byId("count-" + side);
