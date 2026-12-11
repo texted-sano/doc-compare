@@ -280,6 +280,7 @@ body.pair-busy-on .drop-auto { cursor: progress; }
 table.grid { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.grid th, table.grid td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: middle; }
 table.grid th { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface); white-space: nowrap; }
+table.grid th + th, table.grid td + td, table.grid th + td, table.grid td + th { border-left: 1px solid var(--line); }
 table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pairs td.file { min-width: 220px; }
 .pairs td.file .sub { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; overflow-wrap: anywhere; }
@@ -522,10 +523,11 @@ select.compact { width: auto; min-height: 28px; font-size: 12px; font-weight: 50
 .page-jump { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .page-jump input { width: 72px; min-height: 28px; padding: 2px 8px; font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); }
 
-.export-group { display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 10px; border-radius: var(--radius-s); background: var(--control); }
-.export-label { font-size: 12px; color: var(--muted); margin-right: 6px; white-space: nowrap; }
-.export-group button { min-height: 28px; padding: 2px 12px; background: transparent; }
-.export-group button:hover:not(:disabled) { background: var(--surface); }
+.export-group { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: transparent; }
+.export-label { display: inline-flex; align-items: center; padding: 0 8px 0 6px; margin-right: 2px; border-right: 1px solid var(--line-strong); font-size: 12px; color: var(--muted); white-space: nowrap; cursor: default; user-select: none; }
+.export-label::after { content: "："; }
+.export-group button { min-height: 28px; padding: 2px 12px; background: var(--control); border: 1px solid var(--line-strong); font-weight: 600; }
+.export-group button:hover:not(:disabled) { background: var(--control-hover); }
 
 /* ===== SCOPE DIALOG ===== */
 dialog.dlg-scope { width: min(1280px, 96vw); height: min(940px, 94dvh); max-height: none; display: none; }
