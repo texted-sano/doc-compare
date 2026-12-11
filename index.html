@@ -329,9 +329,9 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 /* ===== SUMMARY ===== */
 .summary tbody tr { cursor: pointer; }
 .summary tbody tr:hover td { background: var(--control); }
-.summary tbody tr.selected td { background: var(--selected-fill); border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
-.summary tbody tr.selected td:first-child { border-left: 2px solid var(--accent); }
-.summary tbody tr.selected td:last-child { border-right: 2px solid var(--accent); }
+.summary tbody tr.selected td { background: var(--selected-fill); box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); }
+.summary tbody tr.selected td:first-child { box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent), inset 2px 0 0 var(--accent); }
+.summary tbody tr.selected td:last-child { box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent), inset -2px 0 0 var(--accent); }
 .summary td.name { min-width: 160px; max-width: 320px; overflow-wrap: anywhere; }
 .summary td.warn { max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .summary tr.set-head td { background: var(--control); border-top: 2px solid var(--line); padding: 4px 8px; font-size: 12px; cursor: default; }
@@ -680,7 +680,7 @@ td.hl-cell.hl-del { outline-color: var(--hl-del-line); background: var(--hl-del-
 .pv-loading { padding: 24px; color: var(--muted); }
 
 /* ===== DELIVERY CHECK ===== */
-dialog.dlg-check { width: min(1400px, 97vw); height: min(960px, 95dvh); max-height: none; display: none; position: relative; }
+dialog.dlg-check { width: 99vw; max-width: none; height: 98dvh; max-height: none; display: none; position: relative; }
 dialog.dlg-check[open] { display: flex; flex-direction: column; }
 .dlg-check .dlg-head h2 { flex: none; }
 .dlg-check .dlg-head .spacer { flex: 1; }
@@ -9930,7 +9930,7 @@ class CheckDialog {
         const hd = (p) => Util.esc(p ? p.head || p.short : "");
         return `<tr><td class="ck-name">${Util.esc(rec.name)}</td><td>${info.range ? `${info.range[0]}〜${info.range[1]}` : ""}</td><td>${vals.length ? `${lo}〜${hi}` : ""}</td><td class="num">${res.layout.length}</td><td>${hd(first)}</td><td>${hd(last)}</td>${this.cell(Util.esc(notes.join(" ")), level)}</tr>`;
       }).join("");
-      return `<h3 class="ck-h">${Util.esc(this.zoneMark(side) + " " + this.app.zones.label(side))}</h3><div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.chapterHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+      return `<h3 class="ck-h">${Util.esc(this.app.zones.label(side))}</h3><div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.chapterHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
     }).join("") + `<p class="note ck-p">${Util.esc(T.chapterHint)}</p>`;
   }
 
