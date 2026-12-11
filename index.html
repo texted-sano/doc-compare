@@ -226,6 +226,8 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .drop-arrow { display: flex; align-items: center; justify-content: center; color: var(--muted); }
 .drop-arrow .icon { width: 20px; height: 20px; }
 .i-arrow { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); }
+.page-pair .pg-cell .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-tag { display: inline-flex; align-items: center; min-height: 18px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-soft, var(--control)); color: var(--accent, var(--text)); white-space: nowrap; }
 .side-tag { display: inline-flex; align-items: center; min-height: 18px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--control); color: var(--muted); white-space: nowrap; }
 @media (max-width: 700px) { .drops { grid-template-columns: 1fr; gap: 8px; } }
 body.dragging .drop { border-color: var(--muted); }
@@ -987,6 +989,7 @@ const USER_SETTINGS = {
     folderAfter: /(変更後|修正後|after|new|新|latest|最新)/i,
     prefetch: true,
     content: { maxFiles: 80, sampleChars: 20000, minChars: 30, hashSize: 128, threshold: 0.55, imgThreshold: 0.88, aspectTol: 0.15, bonusCreated: 0.2, bonusIdent: 0.3, bonusTitle: 0.1, bonusPages: 0.05, penaltyPages: 0.1, pagesRatio: 1.5, bonusSize: 0.03, sizeRatio: 0.7, hashSide: 8 },
+    page: { minChars: 20, sampleChars: 4000, hashSize: 64, threshold: 0.6 },
     folderOrder: [/(変更前|修正前|前$|旧|before|old|orig|原稿|初校|[1１一]校)/i, /(変更後|修正後|後$|新|after|new|latest|最新|修正|再校|[2２二]校)/i, /(三校|[3３]校)/i, /(四校|[4４]校|念校)/i],
   },
   diff: {
@@ -1306,6 +1309,9 @@ const USER_SETTINGS = {
     reasonPartial: "名前が部分一致",
     reasonManual: "手動",
     reasonContent: "一致率{n}%",
+    reasonPage: "{page}を含む",
+    pagePairProbing: "単ページのPDFと同じページを含むPDFを探しています…",
+    pagePairFound: "単ページのPDF {n} 件を、同じページを含むPDFとペアにしました。",
     contentProbing: "名前で組めなかったファイルの中身を調べています…",
     pairBusy: "読み込み中...",
     contentFound: "中身・ページ数・作成日時などから {n} 組のペアを推定しました。",
@@ -1722,6 +1728,7 @@ const USER_SETTINGS = {
         { h: "自動判定", d: "枠は1つ。まとめて入れると、フォルダの分け方やファイル名から組を判定し、①②…の欄に振り分けます。あとから入れた分は各欄の下に追加します。" },
         { h: "手動判定", d: "①に基準（前回）、②に比べるファイルを入れます。各欄の同じ行どうしを比べます。" },
         { h: "中身からの推定", d: "名前で組めないファイルは、文章の近さ・ページ数・作成日時・容量・画像の見た目から推定し、「一致率○%」と表示します。" },
+        { h: "単ページのPDF", d: "1ページだけのPDFで相手が見つからないものは、読み込んだほかのPDFから同じページを探してペアにし、「○枚目を含む」と表示します。比較はそのページだけで行います。" },
         { h: "3〜4種類を比べる", d: "「比べるファイルの欄を追加」で③④を増やします。①を基準に ①→②・①→③ を比べ、②⇔③ も比べます。" },
         { h: "欄の入れ替え", d: "①②…の左の点々をつかんで別の欄へドロップすると、中身と名前が入れ替わります。" },
         { h: "欄の名前", d: "①②…の横の名前は書き換えられます（例：前回・紙版・デジタル版）。" },
@@ -5068,6 +5075,10 @@ class CompareService {
   }
   has(id) { return this.cache.has(id); }
   forget(id) { this.cache.delete(id); }
+  static onePage(D, page) {
+    const units = D.units.filter((u) => u.page === page).map((u, i) => ({ ...u, idx: i, label: u.label || Util.fmt(USER_SETTINGS.text.scopePdfPage, { n: page }) }));
+    return { ...D, units, pageCount: units.length, emptyPages: D.emptyPages.filter((p) => p === page), garbledPages: D.garbledPages.filter((p) => p === page) };
+  }
   async run(pair, onStage, o = USER_SETTINGS.detect.defaults) {
     const T = USER_SETTINGS.text;
     const yielder = new Yielder();
@@ -5077,6 +5088,7 @@ class CompareService {
     let A = await this.extract(pair.before, pageCb(T.stageReadBefore));
     onStage(T.stageReadAfter, "", 0);
     let B = await this.extract(pair.after, pageCb(T.stageReadAfter));
+    if (kind === "pdf" && pair.page) A = CompareService.onePage(A, pair.page);
     if (kind === "pdf" && o.scope) { A = PdfScope.apply(A, o.scope, pair.before.path); B = PdfScope.apply(B, o.scope, pair.after.path); }
     onStage(T.stageCompare, "", 0);
     await Yielder.tick();
@@ -7245,6 +7257,8 @@ class PairStore {
     this.matcher = new PairMatcher();
     this.files = new Map();
     this.pairs = [];
+    this.pagePairs = [];
+    this.pageSkip = new Set();
     this.seq = 0;
     this.mode = "auto";
     this.order = {};
@@ -7343,8 +7357,16 @@ class PairStore {
   pairedIds() {
     const s = new Set();
     for (const p of this.pairs) { s.add(p.beforeId); s.add(p.afterId); }
+    if (this.mode === "auto") for (const g of this.pagePairs) s.add(g.singleId);
     return s;
   }
+  removePage(id) {
+    const g = this.pagePairs.find((x) => x.id === id);
+    if (g) this.pageSkip.add(g.singleId);
+    this.pagePairs = this.pagePairs.filter((x) => x.id !== id);
+  }
+  dropPageFile(id) { this.pagePairs = this.pagePairs.filter((g) => g.fullId !== id && g.singleId !== id); }
+  resolvedPage(g) { return { id: g.id, before: this.files.get(g.fullId), after: this.files.get(g.singleId), reason: "page", page: g.page, score: g.score, slot: this.files.get(g.singleId).side, group: "page|" + g.id, cacheKey: g.fullId + "#" + g.page + ">" + g.singleId }; }
   pairByGroups() {
     const by = new Map();
     for (const r of this.files.values()) {
@@ -7422,6 +7444,7 @@ class PairStore {
       if (r.side !== side) continue;
       this.files.delete(id);
       this.pairs = this.pairs.filter((p) => p.beforeId !== id && p.afterId !== id);
+      this.dropPageFile(id);
     }
     delete this.order[side];
     this.pairs = this.pairs.filter((p) => p.slot !== side);
@@ -7436,12 +7459,13 @@ class PairStore {
     this.sortPairs();
     return true;
   }
-  clear() { this.files.clear(); this.pairs = []; this.order = {}; }
+  clear() { this.files.clear(); this.pairs = []; this.pagePairs = []; this.pageSkip.clear(); this.order = {}; }
   removeFile(id) {
     const r = this.files.get(id);
     if (!r) return;
     this.files.delete(id);
     this.pairs = this.pairs.filter((p) => p.beforeId !== id && p.afterId !== id);
+    this.dropPageFile(id);
     this.order[r.side] = this.orderOf(r.side).filter((x) => x !== id);
   }
   resolved(p) { return { id: p.id, before: this.files.get(p.beforeId), after: this.files.get(p.afterId), reason: p.reason, slot: p.slot, group: p.beforeId, cacheKey: p.beforeId + ">" + p.afterId }; }
@@ -7483,6 +7507,7 @@ class PairEditorView {
       if (!btn) return;
       if (btn.dataset.act === "swap") this.store.swap(btn.dataset.pair);
       if (btn.dataset.act === "remove") this.store.removeGroup(btn.dataset.group);
+      if (btn.dataset.act === "unpage") this.store.removePage(btn.dataset.page);
       this.changed();
     }, { signal });
     this.list.addEventListener("change", (e) => {
@@ -7618,6 +7643,23 @@ class PairEditorView {
     }
   }
   changed() { this.render(); this.onChange(); }
+  renderPages(offset) {
+    const T = USER_SETTINGS.text;
+    const sides = this.zones.sides;
+    return this.store.pagePairs.map((g, i) => {
+      const full = this.store.files.get(g.fullId), single = this.store.files.get(g.singleId);
+      const page = Util.fmt(T.scopePdfPage, { n: g.page });
+      const col = Math.max(1, sides.indexOf(single.side));
+      const tag = (r) => `<span class="side-tag">${Util.esc(this.zones.label(r.side))}</span>`;
+      const meta = `<span class="pg-meta"><span class="pair-reason">${Util.fmt(T.reasonPage, { page })}</span><button class="mini danger-text" data-act="unpage" data-page="${g.id}">${T.unpair}</button></span>`;
+      const cells = sides.map((s, k) => {
+        const head = k === 0 ? `<span class="pg-num">${offset + i + 1}</span><span class="badge pdf">${USER_SETTINGS.kinds.pdf.label}</span>${full.side !== "before" ? tag(full) : ""}<span class="name">${Util.esc(full.path)}</span><span class="page-tag">${page}</span>` : "";
+        const body = k === col ? `${single.side !== s ? tag(single) : ""}<span class="name">${Util.esc(single.path)}</span>` : "";
+        return `<div class="pg-cell">${head}${body}${k === sides.length - 1 ? meta : ""}</div>`;
+      });
+      return `<div class="pg-row page-pair">${cells.join("")}</div>`;
+    }).join("");
+  }
   updateMakeBtn() {
     const ids = [...this.selected];
     const ok = ids.length === 2 && this.store.files.get(ids[0])?.kind && this.store.files.get(ids[0]).kind === this.store.files.get(ids[1])?.kind;
@@ -7655,7 +7697,7 @@ class PairEditorView {
         return `<div class="pg-cell">${head}${k === 0 ? sel("before", b.id, false) : sel(s, p ? p.afterId : "", !two || !p)}${k === sides.length - 1 ? meta : ""}</div>`;
       });
       return `<div class="pg-row">${cells.join("")}</div>`;
-    }).join("");
+    }).join("") + this.renderPages(groups.length);
     const um = this.store.unmatched().filter((r) => !manual || !r.kind);
     for (const id of [...this.selected]) if (!um.some((r) => r.id === id)) this.selected.delete(id);
     this.count.textContent = String(um.length);
@@ -7668,7 +7710,7 @@ class PairEditorView {
     }).join("") : `<li class="empty">${T.nothing}</li>`;
     this.updateMakeBtn();
     if (this.onRendered) this.onRendered();
-    const n = groups.length;
+    const n = groups.length + (manual ? 0 : this.store.pagePairs.length);
     this.startBtn.disabled = n === 0;
     this.startNote.textContent = n ? Util.fmt(T.startNote, { n }) : T.noPairs;
   }
@@ -10546,6 +10588,77 @@ class App {
     return { list: [...befores, ...others].filter((r) => kinds.has(r.kind) && (r.side !== "before" || others.some((o) => o.kind === r.kind) || (auto && !inPair.has(r.id)))), inPair, auto };
   }
   async contentPair() {
+    await this.contentPairFiles();
+    await this.pagePair();
+  }
+  async pageDocs(list, ver) {
+    const out = new Map();
+    for (const r of list) {
+      if (!this.service.has(r.id)) await Yielder.tick();
+      out.set(r.id, await this.service.extract(r).catch(() => null));
+      if (ver !== this.contentVer) return null;
+    }
+    return out;
+  }
+  pageSig(rec, u) {
+    const P = USER_SETTINGS.pairing.page;
+    if (!this.pageSim) { this.pageSim = new Similarity(P.hashSize); this.pageSigs = new Map(); }
+    const k = rec.id + "#" + u.page;
+    if (!this.pageSigs.has(k)) this.pageSigs.set(k, u.key.length >= P.minChars ? this.pageSim.signature(u.key.slice(0, P.sampleChars)) : null);
+    return this.pageSigs.get(k);
+  }
+  async pagePair() {
+    if (this.store.mode !== "auto" || this.running) return;
+    const T = USER_SETTINGS.text, P = USER_SETTINGS.pairing.page;
+    const ver = this.contentVer;
+    const pdfs = [...this.store.files.values()].filter((r) => r.kind === "pdf");
+    const inPair = new Set(this.store.pairs.flatMap((p) => [p.beforeId, p.afterId]));
+    const loose = pdfs.filter((r) => !inPair.has(r.id) && !this.store.pageSkip.has(r.id));
+    const keep = this.store.pagePairs.filter((g) => loose.some((r) => r.id === g.singleId));
+    const changedKeep = keep.length !== this.store.pagePairs.length;
+    this.store.pagePairs = keep;
+    const todo = loose.filter((r) => !keep.some((g) => g.singleId === r.id || g.fullId === r.id));
+    if (!todo.length || pdfs.length < 2) { if (changedKeep) { this.editor.changed(); this.updateCounts(); } return; }
+    this.editor.startNote.textContent = T.pagePairProbing;
+    this.setPairBusy(1);
+    let docs = null;
+    try {
+      const first = await this.pageDocs(todo, ver);
+      const singles = first ? todo.filter((r) => first.get(r.id) && first.get(r.id).pageCount === 1) : [];
+      if (first && singles.length) docs = await this.pageDocs(pdfs, ver);
+      if (docs) docs.singles = singles;
+    } finally {
+      this.setPairBusy(-1);
+    }
+    if (!docs || ver !== this.contentVer) { if (changedKeep) { this.editor.changed(); this.updateCounts(); } return; }
+    const targets = pdfs.filter((r) => docs.get(r.id) && docs.get(r.id).pageCount > 1);
+    let n = 0;
+    for (const s of docs.singles) {
+      const su = docs.get(s.id).units[0];
+      const sig = su && this.pageSig(s, su);
+      if (!sig) continue;
+      let best = null;
+      for (const t of targets) {
+        for (const u of docs.get(t.id).units) {
+          const tsig = this.pageSig(t, u);
+          if (!tsig) continue;
+          const sc = u.key === su.key ? 1 : this.pageSim.score(sig, tsig);
+          const rank = [sc, t.side === s.side ? 1 : 0, FileRoles.full(t) ? 1 : 0];
+          const d = best ? rank.findIndex((v, i) => v !== best.rank[i]) : 0;
+          if (!best || (d >= 0 && rank[d] > best.rank[d])) best = { t, u, sc, rank };
+        }
+        await Yielder.tick();
+        if (ver !== this.contentVer) return;
+      }
+      if (!best || best.sc < P.threshold) continue;
+      this.store.pagePairs.push({ id: "g" + (++this.store.seq), fullId: best.t.id, singleId: s.id, page: best.u.page, score: best.sc });
+      n++;
+    }
+    this.editor.changed();
+    this.updateCounts();
+    if (n) this.toast(Util.fmt(T.pagePairFound, { n }));
+  }
+  async contentPairFiles() {
     if (this.store.mode !== "auto" || this.running) return;
     const T = USER_SETTINGS.text, C = USER_SETTINGS.pairing.content;
     const ver = ++this.contentVer;
@@ -10762,6 +10875,14 @@ class App {
           out.push({ id: `x${a.id}_${b.id}`, before: this.store.files.get(a.afterId), after: this.store.files.get(b.afterId), reason: "cross", slot: b.slot, group: g.beforeId, cacheKey: a.afterId + ">" + b.afterId, label: `${mark(a.slot)}⇔${mark(b.slot)}`, labels: [this.zones.label(a.slot), this.zones.label(b.slot)] });
         }
       }
+    }
+    if (this.store.mode !== "auto") return out;
+    for (const g of this.store.pagePairs) {
+      const r = this.store.resolvedPage(g);
+      const page = Util.fmt(USER_SETTINGS.text.scopePdfPage, { n: g.page });
+      r.label = `${mark(r.before.side)}${page}→${mark(r.after.side)}`;
+      r.labels = [`${this.zones.label(r.before.side)} ${page}`, this.zones.label(r.after.side)];
+      out.push(r);
     }
     return out;
   }
