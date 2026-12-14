@@ -702,7 +702,13 @@ html.ck-lock, html.ck-lock body { overflow: hidden; }
 .ck-instr { display: flex; align-items: flex-end; gap: calc(10 * var(--px)); margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); }
 .ck-p { margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); font-size: calc(13 * var(--px)); }
 .ck-h { font-size: calc(14 * var(--px)); margin: calc(18 * var(--px)) 0 calc(6 * var(--px)); padding-bottom: calc(4 * var(--px)); border-bottom: calc(2 * var(--px)) solid var(--line); }
-.ck-scroll { overflow-x: auto; }
+.ck-scroll { overflow-x: auto; position: relative; }
+.ck-table.ck-fixed { table-layout: fixed; }
+.ck-table.ck-measure { position: absolute; left: 0; top: 0; visibility: hidden; width: max-content; table-layout: auto; }
+.ck-table.ck-measure th, .ck-table.ck-measure td { white-space: nowrap; }
+.ck-table.ck-measure .ck-name { min-width: 0; }
+.ck-table.ck-measure .ck-fonts .ck-ul { width: auto; min-width: 0; }
+.ck-sticky { position: sticky; top: calc(-10 * var(--px)); z-index: 5; margin: calc(-10 * var(--px)) calc(-20 * var(--px)) 0; padding: calc(10 * var(--px)) calc(20 * var(--px)) calc(2 * var(--px)); background: var(--surface); border-bottom: 1px solid var(--line); }
 .ck-table td { vertical-align: top; }
 .ck-table .ck-name { word-break: break-all; min-width: calc(160 * var(--px)); }
 .ck-ul { margin: calc(4 * var(--px)) 0 0; padding-left: calc(18 * var(--px)); font-size: calc(12 * var(--px)); }
@@ -728,7 +734,7 @@ td.ck-bad { background: var(--danger-soft); }
 .ck-spreads { display: flex; flex-direction: column; gap: calc(14 * var(--px)); }
 .ck-spread { display: flex; align-items: flex-start; gap: calc(12 * var(--px)); }
 .ck-sp-no { width: calc(64 * var(--px)); flex: none; font-size: calc(12 * var(--px)); color: var(--muted); padding-top: calc(4 * var(--px)); }
-.ck-sp-pair { display: flex; gap: calc(2 * var(--px)); }
+.ck-sp-pair { flex: 1; display: flex; justify-content: center; gap: calc(2 * var(--px)); padding-right: calc(76 * var(--px)); }
 .ck-sp-page { display: flex; flex-direction: column; gap: calc(4 * var(--px)); }
 .ck-sp-page.ck-sp-bad .ck-thumb { outline: calc(2 * var(--px)) solid var(--danger); }
 .ck-sp-empty { visibility: hidden; }
@@ -1126,8 +1132,10 @@ const USER_SETTINGS = {
     nombreSideMin: 0.4,
     nombreSideMax: 0.6,
     nombreRe: "^[0-9]{1,4}$",
+    nombreSeqMin: 3,
+    nombreSeqRatio: 0.3,
     zoomW: 900,
-    fit: { sideW: 84, capH: 64, gap: 4, minW: 120, minH: 160, resizeMs: 200 },
+    fit: { sideW: 160, capH: 64, gap: 4, minW: 120, minH: 160, resizeMs: 200 },
     plates: [
       { id: "c", label: "C", color: "#00a0e9" },
       { id: "m", label: "M", color: "#e4007f" },
@@ -1235,6 +1243,8 @@ const USER_SETTINGS = {
       platesProcess: "プロセス",
       platesSpot: "特色",
       platesAll: "すべて表示",
+      platesHideKSpot: "K と特色を非表示",
+      platesShowKSpot: "K と特色を表示",
       platesHint: "チェックを外した版のインキを除いて表示します（Acrobat の出力プレビューと同じ考え方。オーバープリントは再現しません。RGB の画像・図形はそのまま表示します）。",
       platesFailed: "版の切り替えに対応していないため、すべての版で表示しています（{msg}）",
       viewLabel: "表示",
@@ -9701,10 +9711,10 @@ class PdfLayout {
     const head = Util.squash(top.map((x) => x.it.str).join(" "));
     return head.length > C.headMaxLen ? head.slice(0, C.headMaxLen) + "…" : head;
   }
-  static nombre(u) {
+  static nombreCands(u) {
     const C = USER_SETTINGS.check;
     const re = new RegExp(C.nombreRe);
-    let best = null;
+    const out = [];
     for (const it of u.items || []) {
       const s = Util.stripWs(String(it.str).normalize("NFKC"));
       if (!re.test(s)) continue;
@@ -9712,18 +9722,31 @@ class PdfLayout {
       if (!(p[1] < C.nombreBand || p[1] > 1 - C.nombreBand)) continue;
       const v = parseInt(s, 10);
       if (!(v > 0)) continue;
-      const score = Math.abs(p[0] - 0.5);
-      if (!best || score > best.score) best = { value: v, x: p[0], y: p[1], score };
+      const x = p[0];
+      out.push({ value: v, x, y: p[1], score: Math.abs(x - 0.5), side: x < C.nombreSideMin ? "left" : x > C.nombreSideMax ? "right" : "center" });
     }
-    if (!best) return null;
-    best.side = best.x < C.nombreSideMin ? "left" : best.x > C.nombreSideMax ? "right" : "center";
-    return best;
+    return out;
+  }
+  static settle(cands) {
+    const C = USER_SETTINGS.check;
+    const count = new Map();
+    cands.forEach((list, i) => new Set(list.map((c) => c.value - i)).forEach((d) => count.set(d, (count.get(d) || 0) + 1)));
+    let off = null, top = 0;
+    for (const [d, n] of count) if (n > top) { off = d; top = n; }
+    const pages = cands.filter((l) => l.length).length;
+    const useOff = off !== null && top >= C.nombreSeqMin && top >= pages * C.nombreSeqRatio;
+    return cands.map((list, i) => {
+      const fit = useOff ? list.filter((c) => c.value - i === off) : [];
+      const pool = fit.length ? fit : list;
+      return pool.reduce((best, c) => (!best || c.score > best.score ? c : best), null);
+    });
   }
   static read(D) {
     const C = USER_SETTINGS.check;
-    return D.units.map((u) => {
+    const nombres = PdfLayout.settle(D.units.map((u) => PdfLayout.nombreCands(u)));
+    return D.units.map((u, i) => {
       const text = Util.squash(u.text || "");
-      return { page: u.page, head: PdfLayout.heading(u), text: text.slice(0, C.pageTextScan), short: text.slice(0, C.textFallbackLen), key: u.key || "", nombre: PdfLayout.nombre(u) };
+      return { page: u.page, head: PdfLayout.heading(u), text: text.slice(0, C.pageTextScan), short: text.slice(0, C.textFallbackLen), key: u.key || "", nombre: nombres[i] };
     });
   }
   static expectSide(v, binding) {
@@ -9930,6 +9953,7 @@ class CheckDialog {
     this.plateRenderer = new PlateRenderer(app);
     this.plateError = "";
     this.resizeTimer = 0;
+    this.stickyH = 0;
     this.build();
   }
   build() {
@@ -9952,7 +9976,7 @@ class CheckDialog {
     on(window, "resize", () => this.onResize());
   }
   onResize() {
-    if (!this.dlg.open || !["color", "spread"].includes(this.tab)) return;
+    if (!this.dlg.open || !["files", "color", "spread"].includes(this.tab)) return;
     clearTimeout(this.resizeTimer);
     this.resizeTimer = setTimeout(() => { if (this.dlg.open) this.render(); }, this.C.fit.resizeMs);
   }
@@ -10000,8 +10024,27 @@ class CheckDialog {
     const fn = { files: "renderFiles", color: "renderColor", spread: "renderSpread", chapter: "renderChapter", names: "renderNames", leak: "renderLeak" }[this.tab];
     const scroll = this.body.scrollTop;
     this.body.innerHTML = this[fn]();
+    const sticky = this.body.querySelector(".ck-sticky");
+    const stickyH = sticky ? Math.ceil(sticky.getBoundingClientRect().height) : 0;
+    if (Math.abs(stickyH - this.stickyH) > 1) { this.stickyH = stickyH; this.body.innerHTML = this[fn](); }
+    if (this.tab === "files") this.body.querySelectorAll("table.ck-table").forEach((t) => this.fitTable(t));
     this.body.scrollTop = scroll;
     this.observe();
+  }
+  fitTable(table) {
+    const wrap = table.parentElement;
+    const probe = table.cloneNode(true);
+    probe.classList.add("ck-measure");
+    probe.querySelectorAll("details").forEach((d) => { d.open = true; });
+    wrap.appendChild(probe);
+    const natural = [...probe.querySelectorAll("thead th")].map((th) => Math.ceil(th.getBoundingClientRect().width) + 1);
+    probe.remove();
+    const sum = natural.reduce((a, b) => a + b, 0);
+    const extra = sum < wrap.clientWidth ? Math.floor((wrap.clientWidth - sum) / natural.length) : 0;
+    const widths = natural.map((w) => w + extra);
+    table.insertAdjacentHTML("afterbegin", `<colgroup>${widths.map((w) => `<col style="width:${w}px">`).join("")}</colgroup>`);
+    table.style.width = widths.reduce((a, b) => a + b, 0) + "px";
+    table.classList.add("ck-fixed");
   }
   ready(rec) { return this.results.get(rec.id) || null; }
   waiting() { return `<span class="note">${Util.esc(this.T.waiting)}</span>`; }
@@ -10135,7 +10178,7 @@ class CheckDialog {
     const F = this.C.fit;
     const cs = getComputedStyle(this.body);
     const w = this.body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - UiScale.px(F.sideW);
-    const h = this.body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - UiScale.px(F.capH);
+    const h = this.body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - UiScale.px(F.capH) - (this.tab === "color" ? this.stickyH : 0);
     return { w: Math.max(F.minW, Math.floor(w / cols - UiScale.px(F.gap))), h: Math.max(F.minH, Math.floor(h)) };
   }
   pageSize(res, i, box) {
@@ -10175,13 +10218,14 @@ class CheckDialog {
     return nb ? Util.fmt(this.T.pageLabelNombre, { n: i + 1, v: nb.value }) : Util.fmt(this.T.pageLabel, { n: i + 1 });
   }
   platesOn() { return PlateRenderer.allOn(this.state.plates); }
+  kSpotOff(scan) { const P = this.state.plates; return P.k === false && scan.spots.every((n) => P.spots[n] === false); }
   renderPlates(scan) {
     const T = this.T, P = this.state.plates;
     const box = (attr, on, label, color) => `<label class="ck-plate"><input type="checkbox" ${attr}${on ? " checked" : ""}><i${color ? ` style="background:${color}"` : ""}></i>${Util.esc(label)}</label>`;
     const proc = this.C.plates.map((p) => box(`data-plate="${p.id}"`, P[p.id] !== false, p.label, p.color)).join("");
     const spots = scan.spots.map((n) => box(`data-spot="${Util.esc(n)}"`, P.spots[n] !== false, n, "")).join("");
     const err = this.plateError ? `<span class="ck-bad">${Util.esc(Util.fmt(T.platesFailed, { msg: this.plateError }))}</span>` : "";
-    return `<div class="ck-plates"><span>${Util.esc(T.platesLabel)}</span><span class="ck-plates-group"><b>${Util.esc(T.platesProcess)}</b>${proc}</span>${spots ? `<span class="ck-plates-group"><b>${Util.esc(T.platesSpot)}</b>${spots}</span>` : ""}<button type="button" class="compact" data-act="plates-all"${this.platesOn() ? " disabled" : ""}>${Util.esc(T.platesAll)}</button>${err}</div>`;
+    return `<div class="ck-plates"><span>${Util.esc(T.platesLabel)}</span><span class="ck-plates-group"><b>${Util.esc(T.platesProcess)}</b>${proc}</span>${spots ? `<span class="ck-plates-group"><b>${Util.esc(T.platesSpot)}</b>${spots}</span>` : ""}<button type="button" class="compact" data-act="plates-kspot">${Util.esc(this.kSpotOff(scan) ? T.platesShowKSpot : T.platesHideKSpot)}</button><button type="button" class="compact" data-act="plates-all"${this.platesOn() ? " disabled" : ""}>${Util.esc(T.platesAll)}</button>${err}</div>`;
   }
   renderColor() {
     const T = this.T, s = this.state;
@@ -10213,8 +10257,8 @@ class CheckDialog {
         const label = lvl === "ng" ? T.levelNg : lvl === "minor" ? T.levelMinor : T.levelOk;
         return { cls: `ck-lv-${lvl}`, attrs: `${s.hits ? ' data-hits="1"' : ""}${plated ? ' data-plates="1"' : ""}`, cap: `<span class="ck-lv">${Util.esc(label)}</span> ${Util.esc(cap)}` };
       });
-    return `<div class="ck-bar">${this.fileSelect("colorFile", recs, rec.id)}${filter}${view}${spread ? this.coverSwitch(T.viewCover) + this.bindSelect() : ""}${hits}</div>
-      ${this.renderPlates(scan)}
+    return `<div class="ck-sticky"><div class="ck-bar">${this.fileSelect("colorFile", recs, rec.id)}${filter}${view}${spread ? this.coverSwitch(T.viewCover) + this.bindSelect() : ""}${hits}</div>
+      ${this.renderPlates(scan)}</div>
       <p class="note ck-p">${Util.esc(sum)}　${Util.esc(T.colorHint)}　${Util.esc(T.platesHint)}</p>
       <div class="ck-spreads">${rows || `<p class="note">${Util.esc(T.colorEmpty)}</p>`}</div>`;
   }
@@ -10558,6 +10602,11 @@ class CheckDialog {
     if (v) { this.state.colorView = v.dataset.cview; this.render(); return; }
     const c = t.closest("[data-color]");
     if (c) { this.state.colorFile = c.dataset.color; this.tab = "color"; this.render(); return; }
+    if (t.closest('[data-act="plates-kspot"]')) {
+      const rec = this.app.store.files.get(this.state.colorFile), res = rec && this.ready(rec);
+      if (res && res.scan) { const on = this.kSpotOff(res.scan); this.state.plates.k = on; res.scan.spots.forEach((n) => { this.state.plates.spots[n] = on; }); this.render(); }
+      return;
+    }
     if (t.closest('[data-act="plates-all"]')) { this.state.plates = { spots: {} }; this.render(); return; }
     if (t.closest('[data-act="instr"]')) { const ta = this.body.querySelector('textarea[data-key="instr"]'); if (ta) this.state.instr = ta.value; this.render(); return; }
     if (t.closest('[data-act="names"]')) { const ta = this.body.querySelector('textarea[data-key="paste"]'); if (ta) this.state.paste = ta.value; this.state.names = this.state.paste; this.render(); return; }
