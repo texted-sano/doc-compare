@@ -8696,7 +8696,9 @@ class CaptureRenderer {
     const ctx = c.getContext("2d");
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, c.width, c.height);
-    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    // intent "print"：表示用(display)だとPDF.jsが描画の続きをrequestAnimationFrameで回すため、
+    // PDF出力で別タブが前面に出て本画面が裏に回るとrAFが止まり、描画が極端に遅くなる（止まる）。
+    await page.render({ canvasContext: ctx, viewport: vp, intent: "print" }).promise;
     page.cleanup();
     const out = { c, vp };
     if (cache.size >= R.pageCache) cache.delete(cache.keys().next().value);
@@ -11099,13 +11101,17 @@ class App {
       focus,
     };
   }
-  async buildReport() {
+  async buildReport(onText) {
     const T = USER_SETTINGS.text;
     this.exporting = true;
     this.updateExportButtons();
     this.progress.set(T.reportWait, 0);
     try {
-      return await new ReportBuilder(this).build(true, (done, total) => this.progress.set(Util.fmt(T.reportBusy, { done, total }), total ? done / total : 1));
+      return await new ReportBuilder(this).build(true, (done, total) => {
+        const msg = Util.fmt(T.reportBusy, { done, total });
+        this.progress.set(msg, total ? done / total : 1);
+        if (onText) onText(msg);
+      });
     } finally {
       this.exporting = false;
       this.updateExportButtons();
@@ -11126,9 +11132,11 @@ class App {
     if (this.exporting) return;
     const win = window.open("", "_blank");
     if (!win) { this.toast(T.popupBlocked); return; }
-    win.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>${T.reportTitle}</title><p style="font-family:sans-serif;padding:24px">${T.reportWait}</p>`);
+    win.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>${T.reportTitle}</title><p id="wait" style="font-family:sans-serif;padding:24px">${T.reportWait}</p>`);
+    // 作成中は本画面が裏に回るため、進み具合は前面の新しいタブ側に表示する
+    const wait = win.document.getElementById("wait");
     try {
-      const groups = await this.buildReport();
+      const groups = await this.buildReport((msg) => { if (!win.closed && wait) wait.textContent = msg; });
       if (win.closed) return;
       win.document.open();
       win.document.write(ReportExporter.html(groups, true));
