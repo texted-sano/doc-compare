@@ -448,7 +448,6 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: calc(
 .change-list .rv-edit textarea { width: 100%; font: inherit; font-size: calc(12 * var(--px)); padding: calc(6 * var(--px)) calc(8 * var(--px)); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); background: var(--surface); color: var(--ink); resize: vertical; }
 .summary td.rv-cell { font-weight: 600; }
 .summary td.rv-all { color: var(--hl-add-line); }
-.key-hint { font-size: calc(11 * var(--px)); font-weight: 400; color: var(--muted); }
 .change-list li.simple .kinds { display: flex; flex-wrap: wrap; gap: calc(6 * var(--px)); }
 .change-list li.simple .kinds span { padding: 1px calc(8 * var(--px)); border-radius: calc(999 * var(--px)); font-size: calc(12 * var(--px)); cursor: pointer; }
 .change-list li.simple.active .kinds span { outline: 1px solid var(--on-accent); }
@@ -865,7 +864,7 @@ dialog::backdrop { background: var(--backdrop); }
         <div id="detail-alerts"></div>
         <div class="detail-grid" id="detail-grid">
           <div class="area" id="area-list" data-area="list">
-            <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="key-hint" id="key-hint"></span><span class="spacer"></span><div class="seg" id="list-seg"></div></div>
+            <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="spacer"></span><div class="seg" id="page-mode-seg" hidden></div><div class="seg" id="list-seg"></div></div>
             <div class="change-list" id="change-list"></div>
           </div>
           <div class="splitter-v" id="split-v" role="separator" aria-orientation="vertical" tabindex="0" title="ドラッグで一覧とプレビューの幅を変更（ダブルクリックで元に戻す）"></div>
@@ -1346,7 +1345,7 @@ const USER_SETTINGS = {
     reviewMemoDelete: "削除",
     reviewCol: "確認",
     reviewCount: "{done}/{total}",
-    keyHint: "↑↓ 変更箇所　←→ ファイル　Enter 確認済みにして次へ",
+    pageModes: [["pdf", "PDF", "PDFのページ順（1枚目からの番号）で表示します"], ["nombre", "ノンブル", "読み取ったノンブル（PDFに登録されたページ番号があればその番号）で表示します"]],
     optGroupText: "文字の比較",
     optGroupImage: "画像・見た目",
     optGroupScope: "範囲・ノンブル（PDF）",
@@ -1768,6 +1767,7 @@ const USER_SETTINGS = {
         { h: "組み合わせの切り替え", d: "「①②③ 並べて」と「①→②」「①→③」「②⇔③」を切り替えられます。" },
         { h: "キーボード操作", d: "↑↓ で変更箇所を移動、←→ で前後のファイルへ移動します。Enter で選んでいる箇所を確認済みにして次へ進み、ファイルの最後まで来ると次のファイルへ移ります。" },
         { h: "確認済み・メモ", d: "各項目の右のチェックで確認済みにし、吹き出しのボタンでメモを書けます（Ctrl+Enter で保存）。確認の進み具合は一覧の「確認」欄に出ます。内容はこのブラウザに保存され、レポートにも載ります。" },
+        { h: "ページ番号の表示", d: "PDFでは変更箇所の一覧の右上の「PDF」「ノンブル」で、ページ番号の出し方を切り替えます。「PDF」はPDFの何枚目か、「ノンブル」は範囲・ノンブルで読み取った番号（指定がなければPDFに登録されたページ番号）です。" },
         { h: "ページへ移動", d: "PDFでは詳細の上の「ページ」欄に番号を入れて Enter で、そのページへ移動します。ノンブルを指定していればノンブルの番号で、別のファイルにあるページにも移動します。" },
         { h: "一覧の表示", d: "「詳細表示」は説明文、「簡易表示」は変更のあるページだけを表示します。" },
         { h: "見た目どおりに確認", d: "PowerPoint・Word のプレビューは簡易表示です。付属の「PDF変換.bat」でPDFにしてから比べると実物どおりです。" },
@@ -1820,10 +1820,21 @@ const USER_SETTINGS = {
 // ===== UTILITIES =====
 const Util = {
   fmt(tpl, vars = {}) { return String(tpl).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)); },
-  pageLabel(u) { return u ? (u.label || String(u.page ?? "")) : ""; },
-  pageLoc(u, before = false) {
+  // ページの表示名。mode "pdf" はPDFの何枚目か、"nombre" はノンブル（無ければPDFに登録されたページ番号、さらに無ければ何枚目か）
+  pageLabel(u, mode = "nombre") {
+    if (!u) return "";
+    if (mode === "pdf") return String(u.page ?? "");
+    return u.label || u.pdfLabel || String(u.page ?? "");
+  },
+  pageLoc(u, before = false, mode = "nombre") {
     const M = USER_SETTINGS.messages;
-    return Util.fmt(u && u.block ? (before ? M.locBlockBefore : M.locBlock) : (before ? M.locPageBefore : M.locPage), { n: Util.pageLabel(u) });
+    const blk = u && u.block && mode !== "pdf";
+    return Util.fmt(blk ? (before ? M.locBlockBefore : M.locBlock) : (before ? M.locPageBefore : M.locPage), { n: Util.pageLabel(u, mode) });
+  },
+  // 変更箇所の文の先頭の場所（ノンブル表示）を、PDFのページ順の表示に差し替える
+  itemText(it, mode) {
+    if (mode !== "pdf" || !it || !it.locP || !it.locN || !it.text.startsWith(it.locN)) return it ? it.text : "";
+    return it.locP + it.text.slice(it.locN.length);
   },
   esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
   squash(s) { return String(s ?? "").replace(/\s+/g, " ").trim(); },
@@ -2586,6 +2597,8 @@ class PdfExtractor {
     const garbled = [];
     let radicals = false;
     try {
+      // PDFに登録されたページ番号（ページラベル）。ノンブル表示のときに使う
+      const pageLabels = await doc.getPageLabels().catch(() => null);
       for (let p = 1; p <= doc.numPages; p++) {
         const page = await doc.getPage(p);
         const tc = await page.getTextContent();
@@ -2608,7 +2621,10 @@ class PdfExtractor {
         const text = s.replace(/[ \t]+\n/g, "\n").trim();
         if (Util.stripWs(text).length < USER_SETTINGS.pdf.scanCharsPerPage) empty.push(p);
         else if (PdfText.looksGarbled(text)) garbled.push(p);
-        units.push({ text, key: Util.stripWs(text), page: p, idx: p - 1, items, vt: vp.transform, vw: vp.width, vh: vp.height });
+        const unit = { text, key: Util.stripWs(text), page: p, idx: p - 1, items, vt: vp.transform, vw: vp.width, vh: vp.height };
+        const pl = pageLabels && typeof pageLabels[p - 1] === "string" ? pageLabels[p - 1].trim() : "";
+        if (pl) unit.pdfLabel = pl;
+        units.push(unit);
         if (onProgress) onProgress(p, doc.numPages);
       }
       info = ((await doc.getMetadata().catch(() => null)) || {}).info || null;
@@ -3784,13 +3800,15 @@ class PdfFlowComparer {
     const extras = extrasFn ? await extrasFn(rows) : new Map();
     const items = [];
     const push = (row, it) => { it.row = row; it.id = items.length; items.push(it); row.items.push(it); return it; };
-    const pageLoc = (side, pages) => {
+    const pageLoc = (side, pages, mode = "nombre") => {
       const U = side === "B" ? B.units : A.units;
-      const nums = [...new Set(pages)].map((p) => Util.pageLabel(U[p]));
+      const nums = [...new Set(pages)].map((p) => Util.pageLabel(U[p], mode));
       const n = nums.length > 1 ? `${nums[0]}〜${nums[nums.length - 1]}` : String(nums[0]);
-      const blk = U[pages[0]] && U[pages[0]].block;
+      const blk = mode !== "pdf" && U[pages[0]] && U[pages[0]].block;
       return Util.fmt(side === "B" ? (blk ? M.locBlock : M.locPage) : (blk ? M.locBlockBefore : M.locPageBefore), { n });
     };
+    // 表示の切り替え（PDF／ノンブル）用に、ノンブルの場所とPDFのページ順の場所を両方持たせる
+    const withLoc = (it, locN, locP) => { if (locN !== locP) { it.locN = locN; it.locP = locP; } return it; };
     const byHome = new Map();
     for (const g of groups) { const list = byHome.get(g.home) || []; list.push(g); byHome.set(g.home, list); }
     for (const row of rows) {
@@ -3800,11 +3818,12 @@ class PdfFlowComparer {
       if (row.type === "same" && !byHome.has(row)) continue;
       if (row.type === "same") row.type = "changed";
       row.loc = row.b !== null ? Util.pageLoc(B.units[row.b]) : Util.pageLoc(A.units[row.a], true);
+      row.locP = row.b !== null ? Util.pageLoc(B.units[row.b], false, "pdf") : Util.pageLoc(A.units[row.a], true, "pdf");
       if (row.type === "added" || row.type === "deleted") {
         const u = row.type === "added" ? B.units[row.b] : A.units[row.a];
         const add = row.type === "added";
         const key = row.whole ? (u.key ? (add ? "pageAdd" : "pageDel") : (add ? "pageAddEmpty" : "pageDelEmpty")) : (add ? "pageAddFlow" : "pageDelFlow");
-        row.pageItem = push(row, { type: add ? "add" : "del", text: Narrator.msg(key, { loc: row.loc, head: Narrator.head(u.text) }) });
+        row.pageItem = push(row, withLoc({ type: add ? "add" : "del", text: Narrator.msg(key, { loc: row.loc, head: Narrator.head(u.text) }) }, row.loc, row.locP));
       }
       for (const g of byHome.get(row) || []) {
         const segPagesB = g.segB.map((s) => s.page), segPagesA = g.segA.map((s) => s.page);
@@ -3814,11 +3833,12 @@ class PdfFlowComparer {
           const page = side === "B" ? row.b : row.a;
           if (segs.length && segs.every((s) => s.page === page) && g.type === (side === "B" ? "add" : "del")) { g.item = row.pageItem; continue; }
         }
-        const loc = g.type !== "del" && segPagesB.length ? pageLoc("B", segPagesB) : segPagesA.length ? pageLoc("A", segPagesA) : row.loc;
+        const locAt = (mode) => (g.type !== "del" && segPagesB.length ? pageLoc("B", segPagesB, mode) : segPagesA.length ? pageLoc("A", segPagesA, mode) : null);
+        const loc = locAt("nombre") || row.loc, locP = locAt("pdf") || row.locP;
         let text;
         if (g.type === "chg" && Util.stripWs(g.from) === Util.stripWs(g.to)) text = Narrator.msg("spaceChange", { loc, ctx: Narrator.q(g.to || g.from) });
         else text = Narrator.msg(g.type === "chg" ? "change" : g.type === "add" ? "tokenAdd" : "tokenDel", { loc, from: Narrator.q(g.from), to: Narrator.q(g.to) });
-        g.item = push(row, { type: g.type, text });
+        g.item = push(row, withLoc({ type: g.type, text }, loc, locP));
       }
       if (extra) this.pushExtra(row, extra, push);
       if (row.type === "changed") row.diff = this.rowDiff(row, A, B);
@@ -3835,6 +3855,7 @@ class PdfFlowComparer {
     row.imgItems = [];
     if (!extra.pdf) return;
     const item = push(row, { type: "chg", cat: "img", text: Narrator.msg("imgPdf", { loc: row.loc, n: extra.pdf.count }) });
+    if (row.locP && row.locP !== row.loc) { item.locN = row.loc; item.locP = row.locP; }
     row.imgDiff = { ...extra.pdf, item };
     row.imgItems.push(item);
   }
@@ -4952,6 +4973,17 @@ class PdfScope {
     hits.sort((p, q) => p.x - q.x || p.y - q.y);
     return PageNo.find(hits.map((h) => h.s).join(""));
   }
+  // 指定した側の枠にノンブルが無ければ、もう片方の側の枠も見る（分割PDFで左右の始まりが揃わないため）
+  static detectNombre(u, s, side) {
+    const own = PdfScope.rectFor(s.nombre, side);
+    const v = PdfScope.readNombre(u, own);
+    if (v !== null) return { v, side };
+    const otherSide = side === "left" ? "right" : "left";
+    const other = PdfScope.rectFor(s.nombre, otherSide);
+    if (!other || other === own) return { v: null, side };
+    const w = PdfScope.readNombre(u, other);
+    return w !== null ? { v: w, side: otherSide } : { v: null, side };
+  }
   static clip(u, r) {
     const items = [];
     let s = "", ns = 0;
@@ -4981,7 +5013,9 @@ class PdfScope {
     return { ...u, text, key: Util.stripWs(text), items };
   }
   static numbers(units, s, path = "") {
-    const detected = units.map((u, i) => PdfScope.readNombre(u, PdfScope.rectFor(s.nombre, PdfScope.sideOf(i, s.firstSide))));
+    const hits = units.map((u, i) => PdfScope.detectNombre(u, s, PdfScope.sideOf(i, s.firstSide)));
+    const detected = hits.map((h) => h.v);
+    const sides = hits.map((h) => h.side);
     const numbers = [...detected];
     const estimated = new Set();
     const found = detected.map((v, i) => (v === null ? -1 : i)).filter((i) => i >= 0);
@@ -5013,7 +5047,7 @@ class PdfScope {
     const pmin = shown.length ? Math.min(...shown) : null, pmax = shown.length ? Math.max(...shown) : null;
     const short = !!(info.range && plain.length && shown.length && (pmin > PageNo.key("", info.range[0]) || pmax < PageNo.key("", info.range[1])));
     const mismatch = over || short;
-    return { detected, numbers, estimated, info, mismatch, pmin, pmax, found: found.length, guessed: estimated.size, total: units.length, min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null };
+    return { detected, sides, numbers, estimated, info, mismatch, pmin, pmax, found: found.length, guessed: estimated.size, total: units.length, min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null };
   }
   static blockLabels(nb) {
     const T = USER_SETTINGS.text, L = USER_SETTINGS.scope.blockLabel;
@@ -5042,7 +5076,7 @@ class PdfScope {
       if (useN && s.skipNoNombre && nb.detected[i] === null && nb.found) { skipped++; return; }
       const key = useN ? n : u.page;
       if (range.active && (key === null || !range.contains(key))) { skipped++; return; }
-      const area = PdfScope.rectFor(s.area, PdfScope.sideOf(i, s.firstSide));
+      const area = PdfScope.rectFor(s.area, nb ? nb.sides[i] : PdfScope.sideOf(i, s.firstSide));
       const v = area ? PdfScope.clip(u, area) : { ...u };
       v.idx = units.length;
       v.clip = area;
@@ -5361,11 +5395,17 @@ class PageViewBase {
     if (skipped) out.push({ skip: Util.fmt(T.skipSame, { unit: unitWord, n: skipped }) });
     return out;
   }
-  rowLabel(row) {
+  rowLabel(row, mode = this.ctx.pageMode) {
     const M = USER_SETTINGS.messages;
-    if (row.loc) return row.loc;
+    if (row.loc) return mode === "pdf" && row.locP ? row.locP : row.loc;
     const ub = this.res.B.units[row.b];
-    return this.res.kind === "pptx" ? Util.fmt(M.locSlide, { n: ub.slide }) : Util.pageLoc(ub);
+    return this.res.kind === "pptx" ? Util.fmt(M.locSlide, { n: ub.slide }) : Util.pageLoc(ub, false, mode);
+  }
+  // PDF／ノンブルの切り替えで書き換えられるよう、両方の表示を持たせた見出し
+  rowLabelHtml(row) {
+    const n = this.rowLabel(row, "nombre"), p = this.rowLabel(row, "pdf");
+    const alt = n !== p ? ` data-loc-n="${Util.esc(n)}" data-loc-p="${Util.esc(p)}"` : "";
+    return `<div class="cmp-label"${alt}>${Util.esc(this.rowLabel(row))}</div>`;
   }
   rowItemIds(row) { return (row.items || []).map((i) => i.id).join(" "); }
   emptyHtml(row, side, prefix = "") {
@@ -5432,7 +5472,7 @@ class PdfPageView extends PageViewBase {
       const cell = (side, idx) => idx === null
         ? `<div class="pv-cell">${this.emptyHtml(row, side)}</div>`
         : `<div class="pv-cell"><div class="pv-page" data-side="${side}" data-unit="${idx}" data-row="${this.res.rows.indexOf(row)}"></div></div>`;
-      parts.push(`<div class="cmp-label">${Util.esc(this.rowLabel(row))}</div><div class="pv-row" data-items="${this.rowItemIds(row)}">${cell("A", row.a)}${cell("B", row.b)}</div>`);
+      parts.push(`${this.rowLabelHtml(row)}<div class="pv-row" data-items="${this.rowItemIds(row)}">${cell("A", row.a)}${cell("B", row.b)}</div>`);
     }
     this.setHtml(parts.join(""));
     this.observer = new this.win.IntersectionObserver((entries) => {
@@ -5714,7 +5754,7 @@ class PptxPageView extends PageViewBase {
       const cell = (side, idx) => idx === null
         ? `<div class="pv-cell">${this.emptyHtml(row, side)}</div>`
         : `<div class="pv-cell" data-side="${side}" data-unit="${idx}" data-row="${ri}"></div>`;
-      parts.push(`<div class="cmp-label">${Util.esc(this.rowLabel(row))}</div><div class="pv-row" data-items="${this.rowItemIds(row)}">${cell("A", row.a)}${cell("B", row.b)}</div>`);
+      parts.push(`${this.rowLabelHtml(row)}<div class="pv-row" data-items="${this.rowItemIds(row)}">${cell("A", row.a)}${cell("B", row.b)}</div>`);
     }
     this.setHtml(parts.join(""));
     const renderers = { A: new SlideRenderer(this.res.A.zip, this.res.A.size, this.urls), B: new SlideRenderer(this.res.B.zip, this.res.B.size, this.urls) };
@@ -7819,6 +7859,8 @@ class ResultView {
     this.comboSeg = Dom.byId("combo-seg");
     this.listSeg = Dom.byId("list-seg");
     this.listMode = prefs.data.listMode === "simple" ? "simple" : "detail";
+    this.pageModeSeg = Dom.byId("page-mode-seg");
+    this.pageMode = prefs.data.pageMode === "pdf" ? "pdf" : "nombre";
     this.onNavigate = () => { };
     this.navSel = Dom.byId("detail-title");
     this.navPrev = Dom.byId("pair-prev");
@@ -7888,6 +7930,23 @@ class ResultView {
       for (const x of this.listSeg.children) x.setAttribute("aria-pressed", String(x === b));
       this.renderList();
     }, { signal });
+    this.pageModeSeg.innerHTML = T.pageModes
+      .map(([k, l, tip]) => `<button data-page-mode="${k}" title="${Util.esc(tip)}" aria-pressed="${k === this.pageMode}">${Util.esc(l)}</button>`).join("");
+    this.pageModeSeg.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-page-mode]");
+      if (!b || b.dataset.pageMode === this.pageMode) return;
+      this.pageMode = b.dataset.pageMode;
+      this.prefs.data.pageMode = this.pageMode;
+      this.prefs.save();
+      for (const x of this.pageModeSeg.children) x.setAttribute("aria-pressed", String(x === b));
+      const active = this.listEl.querySelector("li.active[data-item]");
+      const id = active ? active.dataset.item : null;
+      this.renderList();
+      if (this.pageView && this.pageView.ctx) this.pageView.ctx.pageMode = this.pageMode;
+      for (const el of this.compareEl.querySelectorAll(".cmp-label[data-loc-n]")) el.textContent = this.pageMode === "pdf" ? el.dataset.locP : el.dataset.locN;
+      const li = id ? this.listEl.querySelector(`li[data-item="${CSS.escape(id)}"]`) : null;
+      if (li) li.classList.add("active");
+    }, { signal });
     this.seg.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-filter]");
       if (!b) return;
@@ -7920,7 +7979,6 @@ class ResultView {
     }, { signal });
     this.flicker = new FlickerController(this.compareEl, Dom.byId("flicker-ind"));
     this.lens = new PageLens(Dom.byId("lens"), this.compareEl);
-    Dom.byId("key-hint").textContent = USER_SETTINGS.text.keyHint;
     this.initPreviewControls(signal);
     this.initSplitters(signal);
   }
@@ -8161,8 +8219,8 @@ class ResultView {
     const { res } = this.current;
     const g = this.group;
     const all = this.viewMode === "multi"
-      ? g.results.flatMap((r, k) => r.items.map((it) => ({ id: k + ":" + it.id, type: it.type, text: it.text, tag: g.labels[k], pair: g.pairs[k], src: it })))
-      : res.items.map((it) => ({ id: String(it.id), type: it.type, text: it.text, tag: it.tag || "", pair: this.current.pair, src: it }));
+      ? g.results.flatMap((r, k) => r.items.map((it) => ({ id: k + ":" + it.id, type: it.type, text: Util.itemText(it, this.pageMode), tag: g.labels[k], pair: g.pairs[k], src: it })))
+      : res.items.map((it) => ({ id: String(it.id), type: it.type, text: Util.itemText(it, this.pageMode), tag: it.tag || "", pair: this.current.pair, src: it }));
     return this.filter === "all" ? all : all.filter((it) => it.type === this.filter);
   }
   static locOf(text) {
@@ -8187,6 +8245,8 @@ class ResultView {
   renderList() {
     if (!this.current) return;
     const T = USER_SETTINGS.text;
+    const results = this.viewMode === "multi" && this.group ? this.group.results : [this.current.res];
+    this.pageModeSeg.hidden = !results.some((r) => r && r.kind === "pdf");
     const items = this.listItems();
     if (!items.length) { this.listEl.innerHTML = `<div class="empty">${T.noChanges}</div>`; return; }
     const max = USER_SETTINGS.view.maxListItems;
@@ -8345,7 +8405,7 @@ class ResultView {
     this.compareEl.innerHTML = `<div class="pv-loading">${T.pvLoading}</div>`;
     const group = this.viewMode === "multi" ? this.group : null;
     const fit = this.prefs.data.fitAll && !["xlsx", "html", "text", "epub"].includes(res.kind);
-    const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", fit, onFit: (z) => this.onFit(z), libs: this.libs, showSame: this.showSame.checked, filter: this.filter, textHtml: () => this.unitHtml(res) });
+    const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", fit, onFit: (z) => this.onFit(z), libs: this.libs, showSame: this.showSame.checked, filter: this.filter, pageMode: this.pageMode, textHtml: () => this.unitHtml(res) });
     this.pageView = view;
     this.lens.setView(view);
     view.render().then(() => {
