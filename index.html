@@ -398,6 +398,7 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .area-bar .bar-label, .psec-title .bar-label { font-weight: 500; color: var(--muted); }
 .psec-title .bar-label { margin-left: calc(16 * var(--px)); font-size: calc(12 * var(--px)); }
 .area-tools { display: inline-flex; gap: calc(2 * var(--px)); margin-left: auto; padding-left: calc(4 * var(--px)); }
+.area-tools.area-tools-title { margin-left: 0; padding-left: 0; }
 button.bar-btn { min-height: calc(28 * var(--px)); width: calc(28 * var(--px)); padding: 0; background: transparent; color: var(--muted); }
 button.bar-btn:hover:not(:disabled) { background: var(--control-hover); color: var(--ink); }
 .i-collapse { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E"); transition: transform .15s; }
@@ -570,7 +571,8 @@ dialog.dlg-scope[open] { display: flex; flex-direction: column; }
 .opt.disabled { opacity: .45; }
 
 /* ===== VIEW STATES ===== */
-.pv-root { width: calc(100% * var(--zoom, 1)); margin: 0 auto; }
+.pv-root { width: calc(100% * max(1, var(--zoom, 1))); margin: 0 auto; }
+.pv-root:not(.txt) > :is(.pv-row, .pv-docs) { padding-inline: calc(12 * var(--px) + (100% - 100% * min(1, var(--zoom, 1))) / 2); }
 .pv-root.txt { width: auto; font-size: calc(calc(13 * var(--px)) * var(--zoom, 1)); }
 .compare.no-hl .hl-box, .compare.no-hl span.hl-pin, .compare.no-hl .d-pin { display: none; }
 .compare.no-hl span.hl, .compare.no-hl .hl-block, .compare.no-hl td.hl-cell, .compare.no-hl .hl-img { outline: none; background: none; }
@@ -611,6 +613,13 @@ body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .pse
 .pv-page { position: relative; width: 100%; aspect-ratio: 1 / 1.414; background: #ffffff; outline: 1px solid var(--line-strong); }
 .pv-page canvas { display: block; }
 .pv-empty { display: flex; align-items: center; justify-content: center; min-height: calc(120 * var(--px)); height: 100%; color: var(--disabled-ink); border: 1px dashed var(--line-strong); }
+.lens-area { flex: none; border-bottom: 1px solid var(--line); }
+#area-preview > .area-ph { flex: none; border-bottom: 1px solid var(--line); }
+.lens-area[hidden] { display: none; }
+.lens-area > .area-bar [data-act="collapse"] { display: none; }
+.lens-area > .lens { border-bottom: none; }
+.lens-split { flex: none; background: var(--control); border-top: 1px solid var(--line); }
+body.popup > .lens-area > .lens-split { display: none; }
 .lens { flex: none; position: relative; display: grid; grid-template-columns: repeat(var(--lens-cols, 2), minmax(0, 1fr)); gap: var(--lens-gap, calc(8 * var(--px))); padding: calc(8 * var(--px)) calc(12 * var(--px)); border-bottom: calc(2 * var(--px)) solid var(--accent); background: var(--control); }
 .lens-cell { min-width: 0; display: flex; flex-direction: column; gap: calc(4 * var(--px)); }
 .lens-label { font-size: calc(12 * var(--px)); font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -620,13 +629,11 @@ body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .pse
 .lens-page .flash { animation: none; }
 .lens-missing { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); font-size: calc(12 * var(--px)); background: var(--surface); }
 .lens-missing.hl-del { outline: calc(3 * var(--px)) solid var(--hl-del-line); outline-offset: calc(-3 * var(--px)); }
-.lens-close { position: absolute; top: calc(4 * var(--px)); right: calc(6 * var(--px)); }
 .detail-grid > .area-ph.lens-slot > .area-bar { writing-mode: horizontal-tb; flex: none; flex-wrap: wrap; padding: calc(3 * var(--px)) calc(6 * var(--px)) calc(3 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); }
 .area-ph.lens-slot { display: flex; flex-direction: column; min-height: 0; }
 .lens.lens-full { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); border-bottom: none; }
 .lens.lens-full .lens-cell { min-height: 0; }
 .lens.lens-full .lens-vp { flex: 1 1 auto; height: auto; min-height: 0; }
-.lens.lens-full .lens-close { display: none; }
 .lens-hint { grid-column: 1 / -1; align-self: center; justify-self: center; color: var(--muted); font-size: calc(13 * var(--px)); }
 .hl-box { position: absolute; pointer-events: none; border: calc(2 * var(--px)) solid; border-radius: calc(2 * var(--px)); }
 .hl-box.hl-chg { border-color: var(--hl-chg-line); background: var(--hl-chg-fill); }
@@ -874,9 +881,14 @@ dialog::backdrop { background: var(--backdrop); }
             <div class="change-list" id="change-list"></div>
           </div>
           <div class="splitter-v" id="split-v" role="separator" aria-orientation="vertical" tabindex="0" title="ドラッグで一覧とプレビューの幅を変更（ダブルクリックで元に戻す）"></div>
-          <div class="area" id="area-preview" data-area="preview">
+          <div class="area" id="area-preview" data-area="preview" data-detach-at-title>
+            <div class="area lens-area" id="area-lens" data-area="lens" data-detach-at-title hidden>
+              <div class="area-bar"><span class="area-title" id="lens-title"></span><span class="spacer"></span></div>
+              <div class="lens" id="lens" hidden></div>
+              <div class="splitter-h lens-split" id="split-lens" role="separator" aria-orientation="horizontal" tabindex="0"></div>
+            </div>
             <div class="area-bar">
-              <span class="area-title">プレビュー</span>
+              <span class="area-title">全体プレビュー</span>
               <span class="spacer"></span>
               <label class="switch"><input type="checkbox" id="hl-toggle" checked><span>強調表示</span></label>
               <label class="switch"><input type="checkbox" id="lens-toggle"><span id="lens-toggle-label"></span></label>
@@ -886,7 +898,6 @@ dialog::backdrop { background: var(--backdrop); }
               <label class="switch"><input type="checkbox" id="fit-toggle"><span>常に全体表示</span></label>
               <span class="zoom-ctl"><span class="bar-label">倍率</span><button type="button" class="zoom-btn" id="zoom-out" aria-label="縮小" title="縮小">−</button><input type="range" id="zoom-range" aria-label="表示倍率"><button type="button" class="zoom-btn" id="zoom-in" aria-label="拡大" title="拡大">＋</button><span class="zoom-val" id="zoom-val">100%</span></span>
             </div>
-            <div class="lens" id="lens" hidden></div>
             <div class="compare" id="compare"></div>
           </div>
         </div>
@@ -1063,7 +1074,7 @@ const USER_SETTINGS = {
     imageExts: ["png", "jpg", "jpeg", "gif", "webp", "bmp"],
     mime: { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", otf: "font/otf", ttf: "font/ttf", woff: "font/woff", woff2: "font/woff2" },
   },
-  lens: { height: 230, margin: 28, minW: 120, minH: 40, maxZoom: 4, minZoom: 1, retryMs: 150, retries: 16, gap: 8 },
+  lens: { height: 230, minHeight: 60, minPreview: 120, margin: 28, minW: 120, minH: 40, maxZoom: 4, minZoom: 1, retryMs: 150, retries: 16, gap: 8 },
   review: { storageKey: "doccompare.review.v1", maxPairs: 300 },
   report: {
     maxCaptures: 300, pageW: 1100, pageCache: 4, capPad: 36, capMinW: 0.6, capMinH: 140, capMaxW: 640, wholeW: 360, capLine: 2.5, capFill: 0.14, jpeg: 0.82, ctxChars: 24,
@@ -1102,7 +1113,8 @@ const USER_SETTINGS = {
       summary: { title: "比較したファイルの一覧", w: 1200, h: 600 },
       detail: { title: "比較結果の詳細", w: 1400, h: 1000 },
       list: { title: "変更箇所の一覧", w: 520, h: 900 },
-      preview: { title: "プレビュー", w: 1300, h: 1000 },
+      preview: { title: "全体プレビュー", w: 1300, h: 1000 },
+      lens: { title: "変更箇所の拡大", w: 1100, h: 520 },
     },
   },
   pptx: { defaultSize: { cx: 12192000, cy: 6858000 }, emuPerPt: 12700, titleSize: 40, subTitleSize: 24, bodySize: 22, tableSize: 14, textSize: 18 },
@@ -1367,7 +1379,7 @@ const USER_SETTINGS = {
     pvSheetCut: "表示は {r} 行 × {c} 列までです。",
     pvNoPage: "（なし）",
     lensToggle: "変更箇所を拡大",
-    lensClose: "拡大表示を閉じる",
+    lensResizeTitle: "ドラッグで拡大表示と全体プレビューの高さの配分を変更（ダブルクリックで元に戻す）",
     lensMissing: "この欄に対応する箇所はありません",
     reviewDone: "確認済み",
     reviewCheckTitle: "確認済みにする（Enter で確認済みにして次へ）",
@@ -1833,7 +1845,7 @@ const USER_SETTINGS = {
       { title: "表示の調整", items: [
         { h: "大きさを変える", d: "一覧とプレビューの境目、プレビューの下の線をドラッグ（ダブルクリックで元に戻ります）。" },
         { h: "倍率・全体表示", d: "「常に全体表示」でページ全体を収めます。倍率を変えるとオフになります。" },
-        { h: "折りたたみ・別ウィンドウ", d: "各エリアの右上のボタンで切り替えます。" },
+        { h: "折りたたみ・別ウィンドウ", d: "各エリアの右上のボタンで切り替えます。プレビューと変更箇所の拡大は、見出しの右のボタンでそれぞれ別ウィンドウにできます。" },
         { h: "ファイルの切り替え", d: "詳細の左上のプルダウンか「◀ 前のファイル」「次のファイル ▶」で切り替えます。" },
         { h: "強調表示", d: "オフにすると、枠や色付けを消して元の見た目で確認できます。" },
         { h: "煽り検版", d: "並べたファイルを同じ位置に重ね、順番に切り替え続けて違いを探します。" },
@@ -7019,11 +7031,23 @@ class AreaManager {
     const T = USER_SETTINGS.text;
     const id = el.dataset.area;
     this.els.set(id, el);
+    const bar = this.bar(el);
+    const collapseBtn = `<button class="bar-btn" data-act="collapse" title="${T.areaCollapse}" aria-label="${T.areaCollapse}" aria-expanded="true"><i class="icon i-collapse"></i></button>`;
+    const detachBtn = `<button class="bar-btn" data-act="detach" title="${T.areaDetach}" aria-label="${T.areaDetach}"><i class="icon i-detach"></i></button>`;
+    const atTitle = "detachAtTitle" in el.dataset;
     const tools = document.createElement("span");
     tools.className = "area-tools";
-    tools.innerHTML = `<button class="bar-btn" data-act="collapse" title="${T.areaCollapse}" aria-label="${T.areaCollapse}" aria-expanded="true"><i class="icon i-collapse"></i></button><button class="bar-btn" data-act="detach" title="${T.areaDetach}" aria-label="${T.areaDetach}"><i class="icon i-detach"></i></button>`;
-    this.bar(el).appendChild(tools);
-    tools.addEventListener("click", (e) => {
+    tools.innerHTML = atTitle ? collapseBtn : collapseBtn + detachBtn;
+    bar.appendChild(tools);
+    const groups = [tools];
+    if (atTitle) {
+      const near = document.createElement("span");
+      near.className = "area-tools area-tools-title";
+      near.innerHTML = detachBtn;
+      bar.querySelector(":scope > .area-title").after(near);
+      groups.push(near);
+    }
+    for (const g of groups) g.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-act]");
       if (!b) return;
       if (b.dataset.act === "collapse") this.setCollapsed(id, !this.isCollapsed(id), true);
@@ -8016,7 +8040,8 @@ class ResultView {
       this.focusItem(kind.dataset.item);
     }, { signal });
     this.flicker = new FlickerController(this.compareEl, Dom.byId("flicker-ind"));
-    this.lens = new PageLens(Dom.byId("lens"), this.compareEl);
+    this.lens = new PageLens(Dom.byId("lens"), this.compareEl, prefs, signal);
+    this.lens.onResized = () => { if (this.prefs.data.fitAll && this.viewMode !== "text") this.renderCompare(true); };
     this.initPreviewControls(signal);
     this.initSplitters(signal);
   }
@@ -8649,41 +8674,87 @@ class ReviewStore {
 
 // ===== PAGE LENS =====
 class PageLens {
-  constructor(host, compareEl) {
+  constructor(host, compareEl, prefs, signal) {
+    const T = USER_SETTINGS.text, U = USER_SETTINGS.ui;
     this.host = host;
+    this.frame = Dom.byId("area-lens");
     this.el = compareEl;
+    this.prefs = prefs;
     this.view = null;
+    this.onResized = null;
     this.seq = 0;
     this.timer = 0;
     this.enabled = true;
-    this.host.addEventListener("click", (e) => { if (e.target.closest("[data-lens-close]")) this.clear(); });
+    this.docked = false;
+    this.popped = false;
+    Dom.byId("lens-title").textContent = T.lensSlotTitle;
+    const split = Dom.byId("split-lens");
+    split.title = T.lensResizeTitle;
+    Splitter.bind(split, {
+      onStart: () => this.vpHeight(),
+      onMove: (e, s, h0) => this.setHeight(h0 + e.clientY - s.clientY),
+      onKey: (k) => {
+        if (k === "ArrowUp") { this.setHeight(this.vpHeight() - U.splitStep); return true; }
+        if (k === "ArrowDown") { this.setHeight(this.vpHeight() + U.splitStep); return true; }
+        return false;
+      },
+      onReset: () => { delete this.prefs.data.lensH; this.applyHeight(); },
+      onEnd: () => { this.prefs.save(); this.refresh(); if (this.onResized) this.onResized(); },
+    }, signal);
+    this.applyHeight();
+  }
+  get full() { return this.docked || this.popped; }
+  vpHeight() {
+    const vp = this.host.querySelector(".lens-vp");
+    return vp ? vp.offsetHeight : UiScale.px(USER_SETTINGS.lens.height);
+  }
+  setHeight(h) {
+    const L = USER_SETTINGS.lens;
+    const area = this.frame.parentElement;
+    const max = Math.max(L.minHeight, (area ? area.clientHeight : h) - UiScale.px(L.minPreview));
+    this.prefs.data.lensH = Math.round(Math.max(L.minHeight, Math.min(max, h)));
+    this.applyHeight();
+  }
+  applyHeight() {
+    const h = this.prefs.data.lensH;
+    this.host.style.setProperty("--lens-h", h ? h + "px" : `calc(${USER_SETTINGS.lens.height} * var(--px))`);
+  }
+  syncFrame() {
+    this.host.classList.toggle("lens-full", this.full);
+    this.frame.hidden = this.docked || (!this.popped && this.host.hidden);
   }
   setView(view) { this.view = view; this.clear(); }
   clear() {
     this.seq++;
     clearTimeout(this.timer);
-    if (this.docked) {
+    if (this.full) {
       const T = USER_SETTINGS.text;
       this.host.innerHTML = `<div class="lens-hint">${Util.esc(this.enabled ? T.lensSlotHint : T.lensSlotOff)}</div>`;
       this.host.hidden = false;
-      return;
+    } else {
+      this.host.innerHTML = "";
+      this.host.hidden = true;
     }
-    this.host.innerHTML = "";
-    this.host.hidden = true;
+    this.syncFrame();
+  }
+  popOut(on) {
+    this.popped = on;
+    this.syncFrame();
+    this.refresh();
   }
   dock(slot) {
     this.home = this.home || { parent: this.host.parentElement, next: this.host.nextSibling };
     this.docked = true;
     slot.classList.add("lens-slot");
     slot.appendChild(this.host);
-    this.host.classList.add("lens-full");
+    this.syncFrame();
     this.refresh();
   }
   undock() {
     if (!this.docked || !this.home) return;
     this.docked = false;
-    this.host.classList.remove("lens-full");
     this.home.parent.insertBefore(this.host, this.home.next);
+    this.syncFrame();
     this.refresh();
   }
   refresh() {
@@ -8716,12 +8787,11 @@ class PageLens {
     });
     const labels = [...this.el.querySelectorAll(".cmp-head > div, .pv-head > div")].map((d) => d.textContent);
     this.host.style.setProperty("--lens-cols", String(cols.length));
-    this.host.style.setProperty("--lens-h", `calc(${L.height} * var(--px))`);
     this.host.style.setProperty("--lens-gap", `calc(${L.gap} * var(--px))`);
     this.host.style.setProperty("--zoom", getComputedStyle(this.el).getPropertyValue("--zoom") || "1");
-    this.host.innerHTML = cols.map((c, i) => `<div class="lens-cell"><div class="lens-label">${Util.esc(labels[i] || "")}</div><div class="lens-vp" data-lens="${i}"></div></div>`).join("") +
-      `<button type="button" class="mini lens-close" data-lens-close title="${T.lensClose}">×</button>`;
+    this.host.innerHTML = cols.map((c, i) => `<div class="lens-cell"><div class="lens-label">${Util.esc(labels[i] || "")}</div><div class="lens-vp" data-lens="${i}"></div></div>`).join("");
     this.host.hidden = false;
+    this.syncFrame();
     const vps = [...this.host.querySelectorAll(".lens-vp")];
     cols.forEach((c, i) => {
       if (!c.page) {
@@ -10789,7 +10859,8 @@ class App {
   }
   onAreaChanged(id, act) {
     if (act === "blocked") { this.toast(USER_SETTINGS.text.popupBlocked); return; }
-    if (id === "preview" && act === "detach") {
+    if (id === "lens") this.view.lens.popOut(act === "detach");
+    if (id === "preview" && act === "detach" && !this.areas.popups.has("lens")) {
       const rec = this.areas.popups.get("preview");
       this.areas.keepSlot.add("preview");
       rec.ph.querySelector(".area-title").textContent = USER_SETTINGS.text.lensSlotTitle;
