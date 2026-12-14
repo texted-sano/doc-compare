@@ -691,7 +691,8 @@ dialog.dlg-check[open] { display: flex; flex-direction: column; }
 .dlg-check .dlg-head h2 { flex: none; }
 .dlg-check .dlg-head .spacer { flex: 1; }
 .ck-tabs { margin: calc(8 * var(--px)) calc(20 * var(--px)) 0; align-self: flex-start; flex-wrap: wrap; }
-.ck-body { flex: 1; min-height: 0; overflow: auto; padding: calc(10 * var(--px)) calc(20 * var(--px)) calc(24 * var(--px)); }
+html.ck-lock, html.ck-lock body { overflow: hidden; }
+.ck-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: calc(10 * var(--px)) calc(20 * var(--px)) calc(24 * var(--px)); }
 .ck-bar { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--px)) calc(16 * var(--px)); margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); }
 .ck-field { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); font-size: calc(13 * var(--px)); }
 .ck-field.ck-col { display: flex; flex-direction: column; align-items: stretch; gap: calc(4 * var(--px)); flex: 1; }
@@ -705,17 +706,22 @@ dialog.dlg-check[open] { display: flex; flex-direction: column; }
 .ck-table td { vertical-align: top; }
 .ck-table .ck-name { word-break: break-all; min-width: calc(160 * var(--px)); }
 .ck-ul { margin: calc(4 * var(--px)) 0 0; padding-left: calc(18 * var(--px)); font-size: calc(12 * var(--px)); }
+.ck-fonts .ck-ul { width: 0; min-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
 .ck-ok { color: var(--ok); }
 .ck-warn { background: var(--warn-soft); }
 .ck-bad { color: var(--danger); font-weight: 600; }
 td.ck-bad { background: var(--danger-soft); }
 .link-btn { min-height: 0; padding: 0; background: transparent; color: inherit; text-decoration: underline; font-weight: inherit; }
-.ck-cards { display: flex; flex-wrap: wrap; gap: calc(14 * var(--px)); }
-.ck-card { margin: 0; width: calc(220 * var(--px)); display: flex; flex-direction: column; gap: calc(4 * var(--px)); padding: calc(8 * var(--px)); border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface-2); }
-.ck-card figcaption { font-size: calc(11.5 * var(--px)); color: var(--muted); }
-.ck-card.ck-lv-ng { border-color: var(--danger); }
-.ck-card.ck-lv-ng figcaption b { color: var(--danger); }
-.ck-thumb { position: relative; background: #fff; outline: 1px solid var(--line-strong); min-height: calc(120 * var(--px)); cursor: zoom-in; }
+.ck-plates { display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--px)) calc(12 * var(--px)); margin: 0 0 calc(8 * var(--px)); font-size: calc(13 * var(--px)); }
+.ck-plates-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: calc(4 * var(--px)) calc(10 * var(--px)); padding: calc(3 * var(--px)) calc(10 * var(--px)); border: 1px solid var(--line); border-radius: var(--radius-s); }
+.ck-plates-group > b { font-size: calc(12 * var(--px)); color: var(--muted); }
+.ck-plate { display: inline-flex; align-items: center; gap: calc(5 * var(--px)); cursor: pointer; white-space: nowrap; }
+.ck-plate input { margin: 0; }
+.ck-plate i { width: calc(12 * var(--px)); height: calc(12 * var(--px)); border: 1px solid var(--line-strong); border-radius: calc(2 * var(--px)); background: repeating-linear-gradient(45deg, #999 0 2px, #ddd 2px 4px); }
+.ck-sp-page .ck-lv { font-weight: 700; }
+.ck-sp-page.ck-lv-ng .ck-lv { color: var(--danger); }
+.ck-sp-page.ck-lv-ng .ck-thumb { outline: calc(2 * var(--px)) solid var(--danger); }
+.ck-thumb { position: relative; background: #fff; outline: 1px solid var(--line-strong); cursor: zoom-in; }
 .ck-thumb canvas { display: block; }
 .ck-hit { position: absolute; border: calc(1.5 * var(--px)) solid #e11d48; background: rgba(225, 29, 72, .12); pointer-events: none; }
 .ck-hit-text { border-style: dashed; }
@@ -723,14 +729,14 @@ td.ck-bad { background: var(--danger-soft); }
 .ck-spread { display: flex; align-items: flex-start; gap: calc(12 * var(--px)); }
 .ck-sp-no { width: calc(64 * var(--px)); flex: none; font-size: calc(12 * var(--px)); color: var(--muted); padding-top: calc(4 * var(--px)); }
 .ck-sp-pair { display: flex; gap: calc(2 * var(--px)); }
-.ck-sp-page { width: calc(190 * var(--px)); display: flex; flex-direction: column; gap: calc(4 * var(--px)); }
+.ck-sp-page { display: flex; flex-direction: column; gap: calc(4 * var(--px)); }
 .ck-sp-page.ck-sp-bad .ck-thumb { outline: calc(2 * var(--px)) solid var(--danger); }
 .ck-sp-empty { visibility: hidden; }
 .ck-sp-cap { font-size: calc(11.5 * var(--px)); color: var(--muted); word-break: break-all; }
 .ck-zoom { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--surface); }
 .ck-zoom-bar { display: flex; align-items: center; gap: calc(12 * var(--px)); padding: calc(8 * var(--px)) calc(16 * var(--px)); border-bottom: 1px solid var(--line); }
 .ck-zoom-bar .spacer { flex: 1; }
-.ck-zoom-stage { flex: 1; overflow: auto; display: flex; justify-content: center; padding: calc(16 * var(--px)); }
+.ck-zoom-stage { flex: 1; overflow: auto; overscroll-behavior: contain; display: flex; justify-content: center; padding: calc(16 * var(--px)); }
 .ck-zoom-stage .ck-thumb { cursor: default; }
 
 .follow-tip { position: fixed; left: 0; top: 0; z-index: 10000; max-width: min(calc(640 * var(--px)), 80vw); padding: calc(5 * var(--px)) calc(9 * var(--px)); border-radius: var(--radius-xs); background: var(--ink); color: var(--surface); font-size: calc(12 * var(--px)); line-height: 1.5; white-space: normal; word-break: break-all; pointer-events: none; box-shadow: var(--shadow-high); }
@@ -1120,9 +1126,16 @@ const USER_SETTINGS = {
     nombreSideMin: 0.4,
     nombreSideMax: 0.6,
     nombreRe: "^[0-9]{1,4}$",
-    thumbW: 200,
-    spreadThumbW: 170,
     zoomW: 900,
+    fit: { sideW: 84, capH: 64, gap: 4, minW: 120, minH: 160, resizeMs: 200 },
+    plates: [
+      { id: "c", label: "C", color: "#00a0e9" },
+      { id: "m", label: "M", color: "#e4007f" },
+      { id: "y", label: "Y", color: "#fff100" },
+      { id: "k", label: "K", color: "#231815" },
+    ],
+    plateNames: { Cyan: "c", Magenta: "m", Yellow: "y", Black: "k" },
+    nameBulletRe: "^\\s*(?:[・•●○◦◆■□*＊\\-－‐–—]+|[0-9０-９]+[.)．）、]|[①-⑳])\\s*",
     matchRatio: 0.6,
     matchMinLen: 2,
     pageTextScan: 200,
@@ -1135,8 +1148,6 @@ const USER_SETTINGS = {
     ],
     singleRe: "単ページ",
     fullRe: "全ページ",
-    listRe: "本文PDFファイル名|本文ＰＤＦファイル名|ファイル名",
-    listHeaderRe: "^(ファイル名|ファイル|名前|No\\.?|番号)$",
     textbookNoRe: "^(\\d{3})-(\\d{3})$",
     newEditionWord: "新訂版",
     modes: [
@@ -1219,6 +1230,16 @@ const USER_SETTINGS = {
       colorCapImg: "・画像 {n}",
       colorCapUnknown: "・中身を判定できない画像・グラデーション {n}",
       colorEmpty: "該当するページはありません",
+      colorHits: "CMYの場所を赤枠で表示",
+      platesLabel: "表示する版",
+      platesProcess: "プロセス",
+      platesSpot: "特色",
+      platesAll: "すべて表示",
+      platesHint: "チェックを外した版のインキを除いて表示します（Acrobat の出力プレビューと同じ考え方。オーバープリントは再現しません。RGB の画像・図形はそのまま表示します）。",
+      platesFailed: "版の切り替えに対応していないため、すべての版で表示しています（{msg}）",
+      viewLabel: "表示",
+      viewModes: [["single", "単ページ"], ["spread", "見開き"]],
+      viewCover: "1ページ目を表紙にする",
       levelNg: "要確認",
       levelMinor: "ごく一部",
       levelOk: "CMYなし",
@@ -1226,7 +1247,7 @@ const USER_SETTINGS = {
       pageLabelNombre: "p.{n}（ノンブル {v}）",
       zoomClose: "閉じる",
       spreadFile: "ファイル",
-      spreadSingle: "1枚目を単独で表示",
+      spreadSingle: "1ページ目を表紙にする",
       spreadInstr: "申し送りの見返しの指示（貼り付け）",
       spreadInstrPh: "例：前見返しは数と式／２次関数の見開き→図形と計量／本冊p.1（データの分析）の見開き　になります。",
       spreadMatch: "照合",
@@ -1250,15 +1271,27 @@ const USER_SETTINGS = {
       namesNo: "教科書番号",
       namesNoPh: "例：007-901",
       namesNoBad: "教科書番号は「007-901」の形で入力してください",
-      namesList: "指定のファイル名の一覧（xlsx）",
-      namesListNone: "（使わない）",
-      namesListPick: "ファイルを選ぶ…",
-      namesPaste: "指定のファイル名（1行に1つ。申し送りの指定など）",
+      namesPaste: "指定のファイル名（1行に1つ。箇条書きの記号・番号や「.pdf」は付いていても構いません）",
+      namesPastePh: "例：\n・7青葉理総512_全ページ\n・7青葉理総512_p003\n・001_第1章_p001-004",
+      namesMatch: "照合",
+      namesRuleTitle: "前回とのファイル名のルール",
       namesHint: "前回（①）と今回のファイル名をペアごとに並べ、作業の種類のルールに合っているかを確認します。",
       namesRuleHead: ["種類", "前回（①）", "今回", "ルールどおりの名前", "結果"],
       namesListHead: ["指定の名前", "見つかったファイル", "結果"],
       namesListTitle: "指定のファイル名との照合",
-      namesListEmpty: "xlsx を選ぶか、指定のファイル名を貼り付けると照合します。xlsx は各行の一番右の欄をファイル名として読みます。",
+      namesListEmpty: "お客さんから指定されたファイル名を貼り付けて「照合」を押すと、今回のファイルがその名前になっているかを確認します。",
+      namesListSummary: "指定 {n} 件：一致 {ok} 件・表記ゆれ {near} 件・見つからない {miss} 件・指定にないファイル {extra} 件",
+      namesSimilar: "ファイルがありません（近い名前：{name}）",
+      orderTitle: "ページの並び順（ノンブル）",
+      orderHint: "各ページの上下の端から読み取ったノンブルが、PDFのページ順に1ずつ増えているかを確認します。ページごとのPDFを手作業で結合したときの順番違い・抜け・重複の確認に使ってください。",
+      orderHead: ["ファイル", "ページ数", "ノンブル", "結果"],
+      orderOk: "正しい順番です（{n} ページでノンブルを確認）",
+      orderNone: "ノンブルを読み取れません",
+      orderFew: "ノンブルを読み取れたページが少ないため確認できません",
+      orderBack: "p.{a}（{va}）→ p.{b}（{vb}）で順番が戻っています",
+      orderSkip: "p.{a}（{va}）→ p.{b}（{vb}）で番号が飛んでいます",
+      orderDup: "p.{a}（{va}）→ p.{b}（{vb}）で番号が重複・不足しています",
+      orderMissing: "ノンブルを読めないページ：{pages}",
       namesOk: "OK",
       namesNg: "違います",
       namesNoRule: "（ルールなし。指定のファイル名と照合してください）",
@@ -1266,7 +1299,7 @@ const USER_SETTINGS = {
       namesFound: "一致",
       namesNear: "表記ゆれ（{name}）",
       namesMissing: "ファイルがありません",
-      namesExtra: "一覧にないファイル",
+      namesExtra: "指定にないファイル",
       namesNoPairs: "前回（①）と組になっているファイルがありません",
       leakPair: "変更ページを取り出す比較",
       leakNoResult: "先に「比較を開始」で、旧版と文科省用の全ページを比較してください。比較で変更が出たページを使って確認します。",
@@ -1791,10 +1824,10 @@ const USER_SETTINGS = {
       ] },
       { title: "納品チェック（PDF）", lead: "上部の「納品チェック」で、読み込んだPDFをまとめて確認します。比較を開始しなくても使えます（入れ漏れ・訂正ページは比較の結果を使います）。", items: [
         { h: "ファイルの一覧", d: "ページ数、ページサイズ（混在・版どうしの違い。0.1pt 未満は誤差）、ファイル名のページ範囲とノンブル、フォント（アウトライン化の確認）、ノンブルが小口側か、特色名、CMYの残りを並べます。" },
-        { h: "特色・CMY", d: "特色のあるPDFで、K・特色以外の C・M・Y を使っている場所を赤い枠で示し、ページを「要確認」「ごく一部」に分けます。許容できるかは画面で判断します。" },
-        { h: "見開き・ページ順", d: "右開き・左開きの見開きで、各ページの上部の見出しを並べます。申し送りの見返しの指示を貼り付けると、指示の見開きがどこにあるか・左右が逆でないかを照合します。" },
+        { h: "特色・CMY", d: "特色のあるPDFで、K・特色以外の C・M・Y を使っている場所を赤い枠で示し、ページを「要確認」「ごく一部」に分けます。C・M・Y・K と特色の版ごとに表示をオン・オフでき、単ページ・見開き（1ページ目を表紙にするかも選べます）で画面いっぱいに表示します。" },
+        { h: "見開き・ページ順", d: "右開き・左開きの見開きで、ページ全体が画面に収まる大きさで並べ、各ページの上部の見出しを添えます。申し送りの見返しの指示を貼り付けると、指示の見開きがどこにあるか・左右が逆でないかを照合します。" },
         { h: "章の区切り", d: "ファイルごとの範囲・ノンブル・最初と最後の見出しと、前のファイルとの抜け・重なりを表示します。" },
-        { h: "ファイル名", d: "一部訂正・新規・R8 新訂版のルールで前回と今回の名前を照合し、本文PDFファイル名の xlsx や貼り付けた指定名とも照合します。" },
+        { h: "ファイル名", d: "一部訂正・新規・R8 新訂版のルールで前回と今回の名前を照合します。お客さんから指定されたファイル名を箇条書きで貼り付けて「照合」を押すと、今回のファイルがその名前になっているかを確認します。ノンブルを読み取れるPDFは、ページが正しい順番で並んでいるかも確認します。" },
         { h: "入れ漏れ・訂正ページ", d: "比較で変更が出たページを、訂正申請書類のページ（手入力）・単ページのファイル・本文図版の章ファイルと照合します。" },
       ] },
       { title: "表示の調整", items: [
@@ -1899,6 +1932,7 @@ class LibraryLoader {
     this.cmapCache = new Map();
     this.fontCache = new Map();
     this.workerUrl = null;
+    this.workerCode = "";
     this.ready = {};
   }
   init() {
@@ -1926,6 +1960,7 @@ class LibraryLoader {
     const res = await fetch(USER_SETTINGS.pdfWorkerUrl);
     if (!res.ok) throw new Error("worker");
     const code = await res.text();
+    this.workerCode = code;
     this.workerUrl = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = this.workerUrl;
     try { window.pdfjsLib.GlobalWorkerOptions.workerPort = new Worker(this.workerUrl); } catch (e) { }
@@ -9745,22 +9780,107 @@ class NameRules {
     if (role === "figure") return exact(/^\d+/.test(o) ? o.replace(/^\d+/, no.short) : no.short + o);
     return exact(o);
   }
-  static readList(wb) {
-    const C = USER_SETTINGS.check;
-    const head = new RegExp(C.listHeaderRe);
-    const out = [];
-    for (const name of wb.SheetNames) {
-      const rows = window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: "" });
-      for (const row of rows) {
-        const cells = row.map((v) => String(v ?? "").trim()).filter(Boolean);
-        if (!cells.length) continue;
-        const v = cells[cells.length - 1];
-        if (head.test(v) || v.length < 2) continue;
-        out.push(NameRules.base(v));
-      }
-    }
+  static parseList(text) {
+    const bullet = new RegExp(USER_SETTINGS.check.nameBulletRe);
+    const out = String(text || "").split(/\r?\n/).map((x) => x.replace(bullet, "").trim().replace(/\.pdf$/i, "")).filter(Boolean);
     return [...new Set(out)];
   }
+  static similarity(a, b) {
+    const grams = (s) => { const set = new Set(); for (let i = 0; i < s.length - 1; i++) set.add(s.slice(i, i + 2)); return set; };
+    const x = grams(NameRules.norm(a)), y = grams(NameRules.norm(b));
+    if (!x.size || !y.size) return 0;
+    let hit = 0;
+    for (const g of x) if (y.has(g)) hit++;
+    return 2 * hit / (x.size + y.size);
+  }
+}
+
+// ===== PLATE PREVIEW =====
+class PlateRenderer {
+  constructor(app) {
+    this.app = app;
+    this.code = null;
+    this.slot = null;
+  }
+  static allOn(plates) { return USER_SETTINGS.check.plates.every((p) => plates[p.id] !== false) && !Object.values(plates.spots || {}).some((v) => v === false); }
+  static key(plates) {
+    const proc = USER_SETTINGS.check.plates.map((p) => (plates[p.id] === false ? "0" : "1")).join("");
+    const off = Object.entries(plates.spots || {}).filter(([, v]) => v === false).map(([k]) => k).sort();
+    return proc + "|" + off.join("\u0001");
+  }
+  static patch(code) {
+    const steps = [
+      [/super\("DeviceCMYK",4\)\}#(\w+)\((\w+),(\w+),(\w+),(\w+),(\w+)\)\{/, (m, f, src, off, sc, d, o) => `super("DeviceCMYK",4)}#${f}(${src},${off},${sc},${d},${o}){if(self.__plates&&!this.__raw){${src}=self.__plateCmyk(${src},${off},${sc});${off}=0;${sc}=1;}`],
+      [/(super\("DeviceGray",1\)\}getRgbItem\([^}]*\})getRgbBuffer\((\w+),(\w+),(\w+),(\w+),(\w+),(\w+),(\w+)\)\{/, (m, head, src, off, cnt, d, o, bits, a) => `${head}getRgbBuffer(${src},${off},${cnt},${d},${o},${bits},${a}){if(self.__plates&&!this.__raw&&!self.__plates.k){for(let _i=0,_q=${o};_i<${cnt};_i++,_q+=3+${a})${d}[_q]=${d}[_q+1]=${d}[_q+2]=255;return}`],
+      [/super\("DeviceGray",1\)\}getRgbItem\((\w+),(\w+),(\w+),(\w+)\)\{const (\w+)=255\*\1\[\2\];/, (m, src, off, d, o, v) => `super("DeviceGray",1)}getRgbItem(${src},${off},${d},${o}){let ${v}=255*${src}[${off}];if(self.__plates&&!this.__raw&&!self.__plates.k)${v}=255;`],
+      [/(const (\w+)=\w+\.fetchIfRef\(\w+\[1\]\);\w+=Array\.isArray\(\2\)[^;]*;[^;]+;const \w+=\w+\.create\(\w+\[3\]\);)return new AlternateCS\((\w+),(\w+),(\w+)\)/, (m, head, names, n, base, fn) => `${head}return self.__plates?self.__plateAlt(${names},${n},${base},${fn},AlternateCS):new AlternateCS(${n},${base},${fn})`],
+      [/this\.image instanceof (\w+)\.JpegStream&&!this\.smask/, (m, ns) => `!self.__plates&&this.image instanceof ${ns}.JpegStream&&!this.smask`],
+      [/"DeviceGray"===this\.colorSpace\.name&&1===/, (m) => `!self.__plates&&${m}`],
+    ];
+    let out = code;
+    steps.forEach(([re, fn], i) => {
+      const hits = out.match(new RegExp(re.source, "g"));
+      if (!hits || hits.length !== 1) throw new Error("patch " + (i + 1));
+      out = out.replace(re, fn);
+    });
+    return out;
+  }
+  static prelude(plates) {
+    const C = USER_SETTINGS.check;
+    const cfg = { spots: plates.spots || {}, names: C.plateNames };
+    for (const p of C.plates) cfg[p.id] = plates[p.id] !== false;
+    return `self.__plates=${JSON.stringify(cfg)};
+self.__plateBuf=new Float32Array(4);
+self.__plateCmyk=function(s,o,k){const P=self.__plates,b=self.__plateBuf;b[0]=P.c?s[o]*k:0;b[1]=P.m?s[o+1]*k:0;b[2]=P.y?s[o+2]*k:0;b[3]=P.k?s[o+3]*k:0;return b};
+self.__plateOn=function(n){const P=self.__plates,p=P.names[n];if(p)return P[p];if(n==="None")return true;if(n==="All")return P.c||P.m||P.y||P.k;return P.spots[n]!==false};
+self.__plateAlt=function(names,n,base,fn,Cls){const list=(Array.isArray(names)?names:[names]).map(function(x){return x&&x.name!==undefined?x.name:String(x)});const mask=list.map(function(x){return self.__plateOn(x)?1:0});let b=base;if(base&&(base.name==="DeviceCMYK"||base.name==="DeviceGray")){b=new base.constructor();b.__raw=true}const tmp=new Float32Array(n);return new Cls(n,b,function(s,o,d,q){for(let i=0;i<n;i++)tmp[i]=s[o+i]*(mask[i]===undefined?1:mask[i]);fn(tmp,0,d,q)})};
+`;
+  }
+  async source() {
+    if (this.code === null) {
+      await this.app.libs.require("pdfjs");
+      this.code = PlateRenderer.patch(this.app.libs.workerCode);
+    }
+    return this.code;
+  }
+  async doc(rec, plates) {
+    const key = PlateRenderer.key(plates);
+    if (!this.slot || this.slot.key !== key) {
+      this.release();
+      const code = await this.source();
+      if (this.slot && this.slot.key === key) return this.slotDoc(rec);
+      const url = URL.createObjectURL(new Blob([PlateRenderer.prelude(plates), code], { type: "text/javascript" }));
+      const port = new Worker(url);
+      this.slot = { key, url, port, worker: window.pdfjsLib.PDFWorker.fromPort({ port }), docs: new Map() };
+    }
+    return this.slotDoc(rec);
+  }
+  slotDoc(rec) {
+    const slot = this.slot;
+    if (!slot.docs.has(rec.id)) {
+      slot.docs.set(rec.id, (async () => {
+        const data = new Uint8Array(await rec.file.arrayBuffer());
+        return window.pdfjsLib.getDocument({
+          data, isEvalSupported: false, disableFontFace: true, useSystemFonts: false, worker: slot.worker,
+          cMapUrl: USER_SETTINGS.cmapBaseUrl, cMapPacked: true, CMapReaderFactory: this.app.libs.cmapFactoryClass(),
+          standardFontDataUrl: USER_SETTINGS.standardFontBaseUrl, StandardFontDataFactory: this.app.libs.standardFontFactoryClass(),
+        }).promise;
+      })());
+    }
+    return slot.docs.get(rec.id);
+  }
+  release() {
+    const slot = this.slot;
+    if (!slot) return;
+    this.slot = null;
+    const docs = [...slot.docs.values()].map((job) => job.then((d) => d.destroy()).catch(() => { }));
+    Promise.all(docs).finally(() => {
+      try { slot.worker.destroy(); } catch (e) { }
+      slot.port.terminate();
+      URL.revokeObjectURL(slot.url);
+    });
+  }
+  destroy() { this.release(); }
 }
 
 // ===== DELIVERY CHECK =====
@@ -9804,9 +9924,12 @@ class CheckDialog {
     this.roles = new Map();
     this.docs = new Map();
     this.results = new Map();
-    this.state = { colorFile: null, colorFilter: "ng", spreadFile: null, single: true, binding: "auto", instr: "", mode: "partial", no: "", listId: "", listFile: null, listNames: [], paste: "", req: "", leakPair: "" };
+    this.state = { colorFile: null, colorFilter: "ng", colorView: "spread", hits: true, plates: { spots: {} }, spreadFile: null, single: true, binding: "auto", instr: "", mode: "partial", no: "", paste: "", names: "", req: "", leakPair: "" };
     this.queue = Promise.resolve();
     this.observer = null;
+    this.plateRenderer = new PlateRenderer(app);
+    this.plateError = "";
+    this.resizeTimer = 0;
     this.build();
   }
   build() {
@@ -9826,6 +9949,12 @@ class CheckDialog {
     on(this.body, "change", (e) => this.onChange(e));
     on(this.body, "click", (e) => this.onClick(e));
     on(this.body, "input", (e) => { if (e.target.dataset.key) this.state[e.target.dataset.key] = e.target.value; });
+    on(window, "resize", () => this.onResize());
+  }
+  onResize() {
+    if (!this.dlg.open || !["color", "spread"].includes(this.tab)) return;
+    clearTimeout(this.resizeTimer);
+    this.resizeTimer = setTimeout(() => { if (this.dlg.open) this.render(); }, this.C.fit.resizeMs);
   }
   pdfs() {
     const sides = this.app.zones.sides;
@@ -9839,7 +9968,7 @@ class CheckDialog {
     const recs = this.pdfs();
     if (!recs.length) { this.app.toast(this.T.noPdf); return; }
     this.analyzer.forget(new Set(recs.map((r) => r.id)));
-    if (!this.dlg.open) this.dlg.showModal();
+    if (!this.dlg.open) { document.documentElement.classList.add("ck-lock"); this.dlg.showModal(); }
     this.render();
     let i = 0;
     for (const rec of recs) {
@@ -9855,6 +9984,9 @@ class CheckDialog {
     if (this.dlg.open) this.render();
   }
   cleanup() {
+    document.documentElement.classList.remove("ck-lock");
+    clearTimeout(this.resizeTimer);
+    this.plateRenderer.release();
     if (this.observer) { this.observer.disconnect(); this.observer = null; }
     for (const job of this.docs.values()) job.then((d) => d.destroy()).catch(() => { });
     this.docs.clear();
@@ -9899,7 +10031,7 @@ class CheckDialog {
     const glyphs = scan.pages.reduce((s, p) => s + p.glyphs, 0), inv = scan.pages.reduce((s, p) => s + p.invisible, 0);
     if (!scan.fonts.length || !glyphs) return { text: Util.esc(inv ? Util.fmt(T.fontsInvisible, { n: inv }) : T.fontsNone), level: "ok" };
     const items = scan.fonts.map((f) => `<li>${Util.esc(f.name)}（${Util.esc(f.embedded ? T.fontEmbedded : T.fontNotEmbedded)}）</li>`).join("");
-    return { text: `<details><summary>${Util.esc(Util.fmt(T.fontsSome, { n: scan.fonts.length }))}</summary><ul class="ck-ul">${items}</ul></details>`, level: "" };
+    return { text: `<details class="ck-fonts"><summary>${Util.esc(Util.fmt(T.fontsSome, { n: scan.fonts.length }))}</summary><ul class="ck-ul">${items}</ul></details>`, level: "" };
   }
   nombreSummary(res) {
     const T = this.T;
@@ -9998,36 +10130,93 @@ class CheckDialog {
     return `<div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.sizeCompareHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
+  // PAGE LAYOUT
+  fitBox(cols) {
+    const F = this.C.fit;
+    const cs = getComputedStyle(this.body);
+    const w = this.body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - UiScale.px(F.sideW);
+    const h = this.body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - UiScale.px(F.capH);
+    return { w: Math.max(F.minW, Math.floor(w / cols - UiScale.px(F.gap))), h: Math.max(F.minH, Math.floor(h)) };
+  }
+  pageSize(res, i, box) {
+    const pg = res.scan && res.scan.pages[i];
+    if (!pg || !pg.view) return { w: box.w, h: box.h };
+    const vw = pg.view[2] - pg.view[0], vh = pg.view[3] - pg.view[1];
+    const [w, h] = pg.rotate % 180 ? [vh, vw] : [vw, vh];
+    if (!(w > 0 && h > 0)) return { w: box.w, h: box.h };
+    const k = Math.min(box.w / w, box.h / h);
+    return { w: Math.floor(w * k), h: Math.floor(h * k) };
+  }
+  pageGroups(n, spread, binding) {
+    if (!spread) return Array.from({ length: n }, (_, i) => [i]);
+    return this.spreads(n).map((sp) => this.leftRight(sp, binding));
+  }
+  pageRows(rec, res, groups, spread, label, cell) {
+    const box = this.fitBox(spread ? 2 : 1);
+    return groups.map((g, k) => {
+      const pages = g.map((i) => {
+        if (i === null) { const sz = this.pageSize(res, g.find((x) => x !== null) ?? 0, box); return `<div class="ck-sp-page ck-sp-empty" style="width:${sz.w}px"></div>`; }
+        const sz = this.pageSize(res, i, box);
+        const c = cell(i);
+        return `<div class="ck-sp-page${c.cls ? " " + c.cls : ""}" style="width:${sz.w}px"><div class="ck-thumb" data-rec="${rec.id}" data-page="${i}" data-fw="${box.w}" data-fh="${box.h}" data-zoom="1"${c.attrs || ""} style="width:${sz.w}px;height:${sz.h}px"></div><div class="ck-sp-cap">${c.cap}</div></div>`;
+      }).join("");
+      return `<div class="ck-spread"><div class="ck-sp-no">${Util.esc(label(g, k))}</div><div class="ck-sp-pair">${pages}</div></div>`;
+    }).join("");
+  }
+  bindSelect() {
+    const T = this.T;
+    return `<label class="ck-field"><span>${Util.esc(T.bindLabel)}</span><select class="compact" data-key="binding">${[["auto", T.bindAuto], ["right", T.bindRight], ["left", T.bindLeft]].map(([v, l]) => `<option value="${v}"${this.state.binding === v ? " selected" : ""}>${Util.esc(l)}</option>`).join("")}</select></label>`;
+  }
+  coverSwitch(label) { return `<label class="switch"><input type="checkbox" data-key="single"${this.state.single ? " checked" : ""}><span>${Util.esc(label)}</span></label>`; }
+
   // COLOR TAB
   pageName(res, i) {
     const nb = res.layout[i] && res.layout[i].nombre;
     return nb ? Util.fmt(this.T.pageLabelNombre, { n: i + 1, v: nb.value }) : Util.fmt(this.T.pageLabel, { n: i + 1 });
   }
+  platesOn() { return PlateRenderer.allOn(this.state.plates); }
+  renderPlates(scan) {
+    const T = this.T, P = this.state.plates;
+    const box = (attr, on, label, color) => `<label class="ck-plate"><input type="checkbox" ${attr}${on ? " checked" : ""}><i${color ? ` style="background:${color}"` : ""}></i>${Util.esc(label)}</label>`;
+    const proc = this.C.plates.map((p) => box(`data-plate="${p.id}"`, P[p.id] !== false, p.label, p.color)).join("");
+    const spots = scan.spots.map((n) => box(`data-spot="${Util.esc(n)}"`, P.spots[n] !== false, n, "")).join("");
+    const err = this.plateError ? `<span class="ck-bad">${Util.esc(Util.fmt(T.platesFailed, { msg: this.plateError }))}</span>` : "";
+    return `<div class="ck-plates"><span>${Util.esc(T.platesLabel)}</span><span class="ck-plates-group"><b>${Util.esc(T.platesProcess)}</b>${proc}</span>${spots ? `<span class="ck-plates-group"><b>${Util.esc(T.platesSpot)}</b>${spots}</span>` : ""}<button type="button" class="compact" data-act="plates-all"${this.platesOn() ? " disabled" : ""}>${Util.esc(T.platesAll)}</button>${err}</div>`;
+  }
   renderColor() {
-    const T = this.T;
+    const T = this.T, s = this.state;
     const recs = this.pdfs().filter((r) => this.ready(r) && this.ready(r).scan);
     if (!recs.length) return this.waiting();
-    if (!recs.some((r) => r.id === this.state.colorFile)) {
+    if (!recs.some((r) => r.id === s.colorFile)) {
       const score = (r) => { const sc = this.ready(r).scan; return sc.spots.length ? 1 + sc.pages.filter((p) => this.levelOf(sc, p) !== "ok").length : 0; };
-      this.state.colorFile = recs.reduce((a, b) => (score(b) > score(a) ? b : a)).id;
+      s.colorFile = recs.reduce((a, b) => (score(b) > score(a) ? b : a)).id;
     }
-    const rec = recs.find((r) => r.id === this.state.colorFile);
+    const rec = recs.find((r) => r.id === s.colorFile);
     const res = this.ready(rec), scan = res.scan;
     const lv = scan.pages.map((p) => this.levelOf(scan, p));
     const cnt = (k) => lv.filter((x) => x === k).length;
-    const filter = `<div class="seg">${T.colorFilter.map(([v, l]) => `<button type="button" data-cfilter="${v}" aria-pressed="${this.state.colorFilter === v}">${Util.esc(l)}</button>`).join("")}</div>`;
+    const filter = `<div class="seg">${T.colorFilter.map(([v, l]) => `<button type="button" data-cfilter="${v}" aria-pressed="${s.colorFilter === v}">${Util.esc(l)}</button>`).join("")}</div>`;
+    const view = `<label class="ck-field"><span>${Util.esc(T.viewLabel)}</span><span class="seg">${T.viewModes.map(([v, l]) => `<button type="button" data-cview="${v}" aria-pressed="${s.colorView === v}">${Util.esc(l)}</button>`).join("")}</span></label>`;
+    const spread = s.colorView === "spread";
+    const hits = `<label class="switch"><input type="checkbox" data-key="hits"${s.hits ? " checked" : ""}><span>${Util.esc(T.colorHits)}</span></label>`;
     const sum = scan.spots.length ? Util.fmt(T.colorSummary, { ng: cnt("ng"), minor: cnt("minor"), ok: cnt("ok") }) : T.colorNoSpot;
-    const show = scan.pages.filter((p, i) => this.state.colorFilter === "all" || lv[i] === this.state.colorFilter || (!scan.spots.length && this.state.colorFilter !== "all" && lv[i] !== "ok"));
-    const cards = show.map((p) => {
-      const lvl = lv[p.index];
-      const cap = Util.fmt(T.colorCap, { page: this.pageName(res, p.index), g: p.cmyGlyphs, tg: p.glyphs, cov: (p.coverage * 100).toFixed(1) })
-        + (p.rgb ? T.colorCapRgb : "") + (p.images ? Util.fmt(T.colorCapImg, { n: p.images }) : "") + (p.unknown ? Util.fmt(T.colorCapUnknown, { n: p.unknown }) : "");
-      const label = lvl === "ng" ? T.levelNg : lvl === "minor" ? T.levelMinor : T.levelOk;
-      return `<figure class="ck-card ck-lv-${lvl}"><div class="ck-thumb" data-rec="${rec.id}" data-page="${p.index}" data-w="${this.C.thumbW}" data-hits="1" data-zoom="1"></div><figcaption><b>${Util.esc(label)}</b> ${Util.esc(cap)}</figcaption></figure>`;
-    }).join("");
-    return `<div class="ck-bar">${this.fileSelect("colorFile", recs, rec.id)}${filter}<span class="note">${Util.esc(Util.fmt(T.colorSpots, { v: scan.spots.join("、") || T.spotsNone }))}</span></div>
-      <p class="note ck-p">${Util.esc(sum)}</p><p class="note ck-p">${Util.esc(T.colorHint)}</p>
-      <div class="ck-cards">${cards || `<p class="note">${Util.esc(T.colorEmpty)}</p>`}</div>`;
+    const pass = (i) => s.colorFilter === "all" || lv[i] === s.colorFilter || (!scan.spots.length && lv[i] !== "ok");
+    const b = PdfLayout.binding(res.layout.length ? res.layout : [], s.binding).binding;
+    const groups = this.pageGroups(scan.pages.length, spread, b).map((g, k) => ({ g, k })).filter(({ g }) => g.some((i) => i !== null && pass(i)));
+    const plated = !this.platesOn();
+    const rows = this.pageRows(rec, res, groups.map((x) => x.g), spread,
+      (g, k) => (spread ? Util.fmt(T.spreadNo, { n: groups[k].k + 1 }) : this.pageName(res, g[0])),
+      (i) => {
+        const p = scan.pages[i], lvl = lv[i];
+        const cap = Util.fmt(T.colorCap, { page: this.pageName(res, i), g: p.cmyGlyphs, tg: p.glyphs, cov: (p.coverage * 100).toFixed(1) })
+          + (p.rgb ? T.colorCapRgb : "") + (p.images ? Util.fmt(T.colorCapImg, { n: p.images }) : "") + (p.unknown ? Util.fmt(T.colorCapUnknown, { n: p.unknown }) : "");
+        const label = lvl === "ng" ? T.levelNg : lvl === "minor" ? T.levelMinor : T.levelOk;
+        return { cls: `ck-lv-${lvl}`, attrs: `${s.hits ? ' data-hits="1"' : ""}${plated ? ' data-plates="1"' : ""}`, cap: `<span class="ck-lv">${Util.esc(label)}</span> ${Util.esc(cap)}` };
+      });
+    return `<div class="ck-bar">${this.fileSelect("colorFile", recs, rec.id)}${filter}${view}${spread ? this.coverSwitch(T.viewCover) + this.bindSelect() : ""}${hits}</div>
+      ${this.renderPlates(scan)}
+      <p class="note ck-p">${Util.esc(sum)}　${Util.esc(T.colorHint)}　${Util.esc(T.platesHint)}</p>
+      <div class="ck-spreads">${rows || `<p class="note">${Util.esc(T.colorEmpty)}</p>`}</div>`;
   }
 
   // SPREAD TAB
@@ -10112,20 +10301,16 @@ class CheckDialog {
     const rec = recs.find((r) => r.id === this.state.spreadFile);
     const res = this.ready(rec);
     const b = PdfLayout.binding(res.layout, this.state.binding).binding;
-    const page = (i) => {
-      if (i === null) return `<div class="ck-sp-page ck-sp-empty"></div>`;
-      const p = res.layout[i];
-      const nb = p.nombre;
-      const bad = nb && nb.side !== "center" && PdfLayout.expectSide(nb.value, b) !== nb.side;
-      const head = p.head || p.short || (p.key ? "" : T.spreadNoText);
-      return `<div class="ck-sp-page${bad ? " ck-sp-bad" : ""}"><div class="ck-thumb" data-rec="${rec.id}" data-page="${i}" data-w="${this.C.spreadThumbW}" data-zoom="1"></div><div class="ck-sp-cap"><b>${Util.esc(this.pageName(res, i))}</b>${bad ? ` <span class="ck-bad">${Util.esc(T.spreadNombreGutter)}</span>` : ""}<br>${Util.esc(head)}</div></div>`;
-    };
-    const rows = this.spreads(res.layout.length).map((sp, k) => {
-      const [l, r] = this.leftRight(sp, b);
-      return `<div class="ck-spread"><div class="ck-sp-no">${Util.esc(Util.fmt(T.spreadNo, { n: k + 1 }))}</div><div class="ck-sp-pair">${page(l)}${page(r)}</div></div>`;
-    }).join("");
-    const bind = `<select class="compact" data-key="binding">${[["auto", T.bindAuto], ["right", T.bindRight], ["left", T.bindLeft]].map(([v, l]) => `<option value="${v}"${this.state.binding === v ? " selected" : ""}>${Util.esc(l)}</option>`).join("")}</select>`;
-    return `<div class="ck-bar">${this.fileSelect("spreadFile", recs, rec.id)}<label class="ck-field"><span>${Util.esc(T.bindLabel)}</span>${bind}</label><label class="switch"><input type="checkbox" data-key="single"${this.state.single ? " checked" : ""}><span>${Util.esc(T.spreadSingle)}</span></label></div>
+    const rows = this.pageRows(rec, res, this.pageGroups(res.layout.length, true, b), true,
+      (g, k) => Util.fmt(T.spreadNo, { n: k + 1 }),
+      (i) => {
+        const p = res.layout[i];
+        const nb = p.nombre;
+        const bad = nb && nb.side !== "center" && PdfLayout.expectSide(nb.value, b) !== nb.side;
+        const head = p.head || p.short || (p.key ? "" : T.spreadNoText);
+        return { cls: bad ? "ck-sp-bad" : "", cap: `<b>${Util.esc(this.pageName(res, i))}</b>${bad ? ` <span class="ck-bad">${Util.esc(T.spreadNombreGutter)}</span>` : ""}<br>${Util.esc(head)}` };
+      });
+    return `<div class="ck-bar">${this.fileSelect("spreadFile", recs, rec.id)}${this.bindSelect()}${this.coverSwitch(T.spreadSingle)}</div>
       <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.spreadInstr)}</span><textarea rows="3" data-key="instr" placeholder="${Util.esc(T.spreadInstrPh)}">${Util.esc(this.state.instr)}</textarea></label><button type="button" class="primary" data-act="instr">${Util.esc(T.spreadMatch)}</button></div>
       ${this.renderInstr(res, b)}
       <p class="note ck-p">${Util.esc(T.spreadHint)}</p><div class="ck-spreads">${rows}</div>`;
@@ -10161,30 +10346,12 @@ class CheckDialog {
   }
 
   // NAMES TAB
-  xlsxFiles() { return [...this.app.store.files.values()].filter((r) => r.kind === "xlsx"); }
-  async loadList() {
-    const id = this.state.listId;
-    this.state.listNames = [];
-    let file = null;
-    if (id === "pick") file = this.state.listFile;
-    else if (id) { const r = this.app.store.files.get(id); file = r && r.file; }
-    if (!file) { this.render(); return; }
-    try {
-      await this.app.libs.require("xlsx");
-      const wb = window.XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: "array" });
-      this.state.listNames = NameRules.readList(wb);
-    } catch (err) { this.app.toast(Util.fmt(this.T.scanFailed, { msg: err.message || String(err) })); }
-    this.render();
-  }
   renderNames() {
     const T = this.T, s = this.state;
-    if (!s.listId) { const auto = this.xlsxFiles().find((r) => new RegExp(this.C.listRe).test(r.name.normalize("NFKC"))); if (auto) { s.listId = auto.id; this.loadList(); } }
     const modes = `<select class="compact" data-key="mode">${this.C.modes.map((m) => `<option value="${m.id}"${s.mode === m.id ? " selected" : ""}>${Util.esc(m.label)}</option>`).join("")}</select>`;
     const noBad = s.no && !NameRules.textbookNo(s.no);
-    const lists = `<select class="compact" data-key="listId"><option value="">${Util.esc(T.namesListNone)}</option>${this.xlsxFiles().map((r) => `<option value="${r.id}"${s.listId === r.id ? " selected" : ""}>${Util.esc(r.name)}</option>`).join("")}<option value="pick"${s.listId === "pick" ? " selected" : ""}>${Util.esc(s.listFile ? s.listFile.name : T.namesListPick)}</option></select><input type="file" accept=".xlsx,.xlsm,.xls" data-act="listfile" hidden>`;
     const bar = `<div class="ck-bar"><label class="ck-field"><span>${Util.esc(T.namesMode)}</span>${modes}</label>
-      <label class="ck-field"><span>${Util.esc(T.namesNo)}</span><input type="text" data-key="no" value="${Util.esc(s.no)}" placeholder="${Util.esc(T.namesNoPh)}"></label>${noBad ? `<span class="ck-bad">${Util.esc(T.namesNoBad)}</span>` : ""}
-      <label class="ck-field"><span>${Util.esc(T.namesList)}</span>${lists}</label></div>`;
+      <label class="ck-field"><span>${Util.esc(T.namesNo)}</span><input type="text" data-key="no" value="${Util.esc(s.no)}" placeholder="${Util.esc(T.namesNoPh)}"></label>${noBad ? `<span class="ck-bad">${Util.esc(T.namesNoBad)}</span>` : ""}</div>`;
     const pairs = this.app.pairs().filter((p) => p.reason !== "cross" && p.before && p.after && p.before.kind === "pdf");
     const rows = pairs.map((p) => {
       const role = this.role(p.after);
@@ -10193,29 +10360,70 @@ class CheckDialog {
       return `<tr><td>${Util.esc(FileRoles.label(role))}</td><td class="ck-name">${Util.esc(p.before.name)}</td><td class="ck-name">${Util.esc(p.after.name)}</td><td class="ck-name">${Util.esc(j.expected || "")}</td>${this.cell(Util.esc(res), j.ok === null ? "" : j.ok ? "ok" : j.near ? "warn" : "bad")}</tr>`;
     }).join("");
     const ruleTable = pairs.length ? `<div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.namesRuleHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="note ck-p">${Util.esc(T.namesNoPairs)}</p>`;
-    return `${bar}<p class="note ck-p">${Util.esc(T.namesHint)}</p>${ruleTable}
-      <h3 class="ck-h">${Util.esc(T.namesListTitle)}</h3>
-      <label class="ck-field ck-col"><span>${Util.esc(T.namesPaste)}</span><textarea rows="3" data-key="paste">${Util.esc(s.paste)}</textarea></label>
-      ${this.renderList()}`;
+    return `<h3 class="ck-h">${Util.esc(T.namesListTitle)}</h3>
+      <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.namesPaste)}</span><textarea rows="5" data-key="paste" placeholder="${Util.esc(T.namesPastePh)}">${Util.esc(s.paste)}</textarea></label><button type="button" class="primary" data-act="names">${Util.esc(T.namesMatch)}</button></div>
+      ${this.renderList()}
+      <h3 class="ck-h">${Util.esc(T.orderTitle)}</h3><p class="note ck-p">${Util.esc(T.orderHint)}</p>${this.renderOrder()}
+      <h3 class="ck-h">${Util.esc(T.namesRuleTitle)}</h3>${bar}<p class="note ck-p">${Util.esc(T.namesHint)}</p>${ruleTable}`;
   }
-  renderList() {
-    const T = this.T, s = this.state;
-    const pasted = s.paste.split(/\r?\n/).map((x) => NameRules.base(x.trim())).filter(Boolean);
-    const listed = [...new Set([...s.listNames, ...pasted])];
-    if (!listed.length) return `<p class="note ck-p">${Util.esc(T.namesListEmpty)}</p>`;
+  latestPdfs() {
     const latest = this.app.zones.sides.filter((x) => x !== "before");
     const pool = this.pdfs().filter((r) => latest.includes(r.side));
-    const figs = pool.filter((r) => this.role(r) === "figure");
+    return pool.length ? pool : this.pdfs();
+  }
+  renderList() {
+    const T = this.T;
+    const listed = NameRules.parseList(this.state.names);
+    if (!listed.length) return `<p class="note ck-p">${Util.esc(T.namesListEmpty)}</p>`;
+    const pool = this.latestPdfs();
     const used = new Set();
+    const tally = { ok: 0, near: 0, miss: 0 };
     const rows = listed.map((name) => {
       let hit = pool.find((r) => NameRules.base(r.name) === name), level = "ok", msg = T.namesFound;
       if (!hit) { hit = pool.find((r) => NameRules.norm(r.name) === NameRules.norm(name)); if (hit) { level = "warn"; msg = Util.fmt(T.namesNear, { name: hit.name }); } }
-      if (!hit) { level = "bad"; msg = T.namesMissing; }
-      else used.add(hit.id);
+      if (hit) { used.add(hit.id); tally[level === "ok" ? "ok" : "near"]++; }
+      else {
+        level = "bad";
+        tally.miss++;
+        const best = pool.map((r) => ({ r, v: NameRules.similarity(name, NameRules.base(r.name)) })).sort((a, b) => b.v - a.v)[0];
+        msg = best && best.v >= this.C.matchRatio ? Util.fmt(T.namesSimilar, { name: best.r.name }) : T.namesMissing;
+      }
       return `<tr><td class="ck-name">${Util.esc(name)}</td><td class="ck-name">${hit ? Util.esc(this.zoneMark(hit.side) + " " + hit.name) : ""}</td>${this.cell(Util.esc(msg), level)}</tr>`;
     });
-    const extra = s.listNames.length ? figs.filter((r) => !used.has(r.id)).map((r) => `<tr><td></td><td class="ck-name">${Util.esc(this.zoneMark(r.side) + " " + r.name)}</td>${this.cell(Util.esc(T.namesExtra), "warn")}</tr>`) : [];
-    return `<div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.namesListHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${[...rows, ...extra].join("")}</tbody></table></div>`;
+    const extra = pool.filter((r) => !used.has(r.id)).map((r) => `<tr><td></td><td class="ck-name">${Util.esc(this.zoneMark(r.side) + " " + r.name)}</td>${this.cell(Util.esc(T.namesExtra), "warn")}</tr>`);
+    const sum = Util.fmt(T.namesListSummary, { n: listed.length, ok: tally.ok, near: tally.near, miss: tally.miss, extra: extra.length });
+    return `<p class="ck-p ${tally.near || tally.miss ? "ck-bad" : "ck-ok"}">${Util.esc(sum)}</p><div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.namesListHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${[...rows, ...extra].join("")}</tbody></table></div>`;
+  }
+  orderCheck(res) {
+    const T = this.T;
+    const vals = res.layout.map((p) => (p.nombre ? p.nombre.value : null));
+    const known = vals.map((v, i) => ({ v, i })).filter((x) => x.v !== null);
+    if (!known.length) return { msg: [T.orderNone], level: "" };
+    if (known.length < 2) return { msg: [T.orderFew], level: "" };
+    const issues = [];
+    for (let k = 1; k < known.length; k++) {
+      const a = known[k - 1], b = known[k];
+      const step = b.v - a.v, want = b.i - a.i;
+      if (step === want) continue;
+      const key = step < 0 ? T.orderBack : step > want ? T.orderSkip : T.orderDup;
+      issues.push(Util.fmt(key, { a: a.i + 1, va: a.v, b: b.i + 1, vb: b.v }));
+    }
+    const missing = vals.map((v, i) => (v === null ? i + 1 : null)).filter((x) => x !== null);
+    const msg = issues.length ? issues : [Util.fmt(T.orderOk, { n: known.length })];
+    if (missing.length) msg.push(Util.fmt(T.orderMissing, { pages: this.pageList(missing) }));
+    return { msg, level: issues.length ? "bad" : "ok" };
+  }
+  renderOrder() {
+    const T = this.T;
+    const rows = this.latestPdfs().map((rec) => {
+      const res = this.ready(rec);
+      const name = `<td class="ck-name">${Util.esc(this.zoneMark(rec.side) + " " + rec.name)}</td>`;
+      if (!res) return `<tr>${name}<td colspan="3">${this.waiting()}</td></tr>`;
+      const vals = res.layout.map((p) => p.nombre && p.nombre.value).filter((v) => v);
+      const r = this.orderCheck(res);
+      return `<tr>${name}<td class="num">${res.layout.length}</td><td>${vals.length ? `${vals[0]}〜${vals[vals.length - 1]}` : ""}</td>${this.cell(r.msg.map((x) => Util.esc(x)).join("<br>"), r.level)}</tr>`;
+    }).join("");
+    return `<div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.orderHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   // LEAK TAB
@@ -10334,27 +10542,27 @@ class CheckDialog {
   onChange(e) {
     const el = e.target;
     if (el.dataset.role) { this.roles.set(el.dataset.role, el.value); this.render(); return; }
-    if (el.dataset.act === "listfile") { this.state.listFile = el.files && el.files[0] ? el.files[0] : null; this.loadList(); return; }
+    if (el.dataset.plate) { this.state.plates[el.dataset.plate] = el.checked; this.render(); return; }
+    if (el.dataset.spot !== undefined) { this.state.plates.spots[el.dataset.spot] = el.checked; this.render(); return; }
     const key = el.dataset.key;
     if (!key) return;
     this.state[key] = el.type === "checkbox" ? el.checked : el.value;
-    if (key === "listId") {
-      if (el.value === "pick") { const f = this.body.querySelector('input[data-act="listfile"]'); if (f) f.click(); return; }
-      this.loadList();
-      return;
-    }
-    if (key === "instr") return;
+    if (key === "instr" || key === "paste") return;
     this.render();
   }
   onClick(e) {
     const t = e.target;
     const f = t.closest("[data-cfilter]");
     if (f) { this.state.colorFilter = f.dataset.cfilter; this.render(); return; }
+    const v = t.closest("[data-cview]");
+    if (v) { this.state.colorView = v.dataset.cview; this.render(); return; }
     const c = t.closest("[data-color]");
     if (c) { this.state.colorFile = c.dataset.color; this.tab = "color"; this.render(); return; }
+    if (t.closest('[data-act="plates-all"]')) { this.state.plates = { spots: {} }; this.render(); return; }
     if (t.closest('[data-act="instr"]')) { const ta = this.body.querySelector('textarea[data-key="instr"]'); if (ta) this.state.instr = ta.value; this.render(); return; }
+    if (t.closest('[data-act="names"]')) { const ta = this.body.querySelector('textarea[data-key="paste"]'); if (ta) this.state.paste = ta.value; this.state.names = this.state.paste; this.render(); return; }
     const th = t.closest(".ck-thumb[data-zoom]");
-    if (th) this.zoom(th.dataset.rec, Number(th.dataset.page), th.dataset.hits === "1");
+    if (th) this.zoom(th.dataset.rec, Number(th.dataset.page), th.dataset.hits === "1", th.dataset.plates === "1");
   }
 
   // THUMBNAILS
@@ -10373,24 +10581,37 @@ class CheckDialog {
     return this.docs.get(rec.id);
   }
   observe() {
-    const els = this.body.querySelectorAll(".ck-thumb:not([data-done])");
+    const els = this.body.querySelectorAll(".ck-thumb[data-rec]");
     if (!els.length) return;
     this.observer = new IntersectionObserver((entries) => {
       for (const en of entries) {
-        if (!en.isIntersecting) continue;
-        this.observer.unobserve(en.target);
-        en.target.dataset.done = "1";
-        this.queue = this.queue.then(() => this.drawThumb(en.target)).catch((err) => console.error(err));
+        const el = en.target;
+        if (en.isIntersecting) {
+          if (el.dataset.state) continue;
+          el.dataset.state = "queued";
+          this.queue = this.queue.then(() => (el.dataset.state === "queued" ? this.drawThumb(el) : null)).catch((err) => console.error(err));
+        } else if (el.dataset.state) {
+          if (el.dataset.state === "drawn") el.replaceChildren();
+          delete el.dataset.state;
+        }
       }
     }, { root: this.body, rootMargin: "400px 0px" });
     els.forEach((el) => this.observer.observe(el));
   }
-  async drawPage(el, rec, index, width, withHits) {
-    if (!el.isConnected) return;
-    const doc = await this.doc(rec);
+  async plateDoc(rec) {
+    try { return await this.plateRenderer.doc(rec, this.state.plates); }
+    catch (err) {
+      console.error(err);
+      if (!this.plateError) { this.plateError = err && err.message ? err.message : String(err); const bar = this.body.querySelector(".ck-plates"); if (bar) bar.insertAdjacentHTML("beforeend", `<span class="ck-bad">${Util.esc(Util.fmt(this.T.platesFailed, { msg: this.plateError }))}</span>`); }
+      return this.doc(rec);
+    }
+  }
+  async drawPage(el, rec, index, fit, withHits, plated) {
+    if (!el.isConnected) return false;
+    const doc = plated && !this.platesOn() ? await this.plateDoc(rec) : await this.doc(rec);
     const page = await doc.getPage(index + 1);
     const base = page.getViewport({ scale: 1 });
-    const vp = page.getViewport({ scale: width / base.width });
+    const vp = page.getViewport({ scale: Math.min(fit.w / base.width, fit.h ? fit.h / base.height : Infinity) });
     const cv = document.createElement("canvas");
     const dpr = window.devicePixelRatio || 1;
     cv.width = Math.round(vp.width * dpr); cv.height = Math.round(vp.height * dpr);
@@ -10399,9 +10620,9 @@ class CheckDialog {
     g.scale(dpr, dpr);
     await page.render({ canvasContext: g, viewport: vp }).promise;
     page.cleanup();
-    el.innerHTML = "";
+    if (!el.isConnected) return false;
+    el.replaceChildren(cv);
     el.style.width = vp.width + "px"; el.style.height = vp.height + "px";
-    el.appendChild(cv);
     const res = this.ready(rec);
     const pg = withHits && res && res.scan ? res.scan.pages[index] : null;
     if (pg) {
@@ -10414,12 +10635,16 @@ class CheckDialog {
         el.appendChild(box);
       }
     }
+    return true;
   }
   async drawThumb(el) {
     const rec = this.app.store.files.get(el.dataset.rec);
-    if (rec) await this.drawPage(el, rec, Number(el.dataset.page), Number(el.dataset.w), el.dataset.hits === "1");
+    if (!rec) return;
+    const ok = await this.drawPage(el, rec, Number(el.dataset.page), { w: Number(el.dataset.fw), h: Number(el.dataset.fh) }, el.dataset.hits === "1", el.dataset.plates === "1");
+    if (ok && el.dataset.state === "queued") el.dataset.state = "drawn";
+    else if (ok) el.replaceChildren();
   }
-  zoom(recId, index, withHits) {
+  zoom(recId, index, withHits, plated) {
     const rec = this.app.store.files.get(recId);
     if (!rec) return;
     const wrap = document.createElement("div");
@@ -10428,7 +10653,7 @@ class CheckDialog {
     wrap.querySelector("button").addEventListener("click", () => wrap.remove(), { once: true });
     this.dlg.appendChild(wrap);
     const w = Math.min(this.C.zoomW, this.dlg.clientWidth - 80);
-    this.drawPage(wrap.querySelector(".ck-thumb"), rec, index, w, withHits).catch((err) => console.error(err));
+    this.drawPage(wrap.querySelector(".ck-thumb"), rec, index, { w, h: 0 }, withHits, plated).catch((err) => console.error(err));
   }
 }
 
