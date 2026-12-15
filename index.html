@@ -760,7 +760,9 @@ td.ck-font-cell:has(details) { cursor: pointer; }
 .ck-side-row.active { background: var(--accent-soft, var(--control)); box-shadow: inset calc(4 * var(--px)) 0 0 var(--accent); }
 .ck-side-mark { font-weight: 700; }
 .ck-side-name { word-break: break-all; }
-.ck-side-pages { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; align-self: stretch; padding-left: calc(8 * var(--px)); border-left: 1px solid var(--line-strong); }
+.ck-side-pages { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; align-self: center; padding-left: calc(8 * var(--px)); }
+.ck-side-rows { position: relative; }
+.ck-side-rows::after { content: ""; position: absolute; top: 0; bottom: 0; right: calc(8 * var(--px) + var(--ck-pages-w, 0px)); border-left: 1px solid var(--line-strong); pointer-events: none; }
 .ck-side-row.ck-side-2 .ck-side-pages { grid-row: 1 / span 2; grid-column: 3; }
 .ck-side-sub { grid-column: 2; word-break: break-all; color: var(--muted); }
 .ck-side-sub.ck-side-want { color: var(--ink); }
@@ -1318,7 +1320,7 @@ const USER_SETTINGS = {
       plistNg: "不一致",
       plistMissing: "リストにない",
       plistListed: "リストの名前",
-      plistNombre: "ノンブル {a}〜{b}",
+      plistNombre: "ノンブルから見たページ {a}〜{b}",
       plistNombreBad: "ページ番号とノンブルが違います",
       plistUnused: "リストにあって、このフォルダにないファイル（{n}）",
       spreadHint: "見開きは左・右の順に並べています（右開きは右のページが先）。各ページの上部の見出しを下に表示します。ノンブルがノド側（見開きの中央寄り）にあるページは赤で示します。",
@@ -10211,11 +10213,17 @@ class CheckDialog {
     };
     return { a: mark(A, ka, "ck-dx-a"), b: mark(B, kb, "ck-dx-b") };
   }
+  // ノンブルのないページ（扉など）も、前後のノンブルから番号を推定して範囲を求める
+  static nombreSpan(layout) {
+    const known = layout.map((p, i) => ({ i, v: p.nombre && p.nombre.value })).filter((x) => x.v);
+    if (!known.length) return null;
+    const first = known[0], last = known[known.length - 1];
+    return { a: first.v - first.i, b: last.v + (layout.length - 1 - last.i) };
+  }
   sideRow(rec, m) {
     const T = this.T;
     const res = this.ready(rec);
-    const vals = res ? res.layout.map((p) => p.nombre && p.nombre.value).filter((v) => v) : [];
-    const nb = vals.length ? { a: Math.min(...vals), b: Math.max(...vals) } : null;
+    const nb = res ? CheckDialog.nombreSpan(res.layout) : null;
     const nbText = nb ? Util.fmt(T.plistNombre, nb) : "";
     if (!m) {
       const listed = !!this.state.plistOn.trim();
@@ -10709,7 +10717,7 @@ class CheckDialog {
       <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.spreadInstr)}</span><textarea rows="3" data-key="instr" placeholder="${Util.esc(T.spreadInstrPh)}">${Util.esc(this.state.instr)}</textarea></label><button type="button" class="primary" data-act="instr">${Util.esc(T.spreadMatch)}</button></div>
       ${instr}
       <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.plistLabel)}</span><textarea rows="3" data-key="plist" placeholder="${Util.esc(T.plistPh)}">${Util.esc(this.state.plist)}</textarea></label><button type="button" class="primary" data-act="plist">${Util.esc(T.plistApply)}</button></div>
-      <p class="note ck-p">${Util.esc(T.spreadHint)}　${Util.esc(T.keyHint)}</p>${tg.folder ? `<div class="ck-split">${this.sidePanel(tg.recs, plist, ml)}<div class="splitter-v ck-side-split" role="separator" aria-orientation="vertical" tabindex="0" title="${Util.esc(T.sideResize)}"></div><div class="ck-spreads">${blocks}</div></div>` : `${plist.length ? `<div class="ck-side ck-side-one">${tg.recs.map((r) => this.sideRow(r, ml.byRec.get(r.id))).join("")}</div>` : ""}<div class="ck-spreads">${blocks}</div>`}`;
+      <p class="note ck-p">${Util.esc(T.spreadHint)}　${Util.esc(T.keyHint)}</p>${tg.folder ? `<div class="ck-split">${this.sidePanel(tg.recs, plist, ml)}<div class="splitter-v ck-side-split" role="separator" aria-orientation="vertical" tabindex="0" title="${Util.esc(T.sideResize)}"></div><div class="ck-spreads">${blocks}</div></div>` : `${plist.length ? `<div class="ck-side ck-side-one"><div class="ck-side-rows">${tg.recs.map((r) => this.sideRow(r, ml.byRec.get(r.id))).join("")}</div></div>` : ""}<div class="ck-spreads">${blocks}</div>`}`;
   }
   sidePanel(recs, plist, ml) {
     const T = this.T;
@@ -10717,7 +10725,7 @@ class CheckDialog {
     for (const r of recs) { const m = ml.byRec.get(r.id); if (!m) miss++; else if (m.exact) ok++; else ng++; }
     const sum = plist.length ? `<span class="note ${ng || miss ? "ck-bad" : "ck-ok"}">${Util.esc(Util.fmt(T.plistSummary, { ok, ng, miss }))}</span>` : `<span class="note">${Util.esc(T.plistNone)}</span>`;
     const unused = plist.length && ml.unused.length ? `<details class="ck-side-unused"><summary>${Util.esc(Util.fmt(T.plistUnused, { n: ml.unused.length }))}</summary><ul class="ck-ul">${ml.unused.map((e) => `<li>${Util.esc(e.name)}　${Util.esc(e.pages)}</li>`).join("")}</ul></details>` : "";
-    return `<aside class="ck-side"><div class="ck-side-h">${Util.esc(T.plistTitle)}（${recs.length}）${sum}</div>${recs.map((r) => this.sideRow(r, ml.byRec.get(r.id))).join("")}${unused}</aside>`;
+    return `<aside class="ck-side"><div class="ck-side-h">${Util.esc(T.plistTitle)}（${recs.length}）${sum}</div><div class="ck-side-rows">${recs.map((r) => this.sideRow(r, ml.byRec.get(r.id))).join("")}</div>${unused}</aside>`;
   }
 
   // CHAPTER TAB
