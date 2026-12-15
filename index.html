@@ -394,6 +394,9 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 #filter-seg button[data-filter="add"][aria-pressed="true"] { background: var(--hl-add-line); color: #ffffff; }
 #filter-seg button[data-filter="del"][aria-pressed="true"] { background: var(--hl-del-line); color: #ffffff; }
 .lens[hidden] { display: none; }
+.pv-controls { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: calc(8 * var(--px)); flex-wrap: wrap; min-height: calc(38 * var(--px)); padding: calc(3 * var(--px)) calc(10 * var(--px)); background: var(--control); border-bottom: 1px solid var(--line-strong); font-size: calc(12 * var(--px)); }
+.pv-controls .switch { font-size: calc(12 * var(--px)); font-weight: 500; }
+.pv-controls .bar-label { font-weight: 500; color: var(--muted); }
 .area-bar .switch { font-size: calc(12 * var(--px)); font-weight: 500; }
 .area-bar .bar-label, .psec-title .bar-label { font-weight: 500; color: var(--muted); }
 .psec-title .bar-label { margin-left: calc(16 * var(--px)); font-size: calc(12 * var(--px)); }
@@ -629,7 +632,8 @@ body.popup > .lens-area > .lens-split { display: none; }
 .lens-page .flash { animation: none; }
 .lens-missing { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); font-size: calc(12 * var(--px)); background: var(--surface); }
 .lens-missing.hl-del { outline: calc(3 * var(--px)) solid var(--hl-del-line); outline-offset: calc(-3 * var(--px)); }
-.detail-grid > .area-ph.lens-slot > .area-bar { writing-mode: horizontal-tb; flex: none; flex-wrap: wrap; padding: calc(3 * var(--px)) calc(6 * var(--px)) calc(3 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); }
+.detail-grid > .area-ph.lens-slot > .area-bar, .detail-grid > .area-ph.pv-slot > .area-bar { writing-mode: horizontal-tb; flex: none; flex-wrap: wrap; padding: calc(3 * var(--px)) calc(6 * var(--px)) calc(3 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); }
+.area-ph.pv-slot { display: flex; flex-direction: column; min-height: 0; }
 .area-ph.lens-slot { display: flex; flex-direction: column; min-height: 0; }
 .lens.lens-full { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); border-bottom: none; }
 .lens.lens-full .lens-cell { min-height: 0; }
@@ -738,6 +742,11 @@ td.ck-bad { background: var(--danger-soft); }
 .ck-thumb canvas { display: block; }
 .ck-hit { position: absolute; border: calc(1.5 * var(--px)) solid #e11d48; background: rgba(225, 29, 72, .12); pointer-events: none; }
 .ck-hit-text { border-style: dashed; }
+.ck-file-h { position: sticky; top: calc(var(--ck-sticky-h, 0px) - 10 * var(--px)); z-index: 4; display: flex; align-items: baseline; gap: calc(10 * var(--px)); padding: calc(6 * var(--px)) calc(10 * var(--px)); border-left: calc(4 * var(--px)) solid var(--accent); background: linear-gradient(var(--control), var(--control)), var(--surface); font-size: calc(13 * var(--px)); word-break: break-all; }
+.ck-file { display: flex; flex-direction: column; gap: calc(14 * var(--px)); }
+.ck-file + .ck-file { margin-top: calc(10 * var(--px)); }
+.ck-file-h .note { font-weight: 400; }
+td.ck-font-cell:has(details) { cursor: pointer; }
 .ck-spreads { display: flex; flex-direction: column; gap: calc(14 * var(--px)); }
 .ck-spread { display: flex; align-items: flex-start; gap: calc(12 * var(--px)); }
 .ck-sp-no { width: calc(64 * var(--px)); flex: none; font-size: calc(12 * var(--px)); color: var(--muted); padding-top: calc(4 * var(--px)); }
@@ -888,6 +897,15 @@ dialog::backdrop { background: var(--backdrop); }
           </div>
           <div class="splitter-v" id="split-v" role="separator" aria-orientation="vertical" tabindex="0" title="ドラッグで一覧とプレビューの幅を変更（ダブルクリックで元に戻す）"></div>
           <div class="area" id="area-preview" data-area="preview" data-detach-at-title>
+            <div class="pv-controls" id="pv-controls">
+              <label class="switch"><input type="checkbox" id="hl-toggle" checked><span>強調表示</span></label>
+              <label class="switch"><input type="checkbox" id="lens-toggle"><span id="lens-toggle-label"></span></label>
+              <label class="switch"><input type="checkbox" id="flicker-toggle"><span>煽り検版</span></label>
+              <select class="compact" id="flicker-speed" title="切り替えの速さ" aria-label="切り替えの速さ"></select>
+              <span class="flicker-ind" id="flicker-ind" hidden></span>
+              <label class="switch"><input type="checkbox" id="fit-toggle"><span>常に全体表示</span></label>
+              <span class="zoom-ctl"><span class="bar-label">倍率</span><button type="button" class="zoom-btn" id="zoom-out" aria-label="縮小" title="縮小">−</button><input type="range" id="zoom-range" aria-label="表示倍率"><button type="button" class="zoom-btn" id="zoom-in" aria-label="拡大" title="拡大">＋</button><span class="zoom-val" id="zoom-val">100%</span></span>
+            </div>
             <div class="area lens-area" id="area-lens" data-area="lens" data-detach-at-title hidden>
               <div class="area-bar"><span class="area-title" id="lens-title"></span><span class="spacer"></span></div>
               <div class="lens" id="lens" hidden></div>
@@ -896,13 +914,6 @@ dialog::backdrop { background: var(--backdrop); }
             <div class="area-bar">
               <span class="area-title">全体プレビュー</span>
               <span class="spacer"></span>
-              <label class="switch"><input type="checkbox" id="hl-toggle" checked><span>強調表示</span></label>
-              <label class="switch"><input type="checkbox" id="lens-toggle"><span id="lens-toggle-label"></span></label>
-              <label class="switch"><input type="checkbox" id="flicker-toggle"><span>煽り検版</span></label>
-              <select class="compact" id="flicker-speed" title="切り替えの速さ" aria-label="切り替えの速さ"></select>
-              <span class="flicker-ind" id="flicker-ind" hidden></span>
-              <label class="switch"><input type="checkbox" id="fit-toggle"><span>常に全体表示</span></label>
-              <span class="zoom-ctl"><span class="bar-label">倍率</span><button type="button" class="zoom-btn" id="zoom-out" aria-label="縮小" title="縮小">−</button><input type="range" id="zoom-range" aria-label="表示倍率"><button type="button" class="zoom-btn" id="zoom-in" aria-label="拡大" title="拡大">＋</button><span class="zoom-val" id="zoom-val">100%</span></span>
             </div>
             <div class="compare" id="compare"></div>
           </div>
@@ -1147,7 +1158,7 @@ const USER_SETTINGS = {
     nombreSeqMin: 3,
     nombreSeqRatio: 0.3,
     zoomW: 900,
-    fit: { sideW: 160, capH: 64, gap: 4, minW: 120, minH: 160, resizeMs: 200 },
+    fit: { sideW: 160, capH: 64, fileHeadH: 40, gap: 4, minW: 120, minH: 160, resizeMs: 200 },
     plates: [
       { id: "c", label: "C", color: "#00a0e9" },
       { id: "m", label: "M", color: "#e4007f" },
@@ -1275,6 +1286,12 @@ const USER_SETTINGS = {
       spreadMatch: "照合",
       spreadHint: "見開きは左・右の順に並べています（右開きは右のページが先）。各ページの上部の見出しを下に表示します。ノンブルがノド側（見開きの中央寄り）にあるページは赤で示します。",
       spreadNo: "見開き {n}",
+      unitLabel: "表示単位",
+      unitModes: [["file", "ファイルごと"], ["folder", "フォルダごと"]],
+      folderRoot: "（フォルダなし）",
+      filePages: "{n}ページ",
+      fileNoMatch: "このファイルに該当するページはありません",
+      keyHint: "キーボードの ↑↓ で前後のページ（見開き）へ、←→ で前後のファイル（フォルダごとのときはフォルダ）へ移動します。",
       spreadBlank: "（白ページ）",
       spreadNoText: "（文字なし）",
       spreadNombreGutter: "ノンブルがノド側",
@@ -8417,6 +8434,7 @@ class ResultView {
     if (!this.current || this.detail.hidden) return false;
     const t = e.target;
     if (t && t.closest && t.closest("textarea, select, input:not([type=checkbox]), [contenteditable=true], dialog[open]")) return false;
+    if (document.querySelector("dialog[open]")) return false;
     if (e.altKey || e.ctrlKey || e.metaKey) return false;
     if (e.key === "Enter" && t && t.closest && t.closest("button, a, summary, input[type=checkbox]")) return false;
     if (t && t.ownerDocument && t.ownerDocument !== document) return true;
@@ -10017,13 +10035,17 @@ class CheckDialog {
     this.roles = new Map();
     this.docs = new Map();
     this.results = new Map();
-    this.state = { colorFile: null, colorFilter: "ng", colorView: "spread", hits: true, plates: { spots: {} }, spreadFile: null, single: true, binding: "auto", instr: "", mode: "partial", no: "", paste: "", names: "", req: "", leakPair: "" };
+    this.state = { colorFile: null, colorFilter: "ng", colorView: "spread", hits: true, plates: { spots: {} }, spreadFile: null, colorFolder: null, spreadFolder: null, unit: "file", single: true, binding: "auto", instr: "", mode: "partial", no: "", paste: "", names: "", req: "", leakPair: "" };
     this.queue = Promise.resolve();
     this.observer = null;
     this.plateRenderer = new PlateRenderer(app);
     this.plateError = "";
     this.resizeTimer = 0;
     this.stickyH = 0;
+    this.fontOpen = new Set();
+    this.nav = null;
+    this.scrollReset = false;
+    this.shownSpots = [];
     this.build();
   }
   build() {
@@ -10044,7 +10066,68 @@ class CheckDialog {
     on(this.body, "click", (e) => this.onClick(e));
     on(this.body, "input", (e) => { if (e.target.dataset.key) this.state[e.target.dataset.key] = e.target.value; });
     on(window, "resize", () => this.onResize());
+    on(document, "keydown", (e) => this.onKey(e));
   }
+  // キーボード：↑↓でページ（見開き）移動、←→で前後のファイル／フォルダへ
+  onKey(e) {
+    if (!this.dlg.open || !this.nav || !["color", "spread"].includes(this.tab)) return;
+    if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (t && t.closest && t.closest("textarea, select, input:not([type=checkbox])")) return;
+    if (this.dlg.querySelector(".ck-zoom")) return;
+    e.preventDefault();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") this.stepPage(e.key === "ArrowDown" ? 1 : -1);
+    else this.stepTarget(e.key === "ArrowRight" ? 1 : -1);
+  }
+  stepPage(d) {
+    const rows = [...this.body.querySelectorAll(".ck-spread")];
+    if (!rows.length) return;
+    const head = this.body.querySelector(".ck-file-h");
+    const line = () => { const st = this.body.querySelector(".ck-sticky"); return (st ? st.getBoundingClientRect().bottom : this.body.getBoundingClientRect().top) + (head ? head.offsetHeight : 0); };
+    const gap = UiScale.px(8);
+    const pos = rows.map((r) => r.getBoundingClientRect().top - line() - gap);
+    let i = -1;
+    if (d > 0) i = pos.findIndex((p) => p > 2);
+    else pos.forEach((p, k) => { if (p < -2) i = k; });
+    if (i < 0) { this.body.scrollTop = d > 0 ? this.body.scrollHeight : 0; return; }
+    this.body.scrollTop += pos[i];
+    const again = rows[i].getBoundingClientRect().top - line() - gap;
+    if (Math.abs(again) > 1) this.body.scrollTop += again;
+  }
+  stepTarget(d) {
+    const { key, keys, cur } = this.nav;
+    const i = keys.indexOf(cur) + d;
+    if (i < 0 || i >= keys.length) return;
+    this.state[key] = keys[i];
+    this.scrollReset = true;
+    this.render();
+  }
+  // 表示単位（ファイルごと／フォルダごと）
+  folderKey(rec) { const p = String(rec.path || rec.name); const i = p.lastIndexOf("/"); return rec.side + "|" + (i > 0 ? p.slice(0, i) : ""); }
+  folderLabel(key) { const k = key.indexOf("|"), dir = key.slice(k + 1); return dir || this.zoneMark(key.slice(0, k)) + " " + this.T.folderRoot; }
+  folders(recs) {
+    const sides = this.app.zones.sides;
+    const m = new Map();
+    for (const r of recs) { const k = this.folderKey(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
+    for (const list of m.values()) list.sort((a, b) => BookOrder.compare(a.path || a.name, b.path || b.name));
+    const side = (k) => sides.indexOf(k.slice(0, k.indexOf("|")));
+    return new Map([...m].sort(([a], [b]) => (side(a) - side(b)) || a.localeCompare(b, "ja", { numeric: true })));
+  }
+  target(tab, recs) {
+    const s = this.state, T = this.T, fileKey = tab + "File", dirKey = tab + "Folder";
+    const unit = `<label class="ck-field"><span>${Util.esc(T.unitLabel)}</span><span class="seg">${T.unitModes.map(([v, l]) => `<button type="button" data-unit="${v}" aria-pressed="${s.unit === v}">${Util.esc(l)}</button>`).join("")}</span></label>`;
+    if (s.unit === "folder") {
+      const fm = this.folders(recs);
+      const keys = [...fm.keys()];
+      if (!fm.has(s[dirKey])) { const cur = recs.find((r) => r.id === s[fileKey]); s[dirKey] = cur ? this.folderKey(cur) : keys[0]; }
+      this.nav = { key: dirKey, keys, cur: s[dirKey] };
+      const select = `<select class="title-select" data-key="${dirKey}">${keys.map((k) => `<option value="${Util.esc(k)}"${k === s[dirKey] ? " selected" : ""}>${Util.esc(this.folderLabel(k))}（${fm.get(k).length}）</option>`).join("")}</select>`;
+      return { folder: true, recs: fm.get(s[dirKey]), unit, select };
+    }
+    this.nav = { key: fileKey, keys: recs.map((r) => r.id), cur: s[fileKey] };
+    return { folder: false, recs: recs.filter((r) => r.id === s[fileKey]), unit, select: this.fileSelect(fileKey, recs, s[fileKey]) };
+  }
+  fileHead(rec, res) { return `<div class="ck-file-h"><b>${Util.esc(rec.name)}</b><span class="note">${Util.esc(Util.fmt(this.T.filePages, { n: res.layout.length || (res.scan ? res.scan.pages.length : 0) }))}</span></div>`; }
   onResize() {
     if (!this.dlg.open || !["files", "color", "spread"].includes(this.tab)) return;
     clearTimeout(this.resizeTimer);
@@ -10091,14 +10174,17 @@ class CheckDialog {
   render() {
     for (const b of Dom.byId("ck-tabs").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.tab === this.tab));
     if (this.observer) this.observer.disconnect();
+    this.nav = null;
     const fn = { files: "renderFiles", color: "renderColor", spread: "renderSpread", chapter: "renderChapter", names: "renderNames", leak: "renderLeak" }[this.tab];
     const scroll = this.body.scrollTop;
     this.body.innerHTML = this[fn]();
     const sticky = this.body.querySelector(".ck-sticky");
     const stickyH = sticky ? Math.ceil(sticky.getBoundingClientRect().height) : 0;
     if (Math.abs(stickyH - this.stickyH) > 1) { this.stickyH = stickyH; this.body.innerHTML = this[fn](); }
+    this.body.style.setProperty("--ck-sticky-h", stickyH + "px");
     if (this.tab === "files") this.body.querySelectorAll("table.ck-table").forEach((t) => this.fitTable(t));
-    this.body.scrollTop = scroll;
+    this.body.scrollTop = this.scrollReset ? 0 : scroll;
+    this.scrollReset = false;
     this.observe();
   }
   fitTable(table) {
@@ -10144,7 +10230,7 @@ class CheckDialog {
     const glyphs = scan.pages.reduce((s, p) => s + p.glyphs, 0), inv = scan.pages.reduce((s, p) => s + p.invisible, 0);
     if (!scan.fonts.length || !glyphs) return { text: Util.esc(inv ? Util.fmt(T.fontsInvisible, { n: inv }) : T.fontsNone), level: "ok" };
     const items = scan.fonts.map((f) => `<li>${Util.esc(f.name)}（${Util.esc(f.embedded ? T.fontEmbedded : T.fontNotEmbedded)}）</li>`).join("");
-    return { text: `<details class="ck-fonts"><summary>${Util.esc(Util.fmt(T.fontsSome, { n: scan.fonts.length }))}</summary><ul class="ck-ul">${items}</ul></details>`, level: "" };
+    return { text: `<details class="ck-fonts"${this.fontOpen.has(scan.recId) ? " open" : ""}><summary>${Util.esc(Util.fmt(T.fontsSome, { n: scan.fonts.length }))}</summary><ul class="ck-ul">${items}</ul></details>`, level: "" };
   }
   nombreSummary(res) {
     const T = this.T;
@@ -10211,7 +10297,7 @@ class CheckDialog {
       res.scan.recId = rec.id;
       if (res.scan.encrypted) return `<tr>${pre}<td class="num">${res.scan.pages.length}</td><td colspan="6" class="ck-warn">${Util.esc(T.encrypted)}</td></tr>`;
       const size = this.sizeSummary(res.scan), font = this.fontSummary(res.scan), nb = this.nombreSummary(res), cmy = this.cmySummary(res.scan), rg = this.rangeSummary(res);
-      return `<tr>${pre}<td class="num">${res.scan.pages.length}</td>${this.cell(size.text, size.level)}${this.cell(rg.text, rg.level)}${this.cell(font.text, font.level)}${this.cell(nb.text, nb.level)}<td>${Util.esc(res.scan.spots.join("、") || T.spotsNone)}</td>${this.cell(cmy.text, cmy.level)}</tr>`;
+      return `<tr>${pre}<td class="num">${res.scan.pages.length}</td>${this.cell(size.text, size.level)}${this.cell(rg.text, rg.level)}<td class="${this.cls(font.level)} ck-font-cell" data-fonts="${rec.id}">${font.text}</td>${this.cell(nb.text, nb.level)}<td>${Util.esc(res.scan.spots.join("、") || T.spotsNone)}</td>${this.cell(cmy.text, cmy.level)}</tr>`;
     }).join("");
     const bind = `<label class="ck-field"><span>${Util.esc(T.bindLabel)}</span><select class="compact" data-key="binding">${[["auto", T.bindAuto], ["right", T.bindRight], ["left", T.bindLeft]].map(([v, l]) => `<option value="${v}"${this.state.binding === v ? " selected" : ""}>${Util.esc(l)}</option>`).join("")}</select></label>`;
     return `<div class="ck-bar">${bind}<span class="note">${Util.esc(T.roleTitle)}</span></div>
@@ -10248,7 +10334,7 @@ class CheckDialog {
     const F = this.C.fit;
     const cs = getComputedStyle(this.body);
     const w = this.body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - UiScale.px(F.sideW);
-    const h = this.body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - UiScale.px(F.capH) - (this.tab === "color" ? this.stickyH : 0);
+    const h = this.body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - UiScale.px(F.capH) - this.stickyH - (this.state.unit === "folder" && ["color", "spread"].includes(this.tab) ? UiScale.px(F.fileHeadH) : 0);
     return { w: Math.max(F.minW, Math.floor(w / cols - UiScale.px(F.gap))), h: Math.max(F.minH, Math.floor(h)) };
   }
   pageSize(res, i, box) {
@@ -10305,32 +10391,39 @@ class CheckDialog {
       const score = (r) => { const sc = this.ready(r).scan; return sc.spots.length ? 1 + sc.pages.filter((p) => this.levelOf(sc, p) !== "ok").length : 0; };
       s.colorFile = recs.reduce((a, b) => (score(b) > score(a) ? b : a)).id;
     }
-    const rec = recs.find((r) => r.id === s.colorFile);
-    const res = this.ready(rec), scan = res.scan;
-    const lv = scan.pages.map((p) => this.levelOf(scan, p));
-    const cnt = (k) => lv.filter((x) => x === k).length;
+    const tg = this.target("color", recs);
     const filter = `<div class="seg">${T.colorFilter.map(([v, l]) => `<button type="button" data-cfilter="${v}" aria-pressed="${s.colorFilter === v}">${Util.esc(l)}</button>`).join("")}</div>`;
     const view = `<label class="ck-field"><span>${Util.esc(T.viewLabel)}</span><span class="seg">${T.viewModes.map(([v, l]) => `<button type="button" data-cview="${v}" aria-pressed="${s.colorView === v}">${Util.esc(l)}</button>`).join("")}</span></label>`;
     const spread = s.colorView === "spread";
     const hits = `<label class="switch"><input type="checkbox" data-key="hits"${s.hits ? " checked" : ""}><span>${Util.esc(T.colorHits)}</span></label>`;
-    const sum = scan.spots.length ? Util.fmt(T.colorSummary, { ng: cnt("ng"), minor: cnt("minor"), ok: cnt("ok") }) : T.colorNoSpot;
-    const pass = (i) => s.colorFilter === "all" || lv[i] === s.colorFilter || (!scan.spots.length && lv[i] !== "ok");
-    const b = PdfLayout.binding(res.layout.length ? res.layout : [], s.binding).binding;
-    const groups = this.pageGroups(scan.pages.length, spread, b).map((g, k) => ({ g, k })).filter(({ g }) => g.some((i) => i !== null && pass(i)));
     const plated = !this.platesOn();
-    const rows = this.pageRows(rec, res, groups.map((x) => x.g), spread,
-      (g, k) => (spread ? Util.fmt(T.spreadNo, { n: groups[k].k + 1 }) : this.pageName(res, g[0])),
-      (i) => {
-        const p = scan.pages[i], lvl = lv[i];
-        const cap = Util.fmt(T.colorCap, { page: this.pageName(res, i), g: p.cmyGlyphs, tg: p.glyphs, cov: (p.coverage * 100).toFixed(1) })
-          + (p.rgb ? T.colorCapRgb : "") + (p.images ? Util.fmt(T.colorCapImg, { n: p.images }) : "") + (p.unknown ? Util.fmt(T.colorCapUnknown, { n: p.unknown }) : "");
-        const label = lvl === "ng" ? T.levelNg : lvl === "minor" ? T.levelMinor : T.levelOk;
-        return { cls: `ck-lv-${lvl}`, attrs: `${s.hits ? ' data-hits="1"' : ""}${plated ? ' data-plates="1"' : ""}`, cap: `<span class="ck-lv">${Util.esc(label)}</span> ${Util.esc(cap)}` };
-      });
-    return `<div class="ck-sticky"><div class="ck-bar">${this.fileSelect("colorFile", recs, rec.id)}${filter}${view}${spread ? this.coverSwitch(T.viewCover) + this.bindSelect() : ""}${hits}</div>
-      ${this.renderPlates(scan)}</div>
-      <p class="note ck-p">${Util.esc(sum)}　${Util.esc(T.colorHint)}　${Util.esc(T.platesHint)}</p>
-      <div class="ck-spreads">${rows || `<p class="note">${Util.esc(T.colorEmpty)}</p>`}</div>`;
+    const spots = [...new Set(tg.recs.flatMap((r) => this.ready(r).scan.spots))];
+    this.shownSpots = spots;
+    const cnt = { ng: 0, minor: 0, ok: 0 };
+    const blocks = tg.recs.map((rec) => {
+      const res = this.ready(rec), scan = res.scan;
+      const lv = scan.pages.map((p) => this.levelOf(scan, p));
+      lv.forEach((x) => { cnt[x]++; });
+      const pass = (i) => s.colorFilter === "all" || lv[i] === s.colorFilter || (!scan.spots.length && lv[i] !== "ok");
+      const b = PdfLayout.binding(res.layout.length ? res.layout : [], s.binding).binding;
+      const groups = this.pageGroups(scan.pages.length, spread, b).map((g, k) => ({ g, k })).filter(({ g }) => g.some((i) => i !== null && pass(i)));
+      const rows = this.pageRows(rec, res, groups.map((x) => x.g), spread,
+        (g, k) => (spread ? Util.fmt(T.spreadNo, { n: groups[k].k + 1 }) : this.pageName(res, g[0])),
+        (i) => {
+          const p = scan.pages[i], lvl = lv[i];
+          const cap = Util.fmt(T.colorCap, { page: this.pageName(res, i), g: p.cmyGlyphs, tg: p.glyphs, cov: (p.coverage * 100).toFixed(1) })
+            + (p.rgb ? T.colorCapRgb : "") + (p.images ? Util.fmt(T.colorCapImg, { n: p.images }) : "") + (p.unknown ? Util.fmt(T.colorCapUnknown, { n: p.unknown }) : "");
+          const label = lvl === "ng" ? T.levelNg : lvl === "minor" ? T.levelMinor : T.levelOk;
+          return { cls: `ck-lv-${lvl}`, attrs: `${s.hits ? ' data-hits="1"' : ""}${plated ? ' data-plates="1"' : ""}`, cap: `<span class="ck-lv">${Util.esc(label)}</span> ${Util.esc(cap)}` };
+        });
+      if (!tg.folder) return rows;
+      return `<section class="ck-file">${this.fileHead(rec, res)}${rows || `<p class="note">${Util.esc(T.fileNoMatch)}</p>`}</section>`;
+    }).join("");
+    const sum = spots.length ? Util.fmt(T.colorSummary, cnt) : T.colorNoSpot;
+    return `<div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${filter}${view}${spread ? this.coverSwitch(T.viewCover) + this.bindSelect() : ""}${hits}</div>
+      ${this.renderPlates({ spots })}</div>
+      <p class="note ck-p">${Util.esc(sum)}　${Util.esc(T.colorHint)}　${Util.esc(T.platesHint)}　${Util.esc(T.keyHint)}</p>
+      <div class="ck-spreads">${blocks || `<p class="note">${Util.esc(T.colorEmpty)}</p>`}</div>`;
   }
 
   // SPREAD TAB
@@ -10412,22 +10505,29 @@ class CheckDialog {
     const recs = this.pdfs().filter((r) => this.ready(r) && this.ready(r).layout.length);
     if (!recs.length) return this.waiting();
     if (!recs.some((r) => r.id === this.state.spreadFile)) this.state.spreadFile = recs[0].id;
-    const rec = recs.find((r) => r.id === this.state.spreadFile);
-    const res = this.ready(rec);
-    const b = PdfLayout.binding(res.layout, this.state.binding).binding;
-    const rows = this.pageRows(rec, res, this.pageGroups(res.layout.length, true, b), true,
-      (g, k) => Util.fmt(T.spreadNo, { n: k + 1 }),
-      (i) => {
-        const p = res.layout[i];
-        const nb = p.nombre;
-        const bad = nb && nb.side !== "center" && PdfLayout.expectSide(nb.value, b) !== nb.side;
-        const head = p.head || p.short || (p.key ? "" : T.spreadNoText);
-        return { cls: bad ? "ck-sp-bad" : "", cap: `<b>${Util.esc(this.pageName(res, i))}</b>${bad ? ` <span class="ck-bad">${Util.esc(T.spreadNombreGutter)}</span>` : ""}<br>${Util.esc(head)}` };
-      });
-    return `<div class="ck-bar">${this.fileSelect("spreadFile", recs, rec.id)}${this.bindSelect()}${this.coverSwitch(T.spreadSingle)}</div>
+    const tg = this.target("spread", recs);
+    const hasInstr = CheckDialog.parseInstr(this.state.instr).length > 0;
+    let instr = "";
+    const blocks = tg.recs.map((rec) => {
+      const res = this.ready(rec);
+      const b = PdfLayout.binding(res.layout, this.state.binding).binding;
+      const rows = this.pageRows(rec, res, this.pageGroups(res.layout.length, true, b), true,
+        (g, k) => Util.fmt(T.spreadNo, { n: k + 1 }),
+        (i) => {
+          const p = res.layout[i];
+          const nb = p.nombre;
+          const bad = nb && nb.side !== "center" && PdfLayout.expectSide(nb.value, b) !== nb.side;
+          const head = p.head || p.short || (p.key ? "" : T.spreadNoText);
+          return { cls: bad ? "ck-sp-bad" : "", cap: `<b>${Util.esc(this.pageName(res, i))}</b>${bad ? ` <span class="ck-bad">${Util.esc(T.spreadNombreGutter)}</span>` : ""}<br>${Util.esc(head)}` };
+        });
+      if (!tg.folder) { instr = this.renderInstr(res, b); return rows; }
+      return `<section class="ck-file">${this.fileHead(rec, res)}${hasInstr ? this.renderInstr(res, b) : ""}${rows}</section>`;
+    }).join("");
+    if (tg.folder && !hasInstr) instr = `<p class="note ck-p">${Util.esc(T.instrEmpty)}</p>`;
+    return `<div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${this.bindSelect()}${this.coverSwitch(T.spreadSingle)}</div></div>
       <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.spreadInstr)}</span><textarea rows="3" data-key="instr" placeholder="${Util.esc(T.spreadInstrPh)}">${Util.esc(this.state.instr)}</textarea></label><button type="button" class="primary" data-act="instr">${Util.esc(T.spreadMatch)}</button></div>
-      ${this.renderInstr(res, b)}
-      <p class="note ck-p">${Util.esc(T.spreadHint)}</p><div class="ck-spreads">${rows}</div>`;
+      ${instr}
+      <p class="note ck-p">${Util.esc(T.spreadHint)}　${Util.esc(T.keyHint)}</p><div class="ck-spreads">${blocks}</div>`;
   }
 
   // CHAPTER TAB
@@ -10662,19 +10762,32 @@ class CheckDialog {
     if (!key) return;
     this.state[key] = el.type === "checkbox" ? el.checked : el.value;
     if (key === "instr" || key === "paste") return;
+    if (/^(color|spread)(File|Folder)$/.test(key)) this.scrollReset = true;
     this.render();
   }
   onClick(e) {
     const t = e.target;
+    const fc = t.closest("td.ck-font-cell");
+    if (fc) {
+      const d = fc.querySelector("details");
+      if (d) {
+        e.preventDefault();
+        d.open = !d.open;
+        if (d.open) this.fontOpen.add(fc.dataset.fonts); else this.fontOpen.delete(fc.dataset.fonts);
+      }
+      return;
+    }
+    const u = t.closest("[data-unit]");
+    if (u) { if (this.state.unit !== u.dataset.unit) { this.state.unit = u.dataset.unit; this.scrollReset = true; this.render(); } return; }
     const f = t.closest("[data-cfilter]");
     if (f) { this.state.colorFilter = f.dataset.cfilter; this.render(); return; }
     const v = t.closest("[data-cview]");
     if (v) { this.state.colorView = v.dataset.cview; this.render(); return; }
     const c = t.closest("[data-color]");
-    if (c) { this.state.colorFile = c.dataset.color; this.tab = "color"; this.render(); return; }
+    if (c) { this.state.colorFile = c.dataset.color; this.state.colorFolder = null; this.tab = "color"; this.scrollReset = true; this.render(); return; }
     if (t.closest('[data-act="plates-kspot"]')) {
-      const rec = this.app.store.files.get(this.state.colorFile), res = rec && this.ready(rec);
-      if (res && res.scan) { const on = this.kSpotOff(res.scan); this.state.plates.k = on; res.scan.spots.forEach((n) => { this.state.plates.spots[n] = on; }); this.render(); }
+      const sc = { spots: this.shownSpots };
+      const on = this.kSpotOff(sc); this.state.plates.k = on; sc.spots.forEach((n) => { this.state.plates.spots[n] = on; }); this.render();
       return;
     }
     if (t.closest('[data-act="plates-all"]')) { this.state.plates = { spots: {} }; this.render(); return; }
@@ -10909,11 +11022,16 @@ class App {
   onAreaChanged(id, act) {
     if (act === "blocked") { this.toast(USER_SETTINGS.text.popupBlocked); return; }
     if (id === "lens") this.view.lens.popOut(act === "detach");
-    if (id === "preview" && act === "detach" && !this.areas.popups.has("lens")) {
+    if (id === "preview" && act === "detach") {
+      // 操作UI（強調表示・倍率など）はメイン画面に残す。別ウィンドウにはついて行かない
       const rec = this.areas.popups.get("preview");
       this.areas.keepSlot.add("preview");
-      rec.ph.querySelector(".area-title").textContent = USER_SETTINGS.text.lensSlotTitle;
-      this.view.lens.dock(rec.ph);
+      rec.ph.classList.add("pv-slot");
+      rec.ph.prepend(this.pvControls || (this.pvControls = Dom.byId("pv-controls")));
+      if (!this.areas.popups.has("lens")) {
+        rec.ph.querySelector(".area-title").textContent = USER_SETTINGS.text.lensSlotTitle;
+        this.view.lens.dock(rec.ph);
+      }
       this.areas.layout();
     }
     if (act === "detach") {
@@ -10922,6 +11040,7 @@ class App {
     }
     if (id === "preview" && act === "attach") {
       this.areas.keepSlot.delete("preview");
+      if (this.pvControls) Dom.byId("area-preview").prepend(this.pvControls);
       this.view.lens.undock();
       this.areas.layout();
     }
