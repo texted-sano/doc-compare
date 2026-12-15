@@ -755,7 +755,7 @@ td.ck-font-cell:has(details) { cursor: pointer; }
 .ck-side-one .ck-side-row { cursor: default; }
 .ck-side-h { position: sticky; top: 0; z-index: 1; padding: calc(6 * var(--px)) calc(10 * var(--px)); background: linear-gradient(var(--section-head), var(--section-head)), var(--surface); border-bottom: 1px solid var(--line); font-weight: 600; }
 .ck-side-h .note { display: block; font-weight: 400; }
-.ck-side-row { display: grid; grid-template-columns: calc(18 * var(--px)) minmax(0, 1fr) auto; column-gap: calc(6 * var(--px)); row-gap: calc(2 * var(--px)); padding: calc(6 * var(--px)) calc(8 * var(--px)); border-bottom: 1px solid var(--line); cursor: pointer; }
+.ck-side-row { display: grid; grid-template-columns: calc(18 * var(--px)) minmax(0, 1fr) var(--ck-pages-w, auto); column-gap: calc(6 * var(--px)); row-gap: calc(2 * var(--px)); padding: calc(6 * var(--px)) calc(8 * var(--px)); border-bottom: 1px solid var(--line); cursor: pointer; }
 .ck-side-row:hover { background: var(--control); }
 .ck-side-row.active { background: var(--accent-soft, var(--control)); box-shadow: inset calc(4 * var(--px)) 0 0 var(--accent); }
 .ck-side-mark { font-weight: 700; }
@@ -10180,7 +10180,7 @@ class CheckDialog {
     return n.length ? { a: Math.min(...n), b: Math.max(...n) } : null;
   }
   matchList(recs, list) {
-    const key = (x) => String(x || "").normalize("NFKC").trim().toLowerCase();
+    const key = (x) => String(x || "").trim(); // 全角・半角、大文字・小文字の違いも不一致とする
     const byRec = new Map(), used = new Set();
     for (const r of recs) { const e = list.find((x) => !used.has(x.i) && key(x.name) === key(r.name)); if (e) { byRec.set(r.id, { e, exact: true }); used.add(e.i); } }
     const cand = [];
@@ -10350,6 +10350,12 @@ class CheckDialog {
     if (sp) this.bindSideSplit(sp);
     if (this.tab === "files") this.body.querySelectorAll("table.ck-table").forEach((t) => this.fitTable(t));
     this.body.scrollTop = this.scrollReset ? 0 : scroll;
+    // ページ番号の列幅を一覧全体でそろえ、区切り線の位置を一直線にする
+    for (const box of this.body.querySelectorAll(".ck-side")) {
+      const cells = [...box.querySelectorAll(".ck-side-pages")];
+      const w = cells.reduce((m, c) => Math.max(m, c.getBoundingClientRect().width), 0);
+      if (w) box.style.setProperty("--ck-pages-w", Math.ceil(w) + "px");
+    }
     const side = this.body.querySelector(".ck-side");
     if (side && !this.scrollReset) side.scrollTop = sideScroll;
     this.scrollReset = false;
