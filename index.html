@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; worker-src blob:; connect-src https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; worker-src blob:; connect-src https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; form-action 'none'; base-uri 'none'">
 <title>ドキュメント比較</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='4' width='11' height='24' fill='none' stroke='%23000' stroke-width='2'/><rect x='18' y='4' width='11' height='24' fill='none' stroke='%23000' stroke-width='2'/><path d='M6 10h5M6 14h5M21 10h5M21 14h5' stroke='%23000' stroke-width='2'/></svg>">
 <style>
@@ -696,8 +696,50 @@ td.hl-cell.hl-del { outline-color: var(--hl-del-line); background: var(--hl-del-
 .pv-obj span { padding: 1px calc(4 * var(--px)); }
 .pv-loading { padding: calc(24 * var(--px)); color: var(--muted); }
 
+/* ===== QUICK START ===== */
+.fab { position: fixed; right: calc(24 * var(--px)); bottom: calc(24 * var(--px)); z-index: 30; display: flex; gap: calc(10 * var(--px)); padding: calc(8 * var(--px)); border-radius: calc(var(--radius-l) + calc(4 * var(--px))); background: var(--surface); box-shadow: var(--shadow-high); }
+.fab[hidden] { display: none; }
+dialog.dlg-opts { width: min(calc(1280 * var(--px)), 96vw); }
+.dlg-opts .dlg-head .spacer { flex: 1; }
+.dlg-opts .dlg-head h2 { flex: none; }
+.dlg-opts .opts { margin: 0; }
+.qs-impose { display: flex; align-items: center; gap: calc(10 * var(--px)); margin-bottom: calc(12 * var(--px)); font-size: calc(13 * var(--px)); }
+
+/* ===== IMPOSE ===== */
+.imp-state:empty { display: none; }
+.imp-files { display: flex; flex-direction: column; gap: calc(2 * var(--px)); min-width: 0; }
+.imp-file { display: flex; align-items: center; gap: calc(4 * var(--px)); min-width: 0; }
+.imp-pair .pg-cell { align-items: flex-start; }
+.pv-page .imp-canvas { position: absolute; inset: 0; }
+.imp-ov { position: absolute; pointer-events: none; }
+.imp-ov .imp-cut { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--imp-op, 0.5); mix-blend-mode: multiply; }
+.imp-frame { position: absolute; inset: 0; border: calc(2 * var(--px)) solid var(--ok); font-size: calc(11 * var(--px)); font-weight: 700; color: var(--ok); padding: calc(2 * var(--px)) calc(4 * var(--px)); white-space: nowrap; overflow: hidden; }
+.imp-ov.imp-chg .imp-frame { border-color: var(--hl-chg-line); color: var(--hl-chg-line); }
+.hl-box.imp-miss { border-width: calc(3 * var(--px)); border-style: dashed; }
+.imp-tools { display: flex; align-items: center; gap: calc(12 * var(--px)); padding: calc(6 * var(--px)) calc(12 * var(--px)); font-size: calc(12 * var(--px)); color: var(--muted); }
+.imp-op { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); }
+.compare.flicker .imp-ov-row > * { visibility: visible !important; }
+.compare.flicker[data-show="0"] .imp-ov .imp-cut { opacity: 0; }
+.compare.flicker[data-show="1"] .imp-ov .imp-cut { opacity: 1; mix-blend-mode: normal; }
+.pv-row.imp-ov-row { grid-template-columns: minmax(0, 1fr); }
+
 /* ===== DELIVERY CHECK ===== */
-dialog.dlg-check { width: 99vw; max-width: none; height: 98dvh; max-height: none; display: none; position: relative; }
+.ck-dic { margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); padding: calc(8 * var(--px)) calc(10 * var(--px)); border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); }
+.ck-dic-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(4 * var(--px)) calc(12 * var(--px)); margin-bottom: calc(6 * var(--px)); font-size: calc(13 * var(--px)); }
+.ck-dic-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(340 * var(--px)), 1fr)); gap: calc(8 * var(--px)); margin-bottom: calc(6 * var(--px)); }
+.ck-dic-card { display: flex; gap: calc(10 * var(--px)); padding: calc(8 * var(--px)); border: 1px solid var(--line); border-radius: var(--radius-xs); font-size: calc(12 * var(--px)); }
+.ck-dic-card.warn { border-color: var(--hl-del-line); background: var(--diff-del-bg); }
+.ck-dic-chip { flex: none; display: inline-block; width: calc(40 * var(--px)); height: calc(40 * var(--px)); border-radius: calc(4 * var(--px)); border: 1px solid var(--line-strong); }
+.ck-dic-body { display: flex; flex-direction: column; gap: calc(2 * var(--px)); min-width: 0; }
+.ck-dic-body > b { font-size: calc(14 * var(--px)); }
+.ck-dic-cands { display: flex; flex-wrap: wrap; align-items: center; gap: calc(4 * var(--px)) calc(10 * var(--px)); margin-top: calc(4 * var(--px)); }
+.ck-dic-cands .note { width: 100%; }
+.ck-dic-cand { display: inline-flex; align-items: center; gap: calc(4 * var(--px)); }
+.ck-dic-cand .ck-dic-chip { width: calc(22 * var(--px)); height: calc(22 * var(--px)); }
+.ck-dic-cand b { white-space: nowrap; }
+dialog.dlg-check { position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 15; width: auto; height: auto; max-width: none; max-height: none; margin: 0; border-radius: 0; box-shadow: none; display: none; }
+body.checking .main, body.checking .topbar .export-group:not(.scale-group) { display: none; }
+.view-tabs button { min-height: calc(30 * var(--px)); padding: 0 calc(14 * var(--px)); font-weight: 600; }
 dialog.dlg-check[open] { display: flex; flex-direction: column; }
 .dlg-check .dlg-head h2 { flex: none; }
 .dlg-check .dlg-head .spacer { flex: 1; }
@@ -845,7 +887,7 @@ dialog::backdrop { background: var(--backdrop); }
   <div class="spacer"></div>
   <div class="export-group scale-group" role="group" aria-labelledby="scale-label"><span class="export-label" id="scale-label"></span><button type="button" class="scale-btn" id="scale-out">−</button><button type="button" class="scale-val" id="scale-val"></button><button type="button" class="scale-btn" id="scale-in">＋</button><label class="switch scale-auto" id="scale-auto-wrap"><input type="checkbox" id="scale-auto"><span id="scale-auto-label"></span></label></div>
   <div class="export-group" role="group" aria-labelledby="export-label"><span class="export-label" id="export-label">レポート出力</span><button id="btn-report" disabled>HTML</button><button id="btn-pdf" disabled>PDF</button><button id="btn-xlsx" disabled>Excel</button><button id="btn-csv" disabled>CSV</button></div>
-  <button id="btn-check"></button>
+  <div class="seg view-tabs" role="group" id="view-tabs"><button type="button" id="btn-view-compare" aria-pressed="true"></button><button type="button" id="btn-check" aria-pressed="false"></button></div>
   <button id="btn-help">？ 使い方</button>
 </header>
 
@@ -862,7 +904,7 @@ dialog::backdrop { background: var(--backdrop); }
 
   <section class="panel" id="sec-pairs" data-area="pairs" hidden>
     <div class="psec-title">
-      <span class="num">2</span><span>ペアを確認する</span><span class="spacer"></span>
+      <span class="num">2</span><span>ペアを確認する</span><span class="bar-label" id="impose-label"></span><div class="seg" id="impose-mode" role="group"></div><span class="note imp-state" id="impose-state"></span><span class="spacer"></span>
       <button class="mini" id="btn-repair"></button>
       <button class="mini danger-text" id="btn-clear">すべて外す</button>
     </div>
@@ -938,6 +980,7 @@ dialog::backdrop { background: var(--backdrop); }
           <div class="splitter-v" id="split-v" role="separator" aria-orientation="vertical" tabindex="0" title="ドラッグで一覧とプレビューの幅を変更（ダブルクリックで元に戻す）"></div>
           <div class="area" id="area-preview" data-area="preview" data-detach-at-title>
             <div class="pv-controls" id="pv-controls">
+              <div class="seg" id="impose-view-seg" hidden></div>
               <label class="switch"><input type="checkbox" id="hl-toggle" checked><span>強調表示</span></label>
               <label class="switch"><input type="checkbox" id="lens-toggle"><span id="lens-toggle-label"></span></label>
               <label class="switch"><input type="checkbox" id="flicker-toggle"><span>煽り検版</span></label>
@@ -967,6 +1010,13 @@ dialog::backdrop { background: var(--backdrop); }
 
 <div class="toast" id="toast" role="status" hidden></div>
 
+<div class="fab" id="fab" hidden><button type="button" class="big" id="fab-settings"></button><button type="button" class="primary big" id="fab-start"></button></div>
+
+<dialog id="dlg-opts" class="dlg-opts">
+  <div class="dlg-head"><h2 id="dlg-opts-title"></h2><span class="spacer"></span><button id="dlg-opts-close"></button><button class="primary" id="dlg-opts-start"></button></div>
+  <div class="dlg-body" id="dlg-opts-body"></div>
+</dialog>
+
 <dialog id="dlg-scope" class="dlg-scope">
   <div class="dlg-head"><h2 id="sd-title"></h2><select class="title-select" id="sd-file"></select><span class="spacer"></span><button id="sd-cancel"></button><button class="primary" id="sd-done"></button></div>
   <div class="sd-bar" id="sd-bar"></div>
@@ -986,6 +1036,7 @@ dialog::backdrop { background: var(--backdrop); }
   <div class="dlg-head"><h2>ツールの使い方</h2><button id="btn-help-close">閉じる</button></div>
   <div class="dlg-body" id="help-body"></div>
 </dialog>
+<script src="dic-colors.js"></script>
 <script>
 "use strict";
 // ===== USER SETTINGS =====
@@ -1112,6 +1163,16 @@ const USER_SETTINGS = {
   },
   docx: { charsPerPage: 1000 },
   pdf: { scanCharsPerPage: 5, garbleRatio: 0.2, garbleMinChars: 3 },
+  dic: { storageKey: "docCompare.dic", fileExts: ["acb", "acbl"], namePattern: /dic.*\.(js|json|html?)$/, candidates: 5, warnLab: 6, warnCmyk: 12, warnApprox: 15 },
+  impose: {
+    modes: ["auto", "on", "off"],
+    probe: { pages: 2, scale: 1, maxSide: 3000 },
+    trim: { ink: 240, lineMin: 12, lineMax: 64, isoPx: 3, isoPt: 2, isoInk: 0.15, mergePx: 3, minSegs: 4, alignPx: 2, alignSpan: 0.25 },
+    group: { areaRatio: 1.15, areaRatioTrim: 1.8, gram: 3, gramCap: 60000, minChars: 20, linkContain: 0.3 },
+    match: { gramCap: 4000, candRatio: 0.5, candMax: 4, voteMinLen: 2, voteMaxOcc: 6, voteBin: 2, voteMin: 4, voteShare: 0.2, fineScale: 0.3, coarseScale: 0.08, scoreSearch: 2, scoreStep: 2, fineStep: 2, peaks: 8, peakMin: 0.05, nmsRatio: 0.5, overhang: 0.25, rotations: [0, 180], fallbackRotations: [90, 270], minScore: 0.5, ink: 230, blankInk: 0.002, diffMaxW: 1400, alignPtText: 3, alignPtImage: 8, alignStep: 3, outsideTol: 2, cellMin: 3, blurTol: 64 },
+    miss: { cell: 6, ink: 245, minInk: 1, join: 2, minRatio: 0.3, bleed: 12 },
+    view: { modes: ["crop", "overlay"], opacity: 0.5 },
+  },
   html: {
     context: 3,
     viewportWidth: 1280,
@@ -1239,7 +1300,9 @@ const USER_SETTINGS = {
       button: "納品チェック",
       buttonTitle: "読み込んだPDFのページサイズ・フォント・特色・ノンブル・ファイル名・入れ漏れをまとめて確認します",
       title: "納品チェック",
-      close: "閉じる",
+      close: "比較の画面に戻る",
+      viewCompare: "ドキュメント比較",
+      viewCompareTitle: "ファイルを比べる画面に戻ります",
       noPdf: "PDFが読み込まれていません。先にPDFのファイル・フォルダを読み込んでください。",
       scanning: "解析中 {done}/{total}：{name}",
       scanned: "{n} ファイルを解析しました",
@@ -1302,6 +1365,31 @@ const USER_SETTINGS = {
       colorCapImg: "・画像 {n}",
       colorCapUnknown: "・中身を判定できない画像・グラデーション {n}",
       colorEmpty: "該当するページはありません",
+      dicHead: "DIC色見本",
+      dicNote: "チップとRGB・Labは画面表示用の近似値です。CMYKは見本帳の参考値です。色の最終確認は色見本帳で行ってください。",
+      dicSource: "色データ：{src}（{n} 色）",
+      dicSourceFile: "フォルダの dic-colors.js",
+      dicSourceSaved: "読み込み済みのデータ",
+      dicDropHint: "色データのファイル（dic-colors.js、または InDesign・Illustrator の DIC Color Guide.acb）を画面にドロップすると読み込み直せます。",
+      dicNoData: "DIC色データがありません。dic-colors.js、または InDesign・Illustrator に入っている DIC Color Guide.acb をこの画面にドロップしてください（一度読み込めばブラウザに保存します。外部には送信しません）。",
+      dicLoaded: "DIC色データを読み込みました（{n} 色）",
+      dicBadFile: "DIC色データとして読み込めないファイルです",
+      dicFailed: "DIC色データを読み込めませんでした：{msg}",
+      dicPdfName: "PDFの特色名：{name}",
+      dicAlt: "PDFに設定された代替色：{v}",
+      dicAltNone: "PDFに代替色の値がありません",
+      dicRef: "Lab {lab}　RGB {hex}{cmyk}",
+      dicRefCmyk: "　CMYK {v}",
+      dicNear: "（見本帳の値と近い）",
+      dicFar: "PDFの代替色が見本帳の色と離れています（{d}）。番号の誤りの可能性があります",
+      dicUnknown: "この番号は DIC カラーガイドにありません。番号の誤りの可能性があります",
+      dicSeries: "DIC-{s} のシリーズ（伝統色など）は色データに含まれていないため、確認できません",
+      dicBadName: "DIC の番号を読み取れません。特色名の書き方を確認してください",
+      dicCands: "正解の候補（PDFの代替色に近い順）",
+      dicDistLab: "色差 ΔE {d}",
+      dicDistCmyk: "CMYK差 {d}",
+      dicDistApprox: "色差 ΔE {d}（CMYKからの概算）",
+      dicNone: "この画面のPDFには、DIC の特色はありません",
       colorHits: "CMYの場所を赤枠で表示",
       platesLabel: "表示する版",
       platesProcess: "プロセス",
@@ -1446,6 +1534,42 @@ const USER_SETTINGS = {
     reasonManual: "手動",
     reasonContent: "一致率{n}%",
     reasonPage: "{page}を含む",
+    reasonImpose: "面付比較（面付 {a} ファイル・カット後 {b} ファイル）",
+    imposeLabel: "面付比較",
+    quickStart: "比較を開始",
+    quickSettings: "比較の設定",
+    quickSettingsTitle: "検出の設定・面付比較・範囲の指定を変えます（下の設定エリアと連動します）",
+    quickSettingsHead: "比較の設定",
+    quickClose: "閉じる",
+    imposeModeLabels: { auto: "自動", on: "オン", off: "オフ" },
+    imposeModeTitle: "面付比較：トンボ付きの面付PDFと、カット後のPDFを照合します。「自動」はページサイズの違いとトンボの有無から判定します",
+    imposeStateOn: "面付データを検出（オン）",
+    imposeStateOff: "検出なし（オフ）",
+    imposeStateProbing: "判定中…",
+    imposeFound: "面付データを検出しました。面付比較のペアを {n} 組作りました",
+    imposeNone: "面付データ（トンボ付きで、カット後より大きいPDF）が見つかりませんでした",
+    imposeSheets: "面付",
+    imposeCuts: "カット後",
+    imposeMore: "{name} ほか {n} ファイル",
+    imposeLocFile: "{name} p.{n}",
+    imposeLocSheet: "面付 p.{n}",
+    imposeAt: "→ {sheet}{rot}",
+    imposeRot: "・{n}度回転",
+    imposeRegionLoc: "{sheet} の未照合の領域",
+    imposeNote: "面付比較：カット後の各ページを、面付データ上で最も一致する位置（180度回転も含む）に重ねて比べました。ページ順と細かい位置ずれは確認の対象外です。",
+    imposeBlank: "白紙のページは位置を特定できないため照合から外しました：{list}",
+    imposeWarnNotFound: "面付データに見つからないページがあります：{list}",
+    imposeWarnNotFoundShort: "相手のないページあり",
+    imposeWarnMissing: "面付データにあってカット後のPDFに見当たらない内容があります：{list}",
+    imposeWarnMissingShort: "欠落の可能性",
+    imposeSideSheet: "面付データ",
+    imposeSideCut: "カット後",
+    imposeViewLabels: { crop: "切り取って比較", overlay: "面付に重ねる" },
+    imposeViewTitle: "面付比較の見え方：面付データをカット後の大きさに切り取って並べるか、トンボ付きの面付データの上にカット後のPDFを重ねるか",
+    imposeOverlayNote: "トンボ付きの面付データの上に、カット後のPDFを照合した位置に重ねています。",
+    imposeOpacity: "重ねる濃さ",
+    imposeLostHead: "面付データに見つからないページ",
+    metaImpose: "面付データ {a} ページ / カット後 {b} ページ",
     pagePairProbing: "単ページのPDFと同じページを含むPDFを探しています…",
     pagePairFound: "単ページのPDF {n} 件を、同じページを含むPDFとペアにしました。",
     contentProbing: "名前で組めなかったファイルの中身を調べています…",
@@ -1813,6 +1937,13 @@ const USER_SETTINGS = {
     rasterChg: "{loc}：見た目に違いがあります（{n} か所）",
     rasterAdd: "{loc}：追加された部分があります（{n} か所）",
     rasterDel: "{loc}：削除された部分があります（{n} か所）",
+    imposeChg: "{loc}：面付データと見た目が違う箇所があります（{n} か所。欠け・化けの可能性）",
+    imposeAdd: "{loc}：カット後のPDFにだけある部分があります（{n} か所）",
+    imposeDel: "{loc}：カット後のPDFで欠けている部分があります（{n} か所）",
+    imposeOutside: "{loc}：ページの一部が面付データの外にはみ出しています（切り出し範囲の誤りの可能性）",
+    imposeNotFound: "{loc}：面付データの中に一致する場所が見つかりません",
+    imposeMissing: "{loc}：カット後のPDFに見当たらない内容があります（ページの欠落の可能性）",
+    imposeSheetEmpty: "{loc}：このページにはカット後のPDFが1つも重なりません（ページの欠落の可能性）",
     imageSize: "{loc}：画像の大きさが変わりました（{from} → {to}）",
     lineAdd: "{loc}：行が追加されました（『{head}』）",
     lineDel: "{loc}：行が削除されました（『{head}』）",
@@ -1919,6 +2050,13 @@ const USER_SETTINGS = {
         { h: "ノンブルの無いページ", d: "番号はページ順から逆算します。ファイル名の「p007-020」も手がかりにします。番号の前後にはみ出すページ（表紙・見返しなど）は「表1・前見返し-1」のように、ファイル名の区分と順番で表示します。「指定した位置にノンブルが無いページは比較しない」をオンにすると、そうしたページを比較から外します。" },
         { h: "ファイルの並び順", d: "ファイル名の「表1・表紙・前見返し・口絵・巻頭」は最初に、「巻末・付録・後見返し・表4・裏表紙」は最後に、そのほかは「p007」などのページ番号の順に並べます。" },
       ] },
+      { title: "面付比較（PDF）", lead: "印刷所から届いたトンボ付きの面付PDFと、カット後のPDF（単ページの集合や章ごとのファイル）を照合し、切り出し漏れ・内容の欠け・化けを探します。", items: [
+        { h: "使い方", d: "面付PDFのフォルダとカット後のPDFのフォルダを、まとめてドロップするだけです。面付データが見つかると、面付とカット後のファイルを1組にまとめ、「面付比較」と表示します。" },
+        { h: "自動・オン・オフ", d: "「ペアを確認する」の「面付比較」で切り替えます。「自動」は、トンボがあり、相手よりページが大きいPDFを面付データと判定します。背表紙の有無などでサイズが違うだけのPDF（トンボなし）は、通常の比較のままです。" },
+        { h: "照合のしかた", d: "面付の形態は問わず、カット後の各ページを面付データ上で最も一致する位置に重ねて比べます。逆さま（180度回転）や横向きの配置にも対応し、細かい位置ずれは自動で合わせます。ページ順は確認の対象外です。" },
+        { h: "警告", d: "面付データに見つからないページ、カット後のPDFに見当たらない面付上の内容（ページの欠落の可能性）、見た目の違い（欠け・化けの可能性）を一覧に出します。" },
+        { h: "2つの見え方", d: "プレビュー上部の「切り取って比較」は面付データをカット後の大きさに切り取って並べ、「面付に重ねる」はトンボ付きの面付データの上にカット後のPDFを半透明で重ねます（重ねる濃さは変えられます。煽り検版にも対応）。" },
+      ] },
       { title: "納品チェック（PDF）", lead: "上部の「納品チェック」で、読み込んだPDFをまとめて確認します。比較を開始しなくても使えます（入れ漏れ・訂正ページは比較の結果を使います）。", items: [
         { h: "ファイルの一覧", d: "ページ数、ページサイズ（混在・版どうしの違い。0.1pt 未満は誤差）、ファイル名のページ範囲とノンブル、フォント（アウトライン化の確認）、ノンブルが小口側か、特色名、CMYの残りを並べます。" },
         { h: "特色・CMY", d: "特色のあるPDFで、K・特色以外の C・M・Y を使っている場所を赤い枠で示し、ページを「要確認」「ごく一部」に分けます。C・M・Y・K と特色の版ごとに表示をオン・オフでき、単ページ・見開き（1ページ目を表紙にするかも選べます）で画面いっぱいに表示します。" },
@@ -1926,9 +2064,13 @@ const USER_SETTINGS = {
         { h: "章の区切り", d: "ファイルごとの範囲・ノンブル・最初と最後の見出しと、前のファイルとの抜け・重なりを表示します。" },
         { h: "ファイル名", d: "一部訂正・新規・R8 新訂版のルールで前回と今回の名前を照合します。お客さんから指定されたファイル名を箇条書きで貼り付けて「照合」を押すと、今回のファイルがその名前になっているかを確認します。ノンブルを読み取れるPDFは、ページが正しい順番で並んでいるかも確認します。" },
         { h: "入れ漏れ・訂正ページ", d: "比較で変更が出たページを、訂正申請書類のページ（手入力）・単ページのファイル・本文図版の章ファイルと照合します。" },
+        { h: "画面の切り替え", d: "上部の「ドキュメント比較」「納品チェック」で画面全体を切り替えます。比較の画面の状態はそのまま残ります。" },
+        { h: "DIC色見本", d: "「特色・CMY」で、特色名が DIC 番号（例：DIC 156s）のとき、色のチップ・番号・Lab・RGB・CMYK の近似値を表示します。見本帳にない番号や、PDFに設定された代替色（Lab・CMYK）が見本帳の色と離れているときは警告し、代替色に近い DIC 色を正解の候補として出します。" },
+        { h: "DIC色データ", d: "index.html と同じフォルダの dic-colors.js を自動で読み込みます。GitHub Pages など、そのファイルがない場所で開いたときは、dic-colors.js か InDesign・Illustrator の DIC Color Guide.acb を画面にドロップしてください。ブラウザに保存するので、次回からは不要です。外部へは送信しません。" },
       ] },
       { title: "表示の調整", items: [
         { h: "大きさを変える", d: "一覧とプレビューの境目、プレビューの下の線をドラッグ（ダブルクリックで元に戻ります）。" },
+        { h: "右下のボタン", d: "比較を始める前は、画面の右下に「比較の設定」と「比較を開始」が付いてきます。「比較の設定」で開く画面は下の設定エリアと同じもので、変えた内容はそのまま反映され、その画面から比較を始められます。" },
         { h: "倍率・全体表示", d: "「常に全体表示」でページ全体を収めます。倍率を変えるとオフになります。" },
         { h: "折りたたみ・別ウィンドウ", d: "各エリアの右上のボタンで切り替えます。プレビューと変更箇所の拡大は、見出しの右のボタンでそれぞれ別ウィンドウにできます。" },
         { h: "ファイルの切り替え", d: "詳細の左上のプルダウンか「◀ 前のファイル」「次のファイル ▶」で切り替えます。" },
@@ -4478,7 +4620,7 @@ const ResultFilter = {
     const count = (t) => res.rows.filter((r) => r.type === t).length;
     if (res.kind === "docx") res.changedUnits = new Set(res.rows.filter((r) => r.type !== "same" && r.pageEst !== undefined).map((r) => r.pageEst)).size;
     else res.changedUnits = count("changed");
-    if (res.kind === "xlsx" || res.kind === "pdf" || res.kind === "pptx") { res.addedUnits = count("added"); res.deletedUnits = count("deleted"); }
+    if (["xlsx", "pdf", "pptx", "impose"].includes(res.kind)) { res.addedUnits = count("added"); res.deletedUnits = count("deleted"); }
     return res;
   },
 };
@@ -5229,6 +5371,597 @@ class PdfScope {
     if (u.nombre !== undefined) return u.nombre;
     if (u.block) return null;
     return D.scope && D.scope.found ? null : u.page;
+  }
+}
+
+// ===== IMPOSE RASTER =====
+class ImposeRaster {
+  static async render(doc, pageNo, scale, crop = null) {
+    const page = await doc.getPage(pageNo);
+    const base = page.getViewport({ scale: 1 });
+    const w = crop ? crop.w : Math.max(1, Math.round(base.width * scale));
+    const h = crop ? crop.h : Math.max(1, Math.round(base.height * scale));
+    const { ctx } = PixelDiff.canvas(w, h);
+    const vp = page.getViewport(crop ? { scale, offsetX: -crop.x, offsetY: -crop.y } : { scale });
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    const img = ctx.getImageData(0, 0, w, h);
+    page.cleanup();
+    return { img, w, h, pw: base.width, ph: base.height };
+  }
+  static gray(img) {
+    const { data, width, height } = img;
+    const g = new Uint8Array(width * height);
+    for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+    return { g, w: width, h: height };
+  }
+  static rotateGray(src, rot) {
+    if (!rot) return src;
+    const { g, w, h } = src;
+    if (rot === 180) { const out = new Uint8Array(g.length); for (let i = 0; i < g.length; i++) out[i] = g[g.length - 1 - i]; return { g: out, w, h }; }
+    const out = new Uint8Array(g.length);
+    if (rot === 90) { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out[x * h + (h - 1 - y)] = g[y * w + x]; }
+    else { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out[(w - 1 - x) * h + y] = g[y * w + x]; }
+    return { g: out, w: h, h: w };
+  }
+  static rotateImage(img, rot) {
+    if (!rot) return img;
+    const { width: w, height: h } = img;
+    const src = new Uint32Array(img.data.buffer, img.data.byteOffset, w * h);
+    const swap = rot === 90 || rot === 270;
+    const out = new ImageData(swap ? h : w, swap ? w : h);
+    const dst = new Uint32Array(out.data.buffer);
+    if (rot === 180) for (let i = 0; i < src.length; i++) dst[i] = src[src.length - 1 - i];
+    else if (rot === 90) { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) dst[x * h + (h - 1 - y)] = src[y * w + x]; }
+    else { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) dst[(w - 1 - x) * h + y] = src[y * w + x]; }
+    return out;
+  }
+  static inkRatio(gs, thr) {
+    let n = 0;
+    for (let i = 0; i < gs.g.length; i++) if (gs.g[i] < thr) n++;
+    return n / Math.max(1, gs.g.length);
+  }
+}
+
+// ===== TRIM MARKS =====
+class TrimMarks {
+  static detect(gs, pxPerPt) {
+    const S = USER_SETTINGS.impose.trim;
+    const { g, w, h } = gs;
+    const min = S.lineMin * pxPerPt, max = S.lineMax * pxPerPt;
+    const iso = Math.max(S.isoPx, Math.round(S.isoPt * pxPerPt));
+    const ink = (x, y) => x >= 0 && y >= 0 && x < w && y < h && g[y * w + x] < S.ink;
+    const scan = (horiz) => {
+      const out = [];
+      const L = horiz ? h : w, M = horiz ? w : h;
+      const at = horiz ? (a, b) => ink(b, a) : (a, b) => ink(a, b);
+      for (let a = 0; a < L; a++) {
+        let b = 0;
+        while (b < M) {
+          if (!at(a, b)) { b++; continue; }
+          const s = b;
+          while (b < M && at(a, b)) b++;
+          const len = b - s;
+          if (len < min || len > max) continue;
+          let near = 0, tot = 0;
+          for (let k = s + 2; k < b - 2; k++) { tot += 2; if (at(a - iso, k)) near++; if (at(a + iso, k)) near++; }
+          if (tot && near / tot > S.isoInk) continue;
+          const prev = out.find((q) => a - q.a <= S.mergePx && q.s < b && s < q.e);
+          if (prev) { prev.a = a; continue; }
+          out.push({ a, s, e: b });
+        }
+      }
+      return out;
+    };
+    const H = scan(true), V = scan(false);
+    const aligned = (list, span) => list.some((p, i) => list.some((q, j) => j > i && Math.abs(p.a - q.a) <= S.alignPx && Math.abs((p.s + p.e) - (q.s + q.e)) / 2 >= span * S.alignSpan));
+    const trim = H.length >= S.minSegs && V.length >= S.minSegs && aligned(H, w) && aligned(V, h);
+    return { trim, h: H.length, v: V.length };
+  }
+}
+
+// ===== IMPOSE PROBE =====
+class ImposeProbe {
+  constructor(libs) { this.libs = libs; this.cache = new Map(); this.opener = new PdfImageDiff(libs); }
+  forget(id) { this.cache.delete(id); }
+  probe(rec) {
+    if (this.cache.has(rec.id)) return this.cache.get(rec.id);
+    const job = this.run(rec).catch((err) => { console.error(err); return null; });
+    this.cache.set(rec.id, job);
+    return job;
+  }
+  async run(rec) {
+    const P = USER_SETTINGS.impose.probe;
+    await this.libs.require("pdfjs");
+    const doc = await this.opener.open(rec.file);
+    try {
+      let trim = false, w = 0, h = 0;
+      const n = Math.min(doc.numPages, P.pages);
+      for (let p = 1; p <= n; p++) {
+        const page = await doc.getPage(p);
+        const vp = page.getViewport({ scale: 1 });
+        if (p === 1) { w = vp.width; h = vp.height; }
+        const scale = Math.min(P.scale, P.maxSide / Math.max(vp.width, vp.height));
+        const r = await ImposeRaster.render(doc, p, scale);
+        if (TrimMarks.detect(ImposeRaster.gray(r.img), scale).trim) { trim = true; break; }
+      }
+      return { trim, w, h, area: w * h, long: Math.max(w, h), pages: doc.numPages };
+    } finally { await doc.destroy(); }
+  }
+}
+
+// ===== IMPOSE GROUPER =====
+class ImposeGrouper {
+  static grams(text, n, cap) {
+    const s = text.slice(0, cap), out = new Set();
+    for (let i = 0; i + n <= s.length; i++) out.add(s.slice(i, i + n));
+    return out;
+  }
+  static contain(a, b) {
+    if (!a.size) return 0;
+    let n = 0;
+    for (const x of a) if (b.has(x)) n++;
+    return n / a.size;
+  }
+  static isSheetFor(p, q) {
+    const I = USER_SETTINGS.impose.group;
+    return !!p && !!q && p.trim && p.long >= q.long && p.area >= q.area * (q.trim ? I.areaRatioTrim : I.areaRatio);
+  }
+  static build(recs, probes, docs, forced) {
+    const I = USER_SETTINGS.impose.group;
+    const pr = (r) => probes.get(r.id);
+    const valid = recs.filter((r) => pr(r));
+    let sheets = valid.filter((p) => valid.some((q) => q !== p && ImposeGrouper.isSheetFor(pr(p), pr(q))));
+    if (!sheets.length && forced) {
+      sheets = valid.filter((r) => pr(r).trim);
+      if (!sheets.length) {
+        const minA = Math.min(...valid.map((r) => pr(r).area));
+        sheets = valid.filter((r) => pr(r).area >= minA * I.areaRatio);
+      }
+      if (!sheets.length) sheets = valid.filter((r) => r.side === "before");
+    }
+    const sheetSet = new Set(sheets.map((r) => r.id));
+    const cuts = valid.filter((q) => !sheetSet.has(q.id) && (forced || sheets.some((p) => ImposeGrouper.isSheetFor(pr(p), pr(q)))));
+    if (!sheets.length || !cuts.length) return [];
+    const text = (r) => { const D = docs.get(r.id); return D ? D.units.map((u) => u.key).join("") : ""; };
+    const gramOf = new Map(valid.map((r) => [r.id, ImposeGrouper.grams(text(r), I.gram, I.gramCap)]));
+    const parent = new Map([...sheets, ...cuts].map((r) => [r.id, r.id]));
+    const find = (x) => { while (parent.get(x) !== x) x = parent.get(x); return x; };
+    const linked = new Set();
+    for (const c of cuts) {
+      const cg = gramOf.get(c.id);
+      for (const s of sheets) {
+        if (!forced && !ImposeGrouper.isSheetFor(pr(s), pr(c))) continue;
+        const sg = gramOf.get(s.id);
+        const known = text(c).length >= I.minChars && text(s).length >= I.minChars;
+        if (known && ImposeGrouper.contain(cg, sg) < I.linkContain) continue;
+        parent.set(find(c.id), find(s.id));
+        linked.add(c.id); linked.add(s.id);
+      }
+    }
+    const groups = new Map();
+    for (const r of [...sheets, ...cuts]) {
+      if (!linked.has(r.id)) continue;
+      const k = find(r.id);
+      if (!groups.has(k)) groups.set(k, { sheetIds: [], cutIds: [] });
+      (sheetSet.has(r.id) ? groups.get(k).sheetIds : groups.get(k).cutIds).push(r.id);
+    }
+    return [...groups.values()].filter((g) => g.sheetIds.length && g.cutIds.length);
+  }
+}
+
+// ===== FFT =====
+class Fft {
+  static run1(re, im, n, inv) {
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = (inv ? 2 : -2) * Math.PI / len;
+      const wr = Math.cos(ang), wi = Math.sin(ang);
+      for (let i = 0; i < n; i += len) {
+        let cr = 1, ci = 0;
+        for (let k = 0; k < len / 2; k++) {
+          const a = i + k, b = a + len / 2;
+          const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - xr; im[b] = im[a] - xi;
+          re[a] += xr; im[a] += xi;
+          const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+        }
+      }
+    }
+    if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+  }
+  static run2(re, im, w, h, inv) {
+    const rr = new Float64Array(Math.max(w, h)), ri = new Float64Array(Math.max(w, h));
+    for (let y = 0; y < h; y++) {
+      const o = y * w;
+      for (let x = 0; x < w; x++) { rr[x] = re[o + x]; ri[x] = im[o + x]; }
+      Fft.run1(rr, ri, w, inv);
+      for (let x = 0; x < w; x++) { re[o + x] = rr[x]; im[o + x] = ri[x]; }
+    }
+    for (let x = 0; x < w; x++) {
+      for (let y = 0; y < h; y++) { rr[y] = re[y * w + x]; ri[y] = im[y * w + x]; }
+      Fft.run1(rr, ri, h, inv);
+      for (let y = 0; y < h; y++) { re[y * w + x] = rr[y]; im[y * w + x] = ri[y]; }
+    }
+  }
+  static pow2(n) { let p = 1; while (p < n) p <<= 1; return p; }
+}
+
+// ===== IMPOSE COMPARER =====
+class ImposeComparer {
+  constructor(libs, service) { this.libs = libs; this.service = service; this.opener = new PdfImageDiff(libs); }
+  static origin(u, it) { const v = u.vt; return [v[0] * it.t[4] + v[2] * it.t[5] + v[4], v[1] * it.t[4] + v[3] * it.t[5] + v[5]]; }
+  static placeRect(pl, cw, ch) { return pl.rot === 90 || pl.rot === 270 ? { x: pl.x, y: pl.y, w: ch, h: cw } : { x: pl.x, y: pl.y, w: cw, h: ch }; }
+  async run(pair, onStage, o) {
+    const T = USER_SETTINGS.text, I = USER_SETTINGS.impose, M = USER_SETTINGS.messages;
+    await this.libs.require("pdfjs");
+    const recs = [...pair.sheets, ...pair.cuts];
+    const docs = new Map(), pdfs = new Map();
+    for (let i = 0; i < recs.length; i++) {
+      onStage(T.stageReadBefore, Util.fmt(T.stagePage, { done: i + 1, total: recs.length }), i / recs.length);
+      docs.set(recs[i].id, await this.service.extract(recs[i]));
+    }
+    try {
+      for (const r of recs) pdfs.set(r.id, await this.opener.open(r.file));
+      const sheets = [], cuts = [];
+      for (const r of pair.sheets) for (const u of docs.get(r.id).units) sheets.push({ rec: r, u, page: u.page, w: u.vw, h: u.vh, idx: sheets.length });
+      for (const r of pair.cuts) for (const u of docs.get(r.id).units) cuts.push({ rec: r, u, page: u.page, w: u.vw, h: u.vh, idx: cuts.length });
+      const multiCut = pair.cuts.length > 1, multiSheet = pair.sheets.length > 1;
+      const cutLoc = (c) => multiCut ? Util.fmt(T.imposeLocFile, { name: c.rec.name, n: c.page }) : Util.fmt(T.scopePdfPage, { n: c.page });
+      const sheetLoc = (s) => multiSheet ? Util.fmt(T.imposeLocFile, { name: s.rec.name, n: s.page }) : Util.fmt(T.imposeLocSheet, { n: s.page });
+      for (const s of sheets) {
+        s.grams = ImposeGrouper.grams(s.u.key, I.group.gram, I.match.gramCap);
+        s.byStr = new Map();
+        for (const it of s.u.items) {
+          const k = Util.stripWs(it.str);
+          if (k.length < I.match.voteMinLen) continue;
+          if (!s.byStr.has(k)) s.byStr.set(k, []);
+          if (s.byStr.get(k).length < I.match.voteMaxOcc) s.byStr.get(k).push(ImposeComparer.origin(s.u, it));
+        }
+      }
+      const fine = new Map();
+      const fineOf = async (s) => {
+        if (!fine.has(s.idx)) { const r = await ImposeRaster.render(pdfs.get(s.rec.id), s.page, I.match.fineScale); fine.set(s.idx, ImposeRaster.gray(r.img)); }
+        return fine.get(s.idx);
+      };
+      const coarse = new Map();
+      const rows = [], items = [], blanks = [], places = [];
+      const push = (row, it) => { it.row = row; it.id = items.length; it.cat = "impose"; items.push(it); row.items.push(it); return it; };
+      for (let ci = 0; ci < cuts.length; ci++) {
+        const c = cuts[ci];
+        onStage(T.stageCompare, Util.fmt(T.stagePage, { done: ci + 1, total: cuts.length }), ci / cuts.length);
+        await Yielder.tick();
+        const cdoc = pdfs.get(c.rec.id);
+        const cf = ImposeRaster.gray((await ImposeRaster.render(cdoc, c.page, I.match.fineScale)).img);
+        const row = { type: "same", a: null, b: ci, loc: cutLoc(c), items: [] };
+        rows.push(row);
+        if (ImposeRaster.inkRatio(cf, I.match.ink) < I.match.blankInk) { blanks.push(cutLoc(c)); row.blank = true; continue; }
+        let cands = sheets;
+        const cg = ImposeGrouper.grams(c.u.key, I.group.gram, I.match.gramCap);
+        if (c.u.key.length >= I.group.minChars) {
+          const sc = sheets.map((s) => ({ s, v: ImposeGrouper.contain(cg, s.grams) })).sort((x, y) => y.v - x.v);
+          if (sc[0].v >= I.group.linkContain) cands = sc.filter((x) => x.v >= sc[0].v * I.match.candRatio).slice(0, I.match.candMax).map((x) => x.s);
+        }
+        let best = this.vote(c, cands);
+        if (best) best.score = await this.scoreAt(cf, await fineOf(best.s), best, c);
+        if (!best || best.score < I.match.minScore) {
+          const img = await this.searchImage(c, cf, cdoc, cands, sheets, pdfs, coarse, fineOf);
+          if (img && (!best || img.score > best.score)) best = img;
+        }
+        if (!best || best.score < I.match.minScore) {
+          row.type = "added";
+          push(row, { type: "add", text: Narrator.msg("imposeNotFound", { loc: row.loc }) });
+          continue;
+        }
+        const s = best.s;
+        row.a = s.idx;
+        row.place = { s: s.idx, rot: best.rot, score: best.score, by: best.by, ...ImposeComparer.placeRect(best, c.w, c.h) };
+        places.push(row);
+        const d = await this.diff(c, cdoc, s, pdfs.get(s.rec.id), row.place, o);
+        row.raster = d;
+        d.items = {};
+        const where = Util.fmt(T.imposeAt, { sheet: sheetLoc(s), rot: best.rot ? Util.fmt(T.imposeRot, { n: best.rot }) : "" });
+        row.locP = row.loc;
+        row.loc = `${row.loc}（${where}）`;
+        for (const [kind, key] of [["chg", "imposeChg"], ["add", "imposeAdd"], ["del", "imposeDel"]]) {
+          if (d.counts[kind]) d.items[kind] = push(row, { type: kind, text: Narrator.msg(key, { loc: cutLoc(c), n: d.counts[kind] }) });
+        }
+        if (d.outside) push(row, { type: "del", text: Narrator.msg("imposeOutside", { loc: cutLoc(c) }) });
+        if (row.items.length) row.type = "changed";
+      }
+      const regions = await this.uncovered(sheets, places, cuts, fineOf);
+      for (const g of regions) {
+        const s = sheets[g.s];
+        const row = { type: "deleted", a: g.s, b: null, loc: Util.fmt(T.imposeRegionLoc, { sheet: sheetLoc(s) }), region: g, items: [] };
+        push(row, { type: "del", text: Narrator.msg(g.empty ? "imposeSheetEmpty" : "imposeMissing", { loc: row.loc }) });
+        rows.push(row);
+      }
+      const notFound = rows.filter((r) => r.type === "added").map((r) => r.loc);
+      const res = {
+        kind: "impose", rows, items,
+        A: { units: sheets.map((s) => ({ page: s.page, rec: s.rec.id, name: s.rec.name, w: s.w, h: s.h, loc: sheetLoc(s) })) },
+        B: { units: cuts.map((c) => ({ page: c.page, rec: c.rec.id, name: c.rec.name, w: c.w, h: c.h, loc: cutLoc(c) })) },
+        beforeCount: sheets.length, afterCount: cuts.length,
+        changedUnits: rows.filter((r) => r.type === "changed").length, addedUnits: notFound.length, deletedUnits: regions.length,
+        warnings: [], warnShort: [], notes: [T.imposeNote],
+      };
+      if (notFound.length) { res.warnings.push(Util.fmt(T.imposeWarnNotFound, { list: notFound.join("、") })); res.warnShort.push(T.imposeWarnNotFoundShort); }
+      if (regions.length) { res.warnings.push(Util.fmt(T.imposeWarnMissing, { list: regions.map((g) => sheetLoc(sheets[g.s])).filter((v, i, a) => a.indexOf(v) === i).join("、") })); res.warnShort.push(T.imposeWarnMissingShort); }
+      for (const [side, list] of [[T.imposeSideSheet, pair.sheets], [T.imposeSideCut, pair.cuts]]) {
+        const pages = list.flatMap((r) => docs.get(r.id).garbledPages.map((p) => (list.length > 1 ? r.name + " " : "") + "p." + p));
+        if (pages.length) { res.warnings.push(Util.fmt(T.garbled, { side, pages: pages.join("、") })); res.warnShort.push(Util.fmt(T.garbledShort, { side })); }
+      }
+      if (blanks.length) res.notes.push(Util.fmt(T.imposeBlank, { list: blanks.join("、") }));
+      return res;
+    } finally {
+      for (const d of pdfs.values()) await d.destroy();
+    }
+  }
+  vote(c, cands) {
+    const I = USER_SETTINGS.impose.match;
+    const cw = c.w, ch = c.h;
+    const citems = c.u.items.map((it) => ({ k: Util.stripWs(it.str), p: ImposeComparer.origin(c.u, it) })).filter((x) => x.k.length >= I.voteMinLen);
+    if (citems.length < I.voteMin) return null;
+    let best = null;
+    for (const s of cands) {
+      const bins = new Map();
+      for (const { k, p: [cx, cy] } of citems) {
+        const occ = s.byStr.get(k);
+        if (!occ) continue;
+        for (const [sx, sy] of occ) {
+          const hyp = [[0, sx - cx, sy - cy], [180, sx + cx - cw, sy + cy - ch], [90, sx - ch + cy, sy - cx], [270, sx - cy, sy - cw + cx]];
+          for (const [rot, x, y] of hyp) {
+            const key = rot + "|" + Math.round(x / I.voteBin) + "|" + Math.round(y / I.voteBin);
+            const b = bins.get(key) || { n: 0, sx: 0, sy: 0, rot };
+            b.n++; b.sx += x; b.sy += y;
+            bins.set(key, b);
+          }
+        }
+      }
+      for (const b of bins.values()) if (!best || b.n > best.n) best = { ...b, s, x: b.sx / b.n, y: b.sy / b.n };
+    }
+    if (!best || best.n < I.voteMin || best.n < citems.length * I.voteShare) return null;
+    return { s: best.s, rot: best.rot, x: best.x, y: best.y, n: best.n, by: "text" };
+  }
+  static ncc(T, S, ox, oy, step) {
+    let st = 0, ss = 0, stt = 0, sss = 0, sts = 0, n = 0;
+    for (let y = 0; y < T.h; y += step) {
+      const sy = y + oy;
+      for (let x = 0; x < T.w; x += step) {
+        const t = 255 - T.g[y * T.w + x];
+        const sx = x + ox;
+        const s = sx >= 0 && sy >= 0 && sx < S.w && sy < S.h ? 255 - S.g[sy * S.w + sx] : 0;
+        st += t; ss += s; stt += t * t; sss += s * s; sts += t * s; n++;
+      }
+    }
+    const cov = sts - st * ss / n, vt = stt - st * st / n, vs = sss - ss * ss / n;
+    return vt > 0 && vs > 0 ? cov / Math.sqrt(vt * vs) : 0;
+  }
+  async scoreAt(cf, sf, pl, c) {
+    const I = USER_SETTINGS.impose.match;
+    const T = ImposeRaster.rotateGray(cf, pl.rot);
+    const k = I.fineScale;
+    let best = -1;
+    const ox = Math.round(pl.x * k), oy = Math.round(pl.y * k);
+    for (let dy = -I.scoreSearch; dy <= I.scoreSearch; dy++) for (let dx = -I.scoreSearch; dx <= I.scoreSearch; dx++) best = Math.max(best, ImposeComparer.ncc(T, sf, ox + dx, oy + dy, I.scoreStep));
+    return best;
+  }
+  async coarseOf(s, pdfs, coarse, pad) {
+    const I = USER_SETTINGS.impose.match;
+    const key = s.idx + "|" + pad.w + "x" + pad.h;
+    if (coarse.has(key)) return coarse.get(key);
+    const r = await ImposeRaster.render(pdfs.get(s.rec.id), s.page, I.coarseScale);
+    const gs = ImposeRaster.gray(r.img);
+    const W = Fft.pow2(gs.w + pad.w), H = Fft.pow2(gs.h + pad.h);
+    const re = new Float64Array(W * H), im = new Float64Array(W * H);
+    const sum = new Float64Array((W + 1) * (H + 1)), sq = new Float64Array((W + 1) * (H + 1));
+    for (let y = 0; y < gs.h; y++) for (let x = 0; x < gs.w; x++) re[(y + pad.h) * W + x + pad.w] = 255 - gs.g[y * gs.w + x];
+    for (let y = 0; y < H; y++) {
+      let rs = 0, rq = 0;
+      for (let x = 0; x < W; x++) {
+        const v = re[y * W + x];
+        rs += v; rq += v * v;
+        sum[(y + 1) * (W + 1) + x + 1] = sum[y * (W + 1) + x + 1] + rs;
+        sq[(y + 1) * (W + 1) + x + 1] = sq[y * (W + 1) + x + 1] + rq;
+      }
+    }
+    Fft.run2(re, im, W, H, false);
+    const out = { re, im, W, H, sum, sq, gw: gs.w, gh: gs.h, pad };
+    coarse.set(key, out);
+    return out;
+  }
+  async searchImage(c, cf, cdoc, cands, sheets, pdfs, coarse, fineOf) {
+    const I = USER_SETTINGS.impose.match;
+    const cr = ImposeRaster.gray((await ImposeRaster.render(cdoc, c.page, I.coarseScale)).img);
+    const side = Math.max(cr.w, cr.h);
+    const pad = { w: side, h: side };
+    const pools = cands.length < sheets.length ? [cands, sheets.filter((s) => !cands.includes(s))] : [sheets];
+    let best = null;
+    for (const [pool, rots] of pools.flatMap((pool) => [[pool, I.rotations], [pool, I.fallbackRotations]])) {
+      for (const s of pool) {
+        const F = await this.coarseOf(s, pdfs, coarse, pad);
+        const sf = await fineOf(s);
+        for (const rot of rots) {
+          const T = ImposeRaster.rotateGray(cr, rot);
+          const peaks = this.peaks(T, F);
+          const TF = ImposeRaster.rotateGray(cf, rot);
+          for (const pk of peaks) {
+            const k = I.fineScale / I.coarseScale;
+            const ox = Math.round(pk.x * k), oy = Math.round(pk.y * k);
+            const r = Math.ceil(k) + 1;
+            let top = { v: -1, x: ox, y: oy };
+            for (let dy = -r; dy <= r; dy += I.fineStep) for (let dx = -r; dx <= r; dx += I.fineStep) {
+              const v = ImposeComparer.ncc(TF, sf, ox + dx, oy + dy, I.scoreStep);
+              if (v > top.v) top = { v, x: ox + dx, y: oy + dy };
+            }
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+              const v = ImposeComparer.ncc(TF, sf, top.x + dx, top.y + dy, I.scoreStep);
+              if (v > top.v) top = { v, x: top.x + dx, y: top.y + dy };
+            }
+            if (!best || top.v > best.score) best = { s, rot, x: top.x / I.fineScale, y: top.y / I.fineScale, score: top.v, by: "image" };
+          }
+          await Yielder.tick();
+        }
+      }
+      if (best && best.score >= I.minScore) break;
+    }
+    return best;
+  }
+  peaks(T, F) {
+    const I = USER_SETTINGS.impose.match;
+    const { W, H, pad } = F;
+    const re = new Float64Array(W * H), im = new Float64Array(W * H);
+    let mean = 0;
+    for (let i = 0; i < T.g.length; i++) mean += 255 - T.g[i];
+    mean /= T.g.length;
+    let tt = 0;
+    for (let y = 0; y < T.h; y++) for (let x = 0; x < T.w; x++) { const v = 255 - T.g[y * T.w + x] - mean; re[y * W + x] = v; tt += v * v; }
+    if (tt <= 0) return [];
+    Fft.run2(re, im, W, H, false);
+    for (let i = 0; i < re.length; i++) {
+      const ar = F.re[i], ai = F.im[i], br = re[i], bi = -im[i];
+      re[i] = ar * br - ai * bi; im[i] = ar * bi + ai * br;
+    }
+    Fft.run2(re, im, W, H, true);
+    const n = T.w * T.h, W1 = W + 1;
+    const box = (A, x, y) => A[(y + T.h) * W1 + x + T.w] - A[y * W1 + x + T.w] - A[(y + T.h) * W1 + x] + A[y * W1 + x];
+    const x0 = Math.max(0, Math.round(pad.w - T.w * I.overhang)), x1 = Math.min(W - T.w, Math.round(pad.w + F.gw - T.w * (1 - I.overhang)));
+    const y0 = Math.max(0, Math.round(pad.h - T.h * I.overhang)), y1 = Math.min(H - T.h, Math.round(pad.h + F.gh - T.h * (1 - I.overhang)));
+    const score = new Float32Array(W * H).fill(-2);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const s = box(F.sum, x, y), q = box(F.sq, x, y);
+      const vs = q - s * s / n;
+      score[y * W + x] = vs > 1e-6 ? re[y * W + x] / Math.sqrt(tt * vs) : 0;
+    }
+    const out = [];
+    const rx = Math.max(1, Math.round(T.w * I.nmsRatio)), ry = Math.max(1, Math.round(T.h * I.nmsRatio));
+    for (let k = 0; k < I.peaks; k++) {
+      let bi = -1, bv = -2;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = score[y * W + x]; if (v > bv) { bv = v; bi = y * W + x; } }
+      if (bi < 0 || bv <= I.peakMin) break;
+      const px = bi % W, py = (bi / W) | 0;
+      out.push({ x: px - pad.w, y: py - pad.h, v: bv });
+      for (let y = Math.max(y0, py - ry); y <= Math.min(y1, py + ry); y++) for (let x = Math.max(x0, px - rx); x <= Math.min(x1, px + rx); x++) score[y * W + x] = -2;
+    }
+    return out;
+  }
+  async diff(c, cdoc, s, sdoc, pl, o) {
+    const I = USER_SETTINGS.impose.match;
+    const W = Math.min(USER_SETTINGS.detect.resolutions[o.imgRes] || USER_SETTINGS.detect.resolutions.normal, I.diffMaxW);
+    const k = W / c.w;
+    const cut = await ImposeRaster.render(cdoc, c.page, k);
+    const m = Math.max(2, Math.ceil((pl.by === "text" ? I.alignPtText : I.alignPtImage) * k));
+    const crop = await ImposeRaster.render(sdoc, s.page, k, { x: pl.x * k - m, y: pl.y * k - m, w: Math.round(pl.w * k) + 2 * m, h: Math.round(pl.h * k) + 2 * m });
+    const rot = ImposeRaster.rotateImage(crop.img, pl.rot);
+    const cg = ImposeRaster.gray(cut.img), rg = ImposeRaster.gray(rot);
+    let best = { v: Infinity, dx: m, dy: m };
+    const step = I.alignStep;
+    for (let dy = 0; dy <= 2 * m; dy++) for (let dx = 0; dx <= 2 * m; dx++) {
+      let v = 0;
+      for (let y = 0; y < cg.h && v < best.v; y += step) {
+        const ry = y + dy;
+        if (ry >= rg.h) break;
+        for (let x = 0; x < cg.w; x += step) { const rx = x + dx; if (rx < rg.w) v += Math.abs(cg.g[y * cg.w + x] - rg.g[ry * rg.w + rx]); }
+      }
+      if (v < best.v) best = { v, dx, dy };
+    }
+    const out = new ImageData(cut.w, cut.h);
+    const src = new Uint32Array(rot.data.buffer), dst = new Uint32Array(out.data.buffer);
+    dst.fill(0xffffffff);
+    for (let y = 0; y < cut.h; y++) {
+      const ry = y + best.dy;
+      if (ry < 0 || ry >= rot.height) continue;
+      for (let x = 0; x < cut.w; x++) { const rx = x + best.dx; if (rx >= 0 && rx < rot.width) dst[y * cut.w + x] = src[ry * rot.width + rx]; }
+    }
+    const d = ImposeComparer.alignedDiff(out, cut.img, PixelDiff.threshold(o));
+    const shift = [(best.dx - m) / k, (best.dy - m) / k];
+    const back = pl.rot === 180 ? [-shift[0], -shift[1]] : pl.rot === 90 ? [-shift[1], shift[0]] : pl.rot === 270 ? [shift[1], -shift[0]] : shift;
+    pl.x += back[0]; pl.y += back[1];
+    d.outside = pl.x < -I.outsideTol || pl.y < -I.outsideTol || pl.x + pl.w > s.w + I.outsideTol || pl.y + pl.h > s.h + I.outsideTol;
+    return d;
+  }
+  static alignedDiff(A, B, thr) {
+    const D = USER_SETTINGS.detect, I = USER_SETTINGS.impose.match;
+    const C = D.cell, w = A.width, h = A.height;
+    const gw = Math.ceil(w / C), gh = Math.ceil(h / C);
+    const chg = new Uint16Array(gw * gh), del = new Uint16Array(gw * gh), add = new Uint16Array(gw * gh);
+    const white = 255 - thr;
+    const ink = (P, i) => P[i] < white || P[i + 1] < white || P[i + 2] < white;
+    const blur = (img) => {
+      const g = ImposeRaster.gray(img).g, out = new Uint16Array(g.length);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let v = 0;
+        for (let dy = -1; dy <= 1; dy++) { const yy = Math.min(h - 1, Math.max(0, y + dy)); for (let dx = -1; dx <= 1; dx++) v += g[yy * w + Math.min(w - 1, Math.max(0, x + dx))]; }
+        out[y * w + x] = v;
+      }
+      return out;
+    };
+    const ba = blur(A), bb = blur(B);
+    const tol = Math.max(thr, I.blurTol) * 9;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (!PixelDiff.differsAt(A.data, i, B.data, i, thr)) continue;
+      if (Math.abs(ba[y * w + x] - bb[y * w + x]) <= tol) continue;
+      if (PdfImageDiff.near(A.data, i, B.data, x, y, w, h, thr) && PdfImageDiff.near(B.data, i, A.data, x, y, w, h, thr)) continue;
+      const g = ((y / C) | 0) * gw + ((x / C) | 0);
+      const ia = ink(A.data, i), ib = ink(B.data, i);
+      if (ia && !ib) del[g]++; else if (ib && !ia) add[g]++; else chg[g]++;
+    }
+    const grid = (src, other) => { const g = new Uint8Array(src.length); for (let k = 0; k < src.length; k++) g[k] = src[k] >= I.cellMin && src[k] >= other[k] ? 1 : 0; return g; };
+    const sum = (a, b) => a.map((v, k) => v + b[k]);
+    const max = D.maxBoxes;
+    const boxes = (g, kind) => PdfImageDiff.prototype.boxes(g, gw, gh).slice(0, max).map((b) => ({ ...b, kind }));
+    const gd = grid(del, sum(add, chg)), ga = grid(add, sum(del, chg)), gc = grid(chg, new Uint16Array(chg.length));
+    for (let k = 0; k < gc.length; k++) if (gd[k] || ga[k]) gc[k] = 0; else if (del[k] + add[k] + chg[k] >= I.cellMin) gc[k] = 1;
+    const C1 = boxes(gc, "chg"), A2 = boxes(gd, "del"), B2 = boxes(ga, "add");
+    return { w, hA: h, hB: h, A: [...C1, ...A2], B: [...C1, ...B2], counts: { chg: C1.length, del: A2.length, add: B2.length } };
+  }
+  async uncovered(sheets, places, cuts, fineOf) {
+    const I = USER_SETTINGS.impose.miss;
+    const k = USER_SETTINGS.impose.match.fineScale;
+    const out = [];
+    const sizes = places.map((r) => [r.place.w, r.place.h]);
+    const med = (arr) => { const a = [...arr].sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
+    const typW = med(sizes.map((s) => Math.min(s[0], s[1]))) || med(cuts.map((c) => Math.min(c.w, c.h)));
+    const typH = med(sizes.map((s) => Math.max(s[0], s[1]))) || med(cuts.map((c) => Math.max(c.w, c.h)));
+    for (const s of sheets) {
+      const gs = await fineOf(s);
+      const cell = Math.max(1, Math.round(I.cell * k));
+      const gw = Math.ceil(gs.w / cell), gh = Math.ceil(gs.h / cell);
+      const grid = new Uint8Array(gw * gh);
+      const mine = places.filter((r) => r.place.s === s.idx);
+      const covered = (x, y) => mine.some((r) => { const p = r.place, b = I.bleed; return x >= (p.x - b) * k && x <= (p.x + p.w + b) * k && y >= (p.y - b) * k && y <= (p.y + p.h + b) * k; });
+      for (let y = 0; y < gs.h; y++) for (let x = 0; x < gs.w; x++) {
+        if (gs.g[y * gs.w + x] >= I.ink || covered(x, y)) continue;
+        grid[((y / cell) | 0) * gw + ((x / cell) | 0)]++;
+      }
+      const on = (i) => grid[i] >= I.minInk;
+      const seen = new Uint8Array(gw * gh);
+      for (let i = 0; i < grid.length; i++) {
+        if (seen[i] || !on(i)) continue;
+        let x0 = gw, y0 = gh, x1 = -1, y1 = -1;
+        const st = [i]; seen[i] = 1;
+        while (st.length) {
+          const j = st.pop(), x = j % gw, y = (j / gw) | 0;
+          x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+          for (let dy = -I.join; dy <= I.join; dy++) for (let dx = -I.join; dx <= I.join; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+            const n = ny * gw + nx;
+            if (!seen[n] && on(n)) { seen[n] = 1; st.push(n); }
+          }
+        }
+        const bw = (x1 - x0 + 1) * cell / k, bh = (y1 - y0 + 1) * cell / k;
+        if (Math.min(bw, bh) < typW * I.minRatio || Math.max(bw, bh) < typH * I.minRatio) continue;
+        out.push({ s: s.idx, x: x0 * cell / k, y: y0 * cell / k, w: bw, h: bh, empty: !mine.length });
+      }
+      await Yielder.tick();
+    }
+    return out;
   }
 }
 
@@ -6530,12 +7263,184 @@ class EpubPageView extends PageViewBase {
 }
 EpubPageView.lastMode = "text";
 
+// ===== IMPOSE PAGE VIEW =====
+class ImposePageView extends PageViewBase {
+  async render() {
+    await this.ctx.libs.require("pdfjs");
+    const opener = new PdfImageDiff(this.ctx.libs);
+    this.docs = new Map();
+    for (const r of [...this.pair.sheets, ...this.pair.cuts]) this.docs.set(r.id, await opener.open(r.file));
+    if (this.destroyed) { this.closeDocs(); return; }
+    this.mode = this.ctx.imposeView === "overlay" ? "overlay" : "crop";
+    if (this.ctx.fit) {
+      const first = this.res.rows.find((r) => r.b !== null);
+      const u = this.mode === "overlay" ? this.res.A.units[0] : first ? this.res.B.units[first.b] : this.res.A.units[0];
+      if (u) this.applyFit(u.h / u.w, this.mode === "overlay" ? 1 : 2);
+    }
+    const body = this.mode === "overlay" ? this.overlayHtml() : this.cropHtml(this.rowsWithSkips(USER_SETTINGS.kinds.pdf.unit));
+    this.setHtml(this.head(this.mode === "overlay" ? USER_SETTINGS.text.imposeOverlayNote : "") + body);
+    this.observer = new this.win.IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { this.observer.unobserve(e.target); this.draw(e.target); }
+    }, { root: this.el, rootMargin: USER_SETTINGS.view.pageRenderMargin });
+    for (const ph of this.el.querySelectorAll(".pv-page[data-imp]")) this.observer.observe(ph);
+  }
+  cropHtml(list) {
+    const parts = [];
+    for (const r of list) {
+      if (r.skip) { parts.push(`<div class="cmp-skip">${Util.esc(r.skip)}</div>`); continue; }
+      if (r.more) { parts.push(`<div class="more">${Util.esc(r.more)}</div>`); continue; }
+      const row = r.row, i = this.res.rows.indexOf(row);
+      const c = row.b !== null ? this.res.B.units[row.b] : null;
+      const page = (kind, w, h) => `<div class="pv-cell"><div class="pv-page" data-imp="${kind}" data-side="${kind === "cut" ? "B" : "A"}" data-row="${i}" style="aspect-ratio:${w} / ${h}"></div></div>`;
+      const a = row.place ? page("crop", c.w, c.h) : row.region ? page("region", row.region.w, row.region.h) : `<div class="pv-cell">${this.emptyHtml(row, "A")}</div>`;
+      const b = c ? page("cut", c.w, c.h) : `<div class="pv-cell">${this.emptyHtml(row, "B")}</div>`;
+      parts.push(`${this.rowLabelHtml(row)}<div class="pv-row" data-items="${this.rowItemIds(row)}">${a}${b}</div>`);
+    }
+    return parts.join("");
+  }
+  overlayHtml() {
+    const T = USER_SETTINGS.text;
+    const show = (row) => (this.filter === "all" || Util.rowMatches(row, this.filter)) && (row.type !== "same" || this.ctx.showSame);
+    const parts = [`<div class="imp-tools"><label class="imp-op"><span>${Util.esc(T.imposeOpacity)}</span><input type="range" min="0" max="100" value="${Math.round((this.ctx.imposeOpacity ?? USER_SETTINGS.impose.view.opacity) * 100)}" data-imp-op></label></div>`];
+    this.res.A.units.forEach((s, si) => {
+      const mine = this.res.rows.filter((r) => (r.place && r.place.s === si) || (r.region && r.region.s === si));
+      if (!mine.some(show) && !(this.ctx.showSame && mine.length)) return;
+      const ids = mine.flatMap((r) => (r.items || []).map((it) => it.id)).join(" ");
+      parts.push(`<div class="cmp-label">${Util.esc(s.loc)}</div><div class="pv-row imp-ov-row" data-items="${ids}"><div class="pv-cell"><div class="pv-page" data-imp="sheet" data-s="${si}" style="aspect-ratio:${s.w} / ${s.h}"></div></div></div>`);
+    });
+    const lost = this.res.rows.filter((r) => r.type === "added" && show(r));
+    if (lost.length) parts.push(`<div class="cmp-skip">${Util.esc(T.imposeLostHead)}</div>` + this.cropHtml(lost.map((row) => ({ row }))));
+    return parts.join("");
+  }
+  boxEl(f, cls, id) {
+    const d = document.createElement("div");
+    d.className = "hl-box " + cls;
+    d.dataset.item = String(id);
+    d.style.cssText = `left:${f[0] * 100}%;top:${f[1] * 100}%;width:${(f[2] - f[0]) * 100}%;height:${(f[3] - f[1]) * 100}%`;
+    return d;
+  }
+  static mapFrac(f, rot) {
+    const [u0, v0, u1, v1] = f;
+    if (rot === 180) return [1 - u1, 1 - v1, 1 - u0, 1 - v0];
+    if (rot === 90) return [1 - v1, u0, 1 - v0, u1];
+    if (rot === 270) return [v0, 1 - u1, v1, 1 - u0];
+    return f;
+  }
+  rasterBoxes(host, d, side, rot = 0) {
+    if (!d) return;
+    const cls = { chg: "hl-chg", add: "hl-add", del: "hl-del" };
+    const h = side === "A" ? d.hA : d.hB;
+    for (const b of side === "A" ? d.A : d.B) {
+      const item = d.items && d.items[b.kind];
+      if (!item || !Util.itemMatches(item, this.filter)) continue;
+      host.appendChild(this.boxEl(ImposePageView.mapFrac([b.x / d.w, b.y / h, (b.x + b.w) / d.w, (b.y + b.h) / h], rot), `hl-img ${cls[b.kind]}`, item.id));
+    }
+  }
+  canvasFor(w, h) {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+    return c;
+  }
+  async pageCanvas(recId, pageNo, scale, crop = null) {
+    const page = await this.docs.get(recId).getPage(pageNo);
+    const base = page.getViewport({ scale: 1 });
+    const c = crop ? this.canvasFor(crop.w * scale, crop.h * scale) : this.canvasFor(base.width * scale, base.height * scale);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: ctx, viewport: page.getViewport(crop ? { scale, offsetX: -crop.x * scale, offsetY: -crop.y * scale } : { scale }) }).promise;
+    page.cleanup();
+    return c;
+  }
+  rotated(src, rot) {
+    if (!rot) return src;
+    const swap = rot === 90 || rot === 270;
+    const c = this.canvasFor(swap ? src.height : src.width, swap ? src.width : src.height);
+    const ctx = c.getContext("2d");
+    if (rot === 180) { ctx.translate(c.width, c.height); ctx.rotate(Math.PI); }
+    else if (rot === 90) { ctx.translate(c.width, 0); ctx.rotate(Math.PI / 2); }
+    else { ctx.translate(0, c.height); ctx.rotate(-Math.PI / 2); }
+    ctx.drawImage(src, 0, 0);
+    return c;
+  }
+  fitCanvas(c, ph) { c.style.width = "100%"; c.style.height = "100%"; c.classList.add("imp-canvas"); ph.appendChild(c); }
+  async draw(ph) {
+    if (this.destroyed) return;
+    const dpr = this.win.devicePixelRatio || 1;
+    const width = (ph.clientWidth || 400) * dpr;
+    const kind = ph.dataset.imp;
+    try {
+      if (kind === "sheet") await this.drawSheet(ph, Number(ph.dataset.s), width);
+      else {
+        const row = this.res.rows[Number(ph.dataset.row)];
+        if (kind === "cut") {
+          const c = this.res.B.units[row.b];
+          this.fitCanvas(await this.pageCanvas(c.rec, c.page, width / c.w), ph);
+          this.rasterBoxes(ph, row.raster, "B");
+          if (row.type === "added" && row.items[0] && Util.itemMatches(row.items[0], this.filter)) ph.appendChild(this.boxEl([0, 0, 1, 1], "hl-add hl-whole", row.items[0].id));
+        } else if (kind === "crop") {
+          const c = this.res.B.units[row.b], s = this.res.A.units[row.place.s], pl = row.place;
+          const k = width / c.w;
+          const src = await this.pageCanvas(s.rec, s.page, k, pl);
+          this.fitCanvas(this.rotated(src, (360 - pl.rot) % 360), ph);
+          this.rasterBoxes(ph, row.raster, "A");
+          for (const it of row.items) if (it.type === "del" && !it.box && row.raster && Object.values(row.raster.items).indexOf(it) < 0 && Util.itemMatches(it, this.filter)) ph.appendChild(this.boxEl([0, 0, 1, 1], "hl-del hl-whole", it.id));
+        } else if (kind === "region") {
+          const g = row.region, s = this.res.A.units[g.s];
+          this.fitCanvas(await this.pageCanvas(s.rec, s.page, width / g.w, g), ph);
+          if (row.items[0] && Util.itemMatches(row.items[0], this.filter)) ph.appendChild(this.boxEl([0, 0, 1, 1], "hl-del hl-whole", row.items[0].id));
+        }
+      }
+      this.afterDraw();
+    } catch (err) {
+      if (this.destroyed) return;
+      console.error(err);
+      ph.innerHTML = `<div class="pv-empty">${Util.esc(Util.fmt(USER_SETTINGS.text.pvFailed, { msg: err.message || err }))}</div>`;
+    }
+  }
+  async drawSheet(ph, si, width) {
+    const s = this.res.A.units[si];
+    const k = width / s.w;
+    this.fitCanvas(await this.pageCanvas(s.rec, s.page, k), ph);
+    const frac = (r) => [r.x / s.w, r.y / s.h, (r.x + r.w) / s.w, (r.y + r.h) / s.h];
+    for (const row of this.res.rows) {
+      if (this.destroyed) return;
+      if (row.region && row.region.s === si) {
+        if (row.items[0] && Util.itemMatches(row.items[0], this.filter)) ph.appendChild(this.boxEl(frac(row.region), "hl-del imp-miss", row.items[0].id));
+        continue;
+      }
+      if (!row.place || row.place.s !== si) continue;
+      const pl = row.place, c = this.res.B.units[row.b];
+      const f = frac(pl);
+      const ov = document.createElement("div");
+      ov.className = "imp-ov" + (row.type === "changed" ? " imp-chg" : "");
+      ov.style.cssText = `left:${f[0] * 100}%;top:${f[1] * 100}%;width:${(f[2] - f[0]) * 100}%;height:${(f[3] - f[1]) * 100}%`;
+      ov.title = row.loc;
+      const cv = this.rotated(await this.pageCanvas(c.rec, c.page, k), pl.rot);
+      cv.className = "imp-cut";
+      ov.appendChild(cv);
+      const frame = document.createElement("div");
+      frame.className = "imp-frame";
+      frame.textContent = `${this.res.B.units[row.b].loc}${pl.rot ? " ↻" + pl.rot + "°" : ""}`;
+      ov.appendChild(frame);
+      this.rasterBoxes(ov, row.raster, "B", pl.rot);
+      ph.appendChild(ov);
+    }
+  }
+  closeDocs() { if (this.docs) { for (const d of this.docs.values()) d.destroy(); this.docs = null; } }
+  destroy() {
+    super.destroy();
+    if (this.observer) this.observer.disconnect();
+    this.closeDocs();
+  }
+}
+
 // ===== PAGE VIEW FACTORY =====
 const PageViews = {
   create(ctx) {
     const map = ctx.group
       ? { pdf: MultiPdfView, docx: MultiDocxView, pptx: MultiPptxView, xlsx: MultiSheetView }
-      : { pdf: PdfPageView, docx: DocxPageView, pptx: PptxPageView, xlsx: SheetPageView, image: ImagePageView, html: HtmlPageView, text: HtmlPageView, epub: EpubPageView };
+      : { pdf: PdfPageView, docx: DocxPageView, pptx: PptxPageView, xlsx: SheetPageView, image: ImagePageView, html: HtmlPageView, text: HtmlPageView, epub: EpubPageView, impose: ImposePageView };
     const cls = map[ctx.res.kind];
     return new cls(ctx);
   },
@@ -7521,6 +8426,8 @@ class PairStore {
     this.pairs = [];
     this.pagePairs = [];
     this.pageSkip = new Set();
+    this.imposeGroups = [];
+    this.imposeSkip = new Set();
     this.seq = 0;
     this.mode = "auto";
     this.order = {};
@@ -7620,14 +8527,36 @@ class PairStore {
     const s = new Set();
     for (const p of this.pairs) { s.add(p.beforeId); s.add(p.afterId); }
     if (this.mode === "auto") for (const g of this.pagePairs) s.add(g.singleId);
+    for (const id of this.imposeIds()) s.add(id);
     return s;
+  }
+  imposeIds() { return new Set(this.imposeGroups.flatMap((g) => [...g.sheetIds, ...g.cutIds])); }
+  livePagePairs() { const ids = this.imposeIds(); return this.pagePairs.filter((g) => !ids.has(g.fullId) && !ids.has(g.singleId)); }
+  removeImpose(id) {
+    const g = this.imposeGroups.find((x) => x.id === id);
+    if (g) for (const f of [...g.sheetIds, ...g.cutIds]) this.imposeSkip.add(f);
+    this.imposeGroups = this.imposeGroups.filter((x) => x.id !== id);
+  }
+  dropImposeFile(id) {
+    for (const g of this.imposeGroups) { g.sheetIds = g.sheetIds.filter((x) => x !== id); g.cutIds = g.cutIds.filter((x) => x !== id); }
+    this.imposeGroups = this.imposeGroups.filter((g) => g.sheetIds.length && g.cutIds.length);
+  }
+  resolvedImpose(g) {
+    const T = USER_SETTINGS.text;
+    const virt = (ids, key) => {
+      const list = ids.map((id) => this.files.get(id));
+      const name = list.length > 1 ? Util.fmt(T.imposeMore, { name: list[0].name, n: list.length - 1 }) : list[0].name;
+      return { id: g.id + key, kind: "pdf", side: list[0].side, name, path: list.map((r) => r.path).join("、"), file: { size: list.reduce((a, r) => a + r.file.size, 0), lastModified: Math.max(...list.map((r) => r.file.lastModified || 0)) }, files: list };
+    };
+    const before = virt(g.sheetIds, ":A"), after = virt(g.cutIds, ":B");
+    return { id: g.id, before, after, sheets: before.files, cuts: after.files, reason: "impose", slot: after.side, group: "impose|" + g.id, cacheKey: "impose:" + g.sheetIds.join(",") + ">" + g.cutIds.join(",") };
   }
   removePage(id) {
     const g = this.pagePairs.find((x) => x.id === id);
     if (g) this.pageSkip.add(g.singleId);
     this.pagePairs = this.pagePairs.filter((x) => x.id !== id);
   }
-  dropPageFile(id) { this.pagePairs = this.pagePairs.filter((g) => g.fullId !== id && g.singleId !== id); }
+  dropPageFile(id) { this.pagePairs = this.pagePairs.filter((g) => g.fullId !== id && g.singleId !== id); this.dropImposeFile(id); }
   resolvedPage(g) { return { id: g.id, before: this.files.get(g.fullId), after: this.files.get(g.singleId), reason: "page", page: g.page, score: g.score, slot: this.files.get(g.singleId).side, group: "page|" + g.id, cacheKey: g.fullId + "#" + g.page + ">" + g.singleId }; }
   pairByGroups() {
     const by = new Map();
@@ -7668,7 +8597,9 @@ class PairStore {
   }
   groups() {
     const m = new Map();
+    const imposed = this.imposeIds();
     for (const p of this.pairs) {
+      if (imposed.has(p.beforeId) || imposed.has(p.afterId)) continue;
       if (!m.has(p.beforeId)) m.set(p.beforeId, { beforeId: p.beforeId, pairs: new Map() });
       m.get(p.beforeId).pairs.set(p.slot, p);
     }
@@ -7721,7 +8652,7 @@ class PairStore {
     this.sortPairs();
     return true;
   }
-  clear() { this.files.clear(); this.pairs = []; this.pagePairs = []; this.pageSkip.clear(); this.order = {}; }
+  clear() { this.files.clear(); this.pairs = []; this.pagePairs = []; this.pageSkip.clear(); this.imposeGroups = []; this.imposeSkip.clear(); this.order = {}; }
   removeFile(id) {
     const r = this.files.get(id);
     if (!r) return;
@@ -7770,6 +8701,7 @@ class PairEditorView {
       if (btn.dataset.act === "swap") this.store.swap(btn.dataset.pair);
       if (btn.dataset.act === "remove") this.store.removeGroup(btn.dataset.group);
       if (btn.dataset.act === "unpage") this.store.removePage(btn.dataset.page);
+      if (btn.dataset.act === "unimpose") this.store.removeImpose(btn.dataset.impose);
       this.changed();
     }, { signal });
     this.list.addEventListener("change", (e) => {
@@ -7905,10 +8837,29 @@ class PairEditorView {
     }
   }
   changed() { this.render(); this.onChange(); }
+  renderImpose(offset) {
+    const T = USER_SETTINGS.text;
+    const sides = this.zones.sides;
+    return this.store.imposeGroups.map((g, i) => {
+      const sheets = g.sheetIds.map((id) => this.store.files.get(id)), cuts = g.cutIds.map((id) => this.store.files.get(id));
+      const sc = Math.max(0, sides.indexOf(sheets[0].side));
+      let cc = Math.max(0, sides.indexOf(cuts[0].side));
+      if (cc === sc) cc = sc + 1 < sides.length ? sc + 1 : sc;
+      const tag = (label) => `<span class="page-tag">${Util.esc(label)}</span>`;
+      const list = (recs) => `<span class="imp-files">${recs.map((r) => `<span class="imp-file"><span class="name">${Util.esc(r.path)}</span>${this.removeBtn(r.id)}</span>`).join("")}</span>`;
+      const meta = `<span class="pg-meta"><span class="pair-reason">${Util.esc(Util.fmt(T.reasonImpose, { a: sheets.length, b: cuts.length }))}</span><button class="mini danger-text" data-act="unimpose" data-impose="${g.id}">${T.unpair}</button></span>`;
+      const cells = sides.map((s, k) => {
+        const head = k === 0 ? `<span class="pg-num">${offset + i + 1}</span><span class="badge pdf">${USER_SETTINGS.kinds.pdf.label}</span>` : "";
+        const body = (k === sc ? tag(T.imposeSheets) + list(sheets) : "") + (k === cc && cc !== sc ? tag(T.imposeCuts) + list(cuts) : k === cc ? tag(T.imposeCuts) + list(cuts) : "");
+        return `<div class="pg-cell">${head}${body}${k === sides.length - 1 ? meta : ""}</div>`;
+      });
+      return `<div class="pg-row page-pair imp-pair">${cells.join("")}</div>`;
+    }).join("");
+  }
   renderPages(offset) {
     const T = USER_SETTINGS.text;
     const sides = this.zones.sides;
-    return this.store.pagePairs.map((g, i) => {
+    return this.store.livePagePairs().map((g, i) => {
       const full = this.store.files.get(g.fullId), single = this.store.files.get(g.singleId);
       const page = Util.fmt(T.scopePdfPage, { n: g.page });
       const col = Math.max(1, sides.indexOf(single.side));
@@ -7959,7 +8910,7 @@ class PairEditorView {
         return `<div class="pg-cell">${head}${k === 0 ? sel("before", b.id, false) : sel(s, p ? p.afterId : "", !two || !p)}${k === sides.length - 1 ? meta : ""}</div>`;
       });
       return `<div class="pg-row">${cells.join("")}</div>`;
-    }).join("") + this.renderPages(groups.length);
+    }).join("") + this.renderPages(groups.length) + (manual ? this.renderImpose(groups.length) : this.renderImpose(groups.length + this.store.livePagePairs().length));
     const um = this.store.unmatched().filter((r) => !manual || !r.kind);
     for (const id of [...this.selected]) if (!um.some((r) => r.id === id)) this.selected.delete(id);
     this.count.textContent = String(um.length);
@@ -7972,7 +8923,7 @@ class PairEditorView {
     }).join("") : `<li class="empty">${T.nothing}</li>`;
     this.updateMakeBtn();
     if (this.onRendered) this.onRendered();
-    const n = groups.length + (manual ? 0 : this.store.pagePairs.length);
+    const n = groups.length + (manual ? 0 : this.store.livePagePairs().length) + this.store.imposeGroups.length;
     this.startBtn.disabled = n === 0;
     this.startNote.textContent = n ? Util.fmt(T.startNote, { n }) : T.noPairs;
   }
@@ -8134,6 +9085,27 @@ class ResultView {
   }
   initPreviewControls(signal) {
     const T = USER_SETTINGS.text, U = USER_SETTINGS.ui, P = this.prefs.data;
+    this.imposeSeg = Dom.byId("impose-view-seg");
+    this.imposeSeg.title = T.imposeViewTitle;
+    this.imposeSeg.innerHTML = USER_SETTINGS.impose.view.modes.map((m) => `<button type="button" data-imp-view="${m}">${Util.esc(T.imposeViewLabels[m])}</button>`).join("");
+    const syncImpose = () => { for (const b of this.imposeSeg.children) b.setAttribute("aria-pressed", String(b.dataset.impView === (P.imposeView || "crop"))); };
+    syncImpose();
+    this.imposeSeg.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-imp-view]");
+      if (!b || b.dataset.impView === (P.imposeView || "crop")) return;
+      P.imposeView = b.dataset.impView;
+      this.prefs.save();
+      syncImpose();
+      this.renderCompare();
+    }, { signal });
+    const applyOpacity = () => this.compareEl.style.setProperty("--imp-op", String(P.imposeOpacity ?? USER_SETTINGS.impose.view.opacity));
+    applyOpacity();
+    this.compareEl.addEventListener("input", (e) => {
+      if (!e.target.matches || !e.target.matches("[data-imp-op]")) return;
+      P.imposeOpacity = Number(e.target.value) / 100;
+      applyOpacity();
+      this.prefs.save();
+    }, { signal });
     this.hlToggle = Dom.byId("hl-toggle");
     this.hlToggle.checked = P.hl !== false;
     const applyHl = () => this.compareEl.classList.toggle("no-hl", !this.hlToggle.checked);
@@ -8309,7 +9281,7 @@ class ResultView {
     if (this.multi && this.group && this.group.multiOk) return "multi";
     return (this.current && ResultView.fixedMode(this.current.res.kind)) || this.mode;
   }
-  static fixedMode(kind) { return kind === "image" || kind === "html" || kind === "text" || kind === "epub" ? "page" : UnitComparer.paraKind(kind) ? "text" : null; }
+  static fixedMode(kind) { return kind === "image" || kind === "impose" || kind === "html" || kind === "text" || kind === "epub" ? "page" : UnitComparer.paraKind(kind) ? "text" : null; }
   static pageOnly(kind) { return !!ResultView.fixedMode(kind); }
   syncMode() {
     const g = this.group;
@@ -8348,7 +9320,8 @@ class ResultView {
 
     this.showSame.closest(".switch").hidden = res.kind === "xlsx";
     Dom.byId("page-jump-wrap").hidden = res.kind !== "pdf";
-    const meta = { pdf: T.metaPdf, docx: T.metaDocx, xlsx: T.metaXlsx, pptx: T.metaPptx, image: T.metaImage, html: T.metaHtml, text: T.metaText, epub: T.metaEpub, odf: T.metaOdf }[res.kind];
+    this.imposeSeg.hidden = res.kind !== "impose";
+    const meta = { pdf: T.metaPdf, docx: T.metaDocx, xlsx: T.metaXlsx, pptx: T.metaPptx, image: T.metaImage, html: T.metaHtml, text: T.metaText, epub: T.metaEpub, odf: T.metaOdf, impose: T.metaImpose }[res.kind];
     Dom.byId("detail-meta").textContent = Util.fmt(meta, { a: res.beforeCount, b: res.afterCount, pa: res.paraBefore, pb: res.paraAfter }) + (res.optText ? "　" + res.optText : "");
     Dom.byId("detail-alerts").innerHTML =
       res.warnings.map((w) => `<div class="alert error">${Util.esc(w)}</div>`).join("") +
@@ -8556,7 +9529,7 @@ class ResultView {
     this.compareEl.innerHTML = `<div class="pv-loading">${T.pvLoading}</div>`;
     const group = this.viewMode === "multi" ? this.group : null;
     const fit = this.prefs.data.fitAll && !["xlsx", "html", "text", "epub"].includes(res.kind);
-    const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", fit, onFit: (z) => this.onFit(z), libs: this.libs, showSame: this.showSame.checked, filter: this.filter, pageMode: this.pageMode, textHtml: () => this.unitHtml(res) });
+    const view = PageViews.create({ el: this.compareEl, res, pair, group, pairLabel: pair.label || "", fit, onFit: (z) => this.onFit(z), libs: this.libs, showSame: this.showSame.checked, filter: this.filter, pageMode: this.pageMode, textHtml: () => this.unitHtml(res), imposeView: this.prefs.data.imposeView, imposeOpacity: this.prefs.data.imposeOpacity });
     this.pageView = view;
     this.lens.setView(view);
     view.render().then(() => {
@@ -9401,8 +10374,13 @@ class PdfColorScanner {
     if (head === "CalGray") return { type: "gray", n: 1 };
     if (head === "CalRGB") return { type: "rgb", n: 3 };
     if (head === "Lab") return { type: "lab", n: 3 };
-    if (head === "Separation") return { type: "sep", n: 1, names: [this.nm(a[1]) || ""] };
-    if (head === "DeviceN") return { type: "sep", n: (this.ar(a[1]) || []).length, names: (this.ar(a[1]) || []).map((x) => this.nm(x) || "") };
+    if (head === "Separation") { this.noteSpot(this.nm(a[1]) || "", a[2], a[3], res, depth); return { type: "sep", n: 1, names: [this.nm(a[1]) || ""] }; }
+    if (head === "DeviceN") {
+      const cols = this.get(a[4], "Colorants");
+      const cd = this.dictOf(cols);
+      if (cd && depth < this.C.maxDepth) for (const [, v] of cd.entries()) this.space(v, res, depth + 1);
+      return { type: "sep", n: (this.ar(a[1]) || []).length, names: (this.ar(a[1]) || []).map((x) => this.nm(x) || "") };
+    }
     if (head === "Indexed" || head === "I") return { type: "indexed", n: 1, base: this.space(a[1], res, depth + 1), lookup: this.bytes(a[3]) || new Uint8Array(0) };
     if (head === "Pattern") return { type: "pattern", n: 0, base: a[1] ? this.space(a[1], res, depth + 1) : null };
     return this.space(a[0], res, depth + 1);
@@ -9446,6 +10424,103 @@ class PdfColorScanner {
     if (cs.type === "sep") return cs.names.filter((x) => !this.process[x] && x !== "All" && x !== "None");
     if (cs.type === "indexed") return this.spaceSpots(cs.base);
     return [];
+  }
+
+  noteSpot(name, altObj, fnObj, res, depth) {
+    if (!name || this.process[name] || name === "All" || name === "None" || this.spotAlt.has(name)) return;
+    try {
+      const alt = this.space(altObj, res, depth + 1);
+      const values = this.evalFn(fnObj, 1).slice(0, alt.n);
+      if (["cmyk", "rgb", "lab", "gray"].includes(alt.type) && values.length === alt.n && values.every((v) => Number.isFinite(v))) this.spotAlt.set(name, { space: alt.type, values });
+    } catch (err) { console.warn(err); }
+  }
+  evalFn(o, t) {
+    o = this.look(o);
+    const arr = this.ar(o);
+    if (arr) return arr.flatMap((f) => this.evalFn(f, t));
+    const d = this.dictOf(o);
+    if (!d) return [];
+    const nums = (k, def) => { const a = this.ar(this.get(d, k)); return a ? a.map((x) => this.nu(x)) : def; };
+    const type = this.nu(this.get(d, "FunctionType"), -1);
+    const dom = nums("Domain", [0, 1]);
+    const x = Math.max(dom[0], Math.min(dom[1], t));
+    if (type === 2) {
+      const c0 = nums("C0", [0]), c1 = nums("C1", [1]), n = this.nu(this.get(d, "N"), 1);
+      return c0.map((v, i) => v + x ** n * ((c1[i] ?? 1) - v));
+    }
+    if (type === 3) {
+      const fns = this.ar(this.get(d, "Functions")) || [];
+      const bounds = nums("Bounds", []), enc = nums("Encode", []);
+      let k = bounds.findIndex((b) => x < b);
+      if (k < 0) k = fns.length - 1;
+      const lo = k ? bounds[k - 1] : dom[0], hi = k < bounds.length ? bounds[k] : dom[1];
+      const e = hi > lo ? enc[2 * k] + (x - lo) / (hi - lo) * (enc[2 * k + 1] - enc[2 * k]) : enc[2 * k];
+      return fns[k] ? this.evalFn(fns[k], e) : [];
+    }
+    if (type === 0) {
+      const size = nums("Size", [2])[0], bps = this.nu(this.get(d, "BitsPerSample"), 8);
+      const range = nums("Range", []), dec = nums("Decode", range), nOut = range.length / 2;
+      const enc = nums("Encode", [0, size - 1]);
+      const idx = Math.round(Math.max(0, Math.min(size - 1, enc[0] + (x - dom[0]) / (dom[1] - dom[0] || 1) * (enc[1] - enc[0]))));
+      const bytes = this.bytes(o) || new Uint8Array(0);
+      const max = 2 ** bps - 1;
+      const out = [];
+      for (let j = 0; j < nOut; j++) {
+        const bit = (idx * nOut + j) * bps;
+        let v = 0;
+        for (let b = 0; b < bps; b++) { const pos = bit + b; v = v * 2 + ((bytes[pos >> 3] >> (7 - (pos & 7))) & 1); }
+        out.push(dec[2 * j] + v / max * (dec[2 * j + 1] - dec[2 * j]));
+      }
+      return out;
+    }
+    if (type === 4) {
+      const code = new TextDecoder("latin1").decode(this.bytes(o) || new Uint8Array(0));
+      return PdfColorScanner.postscript(code, [x]);
+    }
+    return [];
+  }
+  static postscript(code, inputs) {
+    const toks = code.match(/[{}]|[^\s{}]+/g) || [];
+    let i = 0;
+    const parse = () => { const out = []; while (i < toks.length) { const t = toks[i++]; if (t === "{") out.push(parse()); else if (t === "}") return out; else out.push(t); } return out; };
+    const prog = parse();
+    const st = [...inputs];
+    const num = () => st.pop();
+    const ops = {
+      add: () => st.push(num() + num()), mul: () => st.push(num() * num()),
+      sub: () => { const b = num(); st.push(num() - b); }, div: () => { const b = num(); st.push(num() / b); },
+      idiv: () => { const b = num(); st.push(Math.trunc(num() / b)); }, mod: () => { const b = num(); st.push(num() % b); },
+      neg: () => st.push(-num()), abs: () => st.push(Math.abs(num())), ceiling: () => st.push(Math.ceil(num())), floor: () => st.push(Math.floor(num())),
+      round: () => st.push(Math.round(num())), truncate: () => st.push(Math.trunc(num())), sqrt: () => st.push(Math.sqrt(num())),
+      sin: () => st.push(Math.sin(num() * Math.PI / 180)), cos: () => st.push(Math.cos(num() * Math.PI / 180)),
+      atan: () => { const b = num(); const v = Math.atan2(num(), b) * 180 / Math.PI; st.push(v < 0 ? v + 360 : v); },
+      exp: () => { const e = num(); st.push(num() ** e); }, ln: () => st.push(Math.log(num())), log: () => st.push(Math.log10(num())),
+      cvi: () => st.push(Math.trunc(num())), cvr: () => {},
+      eq: () => st.push(num() === num()), ne: () => st.push(num() !== num()),
+      gt: () => { const b = num(); st.push(num() > b); }, ge: () => { const b = num(); st.push(num() >= b); },
+      lt: () => { const b = num(); st.push(num() < b); }, le: () => { const b = num(); st.push(num() <= b); },
+      and: () => { const b = num(), a = num(); st.push(typeof a === "boolean" ? a && b : a & b); },
+      or: () => { const b = num(), a = num(); st.push(typeof a === "boolean" ? a || b : a | b); },
+      xor: () => { const b = num(), a = num(); st.push(typeof a === "boolean" ? a !== b : a ^ b); },
+      not: () => { const a = num(); st.push(typeof a === "boolean" ? !a : ~a); },
+      true: () => st.push(true), false: () => st.push(false),
+      bitshift: () => { const s = num(), a = num(); st.push(s >= 0 ? a << s : a >> -s); },
+      pop: () => st.pop(), exch: () => { const b = st.pop(), a = st.pop(); st.push(b, a); }, dup: () => st.push(st[st.length - 1]),
+      copy: () => { const n = num(); st.push(...st.slice(st.length - n)); }, index: () => { const n = num(); st.push(st[st.length - 1 - n]); },
+      roll: () => { const j = num(), n = num(); if (!n) return; const part = st.splice(st.length - n, n); const k = ((j % n) + n) % n; st.push(...part.slice(n - k), ...part.slice(0, n - k)); },
+    };
+    const run = (p) => {
+      for (const t of p) {
+        if (Array.isArray(t)) { st.push(t); continue; }
+        if (t === "if") { const proc = st.pop(), c = st.pop(); if (c) run(proc); continue; }
+        if (t === "ifelse") { const p2 = st.pop(), p1 = st.pop(), c = st.pop(); run(c ? p1 : p2); continue; }
+        const n = Number(t);
+        if (!Number.isNaN(n)) { st.push(n); continue; }
+        if (ops[t]) ops[t]();
+      }
+    };
+    run(prog.length === 1 && Array.isArray(prog[0]) ? prog[0] : prog);
+    return st.filter((v) => typeof v === "number");
   }
 
   // SHADINGS / PATTERNS
@@ -9804,7 +10879,7 @@ class PdfColorScanner {
     const L = this.L;
     const doc = await L.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false, throwOnInvalidObject: false });
     this.ctx = doc.context;
-    this.fontCache = new Map(); this.imgCache = new Map(); this.patCache = new Map();
+    this.fontCache = new Map(); this.imgCache = new Map(); this.patCache = new Map(); this.spotAlt = new Map();
     const encrypted = !!doc.isEncrypted;
     const pages = doc.getPages();
     const out = [];
@@ -9843,7 +10918,7 @@ class PdfColorScanner {
       });
       if (onPage) await onPage(p + 1, pages.length);
     }
-    return { pages: out, fonts: [...fonts.values()], spots: [...spots], encrypted };
+    return { pages: out, fonts: [...fonts.values()], spots: [...spots], spotInfo: Object.fromEntries(this.spotAlt), encrypted };
   }
 }
 
@@ -10054,6 +11129,185 @@ self.__plateAlt=function(names,n,base,fn,Cls){const list=(Array.isArray(names)?n
   destroy() { this.release(); }
 }
 
+// ===== DIC COLORS =====
+class DicColors {
+  constructor() { this.list = null; this.byKey = new Map(); this.from = ""; this.load(); }
+  static keyOf(name) { const m = /^(\d{1,4}(?:-1\/2)?[A-OQRT-Z]?)(?:[sp])?\**$/i.exec(String(name).trim()); return m ? m[1].toUpperCase() : null; }
+  get ready() { return !!(this.list && this.list.length); }
+  load() {
+    const ext = window.DOC_COMPARE_DIC;
+    if (ext && Array.isArray(ext.colors)) { this.set(ext, "file"); return; }
+    const saved = Store.load(USER_SETTINGS.dic.storageKey);
+    if (saved && Array.isArray(saved.colors)) this.set(saved, "saved");
+  }
+  set(data, from) {
+    const f = data.fields || ["name", "L", "a", "b", "C", "M", "Y", "K"];
+    const at = (row, k) => { const i = f.indexOf(k); return i < 0 || row[i] === null || row[i] === undefined ? null : row[i]; };
+    this.data = data;
+    this.from = from;
+    this.list = data.colors.map((row) => {
+      const name = String(at(row, "name"));
+      const lab = [at(row, "L"), at(row, "a"), at(row, "b")];
+      const cmyk = ["C", "M", "Y", "K"].map((k) => at(row, k));
+      const e = { name, key: DicColors.keyOf(name), lab: lab.every((v) => v !== null) ? lab : null, cmyk: cmyk.every((v) => v !== null) ? cmyk : null };
+      e.rgb = e.lab ? DicColors.labToRgb(e.lab) : e.cmyk ? DicColors.cmykToRgb(e.cmyk.map((v) => v / 100)) : [255, 255, 255];
+      if (!e.lab) e.lab = DicColors.rgbToLab(e.rgb);
+      return e;
+    }).filter((e) => e.key);
+    this.byKey = new Map(this.list.map((e) => [e.key, e]));
+  }
+  save(data) {
+    Store.save(USER_SETTINGS.dic.storageKey, data);
+    this.set(data, "saved");
+  }
+  static isDataFile(name) {
+    const D = USER_SETTINGS.dic;
+    const n = String(name || "").toLowerCase();
+    return D.fileExts.some((x) => n.endsWith("." + x)) || D.namePattern.test(n);
+  }
+  async importFile(file) {
+    const ext = Util.ext(file.name);
+    let data = null;
+    if (ext === "acb") data = DicColors.parseAcb(new Uint8Array(await file.arrayBuffer()));
+    else {
+      const text = await file.text();
+      if (ext === "acbl" || /<AdobeSwatchbook/.test(text)) data = DicColors.parseAcbl(text);
+      else if (/const\s+DATA\s*=\s*\[\[/.test(text)) data = DicColors.parseHexTable(text);
+      else {
+        const m = /\{[\s\S]*\}/.exec(text);
+        const obj = m ? JSON.parse(m[0]) : null;
+        if (obj && Array.isArray(obj.colors)) data = obj;
+      }
+    }
+    if (!data || !data.colors.length) throw new Error(USER_SETTINGS.check.text.dicBadFile);
+    this.save(this.merge(data));
+    return this.list.length;
+  }
+  merge(data) {
+    if (!this.data || !this.data.colors) return data;
+    const F = ["name", "L", "a", "b", "C", "M", "Y", "K"];
+    const norm = (d) => new Map(d.colors.map((r) => { const f = d.fields || F; return [String(r[f.indexOf("name")]), F.map((k) => { const i = f.indexOf(k); return i < 0 ? null : r[i] ?? null; })]; }));
+    const old = norm(this.data), add = norm(data);
+    for (const [k, v] of add) { const o = old.get(k); old.set(k, o ? o.map((x, i) => (v[i] ?? x)) : v); }
+    return { source: data.source || this.data.source, notice: data.notice || this.data.notice, fields: F, colors: [...old.values()] };
+  }
+  static parseAcb(b) {
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    let p = 0;
+    const u16 = () => { const v = dv.getUint16(p); p += 2; return v; };
+    const u32 = () => { const v = dv.getUint32(p); p += 4; return v; };
+    const str = () => { const n = u32(); let s = ""; for (let i = 0; i < n; i++) s += String.fromCharCode(u16()); return s.replace(/\u0000/g, ""); };
+    if (String.fromCharCode(...b.slice(0, 4)) !== "8BCB") return null;
+    p = 4;
+    u16(); u16();
+    const title = str(); str(); str(); const desc = str();
+    const n = u16(); u16(); u16();
+    const space = u16();
+    if (!/DIC/i.test(title + desc)) return null;
+    const colors = [];
+    for (let i = 0; i < n; i++) {
+      const name = str();
+      p += 6;
+      if (space === 7) { colors.push([name, Math.round(b[p] / 255 * 1000) / 10, b[p + 1] - 128, b[p + 2] - 128, null, null, null, null]); p += 3; }
+      else if (space === 2) { colors.push([name, null, null, null, ...[0, 1, 2, 3].map((k) => Math.round((255 - b[p + k]) / 255 * 100))]); p += 4; }
+      else { const lab = DicColors.rgbToLab([b[p], b[p + 1], b[p + 2]]); colors.push([name, ...lab.map((v) => Math.round(v * 10) / 10), null, null, null, null]); p += 3; }
+    }
+    return { source: title.replace(/^.*=/, ""), notice: desc.replace(/^.*=/, "").replace("^C", "©"), fields: ["name", "L", "a", "b", "C", "M", "Y", "K"], colors };
+  }
+  static parseAcbl(text) {
+    const doc = new DOMParser().parseFromString(text, "application/xml");
+    const book = doc.querySelector("AdobeSwatchbook");
+    const pre = doc.querySelector("PrefixPostfixPair");
+    if (!book || !pre || !/DIC/i.test(pre.getAttribute("Prefix") || "")) return null;
+    const colors = [...doc.querySelectorAll("Swatches > Sp")].map((sp) => {
+      const c = (sp.querySelector("C")?.textContent || "").trim().split(/\s+/).map(Number);
+      return [sp.getAttribute("N"), null, null, null, ...c.slice(0, 4).map((v) => Math.round(v * 100))];
+    }).filter((r) => r[4] !== undefined && !Number.isNaN(r[4]));
+    return { source: "DIC Color Guide", fields: ["name", "L", "a", "b", "C", "M", "Y", "K"], colors };
+  }
+  static parseHexTable(text) {
+    const m = /const\s+DATA\s*=\s*(\[\[[\s\S]*?\]\]);/.exec(text);
+    if (!m) return null;
+    const rows = JSON.parse(m[1]);
+    const colors = rows.map((r) => {
+      const h = String(r[1]);
+      const lab = DicColors.rgbToLab([0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)));
+      return [String(r[0]) + (r[2] ? "*" : ""), ...lab.map((v) => Math.round(v * 10) / 10), null, null, null, null];
+    });
+    return { source: "DIC Color Guide（HEX）", fields: ["name", "L", "a", "b", "C", "M", "Y", "K"], colors };
+  }
+  static parseName(name) {
+    const s = String(name || "").normalize("NFKC").trim();
+    if (!/^DIC/i.test(s)) return null;
+    const series = /^DIC\s*-?\s*([A-Z])\s*-?\s*\d/i.exec(s);
+    if (series && !/^DIC\s*\d/i.test(s)) return { series: series[1].toUpperCase() };
+    const m = /^DIC\s*-?\s*(\d{1,4}(?:-1\/2)?[A-OQRT-Z]?)\s*([sp])?\s*(\**)\s*$/i.exec(s);
+    return m ? { key: m[1].toUpperCase(), label: `DIC ${m[1]}${(m[2] || "s").toLowerCase()}${m[3]}` } : { bad: true };
+  }
+  find(key) { return this.byKey.get(key) || null; }
+  nearest(alt, n) {
+    if (!alt || !this.ready) return [];
+    const lab = DicColors.altLab(alt);
+    const useCmyk = alt.space === "cmyk" && this.list.every((e) => e.cmyk);
+    const v = alt.values.map((x) => x * 100);
+    return this.list.map((e) => ({ e, d: useCmyk ? Math.hypot(...e.cmyk.map((c, i) => c - v[i])) : DicColors.de2000(lab, e.lab), by: useCmyk ? "cmyk" : alt.space === "cmyk" ? "approx" : "lab" }))
+      .sort((x, y) => x.d - y.d).slice(0, n);
+  }
+  distance(alt, e) {
+    if (!alt || !e) return null;
+    if (alt.space === "cmyk" && e.cmyk) { const v = alt.values.map((x) => x * 100); return { d: Math.max(...e.cmyk.map((c, i) => Math.abs(c - v[i]))), by: "cmyk" }; }
+    const lab = DicColors.altLab(alt);
+    return lab ? { d: DicColors.de2000(lab, e.lab), by: alt.space === "cmyk" ? "approx" : "lab" } : null;
+  }
+  static altLab(alt) {
+    if (!alt) return null;
+    const v = alt.values;
+    if (alt.space === "lab") return v.slice(0, 3);
+    if (alt.space === "rgb") return DicColors.rgbToLab(v.slice(0, 3).map((x) => x * 255));
+    if (alt.space === "gray") return DicColors.rgbToLab([v[0] * 255, v[0] * 255, v[0] * 255]);
+    if (alt.space === "cmyk") return DicColors.rgbToLab(DicColors.cmykToRgb(v));
+    return null;
+  }
+  static cmykToRgb(v) { const [c, m, y, k] = v; return [c, m, y].map((x) => Math.round(255 * (1 - Math.min(1, x)) * (1 - Math.min(1, k)))); }
+  static labToRgb([L, a, b]) {
+    const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
+    const inv = (t) => (t ** 3 > 0.008856 ? t ** 3 : (t - 16 / 116) / 7.787);
+    const X = 0.9642 * inv(fx), Y = inv(fy), Z = 0.8249 * inv(fz);
+    const x = 0.9555766 * X - 0.0230393 * Y + 0.0631636 * Z, y = -0.0282895 * X + 1.0099416 * Y + 0.0210077 * Z, z = 0.0122982 * X - 0.020483 * Y + 1.3299098 * Z;
+    const lin = [3.2404542 * x - 1.5371385 * y - 0.4985314 * z, -0.969266 * x + 1.8760108 * y + 0.041556 * z, 0.0556434 * x - 0.2040259 * y + 1.0572252 * z];
+    return lin.map((c) => Math.round(255 * Math.max(0, Math.min(1, c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055))));
+  }
+  static rgbToLab(rgb) {
+    const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+    const x = 0.4124564 * r + 0.3575761 * g + 0.1804375 * b, y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b, z = 0.0193339 * r + 0.119192 * g + 0.9503041 * b;
+    const X = 1.0478112 * x + 0.0228866 * y - 0.050127 * z, Y = 0.0295424 * x + 0.9904844 * y - 0.0170491 * z, Z = -0.0092345 * x + 0.0150436 * y + 0.7521316 * z;
+    const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const fx = f(X / 0.9642), fy = f(Y), fz = f(Z / 0.8249);
+    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+  }
+  static de2000([L1, a1, b1], [L2, a2, b2]) {
+    const rad = Math.PI / 180, deg = 180 / Math.PI;
+    const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cm = (C1 + C2) / 2;
+    const G = 0.5 * (1 - Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7)));
+    const a1p = a1 * (1 + G), a2p = a2 * (1 + G);
+    const C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+    const h = (b, a) => { if (!a && !b) return 0; const v = Math.atan2(b, a) * deg; return v < 0 ? v + 360 : v; };
+    const h1 = h(b1, a1p), h2 = h(b2, a2p);
+    const dL = L2 - L1, dC = C2p - C1p;
+    let dh = 0;
+    if (C1p * C2p) { dh = h2 - h1; if (dh > 180) dh -= 360; else if (dh < -180) dh += 360; }
+    const dH = 2 * Math.sqrt(C1p * C2p) * Math.sin(dh / 2 * rad);
+    const Lm = (L1 + L2) / 2, Cmp = (C1p + C2p) / 2;
+    let hm = h1 + h2;
+    if (C1p * C2p) { hm = Math.abs(h1 - h2) > 180 ? (h1 + h2 + 360) / 2 : (h1 + h2) / 2; if (hm >= 360) hm -= 360; }
+    const T = 1 - 0.17 * Math.cos((hm - 30) * rad) + 0.24 * Math.cos(2 * hm * rad) + 0.32 * Math.cos((3 * hm + 6) * rad) - 0.2 * Math.cos((4 * hm - 63) * rad);
+    const SL = 1 + 0.015 * (Lm - 50) ** 2 / Math.sqrt(20 + (Lm - 50) ** 2), SC = 1 + 0.045 * Cmp, SH = 1 + 0.015 * Cmp * T;
+    const RT = -2 * Math.sqrt(Cmp ** 7 / (Cmp ** 7 + 25 ** 7)) * Math.sin(60 * Math.exp(-(((hm - 275) / 25) ** 2)) * rad);
+    return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH));
+  }
+  static hex(rgb) { return "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase(); }
+}
+
 // ===== DELIVERY CHECK =====
 class DeliveryAnalyzer {
   constructor(app) { this.app = app; this.cache = new Map(); }
@@ -10106,6 +11360,7 @@ class CheckDialog {
     this.nav = null;
     this.scrollReset = false;
     this.shownSpots = [];
+    this.dic = new DicColors();
     this.build();
   }
   build() {
@@ -10117,6 +11372,10 @@ class CheckDialog {
     btn.textContent = T.button;
     btn.title = T.buttonTitle;
     on(btn, "click", () => this.open());
+    const back = Dom.byId("btn-view-compare");
+    back.textContent = T.viewCompare;
+    back.title = T.viewCompareTitle;
+    on(back, "click", () => { if (this.dlg.open) this.dlg.close(); });
     on(Dom.byId("ck-close"), "click", () => this.dlg.close());
     on(this.dlg, "close", () => this.cleanup());
     const tabs = Dom.byId("ck-tabs");
@@ -10361,7 +11620,13 @@ class CheckDialog {
     const recs = this.pdfs();
     if (!recs.length) { this.app.toast(this.T.noPdf); return; }
     this.analyzer.forget(new Set(recs.map((r) => r.id)));
-    if (!this.dlg.open) { document.documentElement.classList.add("ck-lock"); this.dlg.showModal(); }
+    if (!this.dlg.open) {
+      this.mainScroll = window.scrollY;
+      document.documentElement.classList.add("ck-lock");
+      document.body.classList.add("checking");
+      this.dlg.show();
+      this.syncTabs();
+    }
     this.render();
     let i = 0;
     for (const rec of recs) {
@@ -10376,8 +11641,17 @@ class CheckDialog {
     this.status.textContent = Util.fmt(this.T.scanned, { n: recs.length });
     if (this.dlg.open) this.render();
   }
+  syncTabs() {
+    Dom.byId("btn-check").setAttribute("aria-pressed", String(this.dlg.open));
+    Dom.byId("btn-view-compare").setAttribute("aria-pressed", String(!this.dlg.open));
+    if (this.onToggle) this.onToggle(this.dlg.open);
+  }
   cleanup() {
+    const wasChecking = document.body.classList.contains("checking");
     document.documentElement.classList.remove("ck-lock");
+    document.body.classList.remove("checking");
+    this.syncTabs();
+    if (wasChecking) window.scrollTo(0, this.mainScroll || 0);
     clearTimeout(this.resizeTimer);
     this.plateRenderer.release();
     if (this.observer) { this.observer.disconnect(); this.observer = null; }
@@ -10554,7 +11828,7 @@ class CheckDialog {
   }
   renderSizeCompare() {
     const T = this.T;
-    const rows = this.app.pairs().filter((p) => p.before && p.after && p.before.kind === "pdf").map((p) => {
+    const rows = this.app.pairs().filter((p) => p.reason !== "impose" && p.before && p.after && p.before.kind === "pdf").map((p) => {
       const a = this.ready(p.before), b = this.ready(p.after);
       const files = `${Util.esc(p.before.name)}<br>${Util.esc(p.after.name)}`;
       if (!a || !b || !a.scan || !b.scan) return `<tr><td>${Util.esc(p.label || "")}</td><td>${files}</td><td>${this.waiting()}</td></tr>`;
@@ -10627,9 +11901,52 @@ class CheckDialog {
     const T = this.T, P = this.state.plates;
     const box = (attr, on, label, color) => `<label class="ck-plate"><input type="checkbox" ${attr}${on ? " checked" : ""}><i${color ? ` style="background:${color}"` : ""}></i>${Util.esc(label)}</label>`;
     const proc = this.C.plates.map((p) => box(`data-plate="${p.id}"`, P[p.id] !== false, p.label, p.color)).join("");
-    const spots = scan.spots.map((n) => box(`data-spot="${Util.esc(n)}"`, P.spots[n] !== false, n, "")).join("");
+    const spots = scan.spots.map((n) => box(`data-spot="${Util.esc(n)}"`, P.spots[n] !== false, n, this.dicHex(n))).join("");
     const err = this.plateError ? `<span class="ck-bad">${Util.esc(Util.fmt(T.platesFailed, { msg: this.plateError }))}</span>` : "";
     return `<div class="ck-plates"><span>${Util.esc(T.platesLabel)}</span><span class="ck-plates-group"><b>${Util.esc(T.platesProcess)}</b>${proc}</span>${spots ? `<span class="ck-plates-group"><b>${Util.esc(T.platesSpot)}</b>${spots}</span>` : ""}<button type="button" class="compact" data-act="plates-kspot">${Util.esc(this.kSpotOff(scan) ? T.platesShowKSpot : T.platesHideKSpot)}</button><button type="button" class="compact" data-act="plates-all"${this.platesOn() ? " disabled" : ""}>${Util.esc(T.platesAll)}</button>${err}</div>`;
+  }
+  async importDic(files) {
+    for (const f of files) {
+      try { const n = await this.dic.importFile(f); this.app.toast(Util.fmt(this.T.dicLoaded, { n })); }
+      catch (err) { console.error(err); this.app.toast(Util.fmt(this.T.dicFailed, { msg: err && err.message ? err.message : String(err) })); }
+    }
+    if (this.dlg.open) this.render();
+  }
+  dicHex(name) {
+    const p = DicColors.parseName(name);
+    const e = p && p.key && this.dic.ready ? this.dic.find(p.key) : null;
+    return e ? DicColors.hex(e.rgb) : "";
+  }
+  renderDic(recs, spots) {
+    const T = this.T, D = USER_SETTINGS.dic, dic = this.dic;
+    const info = Object.assign({}, ...recs.map((r) => (this.ready(r).scan.spotInfo) || {}));
+    const named = spots.map((n) => ({ n, p: DicColors.parseName(n) })).filter((x) => x.p);
+    const fmtV = (alt) => alt.space === "lab" ? "Lab " + alt.values.map((v) => Math.round(v)).join(" / ") : alt.space.toUpperCase() + " " + alt.values.map((v) => Math.round(v * 100)).join(" / ");
+    const chip = (rgb) => `<i class="ck-dic-chip" style="background:${DicColors.hex(rgb)}"></i>`;
+    const dist = (x) => Util.fmt(x.by === "cmyk" ? T.dicDistCmyk : x.by === "approx" ? T.dicDistApprox : T.dicDistLab, { d: x.d.toFixed(1) });
+    const src = dic.ready ? Util.fmt(T.dicSource, { src: dic.from === "file" ? T.dicSourceFile : T.dicSourceSaved, n: dic.list.length }) + (dic.data && dic.data.notice ? "　" + dic.data.notice : "") : "";
+    const head = `<div class="ck-dic-h"><b>${Util.esc(T.dicHead)}</b><span class="note">${Util.esc(T.dicNote)}</span>${src ? `<span class="note">${Util.esc(src)}</span>` : ""}</div>`;
+    if (!named.length) return `<div class="ck-dic">${head}<p class="note">${Util.esc(T.dicNone)}</p></div>`;
+    if (!dic.ready) return `<div class="ck-dic">${head}<p class="ck-bad">${Util.esc(T.dicNoData)}</p></div>`;
+    const cards = named.map(({ n, p }) => {
+      const alt = info[n] || null;
+      const altLine = `<span>${Util.esc(alt ? Util.fmt(T.dicAlt, { v: fmtV(alt) }) : T.dicAltNone)}</span>`;
+      const cands = (why) => {
+        const list = dic.nearest(alt, D.candidates);
+        const body = list.length ? `<div class="ck-dic-cands"><span class="note">${Util.esc(T.dicCands)}</span>${list.map((x) => `<span class="ck-dic-cand">${chip(x.e.rgb)}<b>DIC ${Util.esc(x.e.name)}</b><span class="note">${Util.esc(dist(x))}</span></span>`).join("")}</div>` : "";
+        return `<span class="ck-bad">${Util.esc(why)}</span>${body}`;
+      };
+      if (p.series) return `<div class="ck-dic-card warn">${chip(alt ? DicColors.labToRgb(DicColors.altLab(alt)) : [255, 255, 255])}<div class="ck-dic-body"><b>${Util.esc(n)}</b>${altLine}<span class="ck-bad">${Util.esc(Util.fmt(T.dicSeries, { s: p.series }))}</span></div></div>`;
+      if (p.bad) return `<div class="ck-dic-card warn">${chip(alt ? DicColors.labToRgb(DicColors.altLab(alt)) : [255, 255, 255])}<div class="ck-dic-body"><b>${Util.esc(n)}</b>${altLine}${cands(T.dicBadName)}</div></div>`;
+      const e = dic.find(p.key);
+      if (!e) return `<div class="ck-dic-card warn">${chip(alt ? DicColors.labToRgb(DicColors.altLab(alt)) : [255, 255, 255])}<div class="ck-dic-body"><b>${Util.esc(p.label)}</b><span>${Util.esc(Util.fmt(T.dicPdfName, { name: n }))}</span>${altLine}${cands(T.dicUnknown)}</div></div>`;
+      const ref = Util.fmt(T.dicRef, { lab: e.lab.map((v) => Math.round(v)).join(" / "), hex: DicColors.hex(e.rgb), cmyk: e.cmyk ? Util.fmt(T.dicRefCmyk, { v: e.cmyk.join(" / ") }) : "" });
+      const dd = dic.distance(alt, e);
+      const far = dd && dd.d > (dd.by === "cmyk" ? D.warnCmyk : dd.by === "approx" ? D.warnApprox : D.warnLab);
+      const altInfo = alt ? `<span>${Util.esc(Util.fmt(T.dicAlt, { v: fmtV(alt) }))}${far ? "" : Util.esc(T.dicNear)}</span>` : altLine;
+      return `<div class="ck-dic-card${far ? " warn" : ""}">${chip(e.rgb)}<div class="ck-dic-body"><b>DIC ${Util.esc(e.name)}</b><span>${Util.esc(Util.fmt(T.dicPdfName, { name: n }))}</span><span>${Util.esc(ref)}</span>${altInfo}${far ? cands(Util.fmt(T.dicFar, { d: dist(dd) })) : ""}</div></div>`;
+    }).join("");
+    return `<div class="ck-dic">${head}<div class="ck-dic-list">${cards}</div><p class="note">${Util.esc(T.dicDropHint)}</p></div>`;
   }
   renderColor() {
     const T = this.T, s = this.state;
@@ -10669,7 +11986,7 @@ class CheckDialog {
     }).join("");
     const sum = spots.length ? Util.fmt(T.colorSummary, cnt) : T.colorNoSpot;
     return `<div class="ck-top"><div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${filter}${view}${spread ? this.coverSwitch(T.viewCover) + this.bindSelect() : ""}${hits}</div>
-      ${this.renderPlates({ spots })}</div>
+      ${this.renderPlates({ spots })}</div>${this.renderDic(tg.recs, spots)}
       <p class="note ck-p">${Util.esc(sum)}　${Util.esc(T.colorHint)}　${Util.esc(T.platesHint)}　${Util.esc(T.keyHint)}</p></div>
       <div class="ck-pane"><div class="ck-spreads">${blocks || `<p class="note">${Util.esc(T.colorEmpty)}</p>`}</div></div>`;
   }
@@ -10829,7 +12146,7 @@ class CheckDialog {
     const noBad = s.no && !NameRules.textbookNo(s.no);
     const bar = `<div class="ck-bar"><label class="ck-field"><span>${Util.esc(T.namesMode)}</span>${modes}</label>
       <label class="ck-field"><span>${Util.esc(T.namesNo)}</span><input type="text" data-key="no" value="${Util.esc(s.no)}" placeholder="${Util.esc(T.namesNoPh)}"></label>${noBad ? `<span class="ck-bad">${Util.esc(T.namesNoBad)}</span>` : ""}</div>`;
-    const pairs = this.app.pairs().filter((p) => p.reason !== "cross" && p.before && p.after && p.before.kind === "pdf");
+    const pairs = this.app.pairs().filter((p) => p.reason !== "cross" && p.reason !== "impose" && p.before && p.after && p.before.kind === "pdf");
     const rows = pairs.map((p) => {
       const role = this.role(p.after);
       const j = NameRules.judge(role, p.before.name, p.after.name, s.mode, s.no);
@@ -10945,7 +12262,7 @@ class CheckDialog {
   }
   renderLeak() {
     const T = this.T, s = this.state;
-    const pairs = this.app.pairs().filter((p) => p.reason !== "cross" && p.before && p.before.kind === "pdf" && this.app.results.has(p.cacheKey));
+    const pairs = this.app.pairs().filter((p) => p.reason !== "cross" && p.reason !== "impose" && p.before && p.before.kind === "pdf" && this.app.results.has(p.cacheKey));
     const input = `<label class="ck-field"><span>${Util.esc(T.leakReq)}</span><input type="text" class="ck-wide" data-key="req" value="${Util.esc(s.req)}" placeholder="${Util.esc(T.leakReqPh)}"></label>`;
     if (!pairs.length) return `<div class="ck-bar">${input}</div><p class="note ck-p">${Util.esc(T.leakNoResult)}</p>`;
     if (!pairs.some((p) => p.id === s.leakPair)) s.leakPair = (pairs.find((p) => this.role(p.after) === "mext" && FileRoles.full(p.after)) || pairs[0]).id;
@@ -11157,6 +12474,63 @@ class CheckDialog {
   }
 }
 
+// ===== QUICK START =====
+class QuickStart {
+  constructor(app, signal) {
+    const T = USER_SETTINGS.text;
+    this.app = app;
+    this.fab = Dom.byId("fab");
+    this.dlg = Dom.byId("dlg-opts");
+    this.opts = Dom.byId("opts");
+    this.home = this.opts.nextElementSibling;
+    this.start = Dom.byId("btn-start");
+    this.fabStart = Dom.byId("fab-start");
+    const on = (el, ev, fn) => el.addEventListener(ev, fn, { signal });
+    this.fabStart.textContent = T.quickStart;
+    Dom.byId("dlg-opts-start").textContent = T.quickStart;
+    Dom.byId("fab-settings").textContent = T.quickSettings;
+    Dom.byId("fab-settings").title = T.quickSettingsTitle;
+    Dom.byId("dlg-opts-title").textContent = T.quickSettingsHead;
+    Dom.byId("dlg-opts-close").textContent = T.quickClose;
+    const body = Dom.byId("dlg-opts-body");
+    body.innerHTML = `<div class="qs-impose"><span class="bar-label">${Util.esc(T.imposeLabel)}</span><div class="seg" role="group"></div><span class="note imp-state" data-impose-state="1"></span></div>`;
+    app.imposeSegHtml(body.querySelector(".qs-impose .seg"));
+    this.slot = document.createElement("div");
+    body.appendChild(this.slot);
+    on(Dom.byId("fab-settings"), "click", () => this.open());
+    on(this.fabStart, "click", () => this.run());
+    on(Dom.byId("dlg-opts-start"), "click", () => this.run());
+    on(Dom.byId("dlg-opts-close"), "click", () => this.dlg.close());
+    on(this.dlg, "click", (e) => { if (e.target === this.dlg) this.dlg.close(); });
+    on(this.dlg, "close", () => this.home.before(this.opts));
+    this.observer = new MutationObserver(() => this.sync());
+    this.observer.observe(this.start, { attributes: true, attributeFilter: ["disabled"] });
+    for (const id of ["sec-pairs", "sec-result"]) this.observer.observe(Dom.byId(id), { attributes: true, attributeFilter: ["hidden"] });
+    this.observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    this.sync();
+  }
+  get visible() { return !Dom.byId("sec-pairs").hidden && Dom.byId("sec-result").hidden && !document.body.classList.contains("checking"); }
+  sync() {
+    const show = this.visible;
+    this.fab.hidden = !show;
+    this.fabStart.disabled = this.start.disabled;
+    Dom.byId("dlg-opts-start").disabled = this.start.disabled;
+    this.fabStart.title = Dom.byId("start-note").textContent;
+    if (!show && this.dlg.open) this.dlg.close();
+  }
+  open() {
+    this.slot.appendChild(this.opts);
+    this.app.syncImposeState();
+    this.dlg.showModal();
+  }
+  run() {
+    if (this.start.disabled) return;
+    if (this.dlg.open) this.dlg.close();
+    this.app.start();
+  }
+  destroy() { this.observer.disconnect(); }
+}
+
 // ===== OVERFLOW TIP =====
 class OverflowTip {
   constructor(signal) {
@@ -11231,6 +12605,8 @@ class App {
     this.store = new PairStore();
     this.sorter = new AutoSorter(this.store.matcher);
     this.probe = new ContentProbe(this.service);
+    this.imposeProbe = new ImposeProbe(this.libs);
+    this.imposer = new ImposeComparer(this.libs, this.service);
     this.contentVer = 0;
     this.progress = new ProgressView();
     this.results = new Map();
@@ -11249,6 +12625,7 @@ class App {
     this.scope = new ScopeSettings(() => { this.store.pageHint = new Map(); this.scopeEd.renderCard(); this.onDetectChangedFull(); });
     this.scopeEd = new ScopeEditor(this, signal);
     this.check = new CheckDialog(this, signal);
+    this.quick = new QuickStart(this, signal);
     this.tip = new OverflowTip(signal);
     this.editor.onRendered = () => this.scopeEd.renderCard();
     Dom.byId("page-jump-label").textContent = USER_SETTINGS.text.pageJumpLabel;
@@ -11273,7 +12650,7 @@ class App {
     this.buildHelp(this.abort.signal);
     this.libs.init();
   }
-  destroy() { this.abort.abort(); this.areas.destroy(); this.view.flicker.stop(); this.scopeEd.destroy(); this.check.destroy(); this.tip.destroy(); }
+  destroy() { this.abort.abort(); this.areas.destroy(); this.view.flicker.stop(); this.scopeEd.destroy(); this.check.destroy(); this.tip.destroy(); this.quick.destroy(); }
   optValues() {
     const opts = this.detect.values;
     opts.scope = this.scope.active ? this.scope.values : null;
@@ -11400,6 +12777,10 @@ class App {
       FileCollector.fromDataTransfer(e.dataTransfer)
         .finally(() => this.setPairBusy(-1))
         .then(({ entries, skippedDirs }) => {
+          const dicFiles = entries.filter((x) => DicColors.isDataFile(x.file && x.file.name));
+          if (dicFiles.length) this.check.importDic(dicFiles.map((x) => x.file));
+          entries = entries.filter((x) => !dicFiles.includes(x));
+          if (!entries.length) return;
           this.addEntries(entries, side);
           if (skippedDirs) Dom.byId("count-" + side).textContent = USER_SETTINGS.text.dropDirError;
         })
@@ -11419,6 +12800,15 @@ class App {
       this.repair();
     });
     this.setPairMode("auto");
+    const T0 = USER_SETTINGS.text;
+    Dom.byId("impose-label").textContent = T0.imposeLabel;
+    this.imposeSegHtml(Dom.byId("impose-mode"));
+    Dom.byId("impose-state").dataset.imposeState = "1";
+    on(document, "click", (e) => {
+      const b = e.target.closest("[data-impose-seg] button[data-impose-mode]");
+      if (b) this.setImposeMode(b.dataset.imposeMode);
+    });
+    this.syncImposeState();
     on(Dom.byId("btn-clear"), "click", () => this.clearAll());
     on(Dom.byId("btn-start"), "click", () => this.start());
     on(Dom.byId("page-jump"), "keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); this.jumpPage(e.target.value); } });
@@ -11430,6 +12820,13 @@ class App {
     on(Dom.byId("btn-help"), "click", () => dlg.showModal());
     on(Dom.byId("btn-help-close"), "click", () => dlg.close());
     on(dlg, "click", (e) => { if (e.target === dlg) dlg.close(); });
+  }
+  imposeSegHtml(el) {
+    const T = USER_SETTINGS.text;
+    el.dataset.imposeSeg = "1";
+    el.title = T.imposeModeTitle;
+    el.setAttribute("aria-label", T.imposeLabel);
+    el.innerHTML = USER_SETTINGS.impose.modes.map((m) => `<button type="button" data-impose-mode="${m}">${Util.esc(T.imposeModeLabels[m])}</button>`).join("");
   }
   setPairMode(mode) {
     const T = USER_SETTINGS.text;
@@ -11463,6 +12860,61 @@ class App {
   async contentPair() {
     await this.contentPairFiles();
     await this.pagePair();
+    await this.imposePair();
+  }
+  get imposeMode() { const m = this.prefs.data.imposeMode; return USER_SETTINGS.impose.modes.includes(m) ? m : "auto"; }
+  setImposeMode(mode) {
+    if (this.running || mode === this.imposeMode) return;
+    this.prefs.data.imposeMode = mode;
+    this.prefs.save();
+    this.store.imposeSkip.clear();
+    this.syncImposeState();
+    this.imposePair();
+  }
+  syncImposeState() {
+    const T = USER_SETTINGS.text;
+    for (const seg of document.querySelectorAll("[data-impose-seg]")) for (const b of seg.children) b.setAttribute("aria-pressed", String(b.dataset.imposeMode === this.imposeMode));
+    const text = this.imposeMode !== "auto" ? "" : this.imposeProbing ? T.imposeStateProbing : this.store.imposeGroups.length ? T.imposeStateOn : this.store.files.size ? T.imposeStateOff : "";
+    for (const el of document.querySelectorAll("[data-impose-state]")) el.textContent = text;
+  }
+  async imposePair() {
+    if (this.running) return;
+    const T = USER_SETTINGS.text;
+    const mode = this.imposeMode, forced = mode === "on";
+    const prev = this.store.imposeGroups.length;
+    const finish = (groups) => {
+      this.store.imposeGroups = groups.map((g) => ({ id: "m" + (++this.store.seq), ...g }));
+      this.syncImposeState();
+      this.editor.changed();
+      this.updateCounts();
+      if (groups.length && !prev) this.toast(Util.fmt(T.imposeFound, { n: groups.length }));
+      else if (!groups.length && forced) this.toast(T.imposeNone);
+    };
+    const pdfs = [...this.store.files.values()].filter((r) => r.kind === "pdf" && !this.store.imposeSkip.has(r.id));
+    if (mode === "off" || pdfs.length < 2) { if (prev || mode === "off") finish([]); else this.syncImposeState(); return; }
+    const ver = this.contentVer;
+    const probes = new Map(), docs = new Map();
+    this.imposeProbing = true;
+    this.syncImposeState();
+    this.setPairBusy(1);
+    try {
+      for (const r of pdfs) { probes.set(r.id, await this.imposeProbe.probe(r)); if (ver !== this.contentVer) return; }
+      if (forced || pdfs.some((r) => probes.get(r.id) && probes.get(r.id).trim)) {
+        for (const r of pdfs) { docs.set(r.id, await this.service.extract(r).catch(() => null)); if (ver !== this.contentVer) return; }
+      }
+    } finally {
+      this.imposeProbing = false;
+      this.setPairBusy(-1);
+      this.syncImposeState();
+    }
+    let groups;
+    if (this.store.mode === "manual") {
+      groups = this.store.pairs.filter((p) => {
+        const a = probes.get(p.beforeId), b = probes.get(p.afterId);
+        return a && b && (forced || ImposeGrouper.isSheetFor(a, b));
+      }).map((p) => ({ sheetIds: [p.beforeId], cutIds: [p.afterId] }));
+    } else groups = ImposeGrouper.build(pdfs, probes, docs, forced);
+    finish(groups);
   }
   async pageDocs(list, ver) {
     const out = new Map();
@@ -11676,6 +13128,7 @@ class App {
     this.contentVer++;
     this.service.forget(id);
     this.probe.forget(id);
+    this.imposeProbe.forget(id);
     this.store.removeFile(id);
     if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
     else this.store.autoPair(true, this.zones.sides);
@@ -11750,8 +13203,14 @@ class App {
         }
       }
     }
+    for (const g of this.store.imposeGroups) {
+      const r = this.store.resolvedImpose(g);
+      r.label = r.before.side === r.after.side ? USER_SETTINGS.text.imposeLabel : `${mark(r.before.side)}→${mark(r.after.side)}`;
+      r.labels = [`${this.zones.label(r.before.side)}（${USER_SETTINGS.text.imposeSheets}）`, `${this.zones.label(r.after.side)}（${USER_SETTINGS.text.imposeCuts}）`];
+      out.push(r);
+    }
     if (this.store.mode !== "auto") return out;
-    for (const g of this.store.pagePairs) {
+    for (const g of this.store.livePagePairs()) {
       const r = this.store.resolvedPage(g);
       const page = Util.fmt(USER_SETTINGS.text.scopePdfPage, { n: g.page });
       r.label = `${mark(r.before.side)}${page}→${mark(r.after.side)}`;
@@ -11810,11 +13269,12 @@ class App {
       this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
       const stageWeights = { [T.stageReadBefore]: [0, .35], [T.stageReadAfter]: [.35, .35], [T.stageCompare]: [.7, .05], [T.stageImages]: [.75, .25] };
       try {
-        const res = await this.service.run(p, (stage, detail, frac) => {
+        const onStage = (stage, detail, frac) => {
           const [base, w] = stageWeights[stage] || [0, 1];
           const label = detail ? `${stage}（${detail}）` : stage;
           this.progress.set(Util.fmt(T.statusRun, { i: i + 1, n, name: p.before.name, stage: label }), (i + base + w * (frac || 0)) / n);
-        }, opts);
+        };
+        const res = p.reason === "impose" ? await this.imposer.run(p, onStage, opts) : await this.service.run(p, onStage, opts);
         res.optText = optText;
         this.results.set(p.cacheKey, res);
         if (res.kind === "pdf") this.setPageHint([[p.before.id, res.A], [p.after.id, res.B]]);
