@@ -1,0 +1,65 @@
+%PDF-1.6
+1 0 obj
+[/Separation /DIC#20156s /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [0 0.98 0.67 0] /N 1 >>]
+endobj
+2 0 obj
+[/Separation /DIC#209999s /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [1 0.45 0 0] /N 1 >>]
+endobj
+3 0 obj
+[/Separation /DIC#202585s [/Lab << /WhitePoint [0.9642 1 0.8249] /Range [-128 127 -128 127] >>] << /FunctionType 2 /Domain [0 1] /C0 [100 0 0] /C1 [45 60 -50] /N 1 >>]
+endobj
+4 0 obj
+<< /FunctionType 4 /Domain [0 1] /Range [0 1 0 1 0 1 0 1] /Length 58 >>
+stream
+{dup 0.21 mul exch dup 0 mul exch dup 0.59 mul exch 0 mul}
+endstream
+endobj
+5 0 obj
+[/Separation /DIC#2012s#2A /DeviceCMYK 4 0 R]
+endobj
+6 0 obj
+<< /Length 395 >>
+stream
+BT /F1 14 Tf 40 800 Td (Spot color sample) Tj ET
+/CS0 cs 1 scn 60 700 200 110 re f
+0 g BT /F1 12 Tf 290 750 Td (DIC 156s) Tj ET
+/CS1 cs 1 scn 60 550 200 110 re f
+0 g BT /F1 12 Tf 290 600 Td (DIC 9999s) Tj ET
+/CS2 cs 1 scn 60 400 200 110 re f
+0 g BT /F1 12 Tf 290 450 Td (DIC 2585s) Tj ET
+/CS3 cs 1 scn 60 250 200 110 re f
+0 g BT /F1 12 Tf 290 300 Td (DIC 12s*) Tj ET
+0 0 0 1 k 60 60 100 30 re f
+
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 9 0 R /MediaBox [0 0 595 842] /Contents 6 0 R /Resources << /Font << /F1 7 0 R >> /ColorSpace << /CS0 1 0 R /CS1 2 0 R /CS2 3 0 R /CS3 5 0 R >> >> >>
+endobj
+9 0 obj
+<< /Type /Pages /Kids [8 0 R] /Count 1 >>
+endobj
+10 0 obj
+<< /Type /Catalog /Pages 9 0 R >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000137 00000 n 
+0000000263 00000 n 
+0000000446 00000 n 
+0000000609 00000 n 
+0000000670 00000 n 
+0000001116 00000 n 
+0000001186 00000 n 
+0000001374 00000 n 
+0000001431 00000 n 
+trailer
+<< /Size 11 /Root 10 0 R >>
+startxref
+1481
+%%EOF
