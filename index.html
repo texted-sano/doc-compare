@@ -747,7 +747,9 @@ td.ck-bad { background: var(--danger-soft); }
 .ck-file + .ck-file { margin-top: calc(10 * var(--px)); }
 .ck-file-h .note { font-weight: 400; }
 td.ck-font-cell:has(details) { cursor: pointer; }
-.ck-split { display: grid; grid-template-columns: calc(var(--ck-side-w) * var(--px)) minmax(0, 1fr); gap: calc(16 * var(--px)); align-items: start; }
+.ck-split { display: grid; grid-template-columns: calc(var(--ck-side-w) * var(--px)) calc(6 * var(--px)) minmax(0, 1fr); gap: calc(8 * var(--px)); align-items: stretch; }
+.ck-split > .ck-side, .ck-split > .ck-spreads { align-self: start; }
+.ck-side-split { border-radius: calc(3 * var(--px)); }
 .ck-side { position: sticky; top: calc(var(--ck-sticky-h, 0px) - 10 * var(--px)); max-height: calc(var(--ck-body-h, 100vh) - var(--ck-sticky-h, 0px) + 10 * var(--px)); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); background: var(--surface); font-size: calc(12 * var(--px)); }
 .ck-side.ck-side-one { position: static; max-height: none; margin-bottom: calc(10 * var(--px)); }
 .ck-side-one .ck-side-row { cursor: default; }
@@ -758,10 +760,10 @@ td.ck-font-cell:has(details) { cursor: pointer; }
 .ck-side-row.active { background: var(--accent-soft, var(--control)); box-shadow: inset calc(4 * var(--px)) 0 0 var(--accent); }
 .ck-side-mark { font-weight: 700; }
 .ck-side-name { word-break: break-all; }
-.ck-side-pages { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ck-side-sub { grid-column: 2 / 4; word-break: break-all; color: var(--muted); }
+.ck-side-pages { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; align-self: stretch; padding-left: calc(8 * var(--px)); border-left: 1px solid var(--line-strong); }
+.ck-side-row.ck-side-2 .ck-side-pages { grid-row: 1 / span 2; grid-column: 3; }
+.ck-side-sub { grid-column: 2; word-break: break-all; color: var(--muted); }
 .ck-side-sub.ck-side-want { color: var(--ink); }
-.ck-side-sub .ck-side-pages { float: right; margin-left: calc(8 * var(--px)); }
 .ck-dx-a { background: var(--diff-del-bg); color: var(--diff-del-ink); text-decoration: line-through; }
 .ck-dx-b { background: var(--diff-add-bg); color: var(--diff-add-ink); font-weight: 700; }
 .ck-side-unused { padding: calc(6 * var(--px)) calc(10 * var(--px)); color: var(--muted); }
@@ -1047,8 +1049,8 @@ const USER_SETTINGS = {
     folderBefore: /(変更前|修正前|before|old|旧|original|orig)/i,
     folderAfter: /(変更後|修正後|after|new|新|latest|最新)/i,
     prefetch: true,
-    content: { maxFiles: 80, sampleChars: 20000, minChars: 30, hashSize: 128, threshold: 0.55, imgThreshold: 0.88, aspectTol: 0.15, bonusCreated: 0.2, bonusIdent: 0.3, bonusTitle: 0.1, bonusPages: 0.05, penaltyPages: 0.1, pagesRatio: 1.5, bonusSize: 0.03, sizeRatio: 0.7, hashSide: 8 },
-    page: { minChars: 20, sampleChars: 4000, hashSize: 64, threshold: 0.6 },
+    content: { maxFiles: 80, sampleChars: 20000, minChars: 30, hashSize: 128, threshold: 0.8, imgThreshold: 0.88, aspectTol: 0.15, bonusCreated: 0.2, bonusIdent: 0.3, bonusTitle: 0.1, bonusPages: 0.05, penaltyPages: 0.1, pagesRatio: 1.5, bonusSize: 0.03, sizeRatio: 0.7, hashSide: 8 },
+    page: { minChars: 20, sampleChars: 4000, hashSize: 64, threshold: 0.8 },
     folderOrder: [/(変更前|修正前|前$|旧|before|old|orig|原稿|初校|[1１一]校)/i, /(変更後|修正後|後$|新|after|new|latest|最新|修正|再校|[2２二]校)/i, /(三校|[3３]校)/i, /(四校|[4４]校|念校)/i],
   },
   diff: {
@@ -1178,7 +1180,7 @@ const USER_SETTINGS = {
     nombreSeqMin: 3,
     nombreSeqRatio: 0.3,
     zoomW: 900,
-    fit: { sideW: 160, listW: 360, capH: 64, fileHeadH: 40, gap: 4, minW: 120, minH: 160, resizeMs: 200 },
+    fit: { sideW: 160, listW: 360, listMin: 200, listMax: 900, capH: 64, fileHeadH: 40, gap: 4, minW: 120, minH: 160, resizeMs: 200 },
     plates: [
       { id: "c", label: "C", color: "#00a0e9" },
       { id: "m", label: "M", color: "#e4007f" },
@@ -1309,6 +1311,7 @@ const USER_SETTINGS = {
       plistPh: "例：\n爆発物-本文PDF-第1編.pdf\tp1~p28\n爆発物-本文PDF-第2編.pdf\tp29~p56\n（ファイル名とページ番号を同じ行に。Excelの複数列の表もそのまま貼り付けられます）",
       plistApply: "リストを反映",
       plistTitle: "PDFの一覧",
+      sideResize: "ドラッグで一覧の幅を変更（ダブルクリックで元に戻す）",
       plistNone: "リストを貼り付けると、ファイル名の一致とページ番号を並べて確認できます。",
       plistSummary: "一致 {ok}　不一致 {ng}　リストにない {miss}",
       plistOk: "一致",
@@ -10071,7 +10074,7 @@ class CheckDialog {
     this.roles = new Map();
     this.docs = new Map();
     this.results = new Map();
-    this.state = { colorFile: null, colorFilter: "ng", colorView: "spread", hits: true, plates: { spots: {} }, spreadFile: null, colorFolder: null, spreadFolder: null, unit: "file", plist: "", plistOn: "", single: true, binding: "auto", instr: "", mode: "partial", no: "", paste: "", names: "", req: "", leakPair: "" };
+    this.state = { colorFile: null, colorFilter: "ng", colorView: "spread", hits: true, plates: { spots: {} }, spreadFile: null, colorFolder: null, spreadFolder: null, unit: "folder", plist: "", plistOn: "", single: true, binding: "auto", instr: "", mode: "partial", no: "", paste: "", names: "", req: "", leakPair: "" };
     this.queue = Promise.resolve();
     this.observer = null;
     this.plateRenderer = new PlateRenderer(app);
@@ -10104,6 +10107,23 @@ class CheckDialog {
     on(window, "resize", () => this.onResize());
     on(document, "keydown", (e) => this.onKey(e));
     on(this.body, "scroll", () => { if (!this.sideRaf) this.sideRaf = requestAnimationFrame(() => { this.sideRaf = 0; this.syncSide(); }); });
+  }
+  // 左の一覧の幅（ドラッグで変更、ダブルクリックで元に戻す。幅は保存）
+  sideW() { const F = this.C.fit, w = this.app.prefs.data.ckSideW; return w ? Math.max(F.listMin, Math.min(F.listMax, w)) : F.listW; }
+  setSideW(w) { const F = this.C.fit; this.app.prefs.data.ckSideW = Math.round(Math.max(F.listMin, Math.min(F.listMax, w))); this.body.style.setProperty("--ck-side-w", String(this.sideW())); }
+  bindSideSplit(el) {
+    Splitter.bind(el, {
+      onStart: () => this.sideW(),
+      onMove: (e, s, w0) => this.setSideW(w0 + (e.clientX - s.clientX) / UiScale.px(1)),
+      onKey: (k) => {
+        if (k === "ArrowLeft") { this.setSideW(this.sideW() - 20); return true; }
+        if (k === "ArrowRight") { this.setSideW(this.sideW() + 20); return true; }
+        return false;
+      },
+      onReset: () => { delete this.app.prefs.data.ckSideW; },
+      onEnd: () => { this.app.prefs.save(); this.render(); },
+    }, this.signal);
+    el.addEventListener("keydown", (e) => e.stopPropagation(), { signal: this.signal });
   }
   // 左の一覧と、表示中のPDFを連動させる
   lineTop() {
@@ -10206,7 +10226,7 @@ class CheckDialog {
     const pages = `<span class="ck-side-pages${nbBad ? " ck-bad" : ""}" title="${Util.esc(nbBad ? T.plistNombreBad + "（" + nbText + "）" : nbText)}">${Util.esc(m.e.pages)}</span>`;
     if (m.exact) return `<div class="ck-side-row" data-jump="${rec.id}"><span class="ck-side-mark ck-ok" title="${Util.esc(T.plistOk)}">✓</span><span class="ck-side-name">${Util.esc(rec.name)}</span>${pages}</div>`;
     const d = CheckDialog.charDiff(rec.name, m.e.name);
-    return `<div class="ck-side-row" data-jump="${rec.id}"><span class="ck-side-mark ck-bad" title="${Util.esc(T.plistNg)}">✕</span><span class="ck-side-name">${d.a}</span>${pages}<span class="ck-side-sub ck-side-want" title="${Util.esc(T.plistListed)}">${d.b}</span></div>`;
+    return `<div class="ck-side-row ck-side-2" data-jump="${rec.id}"><span class="ck-side-mark ck-bad" title="${Util.esc(T.plistNg)}">✕</span><span class="ck-side-name">${d.a}</span>${pages}<span class="ck-side-sub ck-side-want" title="${Util.esc(T.plistListed)}">${d.b}</span></div>`;
   }
   // キーボード：↑↓でページ（見開き）移動、←→で前後のファイル／フォルダへ
   onKey(e) {
@@ -10325,7 +10345,9 @@ class CheckDialog {
     if (Math.abs(stickyH - this.stickyH) > 1) { this.stickyH = stickyH; this.body.innerHTML = this[fn](); }
     this.body.style.setProperty("--ck-sticky-h", stickyH + "px");
     this.body.style.setProperty("--ck-body-h", this.body.clientHeight + "px");
-    this.body.style.setProperty("--ck-side-w", String(this.C.fit.listW));
+    this.body.style.setProperty("--ck-side-w", String(this.sideW()));
+    const sp = this.body.querySelector(".ck-side-split");
+    if (sp) this.bindSideSplit(sp);
     if (this.tab === "files") this.body.querySelectorAll("table.ck-table").forEach((t) => this.fitTable(t));
     this.body.scrollTop = this.scrollReset ? 0 : scroll;
     const side = this.body.querySelector(".ck-side");
@@ -10480,7 +10502,7 @@ class CheckDialog {
   fitBox(cols) {
     const F = this.C.fit;
     const cs = getComputedStyle(this.body);
-    const w = this.body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - UiScale.px(F.sideW) - (this.tab === "spread" && this.state.unit === "folder" ? UiScale.px(F.listW + 16) : 0);
+    const w = this.body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - UiScale.px(F.sideW) - (this.tab === "spread" && this.state.unit === "folder" ? UiScale.px(this.sideW() + 22) : 0);
     const h = this.body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - UiScale.px(F.capH) - this.stickyH - (this.state.unit === "folder" && ["color", "spread"].includes(this.tab) ? UiScale.px(F.fileHeadH) : 0);
     return { w: Math.max(F.minW, Math.floor(w / cols - UiScale.px(F.gap))), h: Math.max(F.minH, Math.floor(h)) };
   }
@@ -10681,7 +10703,7 @@ class CheckDialog {
       <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.spreadInstr)}</span><textarea rows="3" data-key="instr" placeholder="${Util.esc(T.spreadInstrPh)}">${Util.esc(this.state.instr)}</textarea></label><button type="button" class="primary" data-act="instr">${Util.esc(T.spreadMatch)}</button></div>
       ${instr}
       <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.plistLabel)}</span><textarea rows="3" data-key="plist" placeholder="${Util.esc(T.plistPh)}">${Util.esc(this.state.plist)}</textarea></label><button type="button" class="primary" data-act="plist">${Util.esc(T.plistApply)}</button></div>
-      <p class="note ck-p">${Util.esc(T.spreadHint)}　${Util.esc(T.keyHint)}</p>${tg.folder ? `<div class="ck-split">${this.sidePanel(tg.recs, plist, ml)}<div class="ck-spreads">${blocks}</div></div>` : `${plist.length ? `<div class="ck-side ck-side-one">${tg.recs.map((r) => this.sideRow(r, ml.byRec.get(r.id))).join("")}</div>` : ""}<div class="ck-spreads">${blocks}</div>`}`;
+      <p class="note ck-p">${Util.esc(T.spreadHint)}　${Util.esc(T.keyHint)}</p>${tg.folder ? `<div class="ck-split">${this.sidePanel(tg.recs, plist, ml)}<div class="splitter-v ck-side-split" role="separator" aria-orientation="vertical" tabindex="0" title="${Util.esc(T.sideResize)}"></div><div class="ck-spreads">${blocks}</div></div>` : `${plist.length ? `<div class="ck-side ck-side-one">${tg.recs.map((r) => this.sideRow(r, ml.byRec.get(r.id))).join("")}</div>` : ""}<div class="ck-spreads">${blocks}</div>`}`;
   }
   sidePanel(recs, plist, ml) {
     const T = this.T;
