@@ -704,6 +704,13 @@ dialog.dlg-check[open] { display: flex; flex-direction: column; }
 .ck-tabs { margin: calc(8 * var(--px)) calc(20 * var(--px)) 0; align-self: flex-start; flex-wrap: wrap; }
 html.ck-lock, html.ck-lock body { overflow: hidden; }
 .ck-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: calc(10 * var(--px)) calc(20 * var(--px)) calc(24 * var(--px)); }
+.ck-body.ck-has-pane { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+.ck-top { flex: none; max-height: 45%; overflow: auto; overscroll-behavior: contain; margin: calc(-10 * var(--px)) calc(-20 * var(--px)) 0; padding: calc(10 * var(--px)) calc(20 * var(--px)) 0; }
+.ck-top .ck-sticky { position: static; }
+.ck-pane { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; margin: 0 calc(-20 * var(--px)); padding: 0 calc(20 * var(--px)) calc(24 * var(--px)); border-top: 1px solid var(--line-strong); }
+.ck-pane > :first-child { margin-top: calc(8 * var(--px)); }
+.ck-pane .ck-file-h, .ck-pane .ck-side { top: 0; }
+.ck-pane .ck-side { max-height: var(--ck-pane-h, 100%); }
 .ck-bar { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--px)) calc(16 * var(--px)); margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); }
 .ck-field { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); font-size: calc(13 * var(--px)); }
 .ck-field.ck-col { display: flex; flex-direction: column; align-items: stretch; gap: calc(4 * var(--px)); flex: 1; }
@@ -1191,7 +1198,7 @@ const USER_SETTINGS = {
     nombreSeqMin: 3,
     nombreSeqRatio: 0.3,
     zoomW: 900,
-    fit: { sideW: 160, listW: 360, listMin: 200, listMax: 900, capH: 64, fileHeadH: 40, gap: 4, minW: 120, minH: 160, resizeMs: 200 },
+    fit: { paneGap: 24, sideW: 160, listW: 360, listMin: 200, listMax: 900, capH: 64, fileHeadH: 40, gap: 4, minW: 120, minH: 160, resizeMs: 200 },
     plates: [
       { id: "c", label: "C", color: "#00a0e9" },
       { id: "m", label: "M", color: "#e4007f" },
@@ -10120,7 +10127,7 @@ class CheckDialog {
     on(this.body, "input", (e) => { if (e.target.dataset.key) this.state[e.target.dataset.key] = e.target.value; });
     on(window, "resize", () => this.onResize());
     on(document, "keydown", (e) => this.onKey(e));
-    on(this.body, "scroll", () => { if (!this.sideRaf) this.sideRaf = requestAnimationFrame(() => { this.sideRaf = 0; this.syncSide(); }); });
+    this.body.addEventListener("scroll", () => { if (!this.sideRaf) this.sideRaf = requestAnimationFrame(() => { this.sideRaf = 0; this.syncSide(); }); }, { capture: true, signal: this.signal });
   }
   // 左の一覧の幅（ドラッグで変更、ダブルクリックで元に戻す。幅は保存）
   sideW() { const F = this.C.fit, w = this.app.prefs.data.ckSideW; return w ? Math.max(F.listMin, Math.min(F.listMax, w)) : F.listW; }
@@ -10139,8 +10146,12 @@ class CheckDialog {
     }, this.signal);
     el.addEventListener("keydown", (e) => e.stopPropagation(), { signal: this.signal });
   }
+  // プレビューは上の操作エリアとは別にスクロールする（.ck-pane）。ほかのタブは本体ごとスクロール
+  get scroller() { return this.body.querySelector(".ck-pane") || this.body; }
   // 左の一覧と、表示中のPDFを連動させる
   lineTop() {
+    const pane = this.body.querySelector(".ck-pane");
+    if (pane) return pane.getBoundingClientRect().top + pane.clientTop;
     const st = this.body.querySelector(".ck-sticky");
     return st ? st.getBoundingClientRect().bottom : this.body.getBoundingClientRect().top;
   }
@@ -10152,9 +10163,10 @@ class CheckDialog {
     const line = this.lineTop() + UiScale.px(24);
     let cur = secs[0];
     for (const sec of secs) if (sec.getBoundingClientRect().top <= line) cur = sec;
-    if (this.body.scrollTop + this.body.clientHeight >= this.body.scrollHeight - 2) {
+    const sc = this.scroller;
+    if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) {
       const last = secs[secs.length - 1];
-      if (last.getBoundingClientRect().top < this.body.getBoundingClientRect().bottom) cur = secs.find((x) => x.getBoundingClientRect().bottom > line) || last;
+      if (last.getBoundingClientRect().top < sc.getBoundingClientRect().bottom) cur = secs.find((x) => x.getBoundingClientRect().bottom > line) || last;
     }
     const id = cur.dataset.rec;
     let row = null;
@@ -10169,7 +10181,7 @@ class CheckDialog {
   jumpTo(id) {
     const sec = this.body.querySelector(`section.ck-file[data-rec="${CSS.escape(id)}"]`);
     if (!sec) return;
-    this.body.scrollTop += sec.getBoundingClientRect().top - this.lineTop() + 1;
+    this.scroller.scrollTop += sec.getBoundingClientRect().top - this.lineTop() + 1;
   }
   // 貼り付けたリスト（ファイル名とページ番号）
   static parsePageList(text) {
@@ -10286,16 +10298,17 @@ class CheckDialog {
     const rows = [...this.body.querySelectorAll(".ck-spread")];
     if (!rows.length) return;
     const head = this.body.querySelector(".ck-file-h");
-    const line = () => { const st = this.body.querySelector(".ck-sticky"); return (st ? st.getBoundingClientRect().bottom : this.body.getBoundingClientRect().top) + (head ? head.offsetHeight : 0); };
+    const line = () => this.lineTop() + (head ? head.offsetHeight : 0);
+    const sc = this.scroller;
     const gap = UiScale.px(8);
     const pos = rows.map((r) => r.getBoundingClientRect().top - line() - gap);
     let i = -1;
     if (d > 0) i = pos.findIndex((p) => p > 2);
     else pos.forEach((p, k) => { if (p < -2) i = k; });
-    if (i < 0) { this.body.scrollTop = d > 0 ? this.body.scrollHeight : 0; return; }
-    this.body.scrollTop += pos[i];
+    if (i < 0) { sc.scrollTop = d > 0 ? sc.scrollHeight : 0; return; }
+    sc.scrollTop += pos[i];
     const again = rows[i].getBoundingClientRect().top - line() - gap;
-    if (Math.abs(again) > 1) this.body.scrollTop += again;
+    if (Math.abs(again) > 1) sc.scrollTop += again;
   }
   stepTarget(d) {
     const { key, keys, cur } = this.nav;
@@ -10379,20 +10392,36 @@ class CheckDialog {
     if (this.observer) this.observer.disconnect();
     this.nav = null;
     const fn = { files: "renderFiles", color: "renderColor", spread: "renderSpread", chapter: "renderChapter", names: "renderNames", leak: "renderLeak" }[this.tab];
-    const scroll = this.body.scrollTop;
+    const scroll = this.scroller.scrollTop;
+    const oldTop = this.body.querySelector(".ck-top");
+    const topScroll = oldTop ? oldTop.scrollTop : 0;
     const oldSide = this.body.querySelector(".ck-side");
     const sideScroll = oldSide ? oldSide.scrollTop : 0;
     this.body.innerHTML = this[fn]();
-    const sticky = this.body.querySelector(".ck-sticky");
-    const stickyH = sticky ? Math.ceil(sticky.getBoundingClientRect().height) : 0;
-    if (Math.abs(stickyH - this.stickyH) > 1) { this.stickyH = stickyH; this.body.innerHTML = this[fn](); }
+    const paned = !!this.body.querySelector(".ck-pane");
+    this.body.classList.toggle("ck-has-pane", paned);
+    let stickyH = 0;
+    if (paned) {
+      // ページの大きさはプレビュー枠の高さに合わせる。高さが変わったら描き直す
+      const pane = this.body.querySelector(".ck-pane");
+      const paneH = pane.clientHeight;
+      if (this.stickyH || Math.abs(paneH - (this.paneH || 0)) > 1) { this.stickyH = 0; this.paneH = paneH; this.body.innerHTML = this[fn](); }
+      this.body.style.setProperty("--ck-pane-h", this.paneH + "px");
+    } else {
+      this.paneH = 0;
+      const sticky = this.body.querySelector(".ck-sticky");
+      stickyH = sticky ? Math.ceil(sticky.getBoundingClientRect().height) : 0;
+      if (Math.abs(stickyH - this.stickyH) > 1) { this.stickyH = stickyH; this.body.innerHTML = this[fn](); }
+    }
     this.body.style.setProperty("--ck-sticky-h", stickyH + "px");
     this.body.style.setProperty("--ck-body-h", this.body.clientHeight + "px");
+    const top = this.body.querySelector(".ck-top");
+    if (top) top.scrollTop = topScroll;
     this.body.style.setProperty("--ck-side-w", String(this.sideW()));
     const sp = this.body.querySelector(".ck-side-split");
     if (sp) this.bindSideSplit(sp);
     if (this.tab === "files") this.body.querySelectorAll("table.ck-table").forEach((t) => this.fitTable(t));
-    this.body.scrollTop = this.scrollReset ? 0 : scroll;
+    this.scroller.scrollTop = this.scrollReset ? 0 : scroll;
     // ページ番号の列幅を一覧全体でそろえ、区切り線の位置を一直線にする
     for (const box of this.body.querySelectorAll(".ck-side")) {
       for (const [cls, v] of [["ck-side-list", "--ck-list-w"], ["ck-side-pdf", "--ck-pdf-w"]]) {
@@ -10553,7 +10582,7 @@ class CheckDialog {
     const F = this.C.fit;
     const cs = getComputedStyle(this.body);
     const w = this.body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - UiScale.px(F.sideW) - (this.tab === "spread" && this.state.unit === "folder" ? UiScale.px(this.sideW() + 22) : 0);
-    const h = this.body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - UiScale.px(F.capH) - this.stickyH - (this.state.unit === "folder" && ["color", "spread"].includes(this.tab) ? UiScale.px(F.fileHeadH) : 0);
+    const h = (this.paneH ? this.paneH - UiScale.px(F.paneGap) : this.body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) - UiScale.px(F.capH) - this.stickyH - (this.state.unit === "folder" && ["color", "spread"].includes(this.tab) ? UiScale.px(F.fileHeadH) : 0);
     return { w: Math.max(F.minW, Math.floor(w / cols - UiScale.px(F.gap))), h: Math.max(F.minH, Math.floor(h)) };
   }
   pageSize(res, i, box) {
@@ -10639,10 +10668,10 @@ class CheckDialog {
       return `<section class="ck-file">${this.fileHead(rec, res)}${rows || `<p class="note">${Util.esc(T.fileNoMatch)}</p>`}</section>`;
     }).join("");
     const sum = spots.length ? Util.fmt(T.colorSummary, cnt) : T.colorNoSpot;
-    return `<div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${filter}${view}${spread ? this.coverSwitch(T.viewCover) + this.bindSelect() : ""}${hits}</div>
+    return `<div class="ck-top"><div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${filter}${view}${spread ? this.coverSwitch(T.viewCover) + this.bindSelect() : ""}${hits}</div>
       ${this.renderPlates({ spots })}</div>
-      <p class="note ck-p">${Util.esc(sum)}　${Util.esc(T.colorHint)}　${Util.esc(T.platesHint)}　${Util.esc(T.keyHint)}</p>
-      <div class="ck-spreads">${blocks || `<p class="note">${Util.esc(T.colorEmpty)}</p>`}</div>`;
+      <p class="note ck-p">${Util.esc(sum)}　${Util.esc(T.colorHint)}　${Util.esc(T.platesHint)}　${Util.esc(T.keyHint)}</p></div>
+      <div class="ck-pane"><div class="ck-spreads">${blocks || `<p class="note">${Util.esc(T.colorEmpty)}</p>`}</div></div>`;
   }
 
   // SPREAD TAB
@@ -10749,11 +10778,11 @@ class CheckDialog {
       return `<section class="ck-file" data-rec="${rec.id}">${this.fileHead(rec, res)}${hasInstr ? this.renderInstr(res, b) : ""}${rows}</section>`;
     }).join("");
     if (tg.folder && !hasInstr) instr = `<p class="note ck-p">${Util.esc(T.instrEmpty)}</p>`;
-    return `<div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${this.bindSelect()}${this.coverSwitch(T.spreadSingle)}</div></div>
+    return `<div class="ck-top"><div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${this.bindSelect()}${this.coverSwitch(T.spreadSingle)}</div></div>
       <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.spreadInstr)}</span><textarea rows="3" data-key="instr" placeholder="${Util.esc(T.spreadInstrPh)}">${Util.esc(this.state.instr)}</textarea></label><button type="button" class="primary" data-act="instr">${Util.esc(T.spreadMatch)}</button></div>
       ${instr}
       <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.plistLabel)}</span><textarea rows="3" data-key="plist" placeholder="${Util.esc(T.plistPh)}">${Util.esc(this.state.plist)}</textarea></label><button type="button" class="primary" data-act="plist">${Util.esc(T.plistApply)}</button></div>
-      <p class="note ck-p">${Util.esc(T.spreadHint)}　${Util.esc(T.keyHint)}</p>${tg.folder ? `<div class="ck-split">${this.sidePanel(tg.recs, plist, ml)}<div class="splitter-v ck-side-split" role="separator" aria-orientation="vertical" tabindex="0" title="${Util.esc(T.sideResize)}"></div><div class="ck-spreads">${blocks}</div></div>` : `${plist.length ? `<div class="ck-side ck-side-one">${this.sideRows(tg.recs, plist, ml)}</div>` : ""}<div class="ck-spreads">${blocks}</div>`}`;
+      <p class="note ck-p">${Util.esc(T.spreadHint)}　${Util.esc(T.keyHint)}</p></div><div class="ck-pane">${tg.folder ? `<div class="ck-split">${this.sidePanel(tg.recs, plist, ml)}<div class="splitter-v ck-side-split" role="separator" aria-orientation="vertical" tabindex="0" title="${Util.esc(T.sideResize)}"></div><div class="ck-spreads">${blocks}</div></div>` : `${plist.length ? `<div class="ck-side ck-side-one">${this.sideRows(tg.recs, plist, ml)}</div>` : ""}<div class="ck-spreads">${blocks}</div>`}</div>`;
   }
   sidePanel(recs, plist, ml) {
     const T = this.T;
@@ -11066,7 +11095,7 @@ class CheckDialog {
           delete el.dataset.state;
         }
       }
-    }, { root: this.body, rootMargin: "400px 0px" });
+    }, { root: this.scroller, rootMargin: "400px 0px" });
     els.forEach((el) => this.observer.observe(el));
   }
   async plateDoc(rec) {
