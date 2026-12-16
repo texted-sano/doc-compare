@@ -1172,8 +1172,8 @@ const USER_SETTINGS = {
     trim: { ink: 240, lineMin: 12, lineMax: 64, isoPx: 3, isoPt: 2, isoInk: 0.15, mergePx: 3, minSegs: 4, alignPx: 2, alignSpan: 0.25 },
     group: { areaRatio: 1.15, areaRatioTrim: 1.8, gram: 3, gramCap: 60000, minChars: 20, linkContain: 0.3 },
     match: { gramCap: 4000, candRatio: 0.5, candMax: 4, voteMinLen: 2, voteMaxOcc: 6, voteBin: 2, voteMin: 4, voteShare: 0.2, fineScale: 0.3, coarseScale: 0.08, scoreSearch: 2, scoreStep: 2, fineStep: 2, peaks: 8, peakMin: 0.05, nmsRatio: 0.5, overhang: 0.25, rotations: [0, 180], fallbackRotations: [90, 270], minScore: 0.5, ink: 230, blankInk: 0.002, diffMaxW: 1400, alignPtText: 3, alignPtImage: 8, alignStep: 3, outsideTol: 2, cellMin: 3, blurTol: 64 },
-    miss: { cell: 6, ink: 245, minInk: 1, join: 2, minRatio: 0.3, bleed: 12 },
-    view: { modes: ["crop", "overlay"], opacity: 0.5 },
+    miss: { cell: 6, ink: 245, minInk: 1, join: 2, minRatio: 0.3, bleed: 12, partialRatio: 0.5 },
+    view: { modes: ["crop", "overlay"], opacity: 0.5, lensMaxPx: 24000000 },
   },
   html: {
     context: 3,
@@ -1559,6 +1559,7 @@ const USER_SETTINGS = {
     imposeRot: "・{n}度回転",
     imposeRegionLoc: "{sheet} の未照合の領域",
     imposeNote: "面付比較：カット後の各ページを、面付データ上で最も一致する位置（180度回転も含む）に重ねて比べました。ページ順と細かい位置ずれは確認の対象外です。",
+    imposeUntouched: "カット後のPDFが1つも重ならない面付データのページが {n} ページあります。カット後のPDFが一部のページだけのため、欠落としては数えていません。",
     imposeBlank: "白紙のページは位置を特定できないため照合から外しました：{list}",
     imposeWarnNotFound: "面付データに見つからないページがあります：{list}",
     imposeWarnNotFoundShort: "相手のないページあり",
@@ -5691,7 +5692,11 @@ class ImposeComparer {
         if (d.outside) push(row, { type: "del", text: Narrator.msg("imposeOutside", { loc: cutLoc(c) }) });
         if (row.items.length) row.type = "changed";
       }
-      const regions = await this.uncovered(sheets, places, cuts, fineOf);
+      const touched = new Set(places.map((r) => r.place.s));
+      const partial = touched.size < sheets.length * I.miss.partialRatio;
+      const found = await this.uncovered(sheets, places, cuts, fineOf);
+      const regions = partial ? found.filter((g) => touched.has(g.s)) : found;
+      const untouched = sheets.length - touched.size;
       for (const g of regions) {
         const s = sheets[g.s];
         const row = { type: "deleted", a: g.s, b: null, loc: Util.fmt(T.imposeRegionLoc, { sheet: sheetLoc(s) }), region: g, items: [] };
@@ -5714,6 +5719,7 @@ class ImposeComparer {
         if (pages.length) { res.warnings.push(Util.fmt(T.garbled, { side, pages: pages.join("、") })); res.warnShort.push(Util.fmt(T.garbledShort, { side })); }
       }
       if (blanks.length) res.notes.push(Util.fmt(T.imposeBlank, { list: blanks.join("、") }));
+      if (partial && untouched) res.notes.push(Util.fmt(T.imposeUntouched, { n: untouched }));
       return res;
     } finally {
       for (const d of pdfs.values()) await d.destroy();
@@ -7433,6 +7439,7 @@ class ImposePageView extends PageViewBase {
       const f = frac(pl);
       const ov = document.createElement("div");
       ov.className = "imp-ov" + (row.type === "changed" ? " imp-chg" : "");
+      ov.dataset.row = String(this.res.rows.indexOf(row));
       ov.style.cssText = `left:${f[0] * 100}%;top:${f[1] * 100}%;width:${(f[2] - f[0]) * 100}%;height:${(f[3] - f[1]) * 100}%`;
       ov.title = row.loc;
       const cv = this.rotated(await this.pageCanvas(c.rec, c.page, k), pl.rot);
@@ -7444,6 +7451,53 @@ class ImposePageView extends PageViewBase {
       ov.appendChild(frame);
       this.rasterBoxes(ov, row.raster, "B", pl.rot);
       ph.appendChild(ov);
+    }
+  }
+  lensRect(ph, crop, unitW, ox = 0, oy = 0) {
+    const sc = ph.clientWidth / unitW;
+    return { sc, r: { x: ox + crop.x / sc, y: oy + crop.y / sc, w: crop.w / sc, h: crop.h / sc } };
+  }
+  async lensCanvas(ph, crop, z) {
+    const k = z * (this.win.devicePixelRatio || 1);
+    const kind = ph.dataset.imp;
+    if (kind === "sheet") {
+      const s = this.res.A.units[Number(ph.dataset.s)], { sc, r } = this.lensRect(ph, crop, s.w);
+      return this.pageCanvas(s.rec, s.page, sc * k, r);
+    }
+    const row = this.res.rows[Number(ph.dataset.row)];
+    if (kind === "cut") {
+      const c = this.res.B.units[row.b], { sc, r } = this.lensRect(ph, crop, c.w);
+      return this.pageCanvas(c.rec, c.page, sc * k, r);
+    }
+    if (kind === "region") {
+      const g = row.region, s = this.res.A.units[g.s], { sc, r } = this.lensRect(ph, crop, g.w, g.x, g.y);
+      return this.pageCanvas(s.rec, s.page, sc * k, r);
+    }
+    const c = this.res.B.units[row.b], s = this.res.A.units[row.place.s], pl = row.place;
+    const W = ph.clientWidth, H = ph.clientHeight;
+    const f = ImposePageView.mapFrac([crop.x / W, crop.y / H, (crop.x + crop.w) / W, (crop.y + crop.h) / H], pl.rot);
+    const sub = { x: pl.x + f[0] * pl.w, y: pl.y + f[1] * pl.h, w: (f[2] - f[0]) * pl.w, h: (f[3] - f[1]) * pl.h };
+    return this.rotated(await this.pageCanvas(s.rec, s.page, W / c.w * k, sub), (360 - pl.rot) % 360);
+  }
+  async lensCanvases(ph, clone, crop, z, alive) {
+    if (ph.dataset.imp !== "sheet") return;
+    const base = await this.lensCanvas(ph, crop, z);
+    const dst = clone.querySelector("canvas.imp-canvas");
+    if (!alive() || !dst) return;
+    base.style.cssText = `position:absolute;left:${crop.x}px;top:${crop.y}px;width:${crop.w}px;height:${crop.h}px`;
+    dst.replaceWith(base);
+    const s = this.res.A.units[Number(ph.dataset.s)], sc = ph.clientWidth / s.w;
+    const k = z * (this.win.devicePixelRatio || 1);
+    for (const ov of clone.querySelectorAll(".imp-ov[data-row]")) {
+      const row = this.res.rows[Number(ov.dataset.row)], pl = row.place, c = this.res.B.units[row.b];
+      if (pl.x * sc > crop.x + crop.w || (pl.x + pl.w) * sc < crop.x || pl.y * sc > crop.y + crop.h || (pl.y + pl.h) * sc < crop.y) continue;
+      const kk = Math.min(sc * k, Math.sqrt(USER_SETTINGS.impose.view.lensMaxPx / (c.w * c.h)));
+      const cv = this.rotated(await this.pageCanvas(c.rec, c.page, kk), pl.rot);
+      const old = ov.querySelector("canvas.imp-cut");
+      if (!alive()) return;
+      if (!old) continue;
+      cv.className = "imp-cut";
+      old.replaceWith(cv);
     }
   }
   closeDocs() { if (this.docs) { for (const d of this.docs.values()) d.destroy(); this.docs = null; } }
@@ -9945,8 +9999,9 @@ class PageLens {
       const f = c.f || found[0].f;
       const left = clamp(vw / 2 - f.cx * c.pw * z, c.pw, vw), top = clamp(vh / 2 - f.cy * c.ph * z, c.ph, vh);
       c.wrap.style.transform = `translate(${left}px,${top}px) scale(${z})`;
-      if (!(this.view && this.view.lensCanvas && c.page.classList.contains("pv-page") && c.dst.length === 1)) continue;
       const crop = { x: Math.max(0, -left / z), y: Math.max(0, -top / z), w: Math.min(c.pw, vw / z), h: Math.min(c.ph, vh / z) };
+      if (this.view && this.view.lensCanvases && c.page.classList.contains("pv-page") && c.dst.length > 1) { this.view.lensCanvases(c.page, c.clone, crop, z, () => seq === this.seq).catch(() => { }); continue; }
+      if (!(this.view && this.view.lensCanvas && c.page.classList.contains("pv-page") && c.dst.length === 1)) continue;
       this.view.lensCanvas(c.page, crop, z).then((cv) => {
         if (seq !== this.seq) return;
         cv.style.cssText = `position:absolute;left:${crop.x}px;top:${crop.y}px;width:${crop.w}px;height:${crop.h}px`;
