@@ -421,6 +421,9 @@ button.bar-btn:hover:not(:disabled) { background: var(--control-hover); color: v
 .splitter-h::before { content: ""; width: calc(56 * var(--px)); height: calc(4 * var(--px)); border-radius: calc(999 * var(--px)); background: var(--line-strong); }
 .splitter-h:hover::before, .splitter-h.active::before, .splitter-h:focus-visible::before { background: var(--accent); }
 .splitter-h:focus-visible { outline: none; }
+.detail-grid + .splitter-h { padding-left: calc(var(--list-w) + 6 * var(--px)); }
+.detail-grid.list-min + .splitter-h { padding-left: calc(38 * var(--px)); }
+.detail-grid.preview-min + .splitter-h { padding-left: 0; }
 .zoom-ctl { display: inline-flex; align-items: center; gap: calc(4 * var(--px)); }
 .zoom-btn { min-width: calc(28 * var(--px)); min-height: calc(28 * var(--px)); padding: 0 calc(6 * var(--px)); font-size: calc(14 * var(--px)); line-height: 1; }
 #zoom-range { width: calc(110 * var(--px)); accent-color: var(--accent); }
@@ -719,8 +722,8 @@ dialog.dlg-opts { width: min(calc(1280 * var(--px)), 96vw); }
 .imp-tools { display: flex; align-items: center; gap: calc(12 * var(--px)); padding: calc(6 * var(--px)) calc(12 * var(--px)); font-size: calc(12 * var(--px)); color: var(--muted); }
 .imp-op { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); }
 .compare.flicker .imp-ov-row > * { visibility: visible !important; }
-.compare.flicker[data-show="0"] .imp-ov .imp-cut { opacity: 0; }
-.compare.flicker[data-show="1"] .imp-ov .imp-cut { opacity: 1; mix-blend-mode: normal; }
+:is(.compare, .lens).flicker[data-show="0"] .imp-ov .imp-cut { opacity: 0; }
+:is(.compare, .lens).flicker[data-show="1"] .imp-ov .imp-cut { opacity: 1; mix-blend-mode: normal; }
 .pv-row.imp-ov-row { grid-template-columns: minmax(0, 1fr); }
 
 /* ===== DELIVERY CHECK ===== */
@@ -1172,7 +1175,7 @@ const USER_SETTINGS = {
     trim: { ink: 240, lineMin: 12, lineMax: 64, isoPx: 3, isoPt: 2, isoInk: 0.15, mergePx: 3, minSegs: 4, alignPx: 2, alignSpan: 0.25 },
     group: { areaRatio: 1.15, areaRatioTrim: 1.8, gram: 3, gramCap: 60000, minChars: 20, linkContain: 0.3 },
     match: { gramCap: 4000, candRatio: 0.5, candMax: 4, voteMinLen: 2, voteMaxOcc: 6, voteBin: 2, voteMin: 4, voteShare: 0.2, fineScale: 0.3, coarseScale: 0.08, scoreSearch: 2, scoreStep: 2, fineStep: 2, peaks: 8, peakMin: 0.05, nmsRatio: 0.5, overhang: 0.25, rotations: [0, 180], fallbackRotations: [90, 270], minScore: 0.5, ink: 230, blankInk: 0.002, diffMaxW: 1400, alignPtText: 3, alignPtImage: 8, alignStep: 3, outsideTol: 2, cellMin: 3, blurTol: 64 },
-    miss: { cell: 6, ink: 245, minInk: 1, join: 2, minRatio: 0.3, bleed: 12, partialRatio: 0.5 },
+    miss: { report: false, cell: 6, ink: 245, minInk: 1, join: 2, minRatio: 0.3, bleed: 12, partialRatio: 0.5 },
     view: { modes: ["crop", "overlay"], opacity: 0.5, lensMaxPx: 24000000 },
   },
   html: {
@@ -2057,7 +2060,7 @@ const USER_SETTINGS = {
         { h: "使い方", d: "面付PDFのフォルダとカット後のPDFのフォルダを、まとめてドロップするだけです。面付データが見つかると、面付とカット後のファイルを1組にまとめ、「面付比較」と表示します。" },
         { h: "自動・オン・オフ", d: "「ペアを確認する」の「面付比較」で切り替えます。「自動」は、トンボがあり、相手よりページが大きいPDFを面付データと判定します。背表紙の有無などでサイズが違うだけのPDF（トンボなし）は、通常の比較のままです。" },
         { h: "照合のしかた", d: "面付の形態は問わず、カット後の各ページを面付データ上で最も一致する位置に重ねて比べます。逆さま（180度回転）や横向きの配置にも対応し、細かい位置ずれは自動で合わせます。ページ順は確認の対象外です。" },
-        { h: "警告", d: "面付データに見つからないページ、カット後のPDFに見当たらない面付上の内容（ページの欠落の可能性）、見た目の違い（欠け・化けの可能性）を一覧に出します。" },
+        { h: "警告", d: "面付データに見つからないページ、見た目の違い（欠け・化けの可能性）を一覧に出します。カット後のPDFが重ならない面付データの部分は違いとして扱いません（変更のあったページだけを切り出した場合や、見開きの片側だけを切り出した場合も同じです）。「変更のない箇所も表示」で、違いのなかったページもカット後のPDFの順に確認できます。" },
         { h: "2つの見え方", d: "プレビュー上部の「切り取って比較」は面付データをカット後の大きさに切り取って並べ、「面付に重ねる」はトンボ付きの面付データの上にカット後のPDFを半透明で重ねます（重ねる濃さは変えられます。煽り検版にも対応）。" },
       ] },
       { title: "納品チェック（PDF）", lead: "上部の「納品チェック」で、読み込んだPDFをまとめて確認します。比較を開始しなくても使えます（入れ漏れ・訂正ページは比較の結果を使います）。", items: [
@@ -5694,7 +5697,7 @@ class ImposeComparer {
       }
       const touched = new Set(places.map((r) => r.place.s));
       const partial = touched.size < sheets.length * I.miss.partialRatio;
-      const found = await this.uncovered(sheets, places, cuts, fineOf);
+      const found = I.miss.report ? await this.uncovered(sheets, places, cuts, fineOf) : [];
       const regions = partial ? found.filter((g) => touched.has(g.s)) : found;
       const untouched = sheets.length - touched.size;
       for (const g of regions) {
@@ -5719,7 +5722,7 @@ class ImposeComparer {
         if (pages.length) { res.warnings.push(Util.fmt(T.garbled, { side, pages: pages.join("、") })); res.warnShort.push(Util.fmt(T.garbledShort, { side })); }
       }
       if (blanks.length) res.notes.push(Util.fmt(T.imposeBlank, { list: blanks.join("、") }));
-      if (partial && untouched) res.notes.push(Util.fmt(T.imposeUntouched, { n: untouched }));
+      if (I.miss.report && partial && untouched) res.notes.push(Util.fmt(T.imposeUntouched, { n: untouched }));
       return res;
     } finally {
       for (const d of pdfs.values()) await d.destroy();
@@ -8044,12 +8047,14 @@ class FlickerController {
     this.ms = 0;
     this.idx = 0;
     this.labels = [];
+    this.mirrors = [];
   }
   get on() { return this.timer !== null; }
   start(ms) {
     this.stop();
     this.ms = ms;
     this.el.classList.add("flicker");
+    for (const m of this.mirrors) m.classList.add("flicker");
     this.ind.hidden = false;
     this.show(0);
     this.timerWin = this.el.ownerDocument.defaultView || window;
@@ -8065,6 +8070,7 @@ class FlickerController {
     const T = USER_SETTINGS.text;
     this.idx = idx;
     this.el.dataset.show = String(idx);
+    for (const m of this.mirrors) m.dataset.show = String(idx);
     this.ind.dataset.side = idx === 0 ? "A" : "B";
     this.ind.textContent = Util.fmt(T.flickerShowing, { side: this.labels[idx] || (idx === 0 ? T.sideBefore : T.sideAfter) });
   }
@@ -8073,6 +8079,7 @@ class FlickerController {
     this.timer = null;
     this.el.classList.remove("flicker");
     delete this.el.dataset.show;
+    for (const m of this.mirrors) { m.classList.remove("flicker"); delete m.dataset.show; }
     this.ind.hidden = true;
   }
 }
@@ -8165,6 +8172,7 @@ class AreaManager {
     this.popups.set(id, { win, doc: d, ph });
     Dom.docs.add(d);
     win.addEventListener("pagehide", () => this.attach(id, true));
+    win.addEventListener("resize", () => window.dispatchEvent(new Event("resize")));
     this.setDetachBtn(id);
     this.layout();
     this.onChange(id, "detach");
@@ -9180,6 +9188,7 @@ class ResultView {
       this.focusItem(kind.dataset.item);
     }, { signal });
     this.flicker = new FlickerController(this.compareEl, Dom.byId("flicker-ind"));
+    this.flicker.mirrors = [Dom.byId("lens")];
     this.lens = new PageLens(Dom.byId("lens"), this.compareEl, prefs, signal);
     this.lens.onResized = () => { if (this.prefs.data.fitAll && this.viewMode !== "text") this.renderCompare(true); };
     this.initPreviewControls(signal);
@@ -9287,20 +9296,20 @@ class ResultView {
       const r = grid.getBoundingClientRect();
       const max = Math.max(U.listW.min, r.width / UiScale.current - U.listW.minPreview);
       P.listW = Math.round(Math.max(U.listW.min, Math.min(max, w)));
-      grid.style.setProperty("--list-w", listW());
+      grid.parentElement.style.setProperty("--list-w", listW());
     };
     const setH = (h) => {
       P.detailH = Math.round(Math.max(U.detailH.min, Math.min(U.detailH.max, h)));
       grid.style.setProperty("--detail-h", P.detailH + "px");
     };
-    if (P.listW) grid.style.setProperty("--list-w", listW());
+    if (P.listW) grid.parentElement.style.setProperty("--list-w", listW());
     if (P.detailH) grid.style.setProperty("--detail-h", P.detailH + "px");
     let widthAtStart = P.listW;
     Splitter.bind(Dom.byId("split-v"), {
       onStart: () => grid.querySelector("#area-list").getBoundingClientRect().width / UiScale.current,
       onMove: (e, s, w0) => setW(w0 + (e.clientX - s.clientX) / UiScale.current),
       onKey: (k) => { if (k === "ArrowLeft") { setW(P.listW - U.splitStep); return true; } if (k === "ArrowRight") { setW(P.listW + U.splitStep); return true; } return false; },
-      onReset: () => { P.listW = U.listW.def; grid.style.setProperty("--list-w", listW()); },
+      onReset: () => { P.listW = U.listW.def; grid.parentElement.style.setProperty("--list-w", listW()); },
       onEnd: () => {
         this.prefs.save();
         if (P.listW !== widthAtStart && this.viewMode !== "text") this.renderCompare(true);
@@ -12980,6 +12989,20 @@ class App {
     const text = this.imposeMode !== "auto" ? "" : this.imposeProbing ? T.imposeStateProbing : this.store.imposeGroups.length ? T.imposeStateOn : this.store.files.size ? T.imposeStateOff : "";
     for (const el of document.querySelectorAll("[data-impose-state]")) el.textContent = text;
   }
+  arrangeImpose() {
+    const side = (id) => this.store.files.get(id).side;
+    for (const g of this.store.imposeGroups) {
+      const S = [...new Set(g.sheetIds.map(side))], C = [...new Set(g.cutIds.map(side))];
+      if (S.length === 1 && C.length === 1 && S[0] !== C[0]) {
+        if (S[0] !== "before" && C[0] === "before") this.store.swapSides(S[0], C[0]);
+        continue;
+      }
+      this.zones.ensure(2);
+      const after = this.zones.sides[1];
+      for (const id of g.sheetIds) if (side(id) !== "before") this.store.moveToSide(id, "before");
+      for (const id of g.cutIds) if (side(id) === "before") this.store.moveToSide(id, after);
+    }
+  }
   async imposePair() {
     if (this.running) return;
     const T = USER_SETTINGS.text;
@@ -12987,6 +13010,7 @@ class App {
     const prev = this.store.imposeGroups.length;
     const finish = (groups) => {
       this.store.imposeGroups = groups.map((g) => ({ id: "m" + (++this.store.seq), ...g }));
+      if (this.store.mode === "auto") this.arrangeImpose();
       this.syncImposeState();
       this.editor.changed();
       this.updateCounts();
