@@ -462,6 +462,10 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: calc(
 .mark.chg { background: var(--lamp); }
 .mark.add { background: var(--ok); }
 .mark.del { background: var(--danger-fill); }
+.mark.same { background: var(--line-strong); }
+.change-list li.pg-entry .li-body { font-weight: 700; }
+.change-list li.pg-sub { padding-left: calc(22 * var(--px)); }
+.change-list li.pg-item { padding-left: calc(34 * var(--px)); }
 .compare { overflow: auto; position: relative; }
 .compare::after { content: ""; display: block; height: calc(var(--detail-h) - calc(120 * var(--px))); }
 .cmp-head { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); background: var(--section-head); border-bottom: 1px solid var(--line); font-size: calc(12 * var(--px)); font-weight: 600; }
@@ -977,7 +981,7 @@ dialog::backdrop { background: var(--backdrop); }
         <div id="detail-alerts"></div>
         <div class="detail-grid" id="detail-grid">
           <div class="area" id="area-list" data-area="list">
-            <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="spacer"></span><div class="seg" id="page-mode-seg" hidden></div><div class="seg" id="list-seg"></div></div>
+            <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="spacer"></span><div class="seg" id="impose-list-seg" hidden></div><div class="seg" id="page-mode-seg" hidden></div><div class="seg" id="list-seg"></div></div>
             <div class="change-list" id="change-list"></div>
           </div>
           <div class="splitter-v" id="split-v" role="separator" aria-orientation="vertical" tabindex="0" title="ドラッグで一覧とプレビューの幅を変更（ダブルクリックで元に戻す）"></div>
@@ -1575,6 +1579,8 @@ const USER_SETTINGS = {
     imposeOverlayNote: "トンボ付きの面付データの上に、カット後のPDFを照合した位置に重ねています。",
     imposeOpacity: "重ねる濃さ",
     imposeLostHead: "面付データに見つからないページ",
+    imposeListTitle: "ページ一覧の単位（プレビューの見え方も切り替わります）",
+    imposePgCuts: "カット後 {n} ページ",
     metaImpose: "面付データ {a} ページ / カット後 {b} ページ",
     pagePairProbing: "単ページのPDFと同じページを含むPDFを探しています…",
     pagePairFound: "単ページのPDF {n} 件を、同じページを含むPDFとペアにしました。",
@@ -2060,7 +2066,7 @@ const USER_SETTINGS = {
         { h: "使い方", d: "面付PDFのフォルダとカット後のPDFのフォルダを、まとめてドロップするだけです。面付データが見つかると、面付とカット後のファイルを1組にまとめ、「面付比較」と表示します。" },
         { h: "自動・オン・オフ", d: "「ペアを確認する」の「面付比較」で切り替えます。「自動」は、トンボがあり、相手よりページが大きいPDFを面付データと判定します。背表紙の有無などでサイズが違うだけのPDF（トンボなし）は、通常の比較のままです。" },
         { h: "照合のしかた", d: "面付の形態は問わず、カット後の各ページを面付データ上で最も一致する位置に重ねて比べます。逆さま（180度回転）や横向きの配置にも対応し、細かい位置ずれは自動で合わせます。ページ順は確認の対象外です。" },
-        { h: "警告", d: "面付データに見つからないページ、見た目の違い（欠け・化けの可能性）を一覧に出します。カット後のPDFが重ならない面付データの部分は違いとして扱いません（変更のあったページだけを切り出した場合や、見開きの片側だけを切り出した場合も同じです）。「変更のない箇所も表示」で、違いのなかったページもカット後のPDFの順に確認できます。" },
+        { h: "警告", d: "面付データに見つからないページ、見た目の違い（欠け・化けの可能性）を一覧に出します。カット後のPDFが重ならない面付データの部分は違いとして扱いません（変更のあったページだけを切り出した場合や、見開きの片側だけを切り出した場合も同じです）。「変更のない箇所も表示」をオンにすると、変更箇所の一覧がページの一覧になります。一覧の上のフォルダ名で、面付データ単位（1枚の面付データにカット後のPDFをまとめて重ねる表示）とカット後のPDF単位（切り取って比較）を切り替えられます。" },
         { h: "2つの見え方", d: "プレビュー上部の「切り取って比較」は面付データをカット後の大きさに切り取って並べ、「面付に重ねる」はトンボ付きの面付データの上にカット後のPDFを半透明で重ねます（重ねる濃さは変えられます。煽り検版にも対応）。" },
       ] },
       { title: "納品チェック（PDF）", lead: "上部の「納品チェック」で、読み込んだPDFをまとめて確認します。比較を開始しなくても使えます（入れ漏れ・訂正ページは比較の結果を使います）。", items: [
@@ -7321,7 +7327,7 @@ class ImposePageView extends PageViewBase {
       const page = (kind, w, h) => `<div class="pv-cell"><div class="pv-page" data-imp="${kind}" data-side="${kind === "cut" ? "B" : "A"}" data-row="${i}" style="aspect-ratio:${w} / ${h}"></div></div>`;
       const a = row.place ? page("crop", c.w, c.h) : row.region ? page("region", row.region.w, row.region.h) : `<div class="pv-cell">${this.emptyHtml(row, "A")}</div>`;
       const b = c ? page("cut", c.w, c.h) : `<div class="pv-cell">${this.emptyHtml(row, "B")}</div>`;
-      parts.push(`${this.rowLabelHtml(row)}<div class="pv-row" data-items="${this.rowItemIds(row)}">${a}${b}</div>`);
+      parts.push(`${this.rowLabelHtml(row)}<div class="pv-row" data-items="${this.rowItemIds(row)}${row.b !== null ? " pg:B:" + row.b : ""}">${a}${b}</div>`);
     }
     return parts.join("");
   }
@@ -7332,7 +7338,7 @@ class ImposePageView extends PageViewBase {
     this.res.A.units.forEach((s, si) => {
       const mine = this.res.rows.filter((r) => (r.place && r.place.s === si) || (r.region && r.region.s === si));
       if (!mine.some(show) && !(this.ctx.showSame && mine.length)) return;
-      const ids = mine.flatMap((r) => (r.items || []).map((it) => it.id)).join(" ");
+      const ids = [...mine.flatMap((r) => (r.items || []).map((it) => it.id)), "pg:A:" + si, ...mine.filter((r) => r.b !== null).map((r) => "pg:B:" + r.b)].join(" ");
       parts.push(`<div class="cmp-label">${Util.esc(s.loc)}</div><div class="pv-row imp-ov-row" data-items="${ids}"><div class="pv-cell"><div class="pv-page" data-imp="sheet" data-s="${si}" style="aspect-ratio:${s.w} / ${s.h}"></div></div></div>`);
     });
     const lost = this.res.rows.filter((r) => r.type === "added" && show(r));
@@ -7443,6 +7449,7 @@ class ImposePageView extends PageViewBase {
       const ov = document.createElement("div");
       ov.className = "imp-ov" + (row.type === "changed" ? " imp-chg" : "");
       ov.dataset.row = String(this.res.rows.indexOf(row));
+      ov.dataset.item = "pg:B:" + row.b;
       ov.style.cssText = `left:${f[0] * 100}%;top:${f[1] * 100}%;width:${(f[2] - f[0]) * 100}%;height:${(f[3] - f[1]) * 100}%`;
       ov.title = row.loc;
       const cv = this.rotated(await this.pageCanvas(c.rec, c.page, k), pl.rot);
@@ -8055,7 +8062,6 @@ class FlickerController {
     this.ms = ms;
     this.el.classList.add("flicker");
     for (const m of this.mirrors) m.classList.add("flicker");
-    this.ind.hidden = false;
     this.show(0);
     this.timerWin = this.el.ownerDocument.defaultView || window;
     this.timer = this.timerWin.setInterval(() => this.show((this.idx + 1) % this.count), ms);
@@ -9165,7 +9171,7 @@ class ResultView {
       this.renderList();
       this.renderCompare();
     }, { signal });
-    this.showSame.addEventListener("change", () => this.renderCompare(), { signal });
+    this.showSame.addEventListener("change", () => { this.renderList(); this.renderCompare(); }, { signal });
     this.compareEl.addEventListener("scroll", () => {
       if (this.syncRaf) return;
       this.syncRaf = requestAnimationFrame(() => { this.syncRaf = 0; this.syncList(); });
@@ -9199,15 +9205,12 @@ class ResultView {
     this.imposeSeg = Dom.byId("impose-view-seg");
     this.imposeSeg.title = T.imposeViewTitle;
     this.imposeSeg.innerHTML = USER_SETTINGS.impose.view.modes.map((m) => `<button type="button" data-imp-view="${m}">${Util.esc(T.imposeViewLabels[m])}</button>`).join("");
-    const syncImpose = () => { for (const b of this.imposeSeg.children) b.setAttribute("aria-pressed", String(b.dataset.impView === (P.imposeView || "crop"))); };
-    syncImpose();
-    this.imposeSeg.addEventListener("click", (e) => {
+    this.imposeListSeg = Dom.byId("impose-list-seg");
+    this.imposeListSeg.title = T.imposeListTitle;
+    this.syncImposeSegs();
+    for (const seg of [this.imposeSeg, this.imposeListSeg]) seg.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-imp-view]");
-      if (!b || b.dataset.impView === (P.imposeView || "crop")) return;
-      P.imposeView = b.dataset.impView;
-      this.prefs.save();
-      syncImpose();
-      this.renderCompare();
+      if (b) this.setImposeView(b.dataset.impView);
     }, { signal });
     const applyOpacity = () => this.compareEl.style.setProperty("--imp-op", String(P.imposeOpacity ?? USER_SETTINGS.impose.view.opacity));
     applyOpacity();
@@ -9449,6 +9452,49 @@ class ResultView {
       this.compareEl.scrollTop = 0;
     }
   }
+  get imposeView() { return this.prefs.data.imposeView || "crop"; }
+  syncImposeSegs() { for (const seg of [this.imposeSeg, this.imposeListSeg]) for (const b of seg.children) b.setAttribute("aria-pressed", String(b.dataset.impView === this.imposeView)); }
+  setImposeView(mode) {
+    if (mode === this.imposeView) return;
+    this.prefs.data.imposeView = mode;
+    this.prefs.save();
+    this.syncImposeSegs();
+    this.renderList();
+    this.renderCompare();
+  }
+  imposeListBar(res) {
+    const T = USER_SETTINGS.text;
+    const on = this.viewMode !== "multi" && res && res.kind === "impose";
+    this.imposeListSeg.hidden = !on;
+    if (!on) return false;
+    const [la, lb] = this.current.pair.labels || [];
+    const label = { overlay: la || T.imposeSideSheet, crop: lb || T.imposeSideCut };
+    this.imposeListSeg.innerHTML = ["overlay", "crop"].map((m) => `<button type="button" data-imp-view="${m}">${Util.esc(label[m])}</button>`).join("");
+    this.syncImposeSegs();
+    return true;
+  }
+  imposePagesHtml(res, items) {
+    const T = USER_SETTINGS.text;
+    const byId = new Map(items.map((it) => [it.id, it]));
+    const ok = (r) => this.filter === "all" || Util.rowMatches(r, this.filter);
+    const mark = (r) => ({ same: "same", changed: "chg", added: "add", deleted: "del" })[r.type] || "chg";
+    const entry = (id, type, label, cls) => `<li data-item="${id}" class="${cls}"><span class="mark ${type}"></span><span class="li-body">${Util.esc(label)}</span></li>`;
+    const children = (r, cls) => (r.items || []).map((x) => byId.get(String(x.id))).filter(Boolean).map((it) => this.itemHtml(it).replace('class="', `class="${cls} `)).join("");
+    const cut = (r, cls, kidCls) => entry("pg:B:" + r.b, mark(r), r.loc, cls) + children(r, kidCls);
+    const rows = res.rows.filter((r) => r.b !== null && ok(r));
+    const parts = [];
+    if (this.imposeView === "overlay") {
+      res.A.units.forEach((s, si) => {
+        const mine = rows.filter((r) => r.place && r.place.s === si);
+        if (!mine.length) return;
+        const type = mine.some((r) => r.type !== "same") ? "chg" : "same";
+        parts.push(entry("pg:A:" + si, type, `${s.loc}（${Util.fmt(T.imposePgCuts, { n: mine.length })}）`, "pg-entry") + mine.map((r) => cut(r, "pg-sub", "pg-item")).join(""));
+      });
+      const lost = rows.filter((r) => !r.place);
+      if (lost.length) parts.push(`</ol><div class="list-block-head">${Util.esc(T.imposeLostHead)}</div><ol>` + lost.map((r) => cut(r, "pg-entry", "pg-sub")).join(""));
+    } else parts.push(rows.map((r) => cut(r, "pg-entry", "pg-sub")).join(""));
+    return parts.length ? `<ol>${parts.join("")}</ol>` : `<div class="empty">${T.noChanges}</div>`;
+  }
   listItems() {
     const { res } = this.current;
     const g = this.group;
@@ -9482,6 +9528,11 @@ class ResultView {
     const results = this.viewMode === "multi" && this.group ? this.group.results : [this.current.res];
     this.pageModeSeg.hidden = !results.some((r) => r && r.kind === "pdf");
     const items = this.listItems();
+    if (this.imposeListBar(this.current.res) && this.showSame.checked) {
+      this.listMap = new Map(items.map((it) => [it.id, it]));
+      this.listEl.innerHTML = this.imposePagesHtml(this.current.res, items);
+      return;
+    }
     if (!items.length) { this.listEl.innerHTML = `<div class="empty">${T.noChanges}</div>`; return; }
     const max = USER_SETTINGS.view.maxListItems;
     const shown = items.slice(0, max);
