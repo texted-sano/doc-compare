@@ -6323,7 +6323,28 @@ class PageViewBase {
     Util.flashEls(els);
     return true;
   }
+  fitFor() { return null; }
+  static pageFit(res, id, cols) {
+    const row = res && res.rows.find((r) => (r.items || []).some((it) => String(it.id) === String(id)));
+    const u = row ? (row.b !== null ? res.B.units[row.b] : res.A.units[row.a]) : null;
+    return u && u.vw ? [u.vh / u.vw, cols] : null;
+  }
+  redraw() {
+    if (!this.observer) return;
+    for (const ph of this.el.querySelectorAll(".pv-page")) {
+      if (!ph.childElementCount) continue;
+      ph.replaceChildren();
+      ph.classList.remove("has-clip");
+      this.observer.observe(ph);
+    }
+  }
   reveal(id) {
+    const fit = this.ctx.fit && this.fitFor(id);
+    if (fit) {
+      const before = this.el.style.getPropertyValue("--zoom");
+      this.applyFit(...fit);
+      if (this.el.style.getPropertyValue("--zoom") !== before) this.redraw();
+    }
     if (this.flash(id)) return true;
     const row = [...this.el.querySelectorAll("[data-items]")].find((r) => r.dataset.items.split(" ").includes(String(id)));
     if (!row) return false;
@@ -6343,6 +6364,7 @@ class PageViewBase {
 
 // ===== PDF PAGE VIEW =====
 class PdfPageView extends PageViewBase {
+  fitFor(id) { return PageViewBase.pageFit(this.res, id, 2); }
   async open(file) {
     const libs = this.ctx.libs;
     const data = new Uint8Array(await file.arrayBuffer());
@@ -6858,6 +6880,10 @@ const MultiMixin = {
 };
 
 class MultiPdfView extends PdfPageView {
+  fitFor(id) {
+    const g = this.ctx.group, i = String(id).indexOf(":");
+    return i > 0 ? PageViewBase.pageFit(g.results[Number(String(id).slice(0, i))], String(id).slice(i + 1), g.cols.length) : null;
+  }
   cellHtml(id) { return `<div class="pv-cell"><div class="pv-page" data-cell="${id}"></div></div>`; }
   async render() {
     await this.ctx.libs.require("pdfjs");
@@ -7517,11 +7543,6 @@ class ImposePageView extends PageViewBase {
     if (!row) return null;
     const u = row.b !== null ? this.res.B.units[row.b] : row.region;
     return u ? [u.h / u.w, 2] : null;
-  }
-  reveal(id) {
-    const fit = this.ctx.fit && this.fitFor(id);
-    if (fit) this.applyFit(...fit);
-    return super.reveal(id);
   }
   closeDocs() { if (this.docs) { for (const d of this.docs.values()) d.destroy(); this.docs = null; } }
   destroy() {
