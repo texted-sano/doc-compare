@@ -1120,6 +1120,8 @@ const USER_SETTINGS = {
     prefetch: true,
     content: { maxFiles: 80, sampleChars: 20000, minChars: 30, hashSize: 128, threshold: 0.8, imgThreshold: 0.88, aspectTol: 0.15, bonusCreated: 0.2, bonusIdent: 0.3, bonusTitle: 0.1, bonusPages: 0.05, penaltyPages: 0.1, pagesRatio: 1.5, bonusSize: 0.03, sizeRatio: 0.7, hashSide: 8 },
     page: { minChars: 20, sampleChars: 4000, hashSize: 64, threshold: 0.8 },
+    folderNumber: /^\s*([\u2460-\u2473])/,
+    folderNumberBase: 0x2460,
     folderOrder: [/(変更前|修正前|前$|旧|before|old|orig|原稿|初校|[1１一]校)/i, /(変更後|修正後|後$|新|after|new|latest|最新|修正|再校|[2２二]校)/i, /(三校|[3３]校)/i, /(四校|[4４]校|念校)/i],
   },
   diff: {
@@ -1162,7 +1164,7 @@ const USER_SETTINGS = {
     aspectTol: 0.02,
   },
   docx: { charsPerPage: 1000 },
-  pdf: { scanCharsPerPage: 5, garbleRatio: 0.2, garbleMinChars: 3 },
+  pdf: { scanCharsPerPage: 5, garbleRatio: 0.2, garbleMinChars: 3, staleObjectError: /isn.t resolved yet/ },
   dic: { storageKey: "docCompare.dic", fileExts: ["acb", "acbl"], namePattern: /dic.*\.(js|json|html?)$/, candidates: 5, warnLab: 6, warnCmyk: 12, warnApprox: 15 },
   impose: {
     modes: ["auto", "on", "off"],
@@ -4173,14 +4175,28 @@ class PdfFlowComparer {
 // ===== IMAGE DIFF =====
 class PdfImageDiff {
   constructor(libs) { this.libs = libs; }
+  static reopeners = new WeakMap();
   async open(file) {
     const libs = this.libs;
     const data = new Uint8Array(await file.arrayBuffer());
-    return window.pdfjsLib.getDocument({
+    const doc = await window.pdfjsLib.getDocument({
       data, isEvalSupported: false, useSystemFonts: true, worker: libs.pdfWorker(),
       cMapUrl: USER_SETTINGS.cmapBaseUrl, cMapPacked: true, CMapReaderFactory: libs.cmapFactoryClass(),
       standardFontDataUrl: USER_SETTINGS.standardFontBaseUrl, StandardFontDataFactory: libs.standardFontFactoryClass(),
     }).promise;
+    PdfImageDiff.reopeners.set(doc, () => this.open(file));
+    return doc;
+  }
+  static isStaleObject(err) { return USER_SETTINGS.pdf.staleObjectError.test(String(err && err.message || err)); }
+  static async drawPage(doc, pageNo, draw) {
+    const page = await doc.getPage(pageNo);
+    const reopen = PdfImageDiff.reopeners.get(doc);
+    try { return await draw(page); }
+    catch (err) { if (!reopen || !PdfImageDiff.isStaleObject(err)) throw err; }
+    finally { page.cleanup(); }
+    const fresh = await reopen();
+    try { return await draw(await fresh.getPage(pageNo)); }
+    finally { await fresh.destroy(); }
   }
   async run(pair, A, B, rows, o, onProgress) {
     const out = new Map();
@@ -4202,7 +4218,9 @@ class PdfImageDiff {
     return out;
   }
   async raster(doc, unit, width) {
-    const page = await doc.getPage(unit.page);
+    return PdfImageDiff.drawPage(doc, unit.page, (page) => this.rasterPage(page, unit, width));
+  }
+  async rasterPage(page, unit, width) {
     const base = page.getViewport({ scale: 1 });
     const vp = page.getViewport({ scale: width / base.width });
     const H = Math.max(1, Math.round(vp.height));
@@ -4217,7 +4235,6 @@ class PdfImageDiff {
       ctx.fill("evenodd");
     }
     const data = ctx.getImageData(0, 0, width, H).data;
-    page.cleanup();
     return { data, w: width, h: H, vp };
   }
   maskGrid(r, items) {
@@ -5377,7 +5394,9 @@ class PdfScope {
 // ===== IMPOSE RASTER =====
 class ImposeRaster {
   static async render(doc, pageNo, scale, crop = null) {
-    const page = await doc.getPage(pageNo);
+    return PdfImageDiff.drawPage(doc, pageNo, (page) => ImposeRaster.renderPage(page, scale, crop));
+  }
+  static async renderPage(page, scale, crop) {
     const base = page.getViewport({ scale: 1 });
     const w = crop ? crop.w : Math.max(1, Math.round(base.width * scale));
     const h = crop ? crop.h : Math.max(1, Math.round(base.height * scale));
@@ -5385,7 +5404,6 @@ class ImposeRaster {
     const vp = page.getViewport(crop ? { scale, offsetX: -crop.x, offsetY: -crop.y } : { scale });
     await page.render({ canvasContext: ctx, viewport: vp }).promise;
     const img = ctx.getImageData(0, 0, w, h);
-    page.cleanup();
     return { img, w, h, pw: base.width, ph: base.height };
   }
   static gray(img) {
@@ -7342,14 +7360,15 @@ class ImposePageView extends PageViewBase {
     return c;
   }
   async pageCanvas(recId, pageNo, scale, crop = null) {
-    const page = await this.docs.get(recId).getPage(pageNo);
+    return PdfImageDiff.drawPage(this.docs.get(recId), pageNo, (page) => this.drawCanvas(page, scale, crop));
+  }
+  async drawCanvas(page, scale, crop) {
     const base = page.getViewport({ scale: 1 });
     const c = crop ? this.canvasFor(crop.w * scale, crop.h * scale) : this.canvasFor(base.width * scale, base.height * scale);
     const ctx = c.getContext("2d");
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, c.width, c.height);
     await page.render({ canvasContext: ctx, viewport: page.getViewport(crop ? { scale, offsetX: -crop.x * scale, offsetY: -crop.y * scale } : { scale }) }).promise;
-    page.cleanup();
     return c;
   }
   rotated(src, rot) {
@@ -8370,7 +8389,8 @@ class AutoSorter {
     const gs = [...groups.values()];
     if (gs.length < 2 || gs.length > maxCols) return null;
     const keys = gs.map((g) => new Set(g.items.filter((r) => r.kind && this.hint(r.key) < 0).map((r) => r.kind + "|" + r.key)));
-    if (!keys.some((a, i) => keys.some((b, j) => j > i && [...a].some((k) => b.has(k))))) return null;
+    const shared = keys.some((a, i) => keys.some((b, j) => j > i && [...a].some((k) => b.has(k))));
+    if (!shared && n > 0) return null;
     const hints = gs.map((g) => this.hint(g.name));
     const byName = (a, b) => a.name.localeCompare(b.name, "ja", { numeric: true });
     if (hints.every((h) => h >= 0) && new Set(hints).size === hints.length) gs.sort((a, b) => this.hint(a.name) - this.hint(b.name));
@@ -8407,11 +8427,30 @@ class AutoSorter {
       this.order(items).forEach((r, i) => { r.entry.group = g.startsWith("?|") ? null : g; out.set(r.entry, g.startsWith("?|") ? 0 : Math.min(maxCols - 1, offset + i)); });
     }
   }
-  classify(entries, existing, maxCols) {
+  static folderNo(name) {
+    const m = USER_SETTINGS.pairing.folderNumber.exec(name.normalize("NFC"));
+    return m ? m[1].charCodeAt(0) - USER_SETTINGS.pairing.folderNumberBase : -1;
+  }
+  static top(path) { const d = (path || "").split("/"); return d.length > 1 ? d[0] : ""; }
+  keepFolders(list, occupied, maxCols, out) {
+    const tops = new Map();
+    for (const r of list) if (r.dirs.length) { if (!tops.has(r.dirs[0])) tops.set(r.dirs[0], []); tops.get(r.dirs[0]).push(r); }
+    const others = (top, col) => [...(occupied.get(col) || [])].some((t) => t !== top);
+    for (const [top, items] of tops) {
+      const no = AutoSorter.folderNo(top);
+      if (![...occupied.keys()].some((c) => others(top, c)) && no < 0) continue;
+      const votes = new Map();
+      for (const r of items) votes.set(out.get(r.entry), (votes.get(out.get(r.entry)) || 0) + 1);
+      let col = no >= 0 ? Math.min(no, maxCols - 1) : [...votes].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+      if (others(top, col)) { const free = Array.from({ length: maxCols }, (_, i) => i).find((i) => !others(top, i)); if (free !== undefined) col = free; }
+      for (const r of items) out.set(r.entry, col);
+    }
+  }
+  classify(entries, existing, maxCols, occupied = new Map()) {
     const list = entries.map((e) => this.info(e));
     const out = new Map();
     const split = this.folderSplit(list, maxCols);
-    if (!split) { this.byName(list, existing, maxCols, out); return out; }
+    if (!split) { this.byName(list, existing, maxCols, out); this.keepFolders(list, occupied, maxCols, out); return out; }
     split.groups.forEach((g, col) => { for (const r of g.items) { r.entry.group = r.kind ? r.kind + "|" + r.key : null; out.set(r.entry, col); } });
     this.byName(split.rest, existing, maxCols, out);
     return out;
@@ -8520,6 +8559,15 @@ class PairStore {
       const k = r.kind + "|" + r.key;
       const i = USER_SETTINGS.zones.list.findIndex((z) => z.side === r.side);
       m.set(k, Math.max(m.has(k) ? m.get(k) : -1, i));
+    }
+    return m;
+  }
+  folderCols() {
+    const m = new Map();
+    for (const r of this.files.values()) {
+      const i = USER_SETTINGS.zones.list.findIndex((z) => z.side === r.side);
+      if (!m.has(i)) m.set(i, new Set());
+      m.get(i).add(AutoSorter.top(r.path || r.name));
     }
     return m;
   }
@@ -13024,7 +13072,7 @@ class App {
     const parent = new Map(), members = new Map(), link = new Map();
     const find = (x) => { while (parent.get(x) !== x) x = parent.get(x); return x; };
     for (const { a, b, s } of cands) {
-      if (a.side !== b.side || paired.has(a.id) || paired.has(b.id)) continue;
+      if (a.side !== b.side || paired.has(a.id) || paired.has(b.id) || AutoSorter.top(a.path) || AutoSorter.top(b.path)) continue;
       for (const r of [a, b]) if (!parent.has(r.id)) { parent.set(r.id, r.id); members.set(r.id, [r]); }
       const x = find(a.id), y = find(b.id);
       if (x === y || members.get(x).length + members.get(y).length > maxCols) continue;
@@ -13093,7 +13141,7 @@ class App {
   }
   addAuto(entries) {
     const Z = USER_SETTINGS.zones;
-    const cols = this.sorter.classify(entries, this.store.existingCols(), Z.list.length);
+    const cols = this.sorter.classify(entries, this.store.existingCols(), Z.list.length, this.store.folderCols());
     this.zones.ensure(Math.max(Z.min, ...[...cols.values()].map((c) => c + 1)));
     const sides = this.zones.sides;
     const bySide = new Map();
