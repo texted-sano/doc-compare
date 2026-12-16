@@ -465,7 +465,6 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: calc(
 .mark.same { background: var(--line-strong); }
 .change-list li.pg-entry .li-body { font-weight: 700; }
 .change-list li.pg-sub { padding-left: calc(22 * var(--px)); }
-.change-list li.pg-item { padding-left: calc(34 * var(--px)); }
 .compare { overflow: auto; position: relative; }
 .compare::after { content: ""; display: block; height: calc(var(--detail-h) - calc(120 * var(--px))); }
 .cmp-head { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); background: var(--section-head); border-bottom: 1px solid var(--line); font-size: calc(12 * var(--px)); font-weight: 600; }
@@ -7510,6 +7509,20 @@ class ImposePageView extends PageViewBase {
       old.replaceWith(cv);
     }
   }
+  fitFor(id) {
+    const m = /^pg:([AB]):(\d+)$/.exec(String(id));
+    const row = m ? (m[1] === "B" ? this.res.rows.find((r) => r.b === Number(m[2])) : null) : this.res.rows.find((r) => (r.items || []).some((it) => String(it.id) === String(id)));
+    const si = m && m[1] === "A" ? Number(m[2]) : row && row.place ? row.place.s : row && row.region ? row.region.s : -1;
+    if (this.mode === "overlay" && si >= 0) { const s = this.res.A.units[si]; return [s.h / s.w, 1]; }
+    if (!row) return null;
+    const u = row.b !== null ? this.res.B.units[row.b] : row.region;
+    return u ? [u.h / u.w, 2] : null;
+  }
+  reveal(id) {
+    const fit = this.ctx.fit && this.fitFor(id);
+    if (fit) this.applyFit(...fit);
+    return super.reveal(id);
+  }
   closeDocs() { if (this.docs) { for (const d of this.docs.values()) d.destroy(); this.docs = null; } }
   destroy() {
     super.destroy();
@@ -9488,10 +9501,8 @@ class ResultView {
         const mine = rows.filter((r) => r.place && r.place.s === si);
         if (!mine.length) return;
         const type = mine.some((r) => r.type !== "same") ? "chg" : "same";
-        parts.push(entry("pg:A:" + si, type, `${s.loc}（${Util.fmt(T.imposePgCuts, { n: mine.length })}）`, "pg-entry") + mine.map((r) => cut(r, "pg-sub", "pg-item")).join(""));
+        parts.push(entry("pg:A:" + si, type, `${s.loc}（${Util.fmt(T.imposePgCuts, { n: mine.length })}）`, "pg-entry"));
       });
-      const lost = rows.filter((r) => !r.place);
-      if (lost.length) parts.push(`</ol><div class="list-block-head">${Util.esc(T.imposeLostHead)}</div><ol>` + lost.map((r) => cut(r, "pg-entry", "pg-sub")).join(""));
     } else parts.push(rows.map((r) => cut(r, "pg-entry", "pg-sub")).join(""));
     return parts.length ? `<ol>${parts.join("")}</ol>` : `<div class="empty">${T.noChanges}</div>`;
   }
