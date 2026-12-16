@@ -242,6 +242,15 @@ body.dragging .drop { border-color: var(--muted); }
 .pair-busy-box { display: flex; align-items: center; gap: calc(10 * var(--px)); padding: calc(10 * var(--px)) calc(18 * var(--px)); border: 1px solid var(--line); border-radius: calc(999 * var(--px)); background: var(--surface); box-shadow: var(--shadow-high); font-size: calc(14 * var(--px)); font-weight: 600; color: var(--ink); }
 .spinner { flex: none; width: calc(16 * var(--px)); height: calc(16 * var(--px)); border: calc(2 * var(--px)) solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.is-loading { display: inline-flex; align-items: center; gap: calc(8 * var(--px)); color: var(--accent); font-weight: 600; }
+.is-loading::before, .pv-loading::before, .ck-thumb:empty::before { content: ""; flex: none; width: calc(14 * var(--px)); height: calc(14 * var(--px)); border: calc(2 * var(--px)) solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+.is-loading:empty { display: none; }
+.pv-loading { display: flex; align-items: center; gap: calc(8 * var(--px)); }
+.ck-thumb:empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(8 * var(--px)); }
+.ck-thumb:empty::after { content: attr(data-loading); color: var(--muted); font-size: calc(12 * var(--px)); }
+.pv-page:is([data-unit], [data-cell], [data-imp]):empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(8 * var(--px)); }
+.pv-page:is([data-unit], [data-cell], [data-imp]):empty::before { content: ""; width: calc(18 * var(--px)); height: calc(18 * var(--px)); border: calc(2 * var(--px)) solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+.pv-page:is([data-unit], [data-cell], [data-imp]):empty::after { content: var(--loading-text); color: var(--muted); font-size: calc(12 * var(--px)); }
 body.pair-busy-on .drop-auto { cursor: progress; }
 .drop-hero { color: var(--muted); }
 .drop-hero .drop-ico { width: calc(56 * var(--px)); height: calc(56 * var(--px)); display: block; }
@@ -747,6 +756,8 @@ dialog.dlg-check { position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 15; w
 body.checking .main, body.checking .topbar .export-group:not(.scale-group) { display: none; }
 .view-tabs button { min-height: calc(30 * var(--px)); padding: 0 calc(14 * var(--px)); font-weight: 600; }
 dialog.dlg-dic { width: min(calc(1100 * var(--px)), 94vw); }
+dialog.dlg-paste { width: min(calc(1000 * var(--px)), 94vw); }
+.ck-plates > button { align-self: stretch; min-height: 0; padding-top: 0; padding-bottom: 0; }
 .dlg-dic .ck-dic { margin: 0; border: none; padding: 0; }
 dialog.dlg-check[open] { display: flex; flex-direction: column; }
 .dlg-check .dlg-head h2 { flex: none; }
@@ -1048,6 +1059,11 @@ dialog::backdrop { background: var(--backdrop); }
   <div class="dlg-body" id="dic-body"></div>
 </dialog>
 
+<dialog id="dlg-paste" class="dlg-paste">
+  <div class="dlg-head"><h2 id="paste-title"></h2><button id="paste-close"></button></div>
+  <div class="dlg-body" id="paste-body"></div>
+</dialog>
+
 <dialog id="dlg-help">
   <div class="dlg-head"><h2>ツールの使い方</h2><button id="btn-help-close">閉じる</button></div>
   <div class="dlg-body" id="help-body"></div>
@@ -1328,6 +1344,7 @@ const USER_SETTINGS = {
       scanFailed: "解析できませんでした：{msg}",
       encrypted: "保護されたPDFのため、色・フォントを解析できません",
       waiting: "解析中…",
+      thumbLoading: "読み込み中…",
       zone: "欄",
       file: "ファイル",
       role: "種類",
@@ -1449,6 +1466,12 @@ const USER_SETTINGS = {
       plistLabel: "ファイル名とページ番号のリスト（Excelからコピーして貼り付け）",
       plistPh: "例：\n爆発物-本文PDF-第1編.pdf\tp1~p28\n爆発物-本文PDF-第2編.pdf\tp29~p56\n（ファイル名とページ番号を同じ行に。Excelの複数列の表もそのまま貼り付けられます）",
       plistApply: "リストを反映",
+      pasteButton: "指示・リストを貼り付け",
+      pasteButtonCount: "指示・リストを貼り付け（{v}）",
+      pasteCountInstr: "指示 {n}",
+      pasteCountList: "リスト {n}",
+      pasteTitle: "見返しの指示・ファイル名とページ番号のリスト",
+      pasteClose: "閉じる",
       plistTitle: "PDFの一覧",
       sideResize: "ドラッグで一覧の幅を変更（ダブルクリックで元に戻す）",
       plistSummary: "一致 {ok}　不一致 {ng}　リストにない {miss}",
@@ -1616,6 +1639,7 @@ const USER_SETTINGS = {
     modePage: "ページ表示",
     modeText: "テキスト",
     pvLoading: "ページを表示しています…",
+    pageLoading: "読み込み中…",
     pvFailed: "ページを表示できませんでした：{msg}　「テキスト」表示に切り替えてください。",
     pvNoteDocx: "Word のページは、ブラウザの中で再現した表示です。改ページの位置・行の折り返し・図形の配置は Word と異なることがあります。見た目どおりに確認するときは、付属の「PDF変換」でPDFにしてから比較してください。",
     pvNotePptx: "PowerPoint のスライドは、文字と画像の位置だけを並べた簡易表示で、実際の見た目とは異なります。見た目どおりに確認するときは、付属の「PDF変換」でPDFにしてから比較してください。",
@@ -11645,6 +11669,16 @@ class CheckDialog {
     on(dicFile, "change", () => { const files = [...dicFile.files]; dicFile.value = ""; if (files.length) this.importDic(files); });
     on(Dom.byId("dic-clear"), "click", () => this.clearDic());
     on(Dom.byId("dic-close"), "click", () => this.dicDlg.close());
+    this.pasteDlg = Dom.byId("dlg-paste");
+    this.pasteBody = Dom.byId("paste-body");
+    Dom.byId("paste-title").textContent = T.pasteTitle;
+    Dom.byId("paste-close").textContent = T.pasteClose;
+    on(Dom.byId("paste-close"), "click", () => this.pasteDlg.close());
+    on(this.pasteBody, "input", (e) => { if (e.target.dataset.key) this.state[e.target.dataset.key] = e.target.value; });
+    on(this.pasteBody, "click", (e) => {
+      if (e.target.closest('[data-act="instr"]')) { this.render(); this.renderPaste(); return; }
+      if (e.target.closest('[data-act="plist"]')) { this.state.plistOn = this.state.plist; this.render(); this.pasteDlg.close(); }
+    });
     on(this.dlg, "close", () => this.cleanup());
     const tabs = Dom.byId("ck-tabs");
     tabs.innerHTML = this.C.tabs.map((t) => `<button type="button" data-tab="${t.id}">${Util.esc(t.label)}</button>`).join("");
@@ -11813,7 +11847,7 @@ class CheckDialog {
   }
   // キーボード：↑↓でページ（見開き）移動、←→で前後のファイル／フォルダへ
   onKey(e) {
-    if (!this.dlg.open || !this.nav || !["color", "spread"].includes(this.tab) || this.dicDlg.open) return;
+    if (!this.dlg.open || !this.nav || !["color", "spread"].includes(this.tab) || this.dicDlg.open || this.pasteDlg.open) return;
     if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target;
     if (t && t.closest && t.closest("textarea, select, input:not([type=checkbox])")) return;
@@ -11902,12 +11936,14 @@ class CheckDialog {
       i++;
       if (!this.results.has(rec.id)) {
         this.status.textContent = Util.fmt(this.T.scanning, { done: i, total: recs.length, name: rec.name });
+        this.status.classList.add("is-loading");
         this.results.set(rec.id, await this.analyzer.get(rec));
         if (this.dlg.open) this.render();
       }
     }
     for (const id of [...this.results.keys()]) if (!recs.some((r) => r.id === id)) this.results.delete(id);
     this.status.textContent = Util.fmt(this.T.scanned, { n: recs.length });
+    this.status.classList.remove("is-loading");
     if (this.dlg.open) this.render();
   }
   syncTabs() {
@@ -11996,7 +12032,7 @@ class CheckDialog {
     table.classList.add("ck-fixed");
   }
   ready(rec) { return this.results.get(rec.id) || null; }
-  waiting() { return `<span class="note">${Util.esc(this.T.waiting)}</span>`; }
+  waiting() { return `<span class="note is-loading">${Util.esc(this.T.waiting)}</span>`; }
   cls(level) { return level === "ok" ? "ck-ok" : level === "bad" ? "ck-bad" : level === "warn" ? "ck-warn" : ""; }
   cell(text, level = "", title = "") { return `<td class="${this.cls(level)}"${title ? ` title="${Util.esc(title)}"` : ""}>${text}</td>`; }
   mm(pt) { return (pt / this.C.ptPerMm).toFixed(1); }
@@ -12150,7 +12186,7 @@ class CheckDialog {
         if (i === null) { const sz = this.pageSize(res, g.find((x) => x !== null) ?? 0, box); return `<div class="ck-sp-page ck-sp-empty" style="width:${sz.w}px"></div>`; }
         const sz = this.pageSize(res, i, box);
         const c = cell(i);
-        return `<div class="ck-sp-page${c.cls ? " " + c.cls : ""}" style="width:${sz.w}px"><div class="ck-thumb" data-rec="${rec.id}" data-page="${i}" data-fw="${box.w}" data-fh="${box.h}" data-zoom="1"${c.attrs || ""} style="width:${sz.w}px;height:${sz.h}px"></div><div class="ck-sp-cap">${c.cap}</div></div>`;
+        return `<div class="ck-sp-page${c.cls ? " " + c.cls : ""}" style="width:${sz.w}px"><div class="ck-thumb" data-loading="${Util.esc(this.T.thumbLoading)}" data-rec="${rec.id}" data-page="${i}" data-fw="${box.w}" data-fh="${box.h}" data-zoom="1"${c.attrs || ""} style="width:${sz.w}px;height:${sz.h}px"></div><div class="ck-sp-cap">${c.cap}</div></div>`;
       }).join("");
       return `<div class="ck-spread"><div class="ck-sp-no">${Util.esc(label(g, k))}</div><div class="ck-sp-pair">${pages}</div></div>`;
     }).join("");
@@ -12174,7 +12210,7 @@ class CheckDialog {
     const proc = this.C.plates.map((p) => box(`data-plate="${p.id}"`, P[p.id] !== false, p.label, p.color)).join("");
     const spots = scan.spots.map((n) => box(`data-spot="${Util.esc(n)}"`, P.spots[n] !== false, n, this.spotHex(n))).join("");
     const err = this.plateError ? `<span class="ck-bad">${Util.esc(Util.fmt(T.platesFailed, { msg: this.plateError }))}</span>` : "";
-    return `<div class="ck-plates"><span${scan.hint ? ` title="${Util.esc(scan.hint)}"` : ""}>${Util.esc(T.platesLabel)}</span><span class="ck-plates-group"><b>${Util.esc(T.platesProcess)}</b>${proc}</span>${spots ? `<span class="ck-plates-group"><b>${Util.esc(T.platesSpot)}</b>${spots}</span><button type="button" class="compact" data-act="dic-copy" title="${Util.esc(T.dicCopyTitle)}">${Util.esc(T.dicCopy)}</button>` : ""}<button type="button" class="compact" data-act="plates-kspot">${Util.esc(this.kSpotOff(scan) ? T.platesShowKSpot : T.platesHideKSpot)}</button><button type="button" class="compact" data-act="plates-all"${this.platesOn() ? " disabled" : ""}>${Util.esc(T.platesAll)}</button><button type="button" class="compact" data-act="dic-open" title="${Util.esc(T.dicButtonTitle)}">${Util.esc(T.dicButton)}</button><span class="note ck-ink-state"></span>${err}</div>`;
+    return `<div class="ck-plates"><span${scan.hint ? ` title="${Util.esc(scan.hint)}"` : ""}>${Util.esc(T.platesLabel)}</span><span class="ck-plates-group"><b>${Util.esc(T.platesProcess)}</b>${proc}</span>${spots ? `<span class="ck-plates-group"><b>${Util.esc(T.platesSpot)}</b>${spots}</span>` : ""}<button type="button" class="compact" data-act="plates-kspot">${Util.esc(this.kSpotOff(scan) ? T.platesShowKSpot : T.platesHideKSpot)}</button><button type="button" class="compact" data-act="plates-all"${this.platesOn() ? " disabled" : ""}>${Util.esc(T.platesAll)}</button><button type="button" class="compact" data-act="dic-open" title="${Util.esc(T.dicButtonTitle)}">${Util.esc(T.dicButton)}</button>${spots ? `<button type="button" class="compact" data-act="dic-copy" title="${Util.esc(T.dicCopyTitle)}">${Util.esc(T.dicCopy)}</button>` : ""}<span class="note ck-ink-state is-loading">${this.inkJob && this.inkJob === PlateRenderer.key(this.state.plates) && this.inkText ? Util.esc(this.inkText) : ""}</span>${err}</div>`;
   }
   async importDic(files) {
     for (const f of files) {
@@ -12267,7 +12303,8 @@ class CheckDialog {
     for (const [rec, i] of todo) {
       if (!live()) return;
       const st = this.body.querySelector(".ck-ink-state");
-      if (st) st.textContent = Util.fmt(T.inkChecking, { n: ++n, m: todo.length });
+      this.inkText = Util.fmt(T.inkChecking, { n: ++n, m: todo.length });
+      if (st) st.textContent = this.inkText;
       try {
         const doc = await this.plateDoc(rec);
         const page = await doc.getPage(i + 1);
@@ -12287,6 +12324,7 @@ class CheckDialog {
     }
     if (!live()) return;
     this.inkJob = null;
+    this.inkText = "";
     const st = this.body.querySelector(".ck-ink-state");
     if (st) st.textContent = "";
     if (hidden) this.render();
@@ -12491,11 +12529,22 @@ class CheckDialog {
       return `<section class="ck-file" data-rec="${rec.id}">${this.fileHead(rec, res)}${hasInstr ? this.renderInstr(res, b) : ""}${rows}</section>`;
     }).join("");
     if (tg.folder && !hasInstr) instr = `<p class="note ck-p">${Util.esc(T.instrEmpty)}</p>`;
-    return `<div class="ck-top"><div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${this.bindSelect()}${this.coverSwitch(T.spreadSingle)}</div></div>
-      <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.spreadInstr)}</span><textarea rows="3" data-key="instr" placeholder="${Util.esc(T.spreadInstrPh)}">${Util.esc(this.state.instr)}</textarea></label><button type="button" class="primary" data-act="instr">${Util.esc(T.spreadMatch)}</button></div>
-      ${instr}
-      <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.plistLabel)}</span><textarea rows="3" data-key="plist" placeholder="${Util.esc(T.plistPh)}">${Util.esc(this.state.plist)}</textarea></label><button type="button" class="primary" data-act="plist">${Util.esc(T.plistApply)}</button></div>
+    this.instrHtml = instr;
+    if (this.pasteDlg.open) this.renderPaste();
+    const counts = [hasInstr ? Util.fmt(T.pasteCountInstr, { n: CheckDialog.parseInstr(this.state.instr).length }) : "", plist.length ? Util.fmt(T.pasteCountList, { n: plist.length }) : ""].filter(Boolean);
+    const paste = `<button type="button" class="compact${counts.length ? " primary" : ""}" data-act="paste-open">${Util.esc(counts.length ? Util.fmt(T.pasteButtonCount, { v: counts.join("・") }) : T.pasteButton)}</button>`;
+    return `<div class="ck-top"><div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${this.bindSelect()}${this.coverSwitch(T.spreadSingle)}${paste}</div></div>
       <p class="note ck-p">${Util.esc(T.spreadHint)}　${Util.esc(T.keyHint)}</p></div><div class="ck-pane">${tg.folder ? `<div class="ck-split">${this.sidePanel(tg.recs, plist, ml)}<div class="splitter-v ck-side-split" role="separator" aria-orientation="vertical" tabindex="0" title="${Util.esc(T.sideResize)}"></div><div class="ck-spreads">${blocks}</div></div>` : `${plist.length ? `<div class="ck-side ck-side-one">${this.sideRows(tg.recs, plist, ml)}</div>` : ""}<div class="ck-spreads">${blocks}</div>`}</div>`;
+  }
+  renderPaste() {
+    const T = this.T;
+    this.pasteBody.innerHTML = `<div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.spreadInstr)}</span><textarea rows="5" data-key="instr" placeholder="${Util.esc(T.spreadInstrPh)}">${Util.esc(this.state.instr)}</textarea></label><button type="button" class="primary" data-act="instr">${Util.esc(T.spreadMatch)}</button></div>
+      ${this.instrHtml || ""}
+      <div class="ck-instr"><label class="ck-field ck-col"><span>${Util.esc(T.plistLabel)}</span><textarea rows="8" data-key="plist" placeholder="${Util.esc(T.plistPh)}">${Util.esc(this.state.plist)}</textarea></label><button type="button" class="primary" data-act="plist">${Util.esc(T.plistApply)}</button></div>`;
+  }
+  openPaste() {
+    this.renderPaste();
+    if (!this.pasteDlg.open) this.pasteDlg.showModal();
   }
   sidePanel(recs, plist, ml) {
     const T = this.T;
@@ -12768,6 +12817,7 @@ class CheckDialog {
     }
     if (t.closest('[data-act="dic-copy"]')) { this.copyDic(); return; }
     if (t.closest('[data-act="dic-open"]')) { this.openDic(); return; }
+    if (t.closest('[data-act="paste-open"]')) { this.openPaste(); return; }
     if (t.closest('[data-act="plates-all"]')) { this.state.plates = { spots: {} }; this.render(); return; }
     if (t.closest('[data-act="plist"]')) { const ta = this.body.querySelector('textarea[data-key="plist"]'); if (ta) this.state.plist = ta.value; this.state.plistOn = this.state.plist; this.render(); return; }
     const spm = t.closest("[data-sidepages]");
@@ -12864,7 +12914,7 @@ class CheckDialog {
     if (!rec) return;
     const wrap = document.createElement("div");
     wrap.className = "ck-zoom";
-    wrap.innerHTML = `<div class="ck-zoom-bar"><b>${Util.esc(rec.name)}</b><span>${Util.esc(this.pageName(this.ready(rec) || { layout: [] }, index))}</span><span class="spacer"></span><button type="button">${Util.esc(this.T.zoomClose)}</button></div><div class="ck-zoom-stage"><div class="ck-thumb"></div></div>`;
+    wrap.innerHTML = `<div class="ck-zoom-bar"><b>${Util.esc(rec.name)}</b><span>${Util.esc(this.pageName(this.ready(rec) || { layout: [] }, index))}</span><span class="spacer"></span><button type="button">${Util.esc(this.T.zoomClose)}</button></div><div class="ck-zoom-stage"><div class="ck-thumb" data-loading="${Util.esc(this.T.thumbLoading)}"></div></div>`;
     wrap.querySelector("button").addEventListener("click", () => wrap.remove(), { once: true });
     this.dlg.appendChild(wrap);
     const w = Math.min(this.C.zoomW, this.dlg.clientWidth - 80);
@@ -12996,6 +13046,7 @@ class OverflowTip {
 // ===== APP =====
 class App {
   constructor() {
+    document.documentElement.style.setProperty("--loading-text", JSON.stringify(USER_SETTINGS.text.pageLoading));
     this.abort = new AbortController();
     const signal = this.abort.signal;
     this.libs = new LibraryLoader(Dom.byId("lib-status"));
