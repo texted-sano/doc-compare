@@ -756,6 +756,9 @@ dialog.dlg-check { position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 15; w
 body.checking .main, body.checking .topbar .export-group:not(.scale-group) { display: none; }
 .view-tabs button { min-height: calc(30 * var(--px)); padding: 0 calc(14 * var(--px)); font-weight: 600; }
 dialog.dlg-dic { width: min(calc(1100 * var(--px)), 94vw); }
+dialog.dlg-chip { width: min(calc(560 * var(--px)), 94vw); }
+.ck-chip-list { display: flex; flex-direction: column; gap: calc(10 * var(--px)); margin-top: calc(10 * var(--px)); font-size: calc(14 * var(--px)); }
+.ck-chip-list .ck-plate i { width: calc(40 * var(--px)); height: calc(18 * var(--px)); }
 dialog.dlg-paste { width: min(calc(1000 * var(--px)), 94vw); }
 .ck-plates > button { align-self: stretch; min-height: 0; padding-top: 0; padding-bottom: 0; }
 .dlg-dic .ck-dic { margin: 0; border: none; padding: 0; }
@@ -1062,6 +1065,11 @@ dialog::backdrop { background: var(--backdrop); }
 <dialog id="dlg-paste" class="dlg-paste">
   <div class="dlg-head"><h2 id="paste-title"></h2><button id="paste-close"></button></div>
   <div class="dlg-body" id="paste-body"></div>
+</dialog>
+
+<dialog id="dlg-chip" class="dlg-chip">
+  <div class="dlg-head"><h2 id="chip-title"></h2><button id="chip-all"></button><button id="chip-close"></button><button class="primary" id="chip-copy"></button></div>
+  <div class="dlg-body" id="chip-body"></div>
 </dialog>
 
 <dialog id="dlg-help">
@@ -1410,10 +1418,15 @@ const USER_SETTINGS = {
       dicCleared: "読み込んだ DIC色データを削除しました",
       dicClearFile: "フォルダの dic-colors.js は、ページを開き直すと再び読み込まれます。",
       dicCopy: "カラーチップをコピー",
-      dicCopyTitle: "チェックを入れている DIC の特色を、カラーチップと DIC 番号の表としてコピーします（Word・Excel・メールなどにリッチテキストで貼り付けられます）",
+      dicCopyTitle: "この画面の DIC の特色を、カラーチップと DIC 番号の表としてコピーします（Word・Excel・メールなどにリッチテキストで貼り付けられます）",
       dicCopied: "DICカラー {n} 色をチップ付きでコピーしました",
-      dicCopyNone: "コピーできる DIC の特色がありません（特色のチェックを確認してください）",
+      dicCopyNone: "コピーできる DIC の特色がありません",
       dicCopyFailed: "コピーできませんでした",
+      chipPickTitle: "どの特色をコピーしますか",
+      chipPickNote: "コピーする特色にチェックを入れて「コピー」を押してください。",
+      chipPickAll: "すべて選択",
+      chipPickCopy: "コピー",
+      chipPickNone: "コピーする特色を選んでください",
       inkChecking: "選んだ版が使われているページを確認中…（{n}/{m}）",
       sideNoPage: "選んだ版・条件に当てはまるページがありません",
       dicNote: "チップとRGB・Labは画面表示用の近似値です。CMYKは見本帳の参考値です。色の最終確認は色見本帳で行ってください。",
@@ -2118,7 +2131,7 @@ const USER_SETTINGS = {
       ] },
       { title: "納品チェック（PDF）", lead: "上部の「納品チェック」で、読み込んだPDFをまとめて確認します。比較を開始しなくても使えます（入れ漏れ・訂正ページは比較の結果を使います）。", items: [
         { h: "ファイルの一覧", d: "ページ数、ページサイズ（混在・版どうしの違い。0.1pt 未満は誤差）、ファイル名のページ範囲とノンブル、フォント（アウトライン化の確認）、ノンブルが小口側か、特色名、CMYの残りを並べます。" },
-        { h: "特色・CMY", d: "特色のあるPDFで、K・特色以外の C・M・Y を使っている場所を赤い枠で示し、ページを「要確認」「ごく一部」に分けます。C・M・Y・K と特色の版ごとに表示をオン・オフでき、チェックを入れた版を含むページだけを並べます（すべてにチェックで全ページ）。単ページ・見開き（1ページ目を表紙にするかも選べます）で画面いっぱいに表示し、「フォルダごと」では左のPDFの一覧から各ファイルへ移動できます。「カラーチップをコピー」で、チェックを入れた DIC の特色をチップと番号の表としてコピーし、Word・Excel・メールなどに貼り付けられます。" },
+        { h: "特色・CMY", d: "特色のあるPDFで、K・特色以外の C・M・Y を使っている場所を赤い枠で示し、ページを「要確認」「ごく一部」に分けます。C・M・Y・K と特色の版ごとに表示をオン・オフでき、チェックを入れた版を含むページだけを並べます（すべてにチェックで全ページ）。単ページ・見開き（1ページ目を表紙にするかも選べます）で画面いっぱいに表示し、「フォルダごと」では左のPDFの一覧から各ファイルへ移動できます。「カラーチップをコピー」で、DIC の特色をチップと番号の表としてコピーし（特色が複数あるときは選べます）、Word・Excel・メールなどに貼り付けられます。" },
         { h: "見開き・ページ順", d: "右開き・左開きの見開きで、ページ全体が画面に収まる大きさで並べ、各ページの上部の見出しを添えます。申し送りの見返しの指示を貼り付けると、指示の見開きがどこにあるか・左右が逆でないかを照合します。" },
         { h: "章の区切り", d: "ファイルごとの範囲・ノンブル・最初と最後の見出しと、前のファイルとの抜け・重なりを表示します。" },
         { h: "ファイル名", d: "一部訂正・新規・R8 新訂版のルールで前回と今回の名前を照合します。お客さんから指定されたファイル名を箇条書きで貼り付けて「照合」を押すと、今回のファイルがその名前になっているかを確認します。ノンブルを読み取れるPDFは、ページが正しい順番で並んでいるかも確認します。" },
@@ -11669,6 +11682,20 @@ class CheckDialog {
     on(dicFile, "change", () => { const files = [...dicFile.files]; dicFile.value = ""; if (files.length) this.importDic(files); });
     on(Dom.byId("dic-clear"), "click", () => this.clearDic());
     on(Dom.byId("dic-close"), "click", () => this.dicDlg.close());
+    this.chipDlg = Dom.byId("dlg-chip");
+    this.chipBody = Dom.byId("chip-body");
+    Dom.byId("chip-title").textContent = T.chipPickTitle;
+    Dom.byId("chip-all").textContent = T.chipPickAll;
+    Dom.byId("chip-close").textContent = T.dicClose;
+    Dom.byId("chip-copy").textContent = T.chipPickCopy;
+    on(Dom.byId("chip-close"), "click", () => this.chipDlg.close());
+    on(Dom.byId("chip-all"), "click", () => this.chipBody.querySelectorAll("[data-chip]").forEach((x) => { x.checked = true; }));
+    on(Dom.byId("chip-copy"), "click", () => {
+      const pick = [...this.chipBody.querySelectorAll("[data-chip]:checked")].map((x) => this.chipList[Number(x.dataset.chip)]);
+      if (!pick.length) { this.app.toast(T.chipPickNone); return; }
+      this.copyChips(pick);
+      this.chipDlg.close();
+    });
     this.pasteDlg = Dom.byId("dlg-paste");
     this.pasteBody = Dom.byId("paste-body");
     Dom.byId("paste-title").textContent = T.pasteTitle;
@@ -11847,7 +11874,7 @@ class CheckDialog {
   }
   // キーボード：↑↓でページ（見開き）移動、←→で前後のファイル／フォルダへ
   onKey(e) {
-    if (!this.dlg.open || !this.nav || !["color", "spread"].includes(this.tab) || this.dicDlg.open || this.pasteDlg.open) return;
+    if (!this.dlg.open || !this.nav || !["color", "spread"].includes(this.tab) || this.dicDlg.open || this.pasteDlg.open || this.chipDlg.open) return;
     if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target;
     if (t && t.closest && t.closest("textarea, select, input:not([type=checkbox])")) return;
@@ -12248,10 +12275,17 @@ class CheckDialog {
     }
     return out;
   }
-  async copyDic() {
-    const T = this.T, K = USER_SETTINGS.dic.chip, P = this.state.plates;
-    const list = this.dicEntries((this.shownSpots || []).filter((n) => P.spots[n] !== false));
+  copyDic() {
+    const T = this.T;
+    const list = this.dicEntries(this.shownSpots || []);
     if (!list.length) { this.app.toast(T.dicCopyNone); return; }
+    if (list.length === 1) { this.copyChips(list); return; }
+    this.chipList = list;
+    this.chipBody.innerHTML = `<p class="note">${Util.esc(T.chipPickNote)}</p><div class="ck-chip-list">${list.map((e, i) => `<label class="ck-plate"><input type="checkbox" data-chip="${i}" checked><i style="background:${e.hex}"></i>${Util.esc(e.name)}</label>`).join("")}</div>`;
+    this.chipDlg.showModal();
+  }
+  async copyChips(list) {
+    const T = this.T, K = USER_SETTINGS.dic.chip;
     const cell = `padding:4px 10px;font-family:sans-serif;font-size:${K.font}px`;
     const html = `<table style="border-collapse:collapse;border:1px solid ${K.line}">${list.map((e) => `<tr><td style="background-color:${e.hex};width:${K.w}px;height:${K.h}px;border:1px solid ${K.line}">&nbsp;</td><td style="${cell}"><b>${Util.esc(e.name)}</b></td></tr>`).join("")}</table>`;
     const text = list.map((e) => `${e.name}\t${e.hex}`).join("\n");
@@ -12266,7 +12300,7 @@ class CheckDialog {
       await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]);
       this.app.toast(done);
     } catch (err) {
-      const host = this.dicDlg.open ? this.dicDlg : this.dlg.open ? this.dlg : document.body;
+      const host = this.chipDlg.open ? this.chipDlg : this.dicDlg.open ? this.dicDlg : this.dlg.open ? this.dlg : document.body;
       const div = document.createElement("div");
       div.contentEditable = "true";
       div.style.cssText = "position:fixed;left:-9999px;top:0";
