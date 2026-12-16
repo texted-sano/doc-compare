@@ -815,6 +815,8 @@ td.ck-font-cell:has(details) { cursor: pointer; }
 .ck-side-row { display: grid; grid-template-columns: calc(18 * var(--px)) minmax(0, 1fr) var(--ck-pdf-w, auto); column-gap: calc(6 * var(--px)); row-gap: calc(2 * var(--px)); align-items: center; padding: calc(6 * var(--px)) calc(8 * var(--px)); border-bottom: 1px solid var(--line); cursor: pointer; }
 .has-list > .ck-side-row { grid-template-columns: calc(18 * var(--px)) minmax(0, 1fr) var(--ck-list-w, auto) var(--ck-pdf-w, auto); }
 .ck-side-row:hover { background: var(--control); }
+.ck-side-row.ck-side-off { cursor: default; color: var(--muted); opacity: 0.5; }
+.ck-side-row.ck-side-off:hover { background: none; }
 .ck-side-row.active { background: var(--accent-soft, var(--control)); box-shadow: inset calc(4 * var(--px)) 0 0 var(--accent); }
 .ck-side-row.ck-side-cols { cursor: default; padding-top: calc(3 * var(--px)); padding-bottom: calc(3 * var(--px)); background: var(--control); color: var(--muted); font-size: calc(11 * var(--px)); }
 .ck-side-tools { display: flex; align-items: center; justify-content: flex-end; gap: calc(6 * var(--px)); padding: calc(4 * var(--px)) calc(8 * var(--px)); border-bottom: 1px solid var(--line); color: var(--muted); font-size: calc(11 * var(--px)); }
@@ -1264,6 +1266,7 @@ const USER_SETTINGS = {
     gridCells: 120,
     imageSampleMax: 256,
     imageMinShare: 0.002,
+    inkProbe: { size: 240, white: 252 },
     maxDepth: 12,
     headBand: 0.12,
     headMaxLen: 40,
@@ -1392,8 +1395,10 @@ const USER_SETTINGS = {
       dicCopy: "カラーチップをコピー",
       dicCopyTitle: "チェックを入れている DIC の特色を、カラーチップと DIC 番号の表としてコピーします（Word・Excel・メールなどにリッチテキストで貼り付けられます）",
       dicCopied: "DICカラー {n} 色をチップ付きでコピーしました",
-      dicCopyNone: "コピーできる DIC カラーがありません（DIC色データにない番号の特色は除きます）",
+      dicCopyNone: "コピーできる DIC の特色がありません（特色のチェックを確認してください）",
       dicCopyFailed: "コピーできませんでした",
+      inkChecking: "選んだ版が使われているページを確認中…（{n}/{m}）",
+      sideNoPage: "選んだ版・条件に当てはまるページがありません",
       dicNote: "チップとRGB・Labは画面表示用の近似値です。CMYKは見本帳の参考値です。色の最終確認は色見本帳で行ってください。",
       dicSource: "色データ：{src}（{n} 色）",
       dicSourceFile: "フォルダの dic-colors.js",
@@ -10880,7 +10885,7 @@ class PdfColorScanner {
           share = this.shareRaw(data, cs, w, h, dec.length >= 2 && dec[0] > dec[1]);
         }
       }
-      if (share === null) { r.unknown = true; r.share = 1; } else r.share = share;
+      if (share === null) { r.unknown = true; r.share = 1; } else { r.share = share; if (share <= this.C.imageMinShare) r.proc = r.proc.filter((x) => x === "k"); }
     }
     this.imgCache.set(o, r);
     return r;
@@ -10913,11 +10918,12 @@ class PdfColorScanner {
       const cs = k === "fill" ? st.fcs : st.scs, comps = k === "fill" ? st.fc : st.sc, pat = k === "fill" ? st.fpat : st.spat;
       const j = cs.type === "pattern" && pat ? this.pattern(pat, res, comps, cs.base) : this.judge(cs, comps);
       j.spots.forEach((s) => acc.spots.add(s));
-      (j.proc || []).forEach((x) => acc.proc.add(x));
+      const b = PdfMatrix.meet(box, st.clip);
+      if (PdfMatrix.area(b) > 0) (j.proc || []).forEach((x) => acc.proc.add(x));
+      if (glyphs && acc.textInk && PdfMatrix.area(b) > 0) [...(j.proc || []), ...j.spots].forEach((x) => acc.textInk.add(x));
       if (j.unknown) acc.unknown++;
       if (!j.cmy) continue;
       if (j.rgb) acc.rgb = true;
-      const b = PdfMatrix.meet(box, st.clip);
       if (PdfMatrix.area(b) <= 0 && !glyphs) continue;
       acc.hits.push({ kind: glyphs ? "text" : k, box: b, area: Math.min(area, PdfMatrix.area(b)) || area, glyphs, unknown: !!j.unknown });
       if (glyphs) acc.cmyGlyphs += glyphs;
@@ -11072,7 +11078,7 @@ class PdfColorScanner {
             if (acc.sync) { acc.unknown++; acc.hits.push({ kind: "image", box: b, area: PdfMatrix.area(b), glyphs: 0, unknown: true }); break; }
             const r = await this.image(xo, res);
             r.spots.forEach((s) => acc.spots.add(s));
-            r.proc.forEach((x) => acc.proc.add(x));
+            if (PdfMatrix.area(b) > 0) r.proc.forEach((x) => acc.proc.add(x));
             if (r.unknown) acc.unknown++;
             if (r.rgb && r.share > 0) acc.rgb = true;
             if (r.share > this.C.imageMinShare) { acc.images++; acc.hits.push({ kind: "image", box: b, area: PdfMatrix.area(b) * r.share, glyphs: 0, unknown: r.unknown }); }
@@ -11132,7 +11138,7 @@ class PdfColorScanner {
       const trim = this.rect(node.get(L.PDFName.of("TrimBox")));
       const rotate = ((this.nu(inh("Rotate")) % 360) + 360) % 360;
       const view = PdfMatrix.meet(media, crop) || media;
-      const acc = { hits: [], spots: new Set(), proc: new Set(), glyphs: 0, cmyGlyphs: 0, invisible: 0, fonts: new Map(), images: 0, unknown: 0, rgb: false, page: view };
+      const acc = { hits: [], spots: new Set(), proc: new Set(), textInk: new Set(), glyphs: 0, cmyGlyphs: 0, invisible: 0, fonts: new Map(), images: 0, unknown: 0, rgb: false, page: view };
       if (!encrypted) {
         const res = this.dictOf(inh("Resources"));
         const c = this.look(node.get(L.PDFName.of("Contents")));
@@ -11152,7 +11158,7 @@ class PdfColorScanner {
       const textHits = acc.hits.filter((h) => h.kind === "text");
       out.push({
         index: p, size, boxKind: box.kind, view, rotate,
-        hits: acc.hits, spots: [...acc.spots], proc: [...acc.proc], glyphs: acc.glyphs, cmyGlyphs: acc.cmyGlyphs, invisible: acc.invisible,
+        hits: acc.hits, spots: [...acc.spots], proc: [...acc.proc], textInk: [...acc.textInk], glyphs: acc.glyphs, cmyGlyphs: acc.cmyGlyphs, invisible: acc.invisible,
         fonts: [...acc.fonts.values()], images: acc.images, unknown: acc.unknown, rgb: acc.rgb,
         coverage: this.coverage(acc.hits, view), textHits: textHits.length, error: !!acc.error,
       });
@@ -11609,6 +11615,8 @@ class CheckDialog {
     this.scrollReset = false;
     this.shownSpots = [];
     this.dic = new DicColors();
+    this.inkCache = new Map();
+    this.inkJob = null;
     this.build();
   }
   build() {
@@ -11787,6 +11795,7 @@ class CheckDialog {
   sideRow(rec, m, mode, listed) {
     const T = this.T;
     const pdf = `<span class="ck-side-pdf note">${Util.esc(this.pdfPages(rec, mode))}</span>`;
+    if (!listed && this.tab === "color" && this.sideEmpty && this.sideEmpty.has(rec.id)) return `<div class="ck-side-row ck-side-off" title="${Util.esc(T.sideNoPage)}"><span class="ck-side-mark"></span><span class="ck-side-name">${Util.esc(rec.name)}</span>${pdf}</div>`;
     if (!listed) return `<div class="ck-side-row" data-jump="${rec.id}"><span class="ck-side-mark"></span><span class="ck-side-name">${Util.esc(rec.name)}</span>${pdf}</div>`;
     if (!m) return `<div class="ck-side-row" data-jump="${rec.id}"><span class="ck-side-mark ck-bad" title="${Util.esc(T.plistMissing)}">？</span><span class="ck-side-name">${Util.esc(rec.name)}</span><span class="ck-side-list"></span>${pdf}</div>`;
     const j = this.judge(rec, m);
@@ -11907,6 +11916,8 @@ class CheckDialog {
     if (this.onToggle) this.onToggle(this.dlg.open);
   }
   cleanup() {
+    this.inkJob = null;
+    this.inkCache = new Map();
     const wasChecking = document.body.classList.contains("checking");
     document.documentElement.classList.remove("ck-lock");
     document.body.classList.remove("checking");
@@ -12161,9 +12172,9 @@ class CheckDialog {
     const T = this.T, P = this.state.plates;
     const box = (attr, on, label, color) => `<label class="ck-plate"><input type="checkbox" ${attr}${on ? " checked" : ""}><i${color ? ` style="background:${color}"` : ""}></i>${Util.esc(label)}</label>`;
     const proc = this.C.plates.map((p) => box(`data-plate="${p.id}"`, P[p.id] !== false, p.label, p.color)).join("");
-    const spots = scan.spots.map((n) => box(`data-spot="${Util.esc(n)}"`, P.spots[n] !== false, n, this.dicHex(n))).join("");
+    const spots = scan.spots.map((n) => box(`data-spot="${Util.esc(n)}"`, P.spots[n] !== false, n, this.spotHex(n))).join("");
     const err = this.plateError ? `<span class="ck-bad">${Util.esc(Util.fmt(T.platesFailed, { msg: this.plateError }))}</span>` : "";
-    return `<div class="ck-plates"><span${scan.hint ? ` title="${Util.esc(scan.hint)}"` : ""}>${Util.esc(T.platesLabel)}</span><span class="ck-plates-group"><b>${Util.esc(T.platesProcess)}</b>${proc}</span>${spots ? `<span class="ck-plates-group"><b>${Util.esc(T.platesSpot)}</b>${spots}</span><button type="button" class="compact" data-act="dic-copy" title="${Util.esc(T.dicCopyTitle)}">${Util.esc(T.dicCopy)}</button>` : ""}<button type="button" class="compact" data-act="plates-kspot">${Util.esc(this.kSpotOff(scan) ? T.platesShowKSpot : T.platesHideKSpot)}</button><button type="button" class="compact" data-act="plates-all"${this.platesOn() ? " disabled" : ""}>${Util.esc(T.platesAll)}</button><button type="button" class="compact" data-act="dic-open" title="${Util.esc(T.dicButtonTitle)}">${Util.esc(T.dicButton)}</button>${err}</div>`;
+    return `<div class="ck-plates"><span${scan.hint ? ` title="${Util.esc(scan.hint)}"` : ""}>${Util.esc(T.platesLabel)}</span><span class="ck-plates-group"><b>${Util.esc(T.platesProcess)}</b>${proc}</span>${spots ? `<span class="ck-plates-group"><b>${Util.esc(T.platesSpot)}</b>${spots}</span><button type="button" class="compact" data-act="dic-copy" title="${Util.esc(T.dicCopyTitle)}">${Util.esc(T.dicCopy)}</button>` : ""}<button type="button" class="compact" data-act="plates-kspot">${Util.esc(this.kSpotOff(scan) ? T.platesShowKSpot : T.platesHideKSpot)}</button><button type="button" class="compact" data-act="plates-all"${this.platesOn() ? " disabled" : ""}>${Util.esc(T.platesAll)}</button><button type="button" class="compact" data-act="dic-open" title="${Util.esc(T.dicButtonTitle)}">${Util.esc(T.dicButton)}</button><span class="note ck-ink-state"></span>${err}</div>`;
   }
   async importDic(files) {
     for (const f of files) {
@@ -12189,17 +12200,32 @@ class CheckDialog {
     this.dicBody.innerHTML = this.renderDic(this.dicRecs || [], this.shownSpots || []);
   }
   dicEntries(names) {
-    return names.map((n) => DicColors.parseName(n)).filter((p) => p && p.key && this.dic.ready).map((p) => this.dic.find(p.key)).filter(Boolean)
-      .filter((e, i, a) => a.indexOf(e) === i);
+    const out = [];
+    for (const n of names) {
+      const p = DicColors.parseName(n);
+      if (!p || !p.key) continue;
+      const e = this.dic.ready ? this.dic.find(p.key) : null;
+      if (this.dic.ready && !e) continue;
+      const name = e ? "DIC " + e.name : p.label;
+      const hex = e ? DicColors.hex(e.rgb) : this.spotHex(n);
+      if (hex && !out.some((x) => x.name === name)) out.push({ name, hex });
+    }
+    return out;
   }
   async copyDic() {
     const T = this.T, K = USER_SETTINGS.dic.chip, P = this.state.plates;
     const list = this.dicEntries((this.shownSpots || []).filter((n) => P.spots[n] !== false));
     if (!list.length) { this.app.toast(T.dicCopyNone); return; }
     const cell = `padding:4px 10px;font-family:sans-serif;font-size:${K.font}px`;
-    const html = `<table style="border-collapse:collapse;border:1px solid ${K.line}">${list.map((e) => `<tr><td style="background-color:${DicColors.hex(e.rgb)};width:${K.w}px;height:${K.h}px;border:1px solid ${K.line}">&nbsp;</td><td style="${cell}"><b>DIC ${Util.esc(e.name)}</b></td></tr>`).join("")}</table>`;
-    const text = list.map((e) => `DIC ${e.name}\t${DicColors.hex(e.rgb)}`).join("\n");
+    const html = `<table style="border-collapse:collapse;border:1px solid ${K.line}">${list.map((e) => `<tr><td style="background-color:${e.hex};width:${K.w}px;height:${K.h}px;border:1px solid ${K.line}">&nbsp;</td><td style="${cell}"><b>${Util.esc(e.name)}</b></td></tr>`).join("")}</table>`;
+    const text = list.map((e) => `${e.name}\t${e.hex}`).join("\n");
     const done = Util.fmt(T.dicCopied, { n: list.length });
+    let put = false;
+    const onCopy = (ev) => { ev.clipboardData.setData("text/html", html); ev.clipboardData.setData("text/plain", text); ev.preventDefault(); put = true; };
+    document.addEventListener("copy", onCopy, true);
+    try { document.execCommand("copy"); } catch (err) { console.warn(err); }
+    document.removeEventListener("copy", onCopy, true);
+    if (put) { this.app.toast(done); return; }
     try {
       await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]);
       this.app.toast(done);
@@ -12220,6 +12246,57 @@ class CheckDialog {
       div.remove();
       this.app.toast(ok ? done : T.dicCopyFailed);
     }
+  }
+  inks(rec, i) {
+    const P = this.state.plates, p = this.ready(rec).scan.pages[i];
+    return [...(p.proc || []), ...(p.hits.length ? ["c", "m", "y"] : [])].some((x) => P[x] !== false) || p.spots.some((n) => P.spots[n] !== false);
+  }
+  async verifyInks(recs) {
+    const key = PlateRenderer.key(this.state.plates);
+    if (this.inkJob === key) return;
+    let seen = this.inkCache.get(key);
+    if (!seen) { seen = new Map(); this.inkCache = new Map([[key, seen]]); }
+    const todo = [];
+    const P = this.state.plates, on = (x) => (P.spots[x] === undefined ? P[x] !== false : P.spots[x] !== false);
+    for (const rec of recs) this.ready(rec).scan.pages.forEach((p, i) => { if (!seen.has(rec.id + ":" + i) && this.inks(rec, i) && !(p.textInk || []).some(on)) todo.push([rec, i]); });
+    if (!todo.length) return;
+    this.inkJob = key;
+    const live = () => this.inkJob === key && this.dlg.open && this.tab === "color" && PlateRenderer.key(this.state.plates) === key;
+    const K = this.C.inkProbe, T = this.T;
+    let hidden = false, n = 0;
+    for (const [rec, i] of todo) {
+      if (!live()) return;
+      const st = this.body.querySelector(".ck-ink-state");
+      if (st) st.textContent = Util.fmt(T.inkChecking, { n: ++n, m: todo.length });
+      try {
+        const doc = await this.plateDoc(rec);
+        const page = await doc.getPage(i + 1);
+        const base = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: K.size / Math.max(base.width, base.height) });
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(vp.width)); cv.height = Math.max(1, Math.round(vp.height));
+        const g = cv.getContext("2d", { willReadFrequently: true });
+        await page.render({ canvasContext: g, viewport: vp }).promise;
+        page.cleanup();
+        const px = g.getImageData(0, 0, cv.width, cv.height).data;
+        let ink = false;
+        for (let k = 0; k < px.length && !ink; k += 4) ink = px[k] < K.white || px[k + 1] < K.white || px[k + 2] < K.white;
+        seen.set(rec.id + ":" + i, ink);
+        if (!ink) hidden = true;
+      } catch (err) { console.error(err); seen.set(rec.id + ":" + i, true); }
+    }
+    if (!live()) return;
+    this.inkJob = null;
+    const st = this.body.querySelector(".ck-ink-state");
+    if (st) st.textContent = "";
+    if (hidden) this.render();
+  }
+  spotHex(name) {
+    const hex = this.dicHex(name);
+    if (hex) return hex;
+    const alt = this.spotAlt && this.spotAlt[name];
+    const lab = alt ? DicColors.altLab(alt) : null;
+    return lab ? DicColors.hex(DicColors.labToRgb(lab)) : "";
   }
   dicHex(name) {
     const p = DicColors.parseName(name);
@@ -12274,16 +12351,18 @@ class CheckDialog {
     const spots = [...new Set(tg.recs.flatMap((r) => this.ready(r).scan.spots))];
     this.shownSpots = spots;
     this.dicRecs = tg.recs;
-    const P = s.plates;
-    const inks = (p) => [...(p.proc || []), ...(p.hits.length ? ["c", "m", "y"] : [])].some((x) => P[x] !== false) || p.spots.some((n) => P.spots[n] !== false);
+    this.spotAlt = Object.assign({}, ...tg.recs.map((r) => this.ready(r).scan.spotInfo || {}));
+    const inkKey = PlateRenderer.key(s.plates), seen = this.inkCache.get(inkKey);
+    const used = (rec, i) => this.inks(rec, i) && (!seen || seen.get(rec.id + ":" + i) !== false);
+    const empty = new Set();
     const cnt = { ng: 0, minor: 0, ok: 0 };
     const blocks = tg.recs.map((rec) => {
       const res = this.ready(rec), scan = res.scan;
       const lv = scan.pages.map((p) => this.levelOf(scan, p));
       lv.forEach((x) => { cnt[x]++; });
-      const pass = (i) => (!plated || inks(scan.pages[i])) && (s.colorFilter === "all" || lv[i] === s.colorFilter || (!scan.spots.length && lv[i] !== "ok"));
+      const pass = (i) => (!plated || used(rec, i)) && (s.colorFilter === "all" || lv[i] === s.colorFilter || (!scan.spots.length && lv[i] !== "ok"));
       const b = PdfLayout.binding(res.layout.length ? res.layout : [], s.binding).binding;
-      const groups = this.pageGroups(scan.pages.length, spread, b).map((g, k) => ({ g, k })).filter(({ g }) => g.some((i) => i !== null && pass(i)));
+      const groups = this.pageGroups(scan.pages.length, spread, b).map((g, k) => ({ g: plated ? g.map((i) => (i !== null && used(rec, i) ? i : null)) : g, k })).filter(({ g }) => g.some((i) => i !== null && pass(i)));
       const rows = this.pageRows(rec, res, groups.map((x) => x.g), spread,
         (g, k) => (spread ? Util.fmt(T.spreadNo, { n: groups[k].k + 1 }) : this.pageName(res, g[0])),
         (i) => {
@@ -12294,12 +12373,15 @@ class CheckDialog {
           return { cls: `ck-lv-${lvl}`, attrs: `${s.hits ? ' data-hits="1"' : ""}${plated ? ' data-plates="1"' : ""}`, cap: `<span class="ck-lv">${Util.esc(label)}</span> ${Util.esc(cap)}` };
         });
       if (!tg.folder) return rows;
-      return `<section class="ck-file" data-rec="${rec.id}">${this.fileHead(rec, res)}${rows || `<p class="note">${Util.esc(T.fileNoMatch)}</p>`}</section>`;
+      if (!rows) { empty.add(rec.id); return ""; }
+      return `<section class="ck-file" data-rec="${rec.id}">${this.fileHead(rec, res)}${rows}</section>`;
     }).join("");
     const sum = spots.length ? Util.fmt(T.colorSummary, cnt) : T.colorNoSpot;
     const hint = [sum, T.colorHint, T.platesHint, T.keyHint].join("\n");
     const main = `<div class="ck-spreads">${blocks || `<p class="note">${Util.esc(T.colorEmpty)}</p>`}</div>`;
     if (this.dicDlg.open) this.renderDicDlg();
+    if (plated) queueMicrotask(() => this.verifyInks(tg.recs));
+    this.sideEmpty = empty;
     return `<div class="ck-top"><div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${filter}${view}${spread ? this.coverSwitch(T.viewCover) + this.bindSelect() : ""}${hits}</div>
       ${this.renderPlates({ spots, hint })}</div></div>
       <div class="ck-pane">${tg.folder ? `<div class="ck-split">${this.sidePanel(tg.recs, [], this.matchList(tg.recs, []))}<div class="splitter-v ck-side-split" role="separator" aria-orientation="vertical" tabindex="0" title="${Util.esc(T.sideResize)}"></div>${main}</div>` : main}</div>`;
