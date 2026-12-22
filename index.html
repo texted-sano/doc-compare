@@ -594,6 +594,7 @@ body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
 #sec-result #area-summary { border-right: 1px solid var(--line-strong); }
 #detail > .detail-body { flex: 1 1 auto; padding: 0; gap: 0; overflow: hidden; }
 .detail-head { flex: none; gap: calc(8 * var(--px)); padding: calc(6 * var(--px)) calc(12 * var(--px)); }
+.detail-head .switch { font-size: calc(12 * var(--px)); }
 #detail-alerts { flex: none; padding: 0 calc(12 * var(--px)) calc(6 * var(--px)); }
 #sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)), #sec-result > .psec-body:has(> #detail[hidden]) { grid-template-columns: minmax(0, 1fr); }
 #sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)) > :not(#area-summary) { display: none; }
@@ -620,7 +621,7 @@ body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
   & thead, & tbody tr[data-pair] td:not(.fl), & tr.set-head.solo { display: none; }
   & :is(table, tbody, tr) { display: block; }
   & tr.set-head td { display: block; padding: calc(5 * var(--px)) calc(12 * var(--px)); border-top: none; }
-  & td.fl { display: grid; border-left: none; grid-template-columns: calc(84 * var(--px)) minmax(0, 1fr) auto; line-height: 1.3; align-items: center; gap: calc(6 * var(--px)); min-height: calc(36 * var(--px)); padding: calc(4 * var(--px)) calc(12 * var(--px)); box-shadow: none; }
+  & td.fl { display: grid; border-left: none; grid-template-columns: calc(88 * var(--px)) minmax(0, 1fr) auto; line-height: 1.3; align-items: center; gap: calc(6 * var(--px)); min-height: calc(36 * var(--px)); padding: calc(4 * var(--px)) calc(12 * var(--px)); box-shadow: none; }
   & tr:not(.solo) td.fl { grid-template-columns: calc(44 * var(--px)) minmax(0, 1fr) auto; }
   & tr.selected td.fl { background: var(--primary-soft); box-shadow: inset calc(3 * var(--px)) 0 0 var(--primary-line); font-weight: 600; }
 }
@@ -10360,6 +10361,10 @@ class PageLens {
       if (!page || page === col || page.classList.contains("pv-empty")) return { empty: page && page !== col ? page : null };
       return { page, pw: page.offsetWidth, ph: page.offsetHeight };
     });
+    if (tries < L.retries && cols.some((c) => c.page && [...c.page.querySelectorAll("img")].some((x) => !x.complete))) {
+      this.timer = setTimeout(() => { if (seq === this.seq) this.show(id, tries + 1); }, L.retryMs);
+      return;
+    }
     const labels = [...this.el.querySelectorAll(".cmp-head > div, .pv-head > div")].map((d) => d.textContent);
     this.host.style.setProperty("--lens-cols", String(cols.length));
     this.host.style.setProperty("--lens-gap", `calc(${L.gap} * var(--px))`);
