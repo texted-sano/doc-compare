@@ -202,7 +202,7 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 
 /* ===== TOPBAR ===== */
 .topbar { --px: 1px; --h-control: 32px; --radius-xs: 6px; --radius-s: 10px; --radius-l: 12px; position: sticky; top: 0; z-index: 20; height: var(--topbar-h); display: flex; align-items: center; gap: calc(6 * var(--px)); padding: 0 calc(12 * var(--px)); background: var(--surface); border-bottom: 1px solid var(--line); }
-.topbar h1 { font-size: calc(16 * var(--px)); font-weight: 600; line-height: 1; margin: 0 calc(10 * var(--px)) 0 0; white-space: nowrap; }
+.topbar h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .topbar .spacer { flex: 1; }
 .libs { display: flex; gap: calc(12 * var(--px)); color: var(--muted); font-size: calc(12 * var(--px)); overflow: hidden; }
 .libs span { display: inline-flex; align-items: center; gap: calc(5 * var(--px)); white-space: nowrap; }
@@ -544,10 +544,18 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: calc(
 .more { padding: calc(10 * var(--px)) calc(12 * var(--px)); color: var(--muted); font-size: calc(12 * var(--px)); }
 
 /* ===== STEPS ===== */
-.steps { display: flex; align-self: stretch; }
-.steps button { align-items: baseline; align-content: center; flex-wrap: wrap; line-height: 1; font-size: calc(14 * var(--px)); min-height: 0; border-radius: 0; padding: 0 calc(14 * var(--px)); background: transparent; color: var(--muted); border-top: calc(3 * var(--px)) solid transparent; border-bottom: calc(3 * var(--px)) solid transparent; }
-.steps button[aria-current="step"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--primary); }
+.steps { display: flex; align-items: center; gap: calc(24 * var(--px)); margin-left: calc(10 * var(--px)); padding-left: calc(16 * var(--px)); border-left: 1px solid var(--line-strong); }
+.steps button { position: relative; gap: calc(8 * var(--px)); min-height: calc(34 * var(--px)); padding: 0 calc(14 * var(--px)) 0 calc(7 * var(--px)); border: 1px solid var(--line-strong); border-radius: calc(999 * var(--px)); background: var(--surface); color: var(--ink); font-size: calc(14 * var(--px)); font-weight: 600; line-height: 1; }
+.steps button + button::before { content: ""; position: absolute; right: calc(100% + 10 * var(--px)); top: 50%; width: calc(7 * var(--px)); height: calc(7 * var(--px)); border: solid var(--muted); border-width: calc(2 * var(--px)) calc(2 * var(--px)) 0 0; transform: translateY(-50%) rotate(45deg); }
+.steps button:hover:not(:disabled) { background: var(--control); }
+.steps .step-no { display: inline-flex; align-items: center; justify-content: center; width: calc(20 * var(--px)); height: calc(20 * var(--px)); border-radius: 50%; background: var(--control-hover); font-size: calc(12 * var(--px)); font-weight: 700; }
+.steps button[aria-current="step"], .steps button[aria-current="step"]:hover:not(:disabled) { border-color: var(--primary); background: var(--primary); color: var(--on-primary); font-weight: 700; }
+.steps button[aria-current="step"] .step-no { background: var(--on-primary); color: var(--primary); }
+.steps button:disabled { border-style: dashed; }
 .steps small { font-size: calc(12 * var(--px)); font-weight: 400; color: var(--muted); }
+.steps small:empty { display: none; }
+.steps button[aria-current="step"] small { color: inherit; }
+.view-tabs button[aria-pressed="true"], .view-tabs button[aria-pressed="true"]:hover:not(:disabled) { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
 .libs span:has(.dot.ok) { display: none; }
 .menu { position: relative; }
 .menu > summary { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); min-height: var(--h-control); padding: 0 calc(12 * var(--px)); border-radius: var(--radius-s); background: var(--control); font-weight: 500; white-space: nowrap; cursor: pointer; user-select: none; list-style: none; }
@@ -559,14 +567,9 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: calc(
 .menu-body > button { justify-content: flex-start; }
 .main > .panel { flex: none; }
 body[data-step="files"] .main > :is(#sec-pairs, [data-ph="pairs"], [data-ph="result"]),
-body[data-step="pairs"] .main > [data-ph="result"],
+body[data-step="pairs"] .main > :is(#sec-files, [data-ph="files"], [data-ph="result"]),
 body[data-step="result"] .main > :is(#sec-files, #sec-pairs, [data-ph="files"], [data-ph="pairs"]) { display: none; }
-body[data-step="pairs"] .main { padding-bottom: calc(74 * var(--px)); }
-body[data-step="pairs"] #sec-files :is(.files-info, .privacy, .drop-hero, .drop-or, .drop-sub, .drop-count:empty) { display: none; }
-body[data-step="pairs"] #sec-files .psec-body { padding: calc(8 * var(--px)) calc(14 * var(--px)); gap: calc(8 * var(--px)); }
-body[data-step="pairs"] #sec-files .drop { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: calc(6 * var(--px)) calc(12 * var(--px)); padding: calc(6 * var(--px)) calc(12 * var(--px)); }
-body[data-step="pairs"] #sec-files .drop-title { font-size: calc(13 * var(--px)); font-weight: 600; }
-body[data-step="pairs"] #sec-files .clear-zone { margin-top: 0; }
+body:is([data-step="files"], [data-step="pairs"]) .main { padding-bottom: calc(74 * var(--px)); }
 .main #sec-pairs .start-row { display: none; }
 
 /* ===== RESULT LAYOUT ===== */
@@ -586,11 +589,22 @@ body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
 #detail-alerts { flex: none; padding: 0 calc(12 * var(--px)) calc(6 * var(--px)); }
 #sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)), #sec-result > .psec-body:has(> #detail[hidden]) { grid-template-columns: minmax(0, 1fr); }
 #sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)) > :not(#area-summary) { display: none; }
-.summary td.fl { display: none; }
+.summary td.fl, .summary tr.set-head.solo, .summary.solo-only .combo { display: none; }
+#area-summary .status.done :is(.progress, .pct) { display: none; }
+#sec-result.wide #area-summary > .area-bar { & #btn-summary-wide { order: -1; } & .area-tools { display: none; } }
+#sec-result.wide #area-summary > .area-body { padding: 0; gap: 0; }
+#sec-result.wide #area-summary .status { padding: calc(10 * var(--px)) calc(12 * var(--px)); }
+#sec-result.wide .summary :is(th, td):first-child { padding-left: calc(12 * var(--px)); }
+#sec-result.wide .summary :is(th, td):last-child { padding-right: calc(12 * var(--px)); }
+.summary thead th { position: sticky; top: 0; z-index: 1; box-shadow: inset 0 -1px 0 var(--line-strong); }
+.summary:is(.grid) :is(th, td) { border-left: none; }
+.summary.grid tbody td:not(.fl) { padding-block: calc(8 * var(--px)); }
+.summary .sum-total { font-weight: 700; }
+.summary .sum-unit { margin-right: calc(12 * var(--px)); white-space: nowrap; }
+.summary .sum-open { width: 1%; text-align: right; }
 #sec-result:not(.wide) > .psec-body:not(:has(> #detail[hidden])) > #area-summary {
   & > .area-body { padding: 0; gap: 0; }
   & .status { padding: calc(8 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); }
-  & .status.done :is(.progress, .pct) { display: none; }
   & thead, & tbody td:not(.fl), & tr.set-head.solo { display: none; }
   & :is(table, tbody, tr) { display: block; }
   & tr.set-head td { display: block; padding: calc(5 * var(--px)) calc(12 * var(--px)); border-top: none; }
@@ -822,6 +836,8 @@ td.hl-cell.hl-del { outline-color: var(--hl-del-line); background: var(--hl-del-
 /* ===== QUICK START ===== */
 .fab { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; display: flex; align-items: center; justify-content: flex-end; gap: calc(10 * var(--px)); padding: calc(8 * var(--px)) calc(30 * var(--px)); background: var(--surface); border-top: 1px solid var(--line-strong); }
 .fab[hidden] { display: none; }
+.fab .spacer { flex: 1; }
+body:not([data-step="pairs"]) .fab > :not(#fab-next, .spacer), body[data-step="pairs"] #fab-next { display: none; }
 dialog.dlg-opts { width: min(calc(1280 * var(--px)), 96vw); }
 .dlg-opts .dlg-head .spacer { flex: 1; }
 .dlg-opts .dlg-head h2 { flex: none; }
@@ -1015,10 +1031,10 @@ dialog::backdrop { background: var(--backdrop); }
 <body>
 <header class="topbar">
   <h1>ドキュメント比較</h1>
+  <div class="seg view-tabs" role="group" id="view-tabs"><button type="button" id="btn-view-compare" aria-pressed="true"></button><button type="button" id="btn-check" aria-pressed="false"></button></div>
   <nav class="steps" id="steps"></nav>
   <div class="spacer"></div>
   <div class="libs" id="lib-status"></div>
-  <div class="seg view-tabs" role="group" id="view-tabs"><button type="button" id="btn-view-compare" aria-pressed="true"></button><button type="button" id="btn-check" aria-pressed="false"></button></div>
   <details class="menu" id="menu-view"><summary id="menu-view-label"></summary><div class="menu-body"><div class="export-group scale-group" role="group" aria-labelledby="scale-label"><span class="export-label" id="scale-label"></span><button type="button" class="scale-btn" id="scale-out">−</button><button type="button" class="scale-val" id="scale-val"></button><button type="button" class="scale-btn" id="scale-in">＋</button><label class="switch scale-auto" id="scale-auto-wrap"><input type="checkbox" id="scale-auto"><span id="scale-auto-label"></span></label></div><button type="button" data-popout="result"></button><button type="button" data-popout="detail"></button></div></details>
   <button id="btn-help">？ 使い方</button>
   <details class="menu menu-export" id="menu-export"><summary id="export-label"></summary><div class="menu-body"><button id="btn-report" disabled>HTML</button><button id="btn-pdf" disabled>PDF</button><button id="btn-xlsx" disabled>Excel</button><button id="btn-csv" disabled>CSV</button></div></details>
@@ -1086,7 +1102,7 @@ dialog::backdrop { background: var(--backdrop); }
         <div class="progress"><div id="status-bar"></div></div>
       </div>
       <table class="grid summary">
-        <thead><tr><th>状態</th><th>形式</th><th>比較</th><th>変更前</th><th>変更後</th><th class="num">変更</th><th class="num">追加</th><th class="num">削除</th><th class="num">変更箇所</th><th class="num">確認</th><th>注意</th></tr></thead>
+        <thead><tr><th>形式</th><th class="combo">比較</th><th>変更前</th><th>変更後</th><th class="num">変更箇所</th><th>内訳</th><th class="num">確認済み</th><th>注意</th><th></th></tr></thead>
         <tbody id="summary-body"></tbody>
       </table>
       </div>
@@ -1146,7 +1162,7 @@ dialog::backdrop { background: var(--backdrop); }
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<div class="fab" id="fab" hidden><span class="note" id="fab-note"></span><button type="button" class="big" id="fab-settings"></button><button type="button" class="primary big" id="fab-start"></button></div>
+<div class="fab" id="fab" hidden><button type="button" class="big" id="fab-back"></button><span class="spacer"></span><button type="button" class="primary big" id="fab-next"></button><span class="note" id="fab-note"></span><button type="button" class="big" id="fab-settings"></button><button type="button" class="primary big" id="fab-start"></button></div>
 
 <dialog id="dlg-opts" class="dlg-opts">
   <div class="dlg-head"><h2 id="dlg-opts-title"></h2><span class="spacer"></span><button id="dlg-opts-close"></button><button class="primary" id="dlg-opts-start"></button></div>
@@ -1718,14 +1734,21 @@ const USER_SETTINGS = {
     reasonImpose: "面付比較（面付 {a} ファイル・カット後 {b} ファイル）",
     imposeLabel: "面付比較",
     quickStart: "比較を開始",
+    stepBack: "‹ ファイルを追加・変更",
+    stepNext: "ペア確認へ進む ›",
     stepLabels: { files: "読み込み", pairs: "ペア確認", result: "結果" },
     stepCounts: { files: "{n}ファイル", pairs: "{n}組", result: "{n}件" },
     stepRunning: "比較中",
+    stepOpen: "「{label}」の画面を開きます",
+    stepNow: "いま開いている画面です",
+    stepLocked: { files: "", pairs: "ファイルを読み込むと開けます", result: "比較を始めると開けます" },
     menuView: "表示",
     popoutLabels: { result: "結果を別ウィンドウで開く", detail: "比較結果の詳細を別ウィンドウで開く" },
+    summaryOpen: "開く",
     summaryWide: "表で表示",
     summaryWideTitle: "変更・追加・削除の数や注意の内容を、表に広げて表示します",
-    summaryNarrow: "表を閉じる",
+    summaryNarrow: "‹ 結果に戻る",
+    summaryNarrowTitle: "3列の画面に戻ります（Esc）",
     runTitle: "比較しています（{i} / {n} 組）",
     runItems: "{n} 件",
     fileSame: "差なし",
@@ -2220,7 +2243,7 @@ const USER_SETTINGS = {
         { h: "外す", d: "欄の「外す」でその欄のファイルをまとめて、「×」で1つずつ外せます。" },
       ] },
       { title: "結果を見る", items: [
-        { h: "ファイル一覧", d: "左の列に、ファイルごとの確認の進み具合を並べます。行を押すと右に詳細が出ます。「表で表示」で、変更・追加・削除の数や注意の内容を表に広げて見られます。" },
+        { h: "ファイル一覧", d: "左の列に、ファイルごとの確認の進み具合を並べます。行を押すと右に詳細が出ます。「表で表示」で、変更・追加・削除の内訳や注意の内容を表に広げて見られます。表の「開く」でそのファイルの結果へ、「結果に戻る」か Esc で元の3列に戻ります。" },
         { h: "色の意味", d: "変更は橙、追加は緑、削除は赤。同じ色のボタンで絞り込めます。" },
         { h: "変更箇所の拡大", d: "一覧で項目を選ぶと、各欄の同じ場所を拡大して並べます。" },
         { h: "組み合わせの切り替え", d: "「①②③ 並べて」と「①→②」「①→③」「②⇔③」を切り替えられます。" },
@@ -2268,8 +2291,8 @@ const USER_SETTINGS = {
       ] },
       { title: "表示の調整", items: [
         { h: "大きさを変える", d: "変更箇所の一覧とプレビューの境目、プレビューと変更箇所の拡大の境目をドラッグ（ダブルクリックで元に戻ります）。画面全体の大きさは上部の「表示」で変えます。" },
-        { h: "工程の切り替え", d: "上部の「1 読み込み」「2 ペア確認」「3 結果」で画面を切り替えます。ファイルを入れると2へ、比較を始めると3へ自動で進みます。" },
-        { h: "下のバー", d: "「ペア確認」の画面の下に「比較の設定」と「比較を開始」が付いてきます。「比較の設定」で開く画面は下の設定エリアと同じもので、変えた内容はそのまま反映され、その画面から比較を始められます。" },
+        { h: "工程の切り替え", d: "上部の「1 読み込み」「2 ペア確認」「3 結果」のボタンで画面を切り替えます。いま開いている画面は青く表示します。ファイルを入れると2へ、比較を始めると3へ自動で進みます。" },
+        { h: "下のバー", d: "「ペア確認」の画面の下に「ファイルを追加・変更」「比較の設定」「比較を開始」が付いてきます。「比較の設定」で開く画面は下の設定エリアと同じもので、変えた内容はそのまま反映され、その画面から比較を始められます。" },
         { h: "倍率・全体表示", d: "「常に全体表示」でページ全体を収めます。倍率を変えるとオフになります。" },
         { h: "折りたたみ・別ウィンドウ", d: "各エリアの見出しのボタンで切り替えます。左右の列は「‹」で細くたたみ、「›」で開きます。結果全体と詳細は、上部の「表示」から別ウィンドウにできます。プレビューと変更箇所の拡大は、見出しの右のボタンでそれぞれ別ウィンドウにできます。" },
         { h: "ファイルの切り替え", d: "詳細の左上のプルダウンか「◀ 前のファイル」「次のファイル ▶」で切り替えます。" },
@@ -9370,8 +9393,8 @@ class ResultView {
       this.onSelect(tr.dataset.pair);
     }, { signal });
     this.wideBtn = Dom.byId("btn-summary-wide");
-    this.wideBtn.title = T.summaryWideTitle;
     this.wideBtn.addEventListener("click", () => this.setSummaryWide(!this.summaryWide), { signal });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && this.summaryWide && !document.querySelector("dialog[open], .menu[open]")) this.setSummaryWide(false); }, { signal });
     this.setSummaryWide(false);
     this.modeSeg.innerHTML = [["page", T.modePage], ["text", T.modeText]]
       .map(([k, l]) => `<button data-mode="${k}">${l}</button>`).join("");
@@ -9610,6 +9633,7 @@ class ResultView {
     Dom.byId("sec-result").classList.toggle("wide", on);
     this.wideBtn.setAttribute("aria-pressed", String(on));
     this.wideBtn.textContent = on ? T.summaryNarrow : T.summaryWide;
+    this.wideBtn.title = on ? T.summaryNarrowTitle : T.summaryWideTitle;
   }
   revealSelected() {
     const tr = this.summaryBody.querySelector("tr.selected");
@@ -9627,24 +9651,24 @@ class ResultView {
     let lastGroup = null, setNo = 0;
     this.summaryBody.innerHTML = pairs.map((p) => {
       const solo = pairs.filter((x) => x.group === p.group).length === 1;
-      const head = p.group === lastGroup ? "" : `<tr class="set-head${solo ? " solo" : ""}"><td colspan="12"><span class="set-no">${Util.fmt(T.setHead, { n: ++setNo })}</span><span class="set-name">${Util.esc(p.before.name)}</span></td></tr>`;
+      const head = p.group === lastGroup ? "" : `<tr class="set-head${solo ? " solo" : ""}"><td colspan="9"><span class="set-no">${Util.fmt(T.setHead, { n: ++setNo })}</span><span class="set-name">${Util.esc(p.before.name)}</span></td></tr>`;
       lastGroup = p.group;
       const st = states.get(p.id) || { state: "wait" };
       const res = results.get(p.cacheKey);
       const unitWord = USER_SETTINGS.kinds[p.before.kind].unit;
       const stateLabel = { wait: T.stateWait, run: T.stateRun, done: T.stateDone, error: T.stateError }[st.state];
       const dot = { wait: "", run: "loading", done: "ok", error: "error" }[st.state];
+      const units = res && st.state === "done" ? [[T.filterChg, res.changedUnits], [T.filterAdd, res.addedUnits], [T.filterDel, res.deletedUnits]].filter((x) => x[1]).map(([l, n]) => `<span class="sum-unit">${l} ${this.unitCell(res, n, unitWord)}</span>`).join("") : "";
       const cells = res && st.state === "done"
-        ? `<td class="num">${this.unitCell(res, res.changedUnits, unitWord)}</td><td class="num">${this.unitCell(res, res.addedUnits, unitWord)}</td><td class="num">${this.unitCell(res, res.deletedUnits, unitWord)}</td><td class="num">${res.items.length}</td>`
-        : `<td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>`;
+        ? `<td class="num sum-total">${res.items.length || `<span class="est">${T.fileSame}</span>`}</td><td>${units}</td>`
+        : `<td class="num"><span class="state"><i class="dot ${dot}"></i>${stateLabel}</span></td><td></td>`;
       const rc = res && st.state === "done" && this.review ? this.review.counts(p, res) : null;
-      const review = rc && rc.total ? `<td class="num rv-cell${rc.done === rc.total ? " rv-all" : ""}">${Util.fmt(T.reviewCount, rc)}</td>` : `<td class="num">—</td>`;
+      const review = rc && rc.total ? `<td class="num rv-cell${rc.done === rc.total ? " rv-all" : ""}">${Util.fmt(T.reviewCount, rc)}</td>` : `<td class="num"></td>`;
       const done = res && st.state === "done";
       const warn = st.state === "error" ? T.errorShort : done ? (res.warnShort || res.warnings).join("／") : "";
       const warnFull = st.state === "error" ? st.error : done ? res.warnings.join("\n") : "";
       const count = !done ? stateLabel : !rc || !rc.total ? T.fileSame : rc.done === rc.total ? T.fileChecked : Util.fmt(T.reviewCount, rc);
       return `${head}<tr data-pair="${p.id}" class="${p.id === selectedId ? "selected" : ""}${solo ? " solo" : ""}">
-        <td><span class="state"><i class="dot ${dot}"></i>${stateLabel}</span></td>
         <td><span class="badge ${p.before.kind}">${USER_SETTINGS.kinds[p.before.kind].label}</span></td>
         <td class="combo" title="${Util.esc((p.labels || []).join(" → "))}">${Util.esc(p.label || "")}</td>
         <td class="name">${Util.esc(p.before.path)}</td>
@@ -9652,9 +9676,11 @@ class ResultView {
         ${cells}
         ${review}
         <td class="warn" title="${Util.esc(warnFull)}">${Util.esc(warn)}</td>
+        <td class="sum-open"><button type="button" class="mini">${T.summaryOpen}</button></td>
         <td class="fl"><span class="fl-kind">${solo ? USER_SETTINGS.kinds[p.before.kind].label : Util.esc(p.label || "")}</span><span class="fl-name" title="${Util.esc(p.before.path + " → " + p.after.path)}">${Util.esc(solo ? p.before.name : p.after.name)}</span><span class="fl-end">${warnFull ? `<span class="fl-warn" title="${Util.esc(warnFull)}">${T.fileWarn}</span>` : ""}<span class="fl-count">${count}</span></span></td>
       </tr>`;
     }).join("");
+    this.summaryBody.parentElement.classList.toggle("solo-only", pairs.every((p) => pairs.filter((x) => x.group === p.group).length === 1));
   }
   get group() { return this.current && this.current.group; }
   get viewMode() {
@@ -13133,10 +13159,12 @@ class StepNav {
     const T = USER_SETTINGS.text;
     this.app = app;
     this.el = Dom.byId("steps");
-    this.el.innerHTML = USER_SETTINGS.ui.steps.map((s, i) => `<button type="button" data-step="${s.id}">${i + 1} ${Util.esc(T.stepLabels[s.id])}<small></small></button>`).join("");
+    this.el.innerHTML = USER_SETTINGS.ui.steps.map((s, i) => `<button type="button" data-step="${s.id}"><span class="step-no">${i + 1}</span><span>${Util.esc(T.stepLabels[s.id])}</span><small></small></button>`).join("");
     this.el.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-step]");
-      if (b) this.go(b.dataset.step);
+      if (!b) return;
+      if (b.dataset.step === "result") this.app.view.setSummaryWide(false);
+      this.go(b.dataset.step);
     }, { signal });
     this.observer = new MutationObserver(() => this.sync());
     for (const s of USER_SETTINGS.ui.steps) this.observer.observe(Dom.byId(s.sec), { attributes: true, attributeFilter: ["hidden"] });
@@ -13160,6 +13188,7 @@ class StepNav {
     for (const b of this.el.children) {
       const id = b.dataset.step, on = this.available(id);
       b.disabled = !on;
+      b.title = !on ? T.stepLocked[id] : id === this.current ? T.stepNow : Util.fmt(T.stepOpen, { label: T.stepLabels[id] });
       if (id === this.current) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
       const text = id === "result" && this.app.running ? T.stepRunning : on && (counts[id] || id === "result") ? Util.fmt(T.stepCounts[id], { n: counts[id] }) : "";
       b.querySelector("small").textContent = text;
@@ -13203,6 +13232,10 @@ class QuickStart {
     const on = (el, ev, fn) => el.addEventListener(ev, fn, { signal });
     this.fabStart.textContent = T.quickStart;
     Dom.byId("dlg-opts-start").textContent = T.quickStart;
+    Dom.byId("fab-back").textContent = T.stepBack;
+    Dom.byId("fab-next").textContent = T.stepNext;
+    on(Dom.byId("fab-back"), "click", () => app.steps.go("files"));
+    on(Dom.byId("fab-next"), "click", () => app.steps.go("pairs"));
     Dom.byId("fab-settings").textContent = T.quickSettings;
     Dom.byId("fab-settings").title = T.quickSettingsTitle;
     Dom.byId("dlg-opts-title").textContent = T.quickSettingsHead;
@@ -13225,7 +13258,7 @@ class QuickStart {
     this.observer.observe(Dom.byId("start-note"), { childList: true });
     this.sync();
   }
-  get visible() { return !Dom.byId("sec-pairs").hidden && document.body.dataset.step === "pairs" && !document.body.classList.contains("checking"); }
+  get visible() { return !Dom.byId("sec-pairs").hidden && document.body.dataset.step !== "result" && !document.body.classList.contains("checking"); }
   sync() {
     const show = this.visible;
     this.fab.hidden = !show;
