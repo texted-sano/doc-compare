@@ -75,6 +75,7 @@
   --list-w: calc(340 * var(--px));
   --files-w: calc(272 * var(--px));
   --rail-w: calc(60 * var(--px));
+  --files-rail-w: calc(44 * var(--px));
   --font: "Figtree", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --num-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Consolas, "BIZ UDGothic", monospace;
@@ -586,18 +587,24 @@ body[data-step="result"] .main { height: calc(100vh - var(--topbar-h)); padding:
 body:not([data-step="result"]) .main > #sec-result { position: fixed; height: auto; inset: var(--topbar-h) 0 0 0; z-index: -1; visibility: hidden; }
 body.popup > #sec-result { display: flex; flex-direction: column; height: 100vh; }
 .main > #sec-result > .psec-title, #sec-result #detail > .area-bar { display: none; }
-#sec-result > .psec-body { display: grid; grid-template-columns: var(--files-w) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; padding: 0; height: 100%; min-height: 0; }
+#sec-result > .psec-body { display: grid; grid-template-columns: var(--files-w) calc(6 * var(--px)) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 0; padding: 0; height: 100%; min-height: 0; }
 body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
-#sec-result > .psec-body:has(> #area-summary.collapsed, > .area-ph:first-child) { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+#sec-result > .psec-body:has(> #area-summary.collapsed, > .area-ph:first-child) { grid-template-columns: var(--files-rail-w) calc(1 * var(--px)) minmax(0, 1fr); & > #split-files { pointer-events: none; } }
 #area-summary.collapsed #btn-summary-wide, body.popup > #area-summary #btn-summary-wide { display: none; }
 #sec-result .sub-area { border: none; }
-#sec-result #area-summary { border-right: 1px solid var(--line-strong); }
+#sec-result > .psec-body > :is(#area-summary, [data-ph="summary"]) { grid-area: 3 / 1; }
+#sec-result > .psec-body > #split-files { grid-area: 3 / 2; }
+#sec-result > .psec-body > [data-ph="detail"] { grid-area: 1 / 3 / -1 / 4; }
+#sec-result #detail:not([hidden]), #sec-result #detail > .detail-body { display: contents; }
+#sec-result .detail-head { grid-area: 1 / 1 / 2 / -1; border-bottom: 1px solid var(--line); }
+#sec-result #detail-alerts { grid-area: 2 / 1 / 3 / -1; padding-block: calc(6 * var(--px)); border-bottom: 1px solid var(--line); }
+#sec-result .detail-grid { grid-area: 3 / 3; border-top: none; }
 #detail > .detail-body { flex: 1 1 auto; padding: 0; gap: 0; overflow: hidden; }
 .detail-head { flex: none; gap: calc(8 * var(--px)); padding: calc(6 * var(--px)) calc(12 * var(--px)); }
 .detail-head .switch { font-size: calc(12 * var(--px)); }
 #detail-alerts { flex: none; padding: 0 calc(12 * var(--px)) calc(6 * var(--px)); }
 #sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)), #sec-result > .psec-body:has(> #detail[hidden]) { grid-template-columns: minmax(0, 1fr); }
-#sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)) > :not(#area-summary) { display: none; }
+#sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)) > :not(#area-summary), #sec-result > .psec-body:has(> #detail[hidden]) > #split-files { display: none; }
 .file-filter { align-self: flex-start; margin: calc(8 * var(--px)) calc(12 * var(--px)); }
 .area-body:not(:has(> .status.done)) > .file-filter { display: none; }
 .summary tr.none td { padding: calc(16 * var(--px)) calc(12 * var(--px)); color: var(--muted); cursor: default; }
@@ -641,7 +648,7 @@ body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
 #area-preview { container-type: inline-size; }
 @container (max-width: 1150px) { #zoom-range, .pv-controls .zoom-ctl > .bar-label { display: none; } }
 
-#sec-result :is(#area-summary > .area-bar, .detail-head) { min-height: calc(44 * var(--px)); }
+#sec-result .detail-head { min-height: calc(44 * var(--px)); }
 #sec-result #area-summary:not(.collapsed) > .area-bar, #sec-result .detail-head { padding: calc(4 * var(--px)) calc(8 * var(--px)) calc(4 * var(--px)) calc(12 * var(--px)); }
 #sec-result:not(.wide) #area-summary .status { min-height: calc(38 * var(--px)); justify-content: center; }
 .detail-head > *, .list-filter > *, #sec-result .area-bar > * { line-height: 1.3; }
@@ -1134,6 +1141,7 @@ dialog::backdrop { background: var(--backdrop); }
       </table>
       </div>
       </div>
+      <div class="splitter-v" id="split-files" role="separator" aria-orientation="vertical" tabindex="0" title="ドラッグでファイル一覧の幅を変更（ダブルクリックで元に戻す）"></div>
       <div class="area sub-area" id="detail" data-area="detail" data-no-collapse hidden>
         <div class="area-bar"><span class="area-title">比較結果の詳細</span><span class="spacer"></span></div>
         <div class="area-body detail-body">
@@ -1405,6 +1413,7 @@ const USER_SETTINGS = {
     layoutVer: 3,
     steps: [{ id: "files", sec: "sec-files" }, { id: "pairs", sec: "sec-pairs" }, { id: "result", sec: "sec-result" }],
     listW: { min: 180, def: 340, minPreview: 280 },
+    filesW: { min: 256, def: 272 },
     scale: { version: 2, shrinkW: 1440, shrinkH: 760, growW: 2560, growH: 1300, autoMin: 0.7, autoMax: 2, min: 0.5, max: 2, step: 0.1 },
     splitStep: 24,
     zoom: { min: 0.2, max: 3, step: 0.05, button: 0.1 },
@@ -1425,7 +1434,7 @@ const USER_SETTINGS = {
       files: { title: "ファイルを読み込む", w: 1100, h: 640 },
       pairs: { title: "ペアを確認する", w: 1200, h: 820 },
       result: { title: "結果", w: 1400, h: 1000 },
-      summary: { title: "ファイル一覧", fold: "left", rail: "ファイル", w: 1200, h: 600 },
+      summary: { title: "ファイル一覧", fold: "left", rail: "", w: 1200, h: 600 },
       detail: { title: "比較結果の詳細", w: 1400, h: 1000 },
       list: { title: "変更箇所の一覧", fold: "left", rail: "変更箇所", w: 520, h: 900 },
       preview: { title: "全体プレビュー", fold: "right", rail: "プレビュー", w: 1300, h: 1000 },
@@ -2283,7 +2292,7 @@ const USER_SETTINGS = {
         { h: "外す", d: "欄の「外す」でその欄のファイルをまとめて、「×」で1つずつ外せます。" },
       ] },
       { title: "結果を見る", items: [
-        { h: "ファイル一覧", d: "左の列に、ファイルごとの確認の進み具合を並べます。行を押すと右に詳細が出ます。上の「未確認」「注意」で、見る必要のあるファイルだけに絞り込めます。「表で表示」で、変更・追加・削除の内訳や注意の内容を表に広げて見られます。表の「開く」でそのファイルの結果へ、「結果に戻る」か Esc で元の3列に戻ります。" },
+        { h: "ファイル一覧", d: "左の列に、ファイルごとの確認の進み具合を並べます。行を押すと右に詳細が出ます。右の境目をドラッグすると幅を変えられます。上の「未確認」「注意」で、見る必要のあるファイルだけに絞り込めます。「表で表示」で、変更・追加・削除の内訳や注意の内容を表に広げて見られます。表の「開く」でそのファイルの結果へ、「結果に戻る」か Esc で元の3列に戻ります。" },
         { h: "色の意味", d: "変更は橙、追加は緑、削除は赤。同じ色のボタンで絞り込めます。" },
         { h: "変更箇所の拡大", d: "一覧で項目を選ぶと、各欄の同じ場所を拡大して並べます。" },
         { h: "組み合わせの切り替え", d: "「①②③ 並べて」と「①→②」「①→③」「②⇔③」を切り替えられます。" },
@@ -7884,7 +7893,7 @@ class UiScale {
 class UiPrefs {
   constructor() {
     const U = USER_SETTINGS.ui;
-    this.data = { listW: U.listW.def, zoom: 1, hl: true, flickerMs: U.flickerDefault, collapsed: {}, ...Store.load(U.storageKey) };
+    this.data = { listW: U.listW.def, filesW: U.filesW.def, zoom: 1, hl: true, flickerMs: U.flickerDefault, collapsed: {}, ...Store.load(U.storageKey) };
     if (!(this.data.layoutVer >= 2)) Object.assign(this.data, { listW: U.listW.def, lensH: 0 });
     if (this.data.layoutVer !== U.layoutVer) Object.assign(this.data, { layoutVer: U.layoutVer, collapsed: {} });
   }
@@ -9444,6 +9453,7 @@ class ResultView {
     this.wideBtn = Dom.byId("btn-summary-wide");
     this.wideBtn.addEventListener("click", () => this.setSummaryWide(!this.summaryWide), { signal });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && this.summaryWide && !document.querySelector("dialog[open], .menu[open]")) this.setSummaryWide(false); }, { signal });
+    document.addEventListener("pointerdown", (e) => { const n = document.querySelector("#detail-alerts .notes[open]"); if (n && !n.contains(e.target)) n.open = false; }, { signal });
     this.setSummaryWide(false);
     this.modeSeg.innerHTML = [["page", T.modePage], ["text", T.modeText]]
       .map(([k, l]) => `<button data-mode="${k}">${l}</button>`).join("");
@@ -9658,6 +9668,27 @@ class ResultView {
         this.prefs.save();
         if (P.listW !== widthAtStart && this.viewMode !== "text") this.renderCompare(true);
         widthAtStart = P.listW;
+      },
+    }, signal);
+    const files = Dom.byId("area-summary"), body = files.parentElement;
+    const applyFiles = () => body.style.setProperty("--files-w", `calc(${P.filesW} * var(--px))`);
+    const setFilesW = (w) => {
+      const others = this.prefs.data.collapsed?.list ? U.listW.minPreview : P.listW + U.listW.minPreview;
+      const max = Math.max(U.filesW.min, body.getBoundingClientRect().width / UiScale.current - others);
+      P.filesW = Math.round(Math.max(U.filesW.min, Math.min(max, w)));
+      applyFiles();
+    };
+    applyFiles();
+    let filesAtStart = P.filesW;
+    Splitter.bind(Dom.byId("split-files"), {
+      onStart: () => files.getBoundingClientRect().width / UiScale.current,
+      onMove: (e, s, w0) => setFilesW(w0 + (e.clientX - s.clientX) / UiScale.current),
+      onKey: (k) => { if (k !== "ArrowLeft" && k !== "ArrowRight") return false; setFilesW(P.filesW + (k === "ArrowLeft" ? -U.splitStep : U.splitStep)); return true; },
+      onReset: () => { P.filesW = U.filesW.def; applyFiles(); },
+      onEnd: () => {
+        this.prefs.save();
+        if (P.filesW !== filesAtStart && this.current && this.viewMode !== "text") this.renderCompare(true);
+        filesAtStart = P.filesW;
       },
     }, signal);
   }
