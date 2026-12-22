@@ -2274,7 +2274,7 @@ const USER_SETTINGS = {
         { h: "折りたたみ・別ウィンドウ", d: "各エリアの見出しのボタンで切り替えます。左右の列は「‹」で細くたたみ、「›」で開きます。結果全体と詳細は、上部の「表示」から別ウィンドウにできます。プレビューと変更箇所の拡大は、見出しの右のボタンでそれぞれ別ウィンドウにできます。" },
         { h: "ファイルの切り替え", d: "詳細の左上のプルダウンか「◀ 前のファイル」「次のファイル ▶」で切り替えます。" },
         { h: "強調表示", d: "オフにすると、枠や色付けを消して元の見た目で確認できます。" },
-        { h: "煽り検版", d: "並べたファイルを同じ位置に重ね、順番に切り替え続けて違いを探します。" },
+        { h: "煽り検版", d: "並べたファイルを同じ位置に重ね、順番に切り替え続けて違いを探します。「常に全体表示」がオンのときは、1ページの全体が収まる大きさで切り替えます。" },
       ] },
       { title: "書き出し・オフライン", items: [
         { h: "HTML", d: "全ペアのサマリーと変更箇所の一覧を1つのHTMLに書き出します。PDFは変更箇所の切り抜き画像つきです。" },
@@ -6446,13 +6446,14 @@ class PageViewBase {
   applyFit(aspect, cols = 2) {
     if (!this.ctx.fit || !aspect || !this.el.clientWidth) return;
     this.fitArgs = [aspect, cols];
+    const shown = this.el.classList.contains("flicker") ? 1 : cols;
     const V = USER_SETTINGS.view;
     const row = this.el.querySelector(".pv-row, .pv-docs");
     const reserve = row ? row.getBoundingClientRect().top - this.el.getBoundingClientRect().top + this.el.scrollTop + UiScale.px(V.fitRowPad) : UiScale.px(V.fitReserve);
     const W = this.el.clientWidth - V.fitScrollbar;
     const availH = this.el.clientHeight - reserve;
-    const pad = UiScale.px(V.fitPadX + V.fitGap * (cols - 1));
-    const z = Math.max(V.fitMin, Math.min(1, (availH * cols / aspect + pad) / W));
+    const pad = UiScale.px(V.fitPadX + V.fitGap * (shown - 1));
+    const z = Math.max(V.fitMin * shown / cols, Math.min(1, (availH * shown / aspect + pad) / W));
     this.el.style.setProperty("--zoom", String(z));
     if (this.ctx.onFit) this.ctx.onFit(z);
   }
