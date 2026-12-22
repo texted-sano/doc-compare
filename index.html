@@ -70,8 +70,9 @@
   --backdrop: rgba(0, 0, 0, .5);
   --h-control: calc(32 * var(--px));
   --topbar-h: 48px;
-  --detail-h: max(calc(360 * var(--px)), calc(100vh - calc(200 * var(--px))));
-  --list-w: calc(400 * var(--px));
+  --detail-h: calc(100vh - var(--topbar-h));
+  --list-w: calc(340 * var(--px));
+  --files-w: calc(272 * var(--px));
   --font: "Figtree", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --num-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Consolas, "BIZ UDGothic", monospace;
@@ -369,20 +370,18 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .pair-nav { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); min-width: 0; flex: 0 1 auto; }
 .pair-nav .title-select { width: auto; min-width: 0; max-width: 46vw; font-size: calc(14 * var(--px)); font-weight: 600; padding: calc(4 * var(--px)) calc(30 * var(--px)) calc(4 * var(--px)) calc(10 * var(--px)); }
 .pair-nav button { white-space: nowrap; }
-.detail-head .spacer { flex: 1; }
-.meta-row { display: flex; align-items: center; gap: calc(12 * var(--px)); flex-wrap: wrap; }
-.meta-row .spacer { flex: 1; }
-.meta-row { flex-wrap: nowrap; }
-.meta-row #detail-meta { flex: 1 1 auto; min-width: 0; }
-.meta-row > #filter-seg, .meta-row > .switch { flex: none; }
+.detail-head #detail-meta { flex: 1 1 0; min-width: 6em; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-filter { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: calc(6 * var(--px)); padding: calc(4 * var(--px)) calc(8 * var(--px)); border-bottom: 1px solid var(--line); }
+.list-filter .spacer { flex: 1; }
+.list-filter .seg button { padding-inline: calc(8 * var(--px)); }
 .legend .d-del { text-decoration: none; }
-#detail { scroll-margin-top: var(--topbar-h); }
-#detail-alerts { display: flex; flex-direction: column; gap: calc(4 * var(--px)); }
+#detail-alerts { display: flex; flex-wrap: wrap; gap: calc(4 * var(--px)); }
+#detail-alerts > .alert { flex: 1 1 auto; }
 #detail-alerts:empty { display: none; }
 .alert { padding: calc(8 * var(--px)) calc(12 * var(--px)); background: var(--warn-soft); color: var(--on-warn-soft); font-size: calc(12 * var(--px)); }
 .alert.error { background: var(--danger-soft); color: var(--danger); }
 .meta { display: flex; gap: calc(16 * var(--px)); flex-wrap: wrap; color: var(--muted); font-size: calc(12 * var(--px)); }
-.detail-grid { display: grid; grid-template-columns: var(--list-w) calc(6 * var(--px)) minmax(0, 1fr); height: var(--detail-h); border: 1px solid var(--line); }
+.detail-grid { display: grid; grid-template-columns: var(--list-w) calc(6 * var(--px)) minmax(0, 1fr); flex: 1 1 auto; min-height: 0; border-top: 1px solid var(--line); }
 .detail-grid.list-min { grid-template-columns: calc(38 * var(--px)) 0 minmax(0, 1fr); }
 .detail-grid.preview-min { grid-template-columns: minmax(0, 1fr) 0 calc(38 * var(--px)); }
 .detail-grid.list-min.preview-min { grid-template-columns: calc(38 * var(--px)) 0 calc(38 * var(--px)); }
@@ -430,9 +429,6 @@ button.bar-btn:hover:not(:disabled) { background: var(--control-hover); color: v
 .splitter-h::before { content: ""; width: calc(56 * var(--px)); height: calc(4 * var(--px)); border-radius: calc(999 * var(--px)); background: var(--line-strong); }
 .splitter-h:hover::before, .splitter-h.active::before, .splitter-h:focus-visible::before { background: var(--accent); }
 .splitter-h:focus-visible { outline: none; }
-.detail-grid + .splitter-h { padding-left: calc(var(--list-w) + 6 * var(--px)); }
-.detail-grid.list-min + .splitter-h { padding-left: calc(38 * var(--px)); }
-.detail-grid.preview-min + .splitter-h { padding-left: 0; }
 .zoom-ctl { display: inline-flex; align-items: center; gap: calc(4 * var(--px)); }
 .zoom-btn { min-width: calc(28 * var(--px)); min-height: calc(28 * var(--px)); padding: 0 calc(6 * var(--px)); font-size: calc(14 * var(--px)); line-height: 1; }
 #zoom-range { width: calc(110 * var(--px)); accent-color: var(--accent); }
@@ -509,6 +505,76 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: calc(
 .legend { display: flex; gap: calc(10 * var(--px)); align-items: center; font-size: calc(12 * var(--px)); color: var(--muted); }
 .legend span { padding: 0 calc(6 * var(--px)); }
 .more { padding: calc(10 * var(--px)) calc(12 * var(--px)); color: var(--muted); font-size: calc(12 * var(--px)); }
+
+/* ===== STEPS ===== */
+.steps { display: flex; align-self: stretch; }
+.steps button { min-height: 0; border-radius: 0; padding: 0 calc(14 * var(--px)); background: transparent; color: var(--muted); border-top: calc(3 * var(--px)) solid transparent; border-bottom: calc(3 * var(--px)) solid transparent; }
+.steps button[aria-current="step"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--primary); }
+.steps small { font-size: calc(12 * var(--px)); font-weight: 400; color: var(--muted); }
+.libs span:has(.dot.ok) { display: none; }
+.menu { position: relative; }
+.menu > summary { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); min-height: var(--h-control); padding: 0 calc(12 * var(--px)); border-radius: var(--radius-s); background: var(--control); font-weight: 500; white-space: nowrap; cursor: pointer; user-select: none; list-style: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > summary::after { content: ""; border: calc(4 * var(--px)) solid transparent; border-top-color: currentColor; border-bottom: none; }
+.menu > summary:hover { background: var(--control-hover); }
+.menu-export:not(:has(button:not(:disabled))) > summary { opacity: .45; }
+.menu-body { position: absolute; right: 0; top: calc(100% + 6 * var(--px)); z-index: 30; display: flex; flex-direction: column; gap: calc(6 * var(--px)); min-width: calc(180 * var(--px)); padding: calc(8 * var(--px)); border-radius: var(--radius-l); background: var(--surface); box-shadow: var(--shadow-high); }
+.menu-body > button { justify-content: flex-start; }
+.main > .panel { flex: none; }
+body[data-step="files"] .main > :is(#sec-pairs, [data-ph="pairs"], [data-ph="result"]),
+body[data-step="pairs"] .main > [data-ph="result"],
+body[data-step="result"] .main > :is(#sec-files, #sec-pairs, [data-ph="files"], [data-ph="pairs"]) { display: none; }
+body[data-step="pairs"] .main { padding-bottom: calc(74 * var(--px)); }
+body[data-step="pairs"] #sec-files :is(.files-info, .privacy, .drop-hero, .drop-or, .drop-sub, .drop-count:empty) { display: none; }
+body[data-step="pairs"] #sec-files .psec-body { padding: calc(8 * var(--px)) calc(14 * var(--px)); gap: calc(8 * var(--px)); }
+body[data-step="pairs"] #sec-files .drop { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: calc(6 * var(--px)) calc(12 * var(--px)); padding: calc(6 * var(--px)) calc(12 * var(--px)); }
+body[data-step="pairs"] #sec-files .drop-title { font-size: calc(13 * var(--px)); font-weight: 600; }
+body[data-step="pairs"] #sec-files .clear-zone { margin-top: 0; }
+.main #sec-pairs .start-row { display: none; }
+
+/* ===== RESULT LAYOUT ===== */
+body[data-step="result"] .main { height: calc(100vh - var(--topbar-h)); padding: 0; overflow: hidden; }
+.main > #sec-result { height: calc(100vh - var(--topbar-h)); border: none; }
+body:not([data-step="result"]) .main > #sec-result { position: fixed; inset: var(--topbar-h) 0 0 0; z-index: -1; visibility: hidden; }
+body.popup > #sec-result { display: flex; flex-direction: column; height: 100vh; }
+.main > #sec-result > .psec-title, #sec-result #detail > .area-bar { display: none; }
+#sec-result > .psec-body { display: grid; grid-template-columns: var(--files-w) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; padding: 0; height: 100%; min-height: 0; }
+body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
+#sec-result > .psec-body:has(> #area-summary.collapsed, > .area-ph:first-child) { grid-template-columns: calc(38 * var(--px)) minmax(0, 1fr); }
+#sec-result :is(#area-summary.collapsed, .psec-body > .area-ph:first-child) > .area-bar { writing-mode: vertical-rl; flex: 1; flex-wrap: nowrap; justify-content: flex-start; padding: calc(10 * var(--px)) 0; border-bottom: none; }
+#area-summary.collapsed #btn-summary-wide, body.popup > #area-summary #btn-summary-wide { display: none; }
+#sec-result .sub-area { border: none; }
+#sec-result #area-summary { border-right: 1px solid var(--line-strong); }
+#detail > .detail-body { flex: 1 1 auto; padding: 0; gap: 0; overflow: hidden; }
+.detail-head { flex: none; gap: calc(8 * var(--px)); padding: calc(6 * var(--px)) calc(12 * var(--px)); }
+#detail-alerts { flex: none; padding: 0 calc(12 * var(--px)) calc(6 * var(--px)); }
+#sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)), #sec-result > .psec-body:has(> #detail[hidden]) { grid-template-columns: minmax(0, 1fr); }
+#sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)) > :not(#area-summary) { display: none; }
+.summary td.fl { display: none; }
+#sec-result:not(.wide) > .psec-body:not(:has(> #detail[hidden])) > #area-summary {
+  & > .area-body { padding: 0; gap: 0; }
+  & .status { padding: calc(8 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); }
+  & .status.done :is(.progress, .pct) { display: none; }
+  & thead, & tbody td:not(.fl), & tr.set-head.solo { display: none; }
+  & :is(table, tbody, tr) { display: block; }
+  & tr.set-head td { display: block; }
+  & td.fl { display: grid; grid-template-columns: calc(80 * var(--px)) minmax(0, 1fr) auto; align-items: center; gap: calc(6 * var(--px)); min-height: calc(36 * var(--px)); padding: calc(4 * var(--px)) calc(10 * var(--px)); border-left: calc(3 * var(--px)) solid transparent; box-shadow: none; }
+  & tr.selected td.fl { background: var(--accent-soft); border-left-color: var(--primary); font-weight: 600; }
+}
+.fl-kind, .fl-count { font-size: calc(11 * var(--px)); font-weight: 400; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-end { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); }
+.fl-warn { padding: 0 calc(4 * var(--px)); border: 1px solid var(--lamp); border-radius: calc(4 * var(--px)); font-size: calc(11 * var(--px)); font-weight: 400; cursor: help; }
+#area-preview:not(.collapsed) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+#area-preview:not(.collapsed) > .area-bar { grid-area: 1 / 1; }
+#area-preview:not(.collapsed):not(:has(> .pv-controls)) > .area-bar { grid-column: 1 / -1; }
+#area-preview > .pv-controls { grid-area: 1 / 2; border-bottom-color: var(--line); background: var(--section-head); }
+#area-preview > .compare { grid-area: 2 / 1 / 3 / -1; }
+#area-preview > :is(.lens-area, .area-ph) { grid-area: 3 / 1 / 4 / -1; }
+#area-preview > .lens-area > .area-bar { min-height: calc(30 * var(--px)); padding-block: 0; }
+#area-preview > .lens-area .lens-label { display: none; }
+#area-preview { container-type: inline-size; }
+@container (max-width: 1150px) { #zoom-range, .pv-controls .zoom-ctl > .bar-label { display: none; } }
 
 /* ===== DETECT OPTIONS ===== */
 .opts { border: 1px solid var(--line); }
@@ -619,8 +685,6 @@ body.popup > .panel { min-height: 100vh; border: none; }
 body.popup > .sub-area { border: none; }
 body.popup > .sub-area > .area-body { flex: 1 1 auto; }
 body.popup > #detail > .detail-body { overflow: hidden; }
-body.popup > #detail .detail-grid { flex: 1 1 auto; height: auto; min-height: 0; }
-body.popup > #detail .splitter-h { display: none; }
 body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .psec-title [data-act="collapse"] { display: none; }
 .toast { position: fixed; left: 50%; bottom: calc(24 * var(--px)); transform: translateX(-50%); z-index: 60; max-width: min(calc(640 * var(--px)), 92vw); padding: calc(10 * var(--px)) calc(16 * var(--px)); border-radius: var(--radius-s); background: var(--accent); color: var(--on-accent); font-size: calc(12 * var(--px)); }
 
@@ -631,12 +695,12 @@ body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .pse
 .pv-page { position: relative; width: 100%; aspect-ratio: 1 / 1.414; background: #ffffff; outline: 1px solid var(--line-strong); }
 .pv-page canvas { display: block; }
 .pv-empty { display: flex; align-items: center; justify-content: center; min-height: calc(120 * var(--px)); height: 100%; color: var(--disabled-ink); border: 1px dashed var(--line-strong); }
-.lens-area { flex: none; border-bottom: 1px solid var(--line); }
-#area-preview > .area-ph { flex: none; border-bottom: 1px solid var(--line); }
+.lens-area { flex: none; border-top: 1px solid var(--line-strong); }
+#area-preview > .area-ph { flex: none; border-top: 1px solid var(--line); }
 .lens-area[hidden] { display: none; }
 .lens-area > .area-bar [data-act="collapse"] { display: none; }
 .lens-area > .lens { border-bottom: none; }
-.lens-split { flex: none; background: var(--control); border-top: 1px solid var(--line); }
+.lens-split { order: -1; flex: none; background: var(--control); border-bottom: 1px solid var(--line); }
 body.popup > .lens-area > .lens-split { display: none; }
 .lens { flex: none; position: relative; display: grid; grid-template-columns: repeat(var(--lens-cols, 2), minmax(0, 1fr)); gap: var(--lens-gap, calc(8 * var(--px))); padding: calc(8 * var(--px)) calc(12 * var(--px)); border-bottom: calc(2 * var(--px)) solid var(--accent); background: var(--control); }
 .lens-cell { min-width: 0; display: flex; flex-direction: column; gap: calc(4 * var(--px)); }
@@ -653,6 +717,7 @@ body.popup > .lens-area > .lens-split { display: none; }
 .lens.lens-full { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); border-bottom: none; }
 .lens.lens-full .lens-cell { min-height: 0; }
 .lens.lens-full .lens-vp { flex: 1 1 auto; height: auto; min-height: 0; }
+.lens:not(.lens-full) > .lens-hint { display: grid; align-items: center; height: var(--lens-h); }
 .lens-hint { grid-column: 1 / -1; align-self: center; justify-self: center; color: var(--muted); font-size: calc(13 * var(--px)); }
 .hl-box { position: absolute; pointer-events: none; border: calc(2 * var(--px)) solid; border-radius: calc(2 * var(--px)); }
 .hl-box.hl-chg { border-color: var(--hl-chg-line); background: var(--hl-chg-fill); }
@@ -712,7 +777,7 @@ td.hl-cell.hl-del { outline-color: var(--hl-del-line); background: var(--hl-del-
 .pv-loading { padding: calc(24 * var(--px)); color: var(--muted); }
 
 /* ===== QUICK START ===== */
-.fab { position: fixed; right: calc(24 * var(--px)); bottom: calc(24 * var(--px)); z-index: 30; display: flex; gap: calc(10 * var(--px)); padding: calc(8 * var(--px)); border-radius: calc(var(--radius-l) + calc(4 * var(--px))); background: var(--surface); box-shadow: var(--shadow-high); }
+.fab { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; display: flex; align-items: center; justify-content: flex-end; gap: calc(10 * var(--px)); padding: calc(8 * var(--px)) calc(30 * var(--px)); background: var(--surface); border-top: 1px solid var(--line-strong); }
 .fab[hidden] { display: none; }
 dialog.dlg-opts { width: min(calc(1280 * var(--px)), 96vw); }
 .dlg-opts .dlg-head .spacer { flex: 1; }
@@ -753,7 +818,7 @@ dialog.dlg-opts { width: min(calc(1280 * var(--px)), 96vw); }
 .ck-dic-cand .ck-dic-chip { width: calc(22 * var(--px)); height: calc(22 * var(--px)); }
 .ck-dic-cand b { white-space: nowrap; }
 dialog.dlg-check { position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 15; width: auto; height: auto; max-width: none; max-height: none; margin: 0; border-radius: 0; box-shadow: none; display: none; }
-body.checking .main, body.checking .topbar .export-group:not(.scale-group) { display: none; }
+body.checking .main, body.checking .topbar :is(.steps, .menu-export, [data-popout]) { display: none; }
 .view-tabs button { min-height: calc(30 * var(--px)); padding: 0 calc(14 * var(--px)); font-weight: 600; }
 dialog.dlg-dic { width: min(calc(1100 * var(--px)), 94vw); }
 dialog.dlg-chip { width: min(calc(560 * var(--px)), 94vw); }
@@ -907,16 +972,17 @@ dialog::backdrop { background: var(--backdrop); }
 <body>
 <header class="topbar">
   <h1>ドキュメント比較</h1>
-  <div class="libs" id="lib-status"></div>
+  <nav class="steps" id="steps"></nav>
   <div class="spacer"></div>
-  <div class="export-group scale-group" role="group" aria-labelledby="scale-label"><span class="export-label" id="scale-label"></span><button type="button" class="scale-btn" id="scale-out">−</button><button type="button" class="scale-val" id="scale-val"></button><button type="button" class="scale-btn" id="scale-in">＋</button><label class="switch scale-auto" id="scale-auto-wrap"><input type="checkbox" id="scale-auto"><span id="scale-auto-label"></span></label></div>
-  <div class="export-group" role="group" aria-labelledby="export-label"><span class="export-label" id="export-label">レポート出力</span><button id="btn-report" disabled>HTML</button><button id="btn-pdf" disabled>PDF</button><button id="btn-xlsx" disabled>Excel</button><button id="btn-csv" disabled>CSV</button></div>
+  <div class="libs" id="lib-status"></div>
   <div class="seg view-tabs" role="group" id="view-tabs"><button type="button" id="btn-view-compare" aria-pressed="true"></button><button type="button" id="btn-check" aria-pressed="false"></button></div>
+  <details class="menu" id="menu-view"><summary id="menu-view-label"></summary><div class="menu-body"><div class="export-group scale-group" role="group" aria-labelledby="scale-label"><span class="export-label" id="scale-label"></span><button type="button" class="scale-btn" id="scale-out">−</button><button type="button" class="scale-val" id="scale-val"></button><button type="button" class="scale-btn" id="scale-in">＋</button><label class="switch scale-auto" id="scale-auto-wrap"><input type="checkbox" id="scale-auto"><span id="scale-auto-label"></span></label></div><button type="button" data-popout="result"></button><button type="button" data-popout="detail"></button></div></details>
   <button id="btn-help">？ 使い方</button>
+  <details class="menu menu-export" id="menu-export"><summary id="export-label"></summary><div class="menu-body"><button id="btn-report" disabled>HTML</button><button id="btn-pdf" disabled>PDF</button><button id="btn-xlsx" disabled>Excel</button><button id="btn-csv" disabled>CSV</button></div></details>
 </header>
 
 <main class="main">
-  <section class="panel" id="sec-files" data-area="files">
+  <section class="panel" id="sec-files" data-area="files" data-no-collapse>
     <div class="psec-title"><span class="num">1</span><span>ファイルを読み込む</span><span class="bar-label">ペアの決め方</span><div class="seg" id="pair-mode" role="group" aria-label="ペアの決め方"></div></div>
     <div class="psec-body">
       <div class="drops" id="drops"></div>
@@ -926,7 +992,7 @@ dialog::backdrop { background: var(--backdrop); }
     </div>
   </section>
 
-  <section class="panel" id="sec-pairs" data-area="pairs" hidden>
+  <section class="panel" id="sec-pairs" data-area="pairs" data-no-collapse hidden>
     <div class="psec-title">
       <span class="num">2</span><span>ペアを確認する</span><span class="bar-label" id="impose-label"></span><div class="seg" id="impose-mode" role="group"></div><span class="note imp-state" id="impose-state"></span><span class="spacer"></span>
       <button class="mini" id="btn-repair"></button>
@@ -958,11 +1024,11 @@ dialog::backdrop { background: var(--backdrop); }
     </div>
   </section>
 
-  <section class="panel" id="sec-result" data-area="result" hidden>
+  <section class="panel" id="sec-result" data-area="result" data-no-collapse hidden>
     <div class="psec-title"><span class="num">3</span><span>結果</span></div>
     <div class="psec-body">
       <div class="area sub-area" id="area-summary" data-area="summary">
-      <div class="area-bar"><span class="area-title">比較したファイルの一覧</span><span class="spacer"></span></div>
+      <div class="area-bar"><span class="area-title">ファイル一覧</span><span class="spacer"></span><button type="button" class="mini" id="btn-summary-wide" aria-pressed="false"></button></div>
       <div class="area-body">
       <div class="status" id="status">
         <div class="status-line"><span id="status-text"></span><span class="pct" id="status-pct">0%</span></div>
@@ -974,7 +1040,7 @@ dialog::backdrop { background: var(--backdrop); }
       </table>
       </div>
       </div>
-      <div class="area sub-area" id="detail" data-area="detail" hidden>
+      <div class="area sub-area" id="detail" data-area="detail" data-no-collapse hidden>
         <div class="area-bar"><span class="area-title">比較結果の詳細</span><span class="spacer"></span></div>
         <div class="area-body detail-body">
         <div class="detail-head">
@@ -985,20 +1051,16 @@ dialog::backdrop { background: var(--backdrop); }
             <button class="mini" id="pair-next"></button>
           </div>
           <label class="page-jump" id="page-jump-wrap" hidden><span id="page-jump-label"></span><input type="text" id="page-jump" autocomplete="off"></label>
-          <span class="spacer"></span>
+          <div class="meta" id="detail-meta"></div>
+          <label class="switch"><input type="checkbox" id="show-same"><span>変更のない箇所も表示</span></label>
           <div class="seg" id="combo-seg" hidden></div>
           <div class="seg" id="mode-seg"></div>
-        </div>
-        <div class="meta-row">
-          <div class="meta" id="detail-meta"></div>
-          <span class="spacer"></span>
-          <div class="seg" id="filter-seg"></div>
-          <label class="switch"><input type="checkbox" id="show-same"><span>変更のない箇所も表示</span></label>
         </div>
         <div id="detail-alerts"></div>
         <div class="detail-grid" id="detail-grid">
           <div class="area" id="area-list" data-area="list">
-            <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="spacer"></span><div class="seg" id="impose-list-seg" hidden></div><div class="seg" id="page-mode-seg" hidden></div><div class="seg" id="list-seg"></div></div>
+            <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="spacer"></span><div class="seg" id="impose-list-seg" hidden></div><div class="seg" id="list-seg"></div></div>
+            <div class="list-filter"><div class="seg" id="filter-seg"></div><span class="spacer"></span><div class="seg" id="page-mode-seg" hidden></div></div>
             <div class="change-list" id="change-list"></div>
           </div>
           <div class="splitter-v" id="split-v" role="separator" aria-orientation="vertical" tabindex="0" title="ドラッグで一覧とプレビューの幅を変更（ダブルクリックで元に戻す）"></div>
@@ -1025,7 +1087,6 @@ dialog::backdrop { background: var(--backdrop); }
             <div class="compare" id="compare"></div>
           </div>
         </div>
-        <div class="splitter-h" id="split-h" role="separator" aria-orientation="horizontal" tabindex="0" title="ドラッグでプレビューの高さを変更（ダブルクリックで元に戻す）"></div>
         </div>
       </div>
     </div>
@@ -1034,7 +1095,7 @@ dialog::backdrop { background: var(--backdrop); }
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<div class="fab" id="fab" hidden><button type="button" class="big" id="fab-settings"></button><button type="button" class="primary big" id="fab-start"></button></div>
+<div class="fab" id="fab" hidden><span class="note" id="fab-note"></span><button type="button" class="big" id="fab-settings"></button><button type="button" class="primary big" id="fab-start"></button></div>
 
 <dialog id="dlg-opts" class="dlg-opts">
   <div class="dlg-head"><h2 id="dlg-opts-title"></h2><span class="spacer"></span><button id="dlg-opts-close"></button><button class="primary" id="dlg-opts-start"></button></div>
@@ -1234,7 +1295,7 @@ const USER_SETTINGS = {
     imageExts: ["png", "jpg", "jpeg", "gif", "webp", "bmp"],
     mime: { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", otf: "font/otf", ttf: "font/ttf", woff: "font/woff", woff2: "font/woff2" },
   },
-  lens: { height: 230, minHeight: 60, minPreview: 120, margin: 28, minW: 120, minH: 40, maxZoom: 4, minZoom: 1, retryMs: 150, retries: 16, gap: 8 },
+  lens: { height: 150, minHeight: 60, minPreview: 120, margin: 28, minW: 120, minH: 40, maxZoom: 4, minZoom: 1, retryMs: 150, retries: 16, gap: 8 },
   review: { storageKey: "doccompare.review.v1", maxPairs: 300 },
   report: {
     maxCaptures: 300, pageW: 1100, pageCache: 4, capPad: 36, capMinW: 0.6, capMinH: 140, capMaxW: 640, wholeW: 360, capLine: 2.5, capFill: 0.14, jpeg: 0.82, ctxChars: 24,
@@ -1244,13 +1305,14 @@ const USER_SETTINGS = {
     xlsxSumW: [6, 36, 36, 10, 8, 8, 8, 10, 10, 60], xlsxItemW: [6, 26, 8, 50, 30, 30, 8, 24, 48, 48],
   },
   scope: { blocks: { front: ["表1(?!\\d)", "表紙", "前見返し", "表2(?!\\d)", "口絵", "巻頭", "前付"], back: ["巻末", "付録", "後付", "後見返し", "表3(?!\\d)", "裏表紙", "表4(?!\\d)"] }, blockLabel: { front: "前付", back: "後付" }, storageKey: "doccompare.scope.v1", prefixes: { before: ["巻頭", "口絵", "前付"], after: ["巻末", "付録", "後付"] }, groupSpan: 100000, minRect: 0.004, stageGap: 16, capH: 26, revealTries: 60 },
-  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, fitBottom: 20, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
+  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
   ui: {
     storageKey: "docCompare.ui",
     printDelay: 600,
-    listW: { min: 180, def: 400, minPreview: 280 },
+    layoutVer: 2,
+    steps: [{ id: "files", sec: "sec-files" }, { id: "pairs", sec: "sec-pairs" }, { id: "result", sec: "sec-result" }],
+    listW: { min: 180, def: 340, minPreview: 280 },
     scale: { version: 2, shrinkW: 1440, shrinkH: 760, growW: 2560, growH: 1300, autoMin: 0.7, autoMax: 2, min: 0.5, max: 2, step: 0.1 },
-    detailH: { min: 240, max: 4000 },
     splitStep: 24,
     zoom: { min: 0.2, max: 3, step: 0.05, button: 0.1 },
     flickerSpeeds: [{ ms: 400, label: "速い" }, { ms: 800, label: "普通" }, { ms: 1500, label: "ゆっくり" }],
@@ -1270,7 +1332,7 @@ const USER_SETTINGS = {
       files: { title: "ファイルを読み込む", w: 1100, h: 640 },
       pairs: { title: "ペアを確認する", w: 1200, h: 820 },
       result: { title: "結果", w: 1400, h: 1000 },
-      summary: { title: "比較したファイルの一覧", w: 1200, h: 600 },
+      summary: { title: "ファイル一覧", w: 1200, h: 600 },
       detail: { title: "比較結果の詳細", w: 1400, h: 1000 },
       list: { title: "変更箇所の一覧", w: 520, h: 900 },
       preview: { title: "全体プレビュー", w: 1300, h: 1000 },
@@ -1605,6 +1667,17 @@ const USER_SETTINGS = {
     reasonImpose: "面付比較（面付 {a} ファイル・カット後 {b} ファイル）",
     imposeLabel: "面付比較",
     quickStart: "比較を開始",
+    stepLabels: { files: "読み込み", pairs: "ペア確認", result: "結果" },
+    stepCounts: { files: "{n}ファイル", pairs: "{n}組", result: "{n}件" },
+    stepRunning: "比較中",
+    menuView: "表示",
+    popoutLabels: { result: "結果を別ウィンドウで開く", detail: "比較結果の詳細を別ウィンドウで開く" },
+    summaryWide: "表で表示",
+    summaryWideTitle: "変更・追加・削除の数や注意の内容を、表に広げて表示します",
+    summaryNarrow: "表を閉じる",
+    fileSame: "差なし",
+    fileChecked: "✓ 確認済",
+    fileWarn: "注意",
     quickSettings: "比較の設定",
     quickSettingsTitle: "検出の設定・面付比較・範囲の指定を変えます（下の設定エリアと連動します）",
     quickSettingsHead: "比較の設定",
@@ -2094,13 +2167,13 @@ const USER_SETTINGS = {
         { h: "外す", d: "欄の「外す」でその欄のファイルをまとめて、「×」で1つずつ外せます。" },
       ] },
       { title: "結果を見る", items: [
-        { h: "比較したファイルの一覧", d: "①のファイルごとにセットで区切って並べます。行を押すと詳細が開きます。" },
+        { h: "ファイル一覧", d: "左の列に、ファイルごとの確認の進み具合を並べます。行を押すと右に詳細が出ます。「表で表示」で、変更・追加・削除の数や注意の内容を表に広げて見られます。" },
         { h: "色の意味", d: "変更は橙、追加は緑、削除は赤。同じ色のボタンで絞り込めます。" },
         { h: "変更箇所の拡大", d: "一覧で項目を選ぶと、各欄の同じ場所を拡大して並べます。" },
         { h: "組み合わせの切り替え", d: "「①②③ 並べて」と「①→②」「①→③」「②⇔③」を切り替えられます。" },
         { h: "キーボード操作", d: "↑↓ で変更箇所を移動、←→ で前後のファイルへ移動します。Enter で選んでいる箇所を確認済みにして次へ進み、ファイルの最後まで来ると次のファイルへ移ります。" },
-        { h: "確認済み・メモ", d: "各項目の右のチェックで確認済みにし、吹き出しのボタンでメモを書けます（Ctrl+Enter で保存）。確認の進み具合は一覧の「確認」欄に出ます。内容はこのブラウザに保存され、レポートにも載ります。" },
-        { h: "ページ番号の表示", d: "PDFでは変更箇所の一覧の右上の「PDF」「ノンブル」で、ページ番号の出し方を切り替えます。「PDF」はPDFの何枚目か、「ノンブル」は範囲・ノンブルで読み取った番号（指定がなければPDFに登録されたページ番号）です。" },
+        { h: "確認済み・メモ", d: "各項目の右のチェックで確認済みにし、吹き出しのボタンでメモを書けます（Ctrl+Enter で保存）。確認の進み具合はファイル一覧に出ます。内容はこのブラウザに保存され、レポートにも載ります。" },
+        { h: "ページ番号の表示", d: "PDFでは変更箇所の一覧の上の「PDF」「ノンブル」で、ページ番号の出し方を切り替えます。「PDF」はPDFの何枚目か、「ノンブル」は範囲・ノンブルで読み取った番号（指定がなければPDFに登録されたページ番号）です。" },
         { h: "ページへ移動", d: "PDFでは詳細の上の「ページ」欄に番号を入れて Enter で、そのページへ移動します。ノンブルを指定していればノンブルの番号で、別のファイルにあるページにも移動します。" },
         { h: "一覧の表示", d: "「詳細表示」は説明文、「簡易表示」は変更のあるページだけを表示します。" },
         { h: "見た目どおりに確認", d: "PowerPoint・Word のプレビューは簡易表示です。付属の「PDF変換.bat」でPDFにしてから比べると実物どおりです。" },
@@ -2141,10 +2214,11 @@ const USER_SETTINGS = {
         { h: "DIC色データ", d: "index.html と同じフォルダの dic-colors.js を自動で読み込みます。GitHub Pages など、そのファイルがない場所で開いたときは、dic-colors.js か InDesign・Illustrator の DIC Color Guide.acb を「DIC色見本」の「ファイルを選んで読み込む」で選ぶか、画面にドロップしてください。ブラウザに保存するので、次回からは不要です。読み込んだデータは「読み込んだ色データを削除」で取り外せます。チップの色は DIC カラー検索ツールの HEX 値を使います。外部へは送信しません。" },
       ] },
       { title: "表示の調整", items: [
-        { h: "大きさを変える", d: "一覧とプレビューの境目、プレビューの下の線をドラッグ（ダブルクリックで元に戻ります）。" },
-        { h: "右下のボタン", d: "比較を始める前は、画面の右下に「比較の設定」と「比較を開始」が付いてきます。「比較の設定」で開く画面は下の設定エリアと同じもので、変えた内容はそのまま反映され、その画面から比較を始められます。" },
+        { h: "大きさを変える", d: "変更箇所の一覧とプレビューの境目、プレビューと変更箇所の拡大の境目をドラッグ（ダブルクリックで元に戻ります）。画面全体の大きさは上部の「表示」で変えます。" },
+        { h: "工程の切り替え", d: "上部の「1 読み込み」「2 ペア確認」「3 結果」で画面を切り替えます。ファイルを入れると2へ、比較を始めると3へ自動で進みます。" },
+        { h: "下のバー", d: "「ペア確認」の画面の下に「比較の設定」と「比較を開始」が付いてきます。「比較の設定」で開く画面は下の設定エリアと同じもので、変えた内容はそのまま反映され、その画面から比較を始められます。" },
         { h: "倍率・全体表示", d: "「常に全体表示」でページ全体を収めます。倍率を変えるとオフになります。" },
-        { h: "折りたたみ・別ウィンドウ", d: "各エリアの右上のボタンで切り替えます。プレビューと変更箇所の拡大は、見出しの右のボタンでそれぞれ別ウィンドウにできます。" },
+        { h: "折りたたみ・別ウィンドウ", d: "各エリアの見出しのボタンで切り替えます。結果全体と詳細は、上部の「表示」から別ウィンドウにできます。プレビューと変更箇所の拡大は、見出しの右のボタンでそれぞれ別ウィンドウにできます。" },
         { h: "ファイルの切り替え", d: "詳細の左上のプルダウンか「◀ 前のファイル」「次のファイル ▶」で切り替えます。" },
         { h: "強調表示", d: "オフにすると、枠や色付けを消して元の見た目で確認できます。" },
         { h: "煽り検版", d: "並べたファイルを同じ位置に重ね、順番に切り替え続けて違いを探します。" },
@@ -2154,7 +2228,7 @@ const USER_SETTINGS = {
         { h: "PDF", d: "印刷用の画面を開きます。印刷画面で「PDFに保存」を選ぶとPDFファイルになります。" },
         { h: "Excel", d: "サマリーと変更箇所の一覧（抜粋・確認済み・メモ・切り抜き画像）を .xlsx に書き出します。" },
         { h: "CSV", d: "サマリーの表だけを書き出します。" },
-        { h: "オフライン", d: "上部の丸がすべて緑になれば、ネットワークを切っても比較できます。" },
+        { h: "オフライン", d: "上部に部品名（PDF.js など）が出ていなければ準備完了で、ネットワークを切っても比較できます。" },
         { h: "安全性", d: "ファイルはブラウザの中だけで処理し、外へ送ることはありません。" },
       ] },
     ],
@@ -7692,7 +7766,8 @@ class UiScale {
 class UiPrefs {
   constructor() {
     const U = USER_SETTINGS.ui;
-    this.data = { listW: U.listW.def, detailH: 0, zoom: 1, hl: true, flickerMs: U.flickerDefault, collapsed: {}, ...Store.load(U.storageKey) };
+    this.data = { listW: U.listW.def, zoom: 1, hl: true, flickerMs: U.flickerDefault, collapsed: {}, ...Store.load(U.storageKey) };
+    if (this.data.layoutVer !== U.layoutVer) Object.assign(this.data, { layoutVer: U.layoutVer, listW: U.listW.def, collapsed: {}, lensH: 0 });
   }
   save() { Store.save(USER_SETTINGS.ui.storageKey, this.data); }
 }
@@ -8195,7 +8270,7 @@ class AreaManager {
     this.keepSlot = new Set();
     for (const el of document.querySelectorAll("[data-area]")) this.decorate(el);
     const saved = prefs.data.collapsed || {};
-    for (const id of Object.keys(saved)) if (saved[id] && this.els.has(id)) this.setCollapsed(id, true, false);
+    for (const id of Object.keys(saved)) if (saved[id] && this.els.has(id) && !("noCollapse" in this.els.get(id).dataset)) this.setCollapsed(id, true, false);
     this.onPageHide = () => this.closeAll();
     window.addEventListener("pagehide", this.onPageHide);
   }
@@ -8205,7 +8280,7 @@ class AreaManager {
     const id = el.dataset.area;
     this.els.set(id, el);
     const bar = this.bar(el);
-    const collapseBtn = `<button class="bar-btn" data-act="collapse" title="${T.areaCollapse}" aria-label="${T.areaCollapse}" aria-expanded="true"><i class="icon i-collapse"></i></button>`;
+    const collapseBtn = "noCollapse" in el.dataset ? "" : `<button class="bar-btn" data-act="collapse" title="${T.areaCollapse}" aria-label="${T.areaCollapse}" aria-expanded="true"><i class="icon i-collapse"></i></button>`;
     const detachBtn = `<button class="bar-btn" data-act="detach" title="${T.areaDetach}" aria-label="${T.areaDetach}"><i class="icon i-detach"></i></button>`;
     const atTitle = "detachAtTitle" in el.dataset;
     const tools = document.createElement("span");
@@ -8285,6 +8360,7 @@ class AreaManager {
     const section = el.classList.contains("panel");
     const ph = document.createElement(section ? "section" : "div");
     ph.className = section ? "panel area-ph" : "area area-ph";
+    ph.dataset.ph = id;
     ph.innerHTML = `<div class="${section ? "psec-title" : "area-bar"}"><span class="area-title">${Util.esc(cfg.title)}</span><span class="note">${T.areaDetached}</span><span class="spacer"></span><button class="mini" data-act="attach">${T.areaAttach}</button></div>`;
     ph.querySelector("button").addEventListener("click", () => this.attach(id));
     return ph;
@@ -9191,9 +9267,13 @@ class ResultView {
     this.summaryBody.addEventListener("click", (e) => {
       const tr = e.target.closest("tr[data-pair]");
       if (!tr) return;
+      this.setSummaryWide(false);
       this.onSelect(tr.dataset.pair);
-      this.scrollToDetail();
     }, { signal });
+    this.wideBtn = Dom.byId("btn-summary-wide");
+    this.wideBtn.title = T.summaryWideTitle;
+    this.wideBtn.addEventListener("click", () => this.setSummaryWide(!this.summaryWide), { signal });
+    this.setSummaryWide(false);
     this.modeSeg.innerHTML = [["page", T.modePage], ["text", T.modeText]]
       .map(([k, l]) => `<button data-mode="${k}">${l}</button>`).join("");
     this.modeSeg.addEventListener("click", (e) => {
@@ -9330,6 +9410,7 @@ class ResultView {
       this.lens.enabled = P.lens;
       const li = this.listEl.querySelector("li.active");
       if (P.lens && li && this.viewMode !== "text") this.lens.show(li.dataset.item); else { this.lens.lastId = null; this.lens.clear(); }
+      if (this.viewMode !== "text") this.renderCompare(true);
     }, { signal });
     this.zoomRange = Dom.byId("zoom-range");
     this.zoomVal = Dom.byId("zoom-val");
@@ -9396,12 +9477,7 @@ class ResultView {
       P.listW = Math.round(Math.max(U.listW.min, Math.min(max, w)));
       grid.parentElement.style.setProperty("--list-w", listW());
     };
-    const setH = (h) => {
-      P.detailH = Math.round(Math.max(U.detailH.min, Math.min(U.detailH.max, h)));
-      grid.style.setProperty("--detail-h", P.detailH + "px");
-    };
     if (P.listW) grid.parentElement.style.setProperty("--list-w", listW());
-    if (P.detailH) grid.style.setProperty("--detail-h", P.detailH + "px");
     let widthAtStart = P.listW;
     Splitter.bind(Dom.byId("split-v"), {
       onStart: () => grid.querySelector("#area-list").getBoundingClientRect().width / UiScale.current,
@@ -9413,13 +9489,6 @@ class ResultView {
         if (P.listW !== widthAtStart && this.viewMode !== "text") this.renderCompare(true);
         widthAtStart = P.listW;
       },
-    }, signal);
-    Splitter.bind(Dom.byId("split-h"), {
-      onStart: () => grid.offsetHeight,
-      onMove: (e, s, h0) => setH(h0 + e.clientY - s.clientY),
-      onKey: (k) => { if (k === "ArrowUp") { setH(grid.offsetHeight - U.splitStep); return true; } if (k === "ArrowDown") { setH(grid.offsetHeight + U.splitStep); return true; } return false; },
-      onReset: () => { P.detailH = 0; grid.style.removeProperty("--detail-h"); this.fitGridHeight(); this.renderCompare(true); },
-      onEnd: () => { this.prefs.save(); if (P.fitAll && this.viewMode !== "text") this.renderCompare(true); },
     }, signal);
   }
   syncZoomUi() {
@@ -9434,18 +9503,18 @@ class ResultView {
   }
   fitGridHeight() {
     const grid = Dom.byId("detail-grid");
-    const d = this.detail;
-    if (!grid || this.prefs.data.detailH || d.hidden || d.ownerDocument.body.classList.contains("popup")) return;
-    const win = d.ownerDocument.defaultView || window;
-    const top = d.ownerDocument.querySelector(".topbar")?.offsetHeight || 0;
-    const above = grid.getBoundingClientRect().top - d.getBoundingClientRect().top;
-    const h = Math.max(USER_SETTINGS.ui.detailH.min, Math.round(win.innerHeight - top - above - UiScale.px(USER_SETTINGS.view.fitBottom)));
-    grid.style.setProperty("--detail-h", h + "px");
+    if (grid && grid.clientHeight) grid.style.setProperty("--detail-h", grid.clientHeight + "px");
   }
-  scrollToDetail() {
-    const d = this.detail;
-    if (d.hidden || d.ownerDocument.body.classList.contains("popup")) return;
-    d.scrollIntoView({ behavior: "smooth", block: "start" });
+  setSummaryWide(on) {
+    const T = USER_SETTINGS.text;
+    this.summaryWide = on;
+    Dom.byId("sec-result").classList.toggle("wide", on);
+    this.wideBtn.setAttribute("aria-pressed", String(on));
+    this.wideBtn.textContent = on ? T.summaryNarrow : T.summaryWide;
+  }
+  revealSelected() {
+    const tr = this.summaryBody.querySelector("tr.selected");
+    if (tr) tr.scrollIntoView({ block: "nearest" });
   }
   onAreaMoved() {
     this.flicker.restart();
@@ -9458,7 +9527,8 @@ class ResultView {
     const T = USER_SETTINGS.text;
     let lastGroup = null, setNo = 0;
     this.summaryBody.innerHTML = pairs.map((p) => {
-      const head = p.group === lastGroup ? "" : `<tr class="set-head"><td colspan="11"><span class="set-no">${Util.fmt(T.setHead, { n: ++setNo })}</span><span class="set-name">${Util.esc(p.before.name)}</span></td></tr>`;
+      const solo = pairs.filter((x) => x.group === p.group).length === 1;
+      const head = p.group === lastGroup ? "" : `<tr class="set-head${solo ? " solo" : ""}"><td colspan="12"><span class="set-no">${Util.fmt(T.setHead, { n: ++setNo })}</span><span class="set-name">${Util.esc(p.before.name)}</span></td></tr>`;
       lastGroup = p.group;
       const st = states.get(p.id) || { state: "wait" };
       const res = results.get(p.cacheKey);
@@ -9473,6 +9543,7 @@ class ResultView {
       const done = res && st.state === "done";
       const warn = st.state === "error" ? T.errorShort : done ? (res.warnShort || res.warnings).join("／") : "";
       const warnFull = st.state === "error" ? st.error : done ? res.warnings.join("\n") : "";
+      const count = !done ? stateLabel : !rc || !rc.total ? T.fileSame : rc.done === rc.total ? T.fileChecked : Util.fmt(T.reviewCount, rc);
       return `${head}<tr data-pair="${p.id}" class="${p.id === selectedId ? "selected" : ""}">
         <td><span class="state"><i class="dot ${dot}"></i>${stateLabel}</span></td>
         <td><span class="badge ${p.before.kind}">${USER_SETTINGS.kinds[p.before.kind].label}</span></td>
@@ -9482,6 +9553,7 @@ class ResultView {
         ${cells}
         ${review}
         <td class="warn" title="${Util.esc(warnFull)}">${Util.esc(warn)}</td>
+        <td class="fl"><span class="fl-kind">${solo ? USER_SETTINGS.kinds[p.before.kind].label : Util.esc(p.label || "")}</span><span class="fl-name" title="${Util.esc(p.before.path + " → " + p.after.path)}">${Util.esc(solo ? p.before.name : p.after.name)}</span><span class="fl-end">${warnFull ? `<span class="fl-warn" title="${Util.esc(warnFull)}">${T.fileWarn}</span>` : ""}<span class="fl-count">${count}</span></span></td>
       </tr>`;
     }).join("");
   }
@@ -9532,6 +9604,7 @@ class ResultView {
     this.imposeSeg.hidden = res.kind !== "impose";
     const meta = { pdf: T.metaPdf, docx: T.metaDocx, xlsx: T.metaXlsx, pptx: T.metaPptx, image: T.metaImage, html: T.metaHtml, text: T.metaText, epub: T.metaEpub, odf: T.metaOdf, impose: T.metaImpose }[res.kind];
     Dom.byId("detail-meta").textContent = Util.fmt(meta, { a: res.beforeCount, b: res.afterCount, pa: res.paraBefore, pb: res.paraAfter }) + (res.optText ? "　" + res.optText : "");
+    Dom.byId("detail-meta").title = Dom.byId("detail-meta").textContent;
     Dom.byId("detail-alerts").innerHTML =
       res.warnings.map((w) => `<div class="alert error">${Util.esc(w)}</div>`).join("") +
       res.notes.map((w) => `<div class="alert">${Util.esc(w)}</div>`).join("");
@@ -9727,8 +9800,7 @@ class ResultView {
     if (e.key === "Enter" && t && t.closest && t.closest("button, a, summary, input[type=checkbox]")) return false;
     if (t && t.ownerDocument && t.ownerDocument !== document) return true;
     if (this.detail.ownerDocument !== document) return true;
-    const r = this.detail.getBoundingClientRect();
-    return r.top < window.innerHeight * 0.6 && r.bottom > 0;
+    return document.body.dataset.step === "result";
   }
   handleKey(e) {
     if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"].includes(e.key) || !this.keyContext(e)) return;
@@ -10008,10 +10080,10 @@ class PageLens {
     split.title = T.lensResizeTitle;
     Splitter.bind(split, {
       onStart: () => this.vpHeight(),
-      onMove: (e, s, h0) => this.setHeight(h0 + e.clientY - s.clientY),
+      onMove: (e, s, h0) => this.setHeight(h0 + s.clientY - e.clientY),
       onKey: (k) => {
-        if (k === "ArrowUp") { this.setHeight(this.vpHeight() - U.splitStep); return true; }
-        if (k === "ArrowDown") { this.setHeight(this.vpHeight() + U.splitStep); return true; }
+        if (k === "ArrowUp") { this.setHeight(this.vpHeight() + U.splitStep); return true; }
+        if (k === "ArrowDown") { this.setHeight(this.vpHeight() - U.splitStep); return true; }
         return false;
       },
       onReset: () => { delete this.prefs.data.lensH; this.applyHeight(); },
@@ -10043,7 +10115,7 @@ class PageLens {
   clear() {
     this.seq++;
     clearTimeout(this.timer);
-    if (this.full) {
+    if (this.full || (this.enabled && this.view)) {
       const T = USER_SETTINGS.text;
       this.host.innerHTML = `<div class="lens-hint">${Util.esc(this.enabled ? T.lensSlotHint : T.lensSlotOff)}</div>`;
       this.host.hidden = false;
@@ -12956,6 +13028,68 @@ class CheckDialog {
   }
 }
 
+// ===== STEP NAV =====
+class StepNav {
+  constructor(app, signal) {
+    const T = USER_SETTINGS.text;
+    this.app = app;
+    this.el = Dom.byId("steps");
+    this.el.innerHTML = USER_SETTINGS.ui.steps.map((s, i) => `<button type="button" data-step="${s.id}">${i + 1} ${Util.esc(T.stepLabels[s.id])}<small></small></button>`).join("");
+    this.el.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-step]");
+      if (b) this.go(b.dataset.step);
+    }, { signal });
+    this.observer = new MutationObserver(() => this.sync());
+    for (const s of USER_SETTINGS.ui.steps) this.observer.observe(Dom.byId(s.sec), { attributes: true, attributeFilter: ["hidden"] });
+    this.go("files");
+  }
+  get current() { return document.body.dataset.step; }
+  available(id) { return !Dom.byId(USER_SETTINGS.ui.steps.find((s) => s.id === id).sec).hidden; }
+  go(id) {
+    if (!this.available(id)) return;
+    if (id !== this.current) window.scrollTo(0, 0);
+    document.body.dataset.step = id;
+    this.sync();
+  }
+  counts() {
+    const pairs = this.app.pairs();
+    return { files: this.app.store.files.size, pairs: pairs.length, result: pairs.reduce((n, p) => n + (this.app.results.get(p.cacheKey)?.items.length || 0), 0) };
+  }
+  sync() {
+    if (!this.available(this.current)) { this.go("files"); return; }
+    const T = USER_SETTINGS.text, counts = this.counts();
+    for (const b of this.el.children) {
+      const id = b.dataset.step, on = this.available(id);
+      b.disabled = !on;
+      if (id === this.current) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      const text = id === "result" && this.app.running ? T.stepRunning : on && (counts[id] || id === "result") ? Util.fmt(T.stepCounts[id], { n: counts[id] }) : "";
+      b.querySelector("small").textContent = text;
+    }
+  }
+  destroy() { this.observer.disconnect(); }
+}
+
+// ===== TOP MENU =====
+class TopMenu {
+  constructor(app, signal) {
+    const T = USER_SETTINGS.text;
+    this.menus = [...document.querySelectorAll(".topbar .menu")];
+    Dom.byId("menu-view-label").textContent = T.menuView;
+    const popouts = [...document.querySelectorAll("[data-popout]")];
+    for (const b of popouts) {
+      b.textContent = T.popoutLabels[b.dataset.popout];
+      b.addEventListener("click", () => { this.close(); app.areas.detach(b.dataset.popout); }, { signal });
+    }
+    Dom.byId("menu-view").addEventListener("toggle", () => {
+      for (const b of popouts) b.disabled = !app.steps.available("result") || app.view.detail.hidden || app.areas.popups.has("result") || app.areas.popups.has(b.dataset.popout);
+    }, { signal });
+    Dom.byId("menu-export").addEventListener("click", (e) => { if (e.target.closest(".menu-body button")) this.close(); }, { signal });
+    document.addEventListener("pointerdown", (e) => this.close(e.target.closest && e.target.closest(".menu")), { signal });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") this.close(); }, { signal });
+  }
+  close(except = null) { for (const m of this.menus) if (m !== except) m.open = false; }
+}
+
 // ===== QUICK START =====
 class QuickStart {
   constructor(app, signal) {
@@ -12987,17 +13121,18 @@ class QuickStart {
     on(this.dlg, "close", () => this.home.before(this.opts));
     this.observer = new MutationObserver(() => this.sync());
     this.observer.observe(this.start, { attributes: true, attributeFilter: ["disabled"] });
-    for (const id of ["sec-pairs", "sec-result"]) this.observer.observe(Dom.byId(id), { attributes: true, attributeFilter: ["hidden"] });
-    this.observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    this.observer.observe(Dom.byId("sec-pairs"), { attributes: true, attributeFilter: ["hidden"] });
+    this.observer.observe(document.body, { attributes: true, attributeFilter: ["class", "data-step"] });
+    this.observer.observe(Dom.byId("start-note"), { childList: true });
     this.sync();
   }
-  get visible() { return !Dom.byId("sec-pairs").hidden && Dom.byId("sec-result").hidden && !document.body.classList.contains("checking"); }
+  get visible() { return !Dom.byId("sec-pairs").hidden && document.body.dataset.step === "pairs" && !document.body.classList.contains("checking"); }
   sync() {
     const show = this.visible;
     this.fab.hidden = !show;
     this.fabStart.disabled = this.start.disabled;
     Dom.byId("dlg-opts-start").disabled = this.start.disabled;
-    this.fabStart.title = Dom.byId("start-note").textContent;
+    Dom.byId("fab-note").textContent = Dom.byId("start-note").textContent;
     if (!show && this.dlg.open) this.dlg.close();
   }
   open() {
@@ -13108,7 +13243,9 @@ class App {
     this.scope = new ScopeSettings(() => { this.store.pageHint = new Map(); this.scopeEd.renderCard(); this.onDetectChangedFull(); });
     this.scopeEd = new ScopeEditor(this, signal);
     this.check = new CheckDialog(this, signal);
+    this.steps = new StepNav(this, signal);
     this.quick = new QuickStart(this, signal);
+    this.menu = new TopMenu(this, signal);
     this.tip = new OverflowTip(signal);
     this.editor.onRendered = () => this.scopeEd.renderCard();
     Dom.byId("page-jump-label").textContent = USER_SETTINGS.text.pageJumpLabel;
@@ -13133,7 +13270,7 @@ class App {
     this.buildHelp(this.abort.signal);
     this.libs.init();
   }
-  destroy() { this.abort.abort(); this.areas.destroy(); this.view.flicker.stop(); this.scopeEd.destroy(); this.check.destroy(); this.tip.destroy(); this.quick.destroy(); }
+  destroy() { this.abort.abort(); this.areas.destroy(); this.view.flicker.stop(); this.scopeEd.destroy(); this.check.destroy(); this.tip.destroy(); this.quick.destroy(); this.steps.destroy(); }
   optValues() {
     const opts = this.detect.values;
     opts.scope = this.scope.active ? this.scope.values : null;
@@ -13172,7 +13309,7 @@ class App {
       this.view.lens.undock();
       this.areas.layout();
     }
-    if (["list", "preview", "result", "detail"].includes(id)) this.view.onAreaMoved();
+    if (["summary", "list", "preview", "result", "detail"].includes(id)) this.view.onAreaMoved();
   }
   onDetectChanged(key, before, after) {
     if (["images", "textLook", "spacing"].includes(key) && before === true && after === false && !this.running && this.results.size) {
@@ -13191,6 +13328,7 @@ class App {
     const total = done.reduce((s, p) => s + this.results.get(p.cacheKey).items.length, 0);
     this.progress.set(Util.fmt(T.statusDone, { n: done.length, total }), 1, true);
     this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
+    this.steps.sync();
     if (this.selectedPairId && this.view.current) this.select(this.selectedPairId, true);
   }
   jumpPage(text) {
@@ -13232,7 +13370,9 @@ class App {
       let best = "before", dist = Infinity;
       for (const z of zoneEls()) {
         const r = z.getBoundingClientRect();
-        const d = Math.abs(e.clientX - (r.left + r.right) / 2);
+        const zones = zoneEls();
+        const mid = r.width ? (r.left + r.right) / 2 : window.innerWidth * (zones.indexOf(z) + .5) / zones.length;
+        const d = Math.abs(e.clientX - mid);
         if (d < dist) { dist = d; best = z.dataset.side; }
       }
       return best;
@@ -13587,6 +13727,7 @@ class App {
     Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
     this.editor.changed();
     this.updateCounts();
+    if (this.store.mode === "auto" || this.pairs().length) this.steps.go("pairs");
     this.contentPair();
   }
   addAuto(entries) {
@@ -13620,6 +13761,7 @@ class App {
       const col = btn && btn.closest(".auto-col");
       if (col) col.hidden = !n;
     }
+    this.steps.sync();
   }
   removeFile(id) {
     if (this.running) return;
@@ -13720,6 +13862,7 @@ class App {
   onPairsChanged() {
     if (this.running) return;
     this.updateExportButtons();
+    this.steps.sync();
     this.prefetch();
   }
   async prefetch() {
@@ -13756,7 +13899,8 @@ class App {
     for (const p of pairs) this.states.set(p.id, { state: this.results.has(p.cacheKey) ? "done" : "wait" });
     Dom.byId("sec-result").hidden = false;
     this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
-    if (!rerun) Dom.byId("sec-result").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!rerun) { this.view.setSummaryWide(false); this.steps.go("result"); }
+    this.steps.sync();
     const opts = this.optValues();
     const optText = this.optText(opts);
     const n = pairs.length;
@@ -13790,6 +13934,7 @@ class App {
     if (this.store.mode === "auto" && this.store.pageHint && this.store.pageHint.size) this.store.resetOrder();
     this.setBusy(false);
     this.updateExportButtons();
+    this.steps.sync();
     if (this.rerunPending) {
       this.rerunPending = false;
       this.results.clear();
@@ -13818,6 +13963,7 @@ class App {
     const res = this.results.get(p.cacheKey);
     this.selectedPairId = pairId;
     this.view.renderSummary(pairs, this.states, this.results, pairId);
+    this.view.revealSelected();
     if (res) this.view.setNav(this.navEntries(pairs), p.group);
     if (res) this.view.showDetail(p, res, keep && this.view.current && this.view.current.pair.id === p.id, this.groupOf(p, pairs));
   }
