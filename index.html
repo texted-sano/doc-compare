@@ -25,8 +25,10 @@
   --accent: #1b1b1b;
   --on-accent: #ffffff;
   --accent-soft: #e2e2e2;
-  --primary: #0096fa;
-  --primary-hover: #0a84d6;
+  --primary: #0074c8;
+  --primary-hover: #0062ab;
+  --primary-soft: #e1effb;
+  --primary-line: #0074c8;
   --on-primary: #ffffff;
   --link: #000000;
   --focus: #1b1b1b;
@@ -94,7 +96,10 @@
     --accent: #f1f1f1;
     --on-accent: #111111;
     --accent-soft: #303030;
-    --primary-hover: #33aaff;
+    --primary: #0a78d0;
+    --primary-hover: #0068b4;
+    --primary-soft: #15354f;
+    --primary-line: #4db1ff;
     --link: #ffffff;
     --focus: #f1f1f1;
     --knob: #262626;
@@ -120,7 +125,7 @@
 /* ===== BASE ===== */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: calc(13 * var(--px)); line-height: 1.5; font-variant-emoji: text; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: calc(14 * var(--px)); line-height: 1.5; font-variant-emoji: text; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: calc(2 * var(--px)) solid var(--focus); outline-offset: 1px; }
 [hidden] { display: none !important; }
@@ -130,7 +135,7 @@ a { color: var(--link); }
 button, .filebtn {
   display: inline-flex; align-items: center; justify-content: center; gap: calc(6 * var(--px)); min-height: var(--h-control);
   border: none; background: var(--control); color: var(--ink);
-  border-radius: var(--radius-s); padding: calc(3 * var(--px)) calc(12 * var(--px)); cursor: pointer; font-size: calc(13 * var(--px)); font-weight: 500; line-height: 1.3;
+  border-radius: var(--radius-s); padding: calc(3 * var(--px)) calc(12 * var(--px)); cursor: pointer; font-size: calc(14 * var(--px)); font-weight: 500; line-height: 1.3;
   transition: background-color .12s; white-space: nowrap;
 }
 button:hover:not(:disabled), .filebtn:hover { background: var(--control-hover); }
@@ -146,7 +151,7 @@ button.big { min-height: calc(40 * var(--px)); padding: 0 calc(24 * var(--px)); 
 .filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 select {
   min-height: var(--h-control); width: 100%; background: var(--surface-2); border: 1px solid var(--line-strong);
-  border-radius: var(--radius-s); padding: calc(3 * var(--px)) calc(28 * var(--px)) calc(3 * var(--px)) calc(8 * var(--px)); font-size: calc(13 * var(--px)); appearance: none;
+  border-radius: var(--radius-s); padding: calc(3 * var(--px)) calc(28 * var(--px)) calc(3 * var(--px)) calc(8 * var(--px)); font-size: calc(14 * var(--px)); appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23777' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right calc(9 * var(--px)) center;
 }
@@ -154,16 +159,16 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .icon { width: calc(14 * var(--px)); height: calc(14 * var(--px)); display: inline-block; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
 .i-swap { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16'/%3E%3C/svg%3E"); }
 .i-x { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E"); }
-.switch { display: inline-flex; align-items: center; gap: calc(8 * var(--px)); cursor: pointer; font-size: calc(13 * var(--px)); white-space: nowrap; }
+.switch { display: inline-flex; align-items: center; gap: calc(8 * var(--px)); cursor: pointer; font-size: calc(14 * var(--px)); white-space: nowrap; }
 .switch input { appearance: none; width: calc(36 * var(--px)); height: calc(20 * var(--px)); border-radius: calc(999 * var(--px)); background: var(--control-hover); position: relative; margin: 0; cursor: pointer; transition: background .175s; }
 .switch input::before { content: ""; position: absolute; top: calc(2 * var(--px)); left: calc(2 * var(--px)); width: calc(16 * var(--px)); height: calc(16 * var(--px)); border-radius: 50%; background: var(--knob); transition: transform .175s cubic-bezier(.24, 1, .4, 1); }
-.switch input:checked { background: var(--accent); }
+.switch input:checked { background: var(--primary); }
 .switch input:checked::before { transform: translateX(calc(16 * var(--px))); }
 .seg { display: inline-flex; gap: calc(2 * var(--px)); padding: calc(2 * var(--px)); border-radius: var(--radius-s); background: var(--control); }
 .seg button { min-height: calc(26 * var(--px)); padding: calc(2 * var(--px)) calc(10 * var(--px)); border-radius: calc(var(--radius-s) - calc(2 * var(--px))); background: transparent; color: var(--muted); font-size: calc(12 * var(--px)); }
 .seg button:hover:not(:disabled) { background: var(--control); color: var(--ink); }
-.seg button[aria-pressed="true"], .seg button[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-.badge { display: inline-flex; align-items: center; min-height: calc(18 * var(--px)); padding: 0 calc(7 * var(--px)); border-radius: calc(999 * var(--px)); font-size: calc(11 * var(--px)); font-weight: 700; color: var(--on-badge); letter-spacing: .02em; }
+.seg button[aria-pressed="true"], .seg button[aria-pressed="true"]:hover:not(:disabled) { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 0 0 1px var(--line-strong); }
+.badge { display: inline-flex; align-items: center; min-height: calc(18 * var(--px)); padding: 0 calc(7 * var(--px)); border-radius: calc(999 * var(--px)); font-size: calc(12 * var(--px)); font-weight: 700; color: var(--on-badge); letter-spacing: .02em; }
 .badge.pdf { background: var(--badge-pdf); }
 .badge.docx { background: var(--badge-word); }
 .badge.xlsx { background: var(--badge-excel); }
@@ -230,8 +235,8 @@ select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px 
 .drop-arrow .icon { width: calc(20 * var(--px)); height: calc(20 * var(--px)); }
 .i-arrow { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); }
 .page-pair .pg-cell .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.page-tag { display: inline-flex; align-items: center; min-height: calc(18 * var(--px)); padding: 0 calc(7 * var(--px)); border-radius: calc(999 * var(--px)); font-size: calc(11 * var(--px)); font-weight: 700; background: var(--accent-soft, var(--control)); color: var(--accent, var(--text)); white-space: nowrap; }
-.side-tag { display: inline-flex; align-items: center; min-height: calc(18 * var(--px)); padding: 0 calc(7 * var(--px)); border-radius: calc(999 * var(--px)); font-size: calc(11 * var(--px)); font-weight: 600; background: var(--control); color: var(--muted); white-space: nowrap; }
+.page-tag { display: inline-flex; align-items: center; min-height: calc(18 * var(--px)); padding: 0 calc(7 * var(--px)); border-radius: calc(999 * var(--px)); font-size: calc(12 * var(--px)); font-weight: 700; background: var(--accent-soft, var(--control)); color: var(--accent, var(--text)); white-space: nowrap; }
+.side-tag { display: inline-flex; align-items: center; min-height: calc(18 * var(--px)); padding: 0 calc(7 * var(--px)); border-radius: calc(999 * var(--px)); font-size: calc(12 * var(--px)); font-weight: 600; background: var(--control); color: var(--muted); white-space: nowrap; }
 @media (max-width: 700px) { .drops { grid-template-columns: 1fr; gap: calc(8 * var(--px)); } }
 body.dragging .drop { border-color: var(--muted); }
 .pair-list { position: relative; display: flex; flex-direction: column; gap: calc(12 * var(--px)); }
@@ -291,13 +296,13 @@ body.pair-busy-on .drop-auto { cursor: progress; }
 .privacy { display: flex; align-items: center; gap: calc(8 * var(--px)); font-size: calc(12 * var(--px)); color: var(--muted); }
 
 /* ===== PAIR EDITOR ===== */
-table.grid { width: 100%; border-collapse: collapse; font-size: calc(13 * var(--px)); }
+table.grid { width: 100%; border-collapse: collapse; font-size: calc(14 * var(--px)); }
 table.grid th, table.grid td { border-bottom: 1px solid var(--line); padding: calc(6 * var(--px)) calc(8 * var(--px)); text-align: left; vertical-align: middle; }
 table.grid th { font-size: calc(12 * var(--px)); font-weight: 600; color: var(--muted); background: var(--surface); white-space: nowrap; }
 table.grid th + th, table.grid td + td, table.grid th + td, table.grid td + th { border-left: 1px solid var(--line); }
 table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pairs td.file { min-width: calc(220 * var(--px)); }
-.pairs td.file .sub { display: block; color: var(--muted); font-size: calc(11 * var(--px)); margin-top: calc(2 * var(--px)); overflow-wrap: anywhere; }
+.pairs td.file .sub { display: block; color: var(--muted); font-size: calc(12 * var(--px)); margin-top: calc(2 * var(--px)); overflow-wrap: anywhere; }
 .pairs .swap { width: calc(32 * var(--px)); padding: 0; }
 .pgrid { margin-top: calc(4 * var(--px)); }
 .pg-row { display: grid; grid-template-columns: repeat(var(--zones, 2), minmax(0, 1fr)); gap: calc(12 * var(--px)); padding: calc(5 * var(--px)) 0; border-bottom: 1px solid var(--line); align-items: center; }
@@ -319,9 +324,9 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .mchip.lifted { z-index: 5; cursor: grabbing; box-shadow: var(--shadow-high); border-color: var(--accent); }
 .mchip .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mchip .grip { color: var(--muted); cursor: grab; }
-.mchip .mv { min-width: calc(24 * var(--px)); min-height: calc(24 * var(--px)); padding: 0; font-size: calc(11 * var(--px)); }
+.mchip .mv { min-width: calc(24 * var(--px)); min-height: calc(24 * var(--px)); padding: 0; font-size: calc(12 * var(--px)); }
 .mstate.ng { color: var(--hl-del-line); }
-.pair-reason { display: inline-block; min-width: 7.5em; font-size: calc(11 * var(--px)); color: var(--muted); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.pair-reason { display: inline-block; min-width: 7.5em; font-size: calc(12 * var(--px)); color: var(--muted); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .unmatched { border: 1px solid var(--line); }
 .unmatched-head { display: flex; align-items: center; gap: calc(10 * var(--px)); padding: calc(8 * var(--px)) calc(10 * var(--px)); background: var(--section-head); border-bottom: 1px solid var(--line); font-weight: 600; }
 .unmatched-head .spacer { flex: 1; }
@@ -343,9 +348,8 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 /* ===== SUMMARY ===== */
 .summary tbody tr { cursor: pointer; }
 .summary tbody tr:hover td { background: var(--control); }
-.summary tbody tr.selected td { background: var(--selected-fill); box-shadow: inset 0 calc(2 * var(--px)) 0 var(--accent), inset 0 calc(-2 * var(--px)) 0 var(--accent); }
-.summary tbody tr.selected td:first-child { box-shadow: inset 0 calc(2 * var(--px)) 0 var(--accent), inset 0 calc(-2 * var(--px)) 0 var(--accent), inset calc(2 * var(--px)) 0 0 var(--accent); }
-.summary tbody tr.selected td:last-child { box-shadow: inset 0 calc(2 * var(--px)) 0 var(--accent), inset 0 calc(-2 * var(--px)) 0 var(--accent), inset calc(-2 * var(--px)) 0 0 var(--accent); }
+.summary tbody tr.selected td { background: var(--primary-soft); }
+.summary tbody tr.selected td:first-child { box-shadow: inset calc(3 * var(--px)) 0 0 var(--primary-line); }
 .summary td.name { min-width: calc(160 * var(--px)); max-width: calc(320 * var(--px)); overflow-wrap: anywhere; }
 .summary td.warn { max-width: calc(260 * var(--px)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .summary tr.set-head td { background: var(--control); border-top: calc(2 * var(--px)) solid var(--line); padding: calc(4 * var(--px)) calc(8 * var(--px)); font-size: calc(12 * var(--px)); cursor: default; }
@@ -361,7 +365,7 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .summary .warn { color: var(--danger); font-size: calc(12 * var(--px)); }
 
 .state { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); white-space: nowrap; }
-.est { font-size: calc(11 * var(--px)); color: var(--muted); margin-left: calc(2 * var(--px)); }
+.est { font-size: calc(12 * var(--px)); color: var(--muted); margin-left: calc(2 * var(--px)); }
 
 
 /* ===== DETAIL ===== */
@@ -375,8 +379,16 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .list-filter .spacer { flex: 1; }
 .list-filter .seg button { padding-inline: calc(8 * var(--px)); }
 .legend .d-del { text-decoration: none; }
-#detail-alerts { display: flex; flex-wrap: wrap; gap: calc(4 * var(--px)); }
-#detail-alerts > .alert { flex: 1 1 auto; }
+.notes { position: relative; font-size: calc(12 * var(--px)); }
+.notes > summary { display: flex; align-items: center; gap: calc(8 * var(--px)); min-height: calc(28 * var(--px)); padding: 0 calc(10 * var(--px)); border-radius: calc(6 * var(--px)); background: var(--control); cursor: pointer; list-style: none; }
+.notes > summary::-webkit-details-marker { display: none; }
+.notes > summary > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes > summary > small { flex: none; margin-left: auto; font-size: inherit; color: var(--muted); }
+.notes.warn > summary { background: var(--danger-soft); }
+.notes b { flex: none; color: var(--muted); }
+.notes .warn b, .notes.warn > summary b { color: var(--danger); }
+.notes > ul { position: absolute; left: 0; right: 0; top: calc(100% + 4 * var(--px)); z-index: 25; margin: 0; padding: calc(8 * var(--px)) calc(12 * var(--px)); list-style: none; border-radius: var(--radius-s); background: var(--surface); box-shadow: var(--shadow-high); }
+.notes > ul li { display: flex; gap: calc(8 * var(--px)); padding: calc(4 * var(--px)) 0; }
 #detail-alerts:empty { display: none; }
 .alert { padding: calc(8 * var(--px)) calc(12 * var(--px)); background: var(--warn-soft); color: var(--on-warn-soft); font-size: calc(12 * var(--px)); }
 .alert.error { background: var(--danger-soft); color: var(--danger); }
@@ -427,7 +439,7 @@ button.bar-btn:hover:not(:disabled) { background: var(--control-hover); color: v
 .run-head { display: flex; align-items: baseline; justify-content: space-between; gap: calc(12 * var(--px)); }
 .run-title { font-size: calc(18 * var(--px)); font-weight: 700; }
 .run-pct { font-size: calc(18 * var(--px)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.run-now { display: flex; justify-content: space-between; gap: calc(12 * var(--px)); min-height: 1.5em; font-size: calc(13 * var(--px)); }
+.run-now { display: flex; justify-content: space-between; gap: calc(12 * var(--px)); min-height: 1.5em; font-size: calc(14 * var(--px)); }
 .run-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .run-stage { flex: none; color: var(--muted); }
 .run-list { position: relative; list-style: none; margin: calc(4 * var(--px)) 0 0; padding: 0; min-height: 0; max-height: calc(360 * var(--px)); overflow: auto; border-top: 1px solid var(--line); }
@@ -437,7 +449,7 @@ button.bar-btn:hover:not(:disabled) { background: var(--control-hover); color: v
 .run-list li.done { color: var(--ink); }
 .run-list li.error .run-state { color: var(--danger); }
 .run-list .dot { justify-self: center; }
-.run-list .spinner { width: calc(14 * var(--px)); height: calc(14 * var(--px)); border-top-color: var(--primary); }
+.run-list .spinner { width: calc(14 * var(--px)); height: calc(14 * var(--px)); border-top-color: var(--primary-line); }
 .run-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .run-combo, .run-state { font-size: calc(12 * var(--px)); color: var(--muted); font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
@@ -448,7 +460,7 @@ button.bar-btn:hover:not(:disabled) { background: var(--control-hover); color: v
 .collapsed > .area-bar .i-collapse.to-right { transform: rotate(-90deg); }
 :is(.detail-grid > .area.collapsed, .detail-grid > .area-ph:not(.pv-slot, .lens-slot), #sec-result > .psec-body > #area-summary.collapsed, #sec-result > .psec-body > .area-ph:first-child) > .area-bar { flex: 1; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: calc(4 * var(--px)); padding: calc(8 * var(--px)) 0; border-bottom: none; }
 :is(.detail-grid > .area.collapsed, #sec-result > .psec-body > #area-summary.collapsed) > .area-bar > :not(.area-tools, .area-rail), :is(.detail-grid > .area-ph:not(.pv-slot, .lens-slot), #sec-result > .psec-body > .area-ph:first-child) > .area-bar > :not([data-act], .area-rail) { display: none; }
-.area-rail { display: none; font-size: calc(11 * var(--px)); font-weight: 600; white-space: nowrap; }
+.area-rail { display: none; font-size: calc(12 * var(--px)); font-weight: 600; white-space: nowrap; }
 :is(.area.collapsed, .detail-grid > .area-ph:not(.pv-slot, .lens-slot), #sec-result > .psec-body > .area-ph:first-child) > .area-bar > .area-rail { display: block; }
 :is(.detail-grid > .area.collapsed, #sec-result > .psec-body > #area-summary.collapsed) > .area-bar > .area-tools { flex-direction: column; margin: 0; padding: 0; }
 .area.collapsed > .area-bar > .area-tools:not(.area-tools-title) { display: contents; }
@@ -475,11 +487,12 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: calc(
 .flicker-ind[data-side="B"] { background: var(--diff-add-bg); color: var(--diff-add-ink); }
 .change-list { overflow: auto; }
 .change-list ol { list-style: none; margin: 0; padding: 0; }
-.change-list li { display: grid; grid-template-columns: calc(8 * var(--px)) minmax(0, 1fr) auto; gap: calc(8 * var(--px)); align-items: start; padding: calc(8 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); cursor: pointer; overflow-wrap: anywhere; }
+.change-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(8 * var(--px)); align-items: start; padding: calc(8 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); cursor: pointer; overflow-wrap: anywhere; }
 .change-list li:hover { background: var(--control); }
-.change-list li.active { background: var(--accent); color: var(--on-accent); }
-.change-list li .mark { width: calc(8 * var(--px)); height: calc(8 * var(--px)); margin-top: calc(6 * var(--px)); border-radius: calc(2 * var(--px)); }
-.change-list li .tag { display: inline-block; margin-right: calc(6 * var(--px)); padding: 0 calc(6 * var(--px)); border-radius: calc(999 * var(--px)); background: var(--control); color: var(--ink); font-size: calc(11 * var(--px)); font-weight: 600; }
+.change-list li.active { background: var(--primary-soft); box-shadow: inset calc(3 * var(--px)) 0 0 var(--primary-line); }
+.change-list li .mark { padding: 0 calc(5 * var(--px)); border-radius: calc(4 * var(--px)); font-size: calc(12 * var(--px)); font-weight: 600; line-height: calc(20 * var(--px)); white-space: nowrap; }
+.change-list li .mark:empty { width: calc(8 * var(--px)); height: calc(8 * var(--px)); margin-top: calc(6 * var(--px)); padding: 0; border-radius: calc(2 * var(--px)); }
+.change-list li .tag { display: inline-block; margin-right: calc(6 * var(--px)); padding: 0 calc(6 * var(--px)); border-radius: calc(999 * var(--px)); background: var(--control); color: var(--ink); font-size: calc(12 * var(--px)); font-weight: 600; }
 .change-list li.simple { grid-template-columns: minmax(5em, auto) 1fr; gap: calc(10 * var(--px)); align-items: center; padding: calc(6 * var(--px)) calc(12 * var(--px)); }
 .change-list li.simple .loc { font-weight: 600; }
 .change-list .rv-tools { display: inline-flex; align-items: center; gap: calc(4 * var(--px)); }
@@ -487,26 +500,24 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: calc(
 .change-list .rv-memo { min-height: 0; width: calc(24 * var(--px)); height: calc(22 * var(--px)); padding: 0; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
 .change-list .rv-memo svg { width: calc(15 * var(--px)); height: calc(15 * var(--px)); }
 .change-list .rv-memo.has { color: var(--accent); }
-.change-list li.active .rv-memo { color: var(--on-accent); }
 .change-list li.rv-done:not(.active) { background: color-mix(in srgb, var(--hl-add-fill) 45%, transparent); }
 .change-list li.rv-done:not(.active) .li-body { color: var(--muted); }
 .change-list .rv-note { display: block; margin-top: calc(4 * var(--px)); padding: calc(3 * var(--px)) calc(8 * var(--px)); border-left: calc(3 * var(--px)) solid var(--hl-chg-line); background: var(--control); color: var(--ink); font-size: calc(12 * var(--px)); white-space: pre-wrap; border-radius: calc(2 * var(--px)); }
-.change-list li.active .rv-note { background: color-mix(in srgb, var(--on-accent) 18%, transparent); color: var(--on-accent); }
 .change-list .rv-edit { grid-column: 1 / -1; display: flex; flex-direction: column; gap: calc(6 * var(--px)); }
 .change-list .rv-edit textarea { width: 100%; font: inherit; font-size: calc(12 * var(--px)); padding: calc(6 * var(--px)) calc(8 * var(--px)); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); background: var(--surface); color: var(--ink); resize: vertical; }
 .summary td.rv-cell { font-weight: 600; }
 .summary td.rv-all { color: var(--hl-add-line); }
 .change-list li.simple .kinds { display: flex; flex-wrap: wrap; gap: calc(6 * var(--px)); }
 .change-list li.simple .kinds span { padding: 1px calc(8 * var(--px)); border-radius: calc(999 * var(--px)); font-size: calc(12 * var(--px)); cursor: pointer; }
-.change-list li.simple.active .kinds span { outline: 1px solid var(--on-accent); }
 .change-list .empty { padding: calc(16 * var(--px)); color: var(--muted); }
-.mark.chg { background: var(--lamp); }
-.mark.add { background: var(--ok); }
-.mark.del { background: var(--danger-fill); }
+.mark.chg { background: var(--diff-chg-bg); color: var(--diff-chg-ink); }
+.mark.add { background: var(--diff-add-bg); color: var(--diff-add-ink); }
+.mark.del { background: var(--diff-del-bg); color: var(--diff-del-ink); }
 .mark.same { background: var(--line-strong); }
 .change-list li.pg-entry .li-body { font-weight: 700; }
 .change-list li.pg-sub { padding-left: calc(22 * var(--px)); }
 .compare { overflow: auto; position: relative; }
+.compare:has(> .pv-root > :is(.pv-row, .pv-docs)) { background: var(--bg); }
 .cmp-head { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); background: var(--section-head); border-bottom: 1px solid var(--line); font-size: calc(12 * var(--px)); font-weight: 600; }
 .cmp-head div { padding: calc(6 * var(--px)) calc(12 * var(--px)); overflow-wrap: anywhere; }
 .cmp-head div + div { border-left: 1px solid var(--line); }
@@ -553,7 +564,6 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: calc(
 .steps small { font-size: calc(12 * var(--px)); font-weight: 400; color: var(--muted); }
 .steps small:empty { display: none; }
 .steps button[aria-current="step"] small { color: inherit; }
-.view-tabs button[aria-pressed="true"], .view-tabs button[aria-pressed="true"]:hover:not(:disabled) { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
 .libs span:has(.dot.ok) { display: none; }
 .menu { position: relative; }
 .menu > summary { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); min-height: var(--h-control); padding: 0 calc(12 * var(--px)); border-radius: var(--radius-s); background: var(--control); font-weight: 500; white-space: nowrap; cursor: pointer; user-select: none; list-style: none; }
@@ -587,6 +597,10 @@ body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
 #detail-alerts { flex: none; padding: 0 calc(12 * var(--px)) calc(6 * var(--px)); }
 #sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)), #sec-result > .psec-body:has(> #detail[hidden]) { grid-template-columns: minmax(0, 1fr); }
 #sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)) > :not(#area-summary) { display: none; }
+.file-filter { align-self: flex-start; margin: calc(8 * var(--px)) calc(12 * var(--px)); }
+.area-body:not(:has(> .status.done)) > .file-filter { display: none; }
+.summary tr.none td { padding: calc(16 * var(--px)) calc(12 * var(--px)); color: var(--muted); cursor: default; }
+.summary tr.quiet td.fl, .summary tr.quiet td:not(.fl) { color: var(--muted); }
 .summary td.fl, .summary tr.set-head.solo, .summary.solo-only .combo { display: none; }
 #area-summary .status.done :is(.progress, .pct) { display: none; }
 #sec-result.wide #area-summary > .area-bar { & #btn-summary-wide { order: -1; } & .area-tools { display: none; } }
@@ -603,17 +617,18 @@ body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
 #sec-result:not(.wide) > .psec-body:not(:has(> #detail[hidden])) > #area-summary {
   & > .area-body { padding: 0; gap: 0; }
   & .status { padding: calc(8 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); }
-  & thead, & tbody td:not(.fl), & tr.set-head.solo { display: none; }
+  & thead, & tbody tr[data-pair] td:not(.fl), & tr.set-head.solo { display: none; }
   & :is(table, tbody, tr) { display: block; }
   & tr.set-head td { display: block; padding: calc(5 * var(--px)) calc(12 * var(--px)); border-top: none; }
-  & td.fl { display: grid; border-left: none; grid-template-columns: calc(78 * var(--px)) minmax(0, 1fr) auto; line-height: 1.3; align-items: center; gap: calc(6 * var(--px)); min-height: calc(36 * var(--px)); padding: calc(4 * var(--px)) calc(12 * var(--px)); box-shadow: none; }
+  & td.fl { display: grid; border-left: none; grid-template-columns: calc(84 * var(--px)) minmax(0, 1fr) auto; line-height: 1.3; align-items: center; gap: calc(6 * var(--px)); min-height: calc(36 * var(--px)); padding: calc(4 * var(--px)) calc(12 * var(--px)); box-shadow: none; }
   & tr:not(.solo) td.fl { grid-template-columns: calc(44 * var(--px)) minmax(0, 1fr) auto; }
-  & tr.selected td.fl { background: var(--accent-soft); box-shadow: inset calc(3 * var(--px)) 0 0 var(--primary); font-weight: 600; }
+  & tr.selected td.fl { background: var(--primary-soft); box-shadow: inset calc(3 * var(--px)) 0 0 var(--primary-line); font-weight: 600; }
 }
-.fl-kind, .fl-count { font-size: calc(11 * var(--px)); font-weight: 400; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fl-kind, .fl-count { font-size: calc(12 * var(--px)); font-weight: 400; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fl-count.left { color: var(--ink); font-weight: 600; }
 .fl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fl-end { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); }
-.fl-warn { padding: 0 calc(4 * var(--px)); border: 1px solid var(--lamp); border-radius: calc(4 * var(--px)); font-size: calc(11 * var(--px)); font-weight: 400; cursor: help; }
+.fl-warn { padding: 0 calc(4 * var(--px)); border-radius: calc(4 * var(--px)); background: var(--danger-soft); color: var(--danger); font-size: calc(12 * var(--px)); font-weight: 600; cursor: help; }
 #area-preview:not(.collapsed) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
 #area-preview:not(.collapsed) > .area-bar { grid-area: 1 / 1; }
 #area-preview:not(.collapsed):not(:has(> .pv-controls)) > .area-bar { grid-column: 1 / -1; }
@@ -643,8 +658,8 @@ body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
 .opt { position: relative; display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--px)); min-height: calc(34 * var(--px)); padding: calc(2 * var(--px)) calc(6 * var(--px)); margin: 0 calc(-6 * var(--px)); border-radius: var(--radius-xs); outline: none; }
 .opt:hover, .opt:focus-within { background: var(--control); }
 .opt .switch { flex: 1; min-width: 0; white-space: normal; }
-.opt-label { font-size: calc(13 * var(--px)); color: var(--ink); display: inline-flex; align-items: center; gap: calc(6 * var(--px)); }
-.opt-i { flex: none; display: inline-grid; place-items: center; width: calc(15 * var(--px)); height: calc(15 * var(--px)); border-radius: 50%; border: 1px solid var(--line-strong); color: var(--muted); font-size: calc(10 * var(--px)); font-weight: 600; line-height: 1; cursor: help; }
+.opt-label { font-size: calc(14 * var(--px)); color: var(--ink); display: inline-flex; align-items: center; gap: calc(6 * var(--px)); }
+.opt-i { flex: none; display: inline-grid; place-items: center; width: calc(15 * var(--px)); height: calc(15 * var(--px)); border-radius: 50%; border: 1px solid var(--line-strong); color: var(--muted); font-size: calc(12 * var(--px)); font-weight: 600; line-height: 1; cursor: help; }
 .opt .tip { display: none; position: absolute; left: 0; right: 0; top: calc(100% + calc(4 * var(--px))); z-index: 30; padding: calc(8 * var(--px)) calc(10 * var(--px)); border-radius: var(--radius-s); background: var(--ink); color: var(--surface); box-shadow: var(--shadow-high); font-size: calc(12 * var(--px)); line-height: 1.6; font-weight: 400; pointer-events: none; }
 .opt:hover > .tip, .opt:focus-visible > .tip { display: flex; flex-direction: column; gap: calc(4 * var(--px)); }
 .tip-line { display: grid; grid-template-columns: auto 1fr; gap: calc(8 * var(--px)); }
@@ -655,7 +670,7 @@ body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
 .opt-col { align-items: flex-start; }
 .opt-col .opt-label { flex-direction: column; align-items: flex-start; gap: calc(2 * var(--px)); padding: calc(6 * var(--px)) 0; }
 .opt-col .opt-i { position: absolute; right: calc(6 * var(--px)); top: calc(10 * var(--px)); }
-.scope-line { display: block; font-size: calc(13 * var(--px)); }
+.scope-line { display: block; font-size: calc(14 * var(--px)); }
 .scope-line.muted { color: var(--muted); }
 .scope-actions { display: flex; gap: calc(8 * var(--px)); margin-top: calc(6 * var(--px)); }
 #scope-card .note { margin: calc(4 * var(--px)) 0 0; }
@@ -664,7 +679,7 @@ body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
 .pv-page.has-clip { overflow: hidden; }
 .pv-clip { position: absolute; outline: calc(1.5 * var(--px)) dashed var(--accent); box-shadow: 0 0 0 calc(4000 * var(--px)) rgba(120, 120, 120, .18); pointer-events: none; }
 .page-jump { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); font-size: calc(12 * var(--px)); color: var(--muted); }
-.page-jump input { width: calc(72 * var(--px)); min-height: calc(28 * var(--px)); padding: calc(2 * var(--px)) calc(8 * var(--px)); font: inherit; font-size: calc(13 * var(--px)); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); }
+.page-jump input { width: calc(72 * var(--px)); min-height: calc(28 * var(--px)); padding: calc(2 * var(--px)) calc(8 * var(--px)); font: inherit; font-size: calc(14 * var(--px)); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); }
 
 .export-group { display: inline-flex; align-items: center; gap: calc(4 * var(--px)); padding: calc(3 * var(--px)); border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: transparent; }
 .export-label { display: inline-flex; align-items: center; padding: 0 calc(8 * var(--px)) 0 calc(6 * var(--px)); margin-right: calc(2 * var(--px)); border-right: 1px solid var(--line-strong); font-size: calc(12 * var(--px)); color: var(--muted); white-space: nowrap; cursor: default; user-select: none; }
@@ -696,7 +711,7 @@ dialog.dlg-scope[open] { display: flex; flex-direction: column; }
 .sd-cap { font-size: calc(12 * var(--px)); color: var(--muted); height: calc(20 * var(--px)); }
 .sd-box { position: absolute; border: calc(2 * var(--px)) solid; border-radius: calc(2 * var(--px)); pointer-events: none; opacity: .55; }
 .sd-box.on { opacity: 1; }
-.sd-box span { position: absolute; left: calc(-2 * var(--px)); bottom: 100%; padding: 1px calc(6 * var(--px)); font-size: calc(11 * var(--px)); color: #fff; white-space: nowrap; border-radius: calc(2 * var(--px)) calc(2 * var(--px)) 0 0; }
+.sd-box span { position: absolute; left: calc(-2 * var(--px)); bottom: 100%; padding: 1px calc(6 * var(--px)); font-size: calc(12 * var(--px)); color: #fff; white-space: nowrap; border-radius: calc(2 * var(--px)) calc(2 * var(--px)) 0 0; }
 .sd-nombre { border-color: #d97706; background: rgba(217, 119, 6, .14); }
 .sd-nombre span { background: #d97706; }
 .sd-area { border-color: #2563eb; background: rgba(37, 99, 235, .06); }
@@ -704,7 +719,7 @@ dialog.dlg-scope[open] { display: flex; flex-direction: column; }
 .sd-spread { text-align: center; font-size: calc(12 * var(--px)); color: var(--muted); padding: calc(4 * var(--px)) 0; }
 .sd-opts { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--px)) calc(22 * var(--px)); padding: calc(10 * var(--px)) calc(20 * var(--px)) calc(14 * var(--px)); border-top: 1px solid var(--line); }
 .sd-field { display: inline-flex; align-items: center; gap: calc(8 * var(--px)); }
-.sd-field input { width: calc(240 * var(--px)); min-height: calc(30 * var(--px)); padding: calc(2 * var(--px)) calc(8 * var(--px)); font: inherit; font-size: calc(13 * var(--px)); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); }
+.sd-field input { width: calc(240 * var(--px)); min-height: calc(30 * var(--px)); padding: calc(2 * var(--px)) calc(8 * var(--px)); font: inherit; font-size: calc(14 * var(--px)); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); }
 .sd-opts .note.bad, .sd-readout.bad { color: var(--danger, #c0392b); }
 .sd-readout { flex-basis: 100%; margin: 0; min-height: 1.6em; font-size: calc(12 * var(--px)); color: var(--muted); }
 .opt.disabled { opacity: .45; }
@@ -712,7 +727,7 @@ dialog.dlg-scope[open] { display: flex; flex-direction: column; }
 /* ===== VIEW STATES ===== */
 .pv-root { width: calc(100% * max(1, var(--zoom, 1))); margin: 0 auto; }
 .pv-root:not(.txt) > :is(.pv-row, .pv-docs) { padding-inline: calc(12 * var(--px) + (100% - 100% * min(1, var(--zoom, 1))) / 2); }
-.pv-root.txt { width: auto; font-size: calc(calc(13 * var(--px)) * var(--zoom, 1)); }
+.pv-root.txt { width: auto; font-size: calc(calc(14 * var(--px)) * var(--zoom, 1)); }
 .compare.no-hl .hl-box, .compare.no-hl span.hl-pin, .compare.no-hl .d-pin { display: none; }
 .compare.no-hl span.hl, .compare.no-hl .hl-block, .compare.no-hl td.hl-cell, .compare.no-hl .hl-img { outline: none; background: none; }
 .compare.no-hl :is(.d-add, .d-del, .d-chg) { background: none; color: inherit; text-decoration: none; }
@@ -744,7 +759,7 @@ body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .pse
 .toast { position: fixed; left: 50%; bottom: calc(24 * var(--px)); transform: translateX(-50%); z-index: 60; max-width: min(calc(640 * var(--px)), 92vw); padding: calc(10 * var(--px)) calc(16 * var(--px)); border-radius: var(--radius-s); background: var(--accent); color: var(--on-accent); font-size: calc(12 * var(--px)); }
 
 /* ===== PAGE VIEW ===== */
-.pv-note { padding: calc(6 * var(--px)) calc(12 * var(--px)); font-size: calc(12 * var(--px)); background: var(--warn-soft); color: var(--on-warn-soft); border-bottom: 1px solid var(--line); }
+.pv-note { padding: calc(6 * var(--px)) calc(12 * var(--px)); font-size: calc(12 * var(--px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--control); color: var(--muted); border-bottom: 1px solid var(--line); }
 .pv-row { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: calc(12 * var(--px)); padding: calc(10 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); background: var(--bg); }
 .pv-cell { min-width: 0; overflow: clip; overflow-clip-margin: calc(6 * var(--px)); }
 .pv-page { position: relative; width: 100%; aspect-ratio: 1 / 1.414; background: #ffffff; outline: 1px solid var(--line-strong); }
@@ -773,7 +788,7 @@ body.popup > .lens-area > .lens-split { display: none; }
 .lens.lens-full .lens-cell { min-height: 0; }
 .lens.lens-full .lens-vp { flex: 1 1 auto; height: auto; min-height: 0; }
 .lens:not(.lens-full) > .lens-hint { display: grid; align-items: center; height: var(--lens-h); }
-.lens-hint { grid-column: 1 / -1; align-self: center; justify-self: center; color: var(--muted); font-size: calc(13 * var(--px)); }
+.lens-hint { grid-column: 1 / -1; align-self: center; justify-self: center; color: var(--muted); font-size: calc(14 * var(--px)); }
 .hl-box { position: absolute; pointer-events: none; border: calc(2 * var(--px)) solid; border-radius: calc(2 * var(--px)); }
 .hl-box.hl-chg { border-color: var(--hl-chg-line); background: var(--hl-chg-fill); }
 .hl-box.hl-add { border-color: var(--hl-add-line); background: var(--hl-add-fill); }
@@ -840,7 +855,7 @@ dialog.dlg-opts { width: min(calc(1280 * var(--px)), 96vw); }
 .dlg-opts .dlg-head .spacer { flex: 1; }
 .dlg-opts .dlg-head h2 { flex: none; }
 .dlg-opts .opts { margin: 0; }
-.qs-impose { display: flex; align-items: center; gap: calc(10 * var(--px)); margin-bottom: calc(12 * var(--px)); font-size: calc(13 * var(--px)); }
+.qs-impose { display: flex; align-items: center; gap: calc(10 * var(--px)); margin-bottom: calc(12 * var(--px)); font-size: calc(14 * var(--px)); }
 
 /* ===== IMPOSE ===== */
 .imp-state:empty { display: none; }
@@ -850,7 +865,7 @@ dialog.dlg-opts { width: min(calc(1280 * var(--px)), 96vw); }
 .pv-page .imp-canvas { position: absolute; inset: 0; }
 .imp-ov { position: absolute; pointer-events: none; }
 .imp-ov .imp-cut { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--imp-op, 0.5); mix-blend-mode: multiply; }
-.imp-frame { position: absolute; inset: 0; border: calc(2 * var(--px)) solid var(--ok); font-size: calc(11 * var(--px)); font-weight: 700; color: var(--ok); padding: calc(2 * var(--px)) calc(4 * var(--px)); white-space: nowrap; overflow: hidden; }
+.imp-frame { position: absolute; inset: 0; border: calc(2 * var(--px)) solid var(--ok); font-size: calc(12 * var(--px)); font-weight: 700; color: var(--ok); padding: calc(2 * var(--px)) calc(4 * var(--px)); white-space: nowrap; overflow: hidden; }
 .imp-ov.imp-chg .imp-frame { border-color: var(--hl-chg-line); color: var(--hl-chg-line); }
 .hl-box.imp-miss { border-width: calc(3 * var(--px)); border-style: dashed; }
 .imp-tools { display: flex; align-items: center; gap: calc(12 * var(--px)); padding: calc(6 * var(--px)) calc(12 * var(--px)); font-size: calc(12 * var(--px)); color: var(--muted); }
@@ -862,7 +877,7 @@ dialog.dlg-opts { width: min(calc(1280 * var(--px)), 96vw); }
 
 /* ===== DELIVERY CHECK ===== */
 .ck-dic { margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); padding: calc(8 * var(--px)) calc(10 * var(--px)); border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); }
-.ck-dic-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(4 * var(--px)) calc(12 * var(--px)); margin-bottom: calc(6 * var(--px)); font-size: calc(13 * var(--px)); }
+.ck-dic-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(4 * var(--px)) calc(12 * var(--px)); margin-bottom: calc(6 * var(--px)); font-size: calc(14 * var(--px)); }
 .ck-dic-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(340 * var(--px)), 1fr)); gap: calc(8 * var(--px)); margin-bottom: calc(6 * var(--px)); }
 .ck-dic-card { display: flex; gap: calc(10 * var(--px)); padding: calc(8 * var(--px)); border: 1px solid var(--line); border-radius: var(--radius-xs); font-size: calc(12 * var(--px)); }
 .ck-dic-card.warn { border-color: var(--hl-del-line); background: var(--diff-del-bg); }
@@ -887,7 +902,21 @@ dialog.dlg-paste { width: min(calc(1000 * var(--px)), 94vw); }
 dialog.dlg-check[open] { display: flex; flex-direction: column; }
 .dlg-check .dlg-head h2 { flex: none; }
 .dlg-check .dlg-head .spacer { flex: 1; }
-.ck-tabs { margin: calc(8 * var(--px)) calc(20 * var(--px)) 0; align-self: flex-start; flex-wrap: wrap; }
+.dlg-check .dlg-head { flex-wrap: wrap; }
+.ck-tabs { flex-wrap: wrap; }
+.ck-total { min-height: calc(28 * var(--px)); padding: 0 calc(12 * var(--px)); border-radius: calc(999 * var(--px)); background: var(--danger-soft); color: var(--danger); font-weight: 700; }
+.ck-total.ok { background: var(--diff-add-bg); color: var(--diff-add-ink); }
+.ck-sum { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--px)); margin: 0 0 calc(10 * var(--px)); padding: calc(8 * var(--px)) calc(12 * var(--px)); border-radius: var(--radius-s); background: var(--control); }
+.ck-sum b { margin-right: calc(4 * var(--px)); }
+.ck-bar .title-select { flex: 0 1 calc(320 * var(--px)); min-width: calc(160 * var(--px)); }
+.ck-bar .ck-plates { margin: 0; }
+.ck-hint { display: inline-flex; align-items: center; justify-content: center; width: calc(20 * var(--px)); height: calc(20 * var(--px)); border: 1px solid var(--line-strong); border-radius: 50%; color: var(--muted); font-size: calc(12 * var(--px)); cursor: help; }
+.ck-issues { position: sticky; top: 0; align-self: start; max-height: var(--ck-pane-h, 100%); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); background: var(--surface); font-size: calc(12 * var(--px)); }
+.ck-issue-file { padding: calc(6 * var(--px)) calc(10 * var(--px)) calc(2 * var(--px)); color: var(--muted); word-break: break-all; }
+.ck-issue { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: calc(8 * var(--px)); width: 100%; min-height: calc(32 * var(--px)); padding: calc(4 * var(--px)) calc(10 * var(--px)); border-radius: 0; border-bottom: 1px solid var(--line); background: transparent; font-size: inherit; text-align: left; white-space: normal; }
+.ck-issue .mark { padding: 0 calc(5 * var(--px)); border-radius: calc(4 * var(--px)); font-weight: 600; line-height: calc(20 * var(--px)); white-space: nowrap; background: var(--danger-soft); color: var(--danger); }
+.ck-issue .mark.minor { background: var(--control); color: var(--ink); }
+.ck-issues > .note { margin: 0; padding: calc(10 * var(--px)); }
 html.ck-lock, html.ck-lock body { overflow: hidden; }
 .ck-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: calc(10 * var(--px)) calc(20 * var(--px)) calc(24 * var(--px)); }
 .ck-body.ck-has-pane { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
@@ -898,13 +927,13 @@ html.ck-lock, html.ck-lock body { overflow: hidden; }
 .ck-pane .ck-file-h, .ck-pane .ck-side { top: 0; }
 .ck-pane .ck-side { max-height: var(--ck-pane-h, 100%); }
 .ck-bar { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--px)) calc(16 * var(--px)); margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); }
-.ck-field { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); font-size: calc(13 * var(--px)); }
+.ck-field { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); font-size: calc(14 * var(--px)); }
 .ck-field.ck-col { display: flex; flex-direction: column; align-items: stretch; gap: calc(4 * var(--px)); flex: 1; }
-.ck-field input[type="text"], .ck-field textarea { min-height: calc(30 * var(--px)); padding: calc(4 * var(--px)) calc(8 * var(--px)); font-size: calc(13 * var(--px)); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); }
+.ck-field input[type="text"], .ck-field textarea { min-height: calc(30 * var(--px)); padding: calc(4 * var(--px)) calc(8 * var(--px)); font-size: calc(14 * var(--px)); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); }
 .ck-field input.ck-wide { width: calc(360 * var(--px)); }
 .ck-field textarea { width: 100%; resize: vertical; }
 .ck-instr { display: flex; align-items: flex-end; gap: calc(10 * var(--px)); margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); }
-.ck-p { margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); font-size: calc(13 * var(--px)); }
+.ck-p { margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); font-size: calc(14 * var(--px)); }
 .ck-h { font-size: calc(14 * var(--px)); margin: calc(18 * var(--px)) 0 calc(6 * var(--px)); padding-bottom: calc(4 * var(--px)); border-bottom: calc(2 * var(--px)) solid var(--line); }
 .ck-scroll { overflow-x: auto; position: relative; }
 .ck-table.ck-fixed { table-layout: fixed; }
@@ -922,7 +951,7 @@ html.ck-lock, html.ck-lock body { overflow: hidden; }
 .ck-bad { color: var(--danger); font-weight: 600; }
 td.ck-bad { background: var(--danger-soft); }
 .link-btn { min-height: 0; padding: 0; background: transparent; color: inherit; text-decoration: underline; font-weight: inherit; }
-.ck-plates { display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--px)) calc(12 * var(--px)); margin: 0 0 calc(8 * var(--px)); font-size: calc(13 * var(--px)); }
+.ck-plates { display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--px)) calc(12 * var(--px)); margin: 0 0 calc(8 * var(--px)); font-size: calc(14 * var(--px)); }
 .ck-plates-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: calc(4 * var(--px)) calc(10 * var(--px)); padding: calc(3 * var(--px)) calc(10 * var(--px)); border: 1px solid var(--line); border-radius: var(--radius-s); }
 .ck-plates-group > b { font-size: calc(12 * var(--px)); color: var(--muted); }
 .ck-plate { display: inline-flex; align-items: center; gap: calc(5 * var(--px)); cursor: pointer; white-space: nowrap; }
@@ -935,17 +964,15 @@ td.ck-bad { background: var(--danger-soft); }
 .ck-thumb canvas { display: block; }
 .ck-hit { position: absolute; border: calc(1.5 * var(--px)) solid #e11d48; background: rgba(225, 29, 72, .12); pointer-events: none; }
 .ck-hit-text { border-style: dashed; }
-.ck-file-h { position: sticky; top: calc(var(--ck-sticky-h, 0px) - 10 * var(--px)); z-index: 4; display: flex; align-items: baseline; gap: calc(10 * var(--px)); padding: calc(6 * var(--px)) calc(10 * var(--px)); border-left: calc(4 * var(--px)) solid var(--accent); background: linear-gradient(var(--control), var(--control)), var(--surface); font-size: calc(13 * var(--px)); word-break: break-all; }
+.ck-file-h { position: sticky; top: calc(var(--ck-sticky-h, 0px) - 10 * var(--px)); z-index: 4; display: flex; align-items: baseline; gap: calc(10 * var(--px)); padding: calc(6 * var(--px)) calc(10 * var(--px)); border-left: calc(4 * var(--px)) solid var(--accent); background: linear-gradient(var(--control), var(--control)), var(--surface); font-size: calc(14 * var(--px)); word-break: break-all; }
 .ck-file { display: flex; flex-direction: column; gap: calc(14 * var(--px)); }
 .ck-file + .ck-file { margin-top: calc(10 * var(--px)); }
 .ck-file-h .note { font-weight: 400; }
 td.ck-font-cell:has(details) { cursor: pointer; }
-.ck-split { display: grid; grid-template-columns: calc(var(--ck-side-w) * var(--px)) calc(6 * var(--px)) minmax(0, 1fr); gap: calc(8 * var(--px)); align-items: stretch; }
+.ck-split { display: grid; grid-template-columns: calc(var(--ck-side-w) * var(--px)) calc(6 * var(--px)) calc(var(--ck-issue-w) * var(--px)) minmax(0, 1fr); gap: calc(8 * var(--px)); align-items: stretch; }
 .ck-split > .ck-side, .ck-split > .ck-spreads { align-self: start; }
 .ck-side-split { border-radius: calc(3 * var(--px)); }
 .ck-side { position: sticky; top: calc(var(--ck-sticky-h, 0px) - 10 * var(--px)); max-height: calc(var(--ck-body-h, 100vh) - var(--ck-sticky-h, 0px) + 10 * var(--px)); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); background: var(--surface); font-size: calc(12 * var(--px)); }
-.ck-side.ck-side-one { position: static; max-height: none; margin-bottom: calc(10 * var(--px)); }
-.ck-side-one .ck-side-row { cursor: default; }
 .ck-side-h { position: sticky; top: 0; z-index: 1; padding: calc(6 * var(--px)) calc(10 * var(--px)); background: linear-gradient(var(--section-head), var(--section-head)), var(--surface); border-bottom: 1px solid var(--line); font-weight: 600; }
 .ck-side-h .note { display: block; font-weight: 400; }
 .ck-side-row { display: grid; grid-template-columns: calc(18 * var(--px)) minmax(0, 1fr) var(--ck-pdf-w, auto); column-gap: calc(6 * var(--px)); row-gap: calc(2 * var(--px)); align-items: center; padding: calc(6 * var(--px)) calc(8 * var(--px)); border-bottom: 1px solid var(--line); cursor: pointer; }
@@ -953,10 +980,10 @@ td.ck-font-cell:has(details) { cursor: pointer; }
 .ck-side-row:hover { background: var(--control); }
 .ck-side-row.ck-side-off { cursor: default; color: var(--muted); opacity: 0.5; }
 .ck-side-row.ck-side-off:hover { background: none; }
-.ck-side-row.active { background: var(--accent-soft, var(--control)); box-shadow: inset calc(4 * var(--px)) 0 0 var(--accent); }
-.ck-side-row.ck-side-cols { cursor: default; padding-top: calc(3 * var(--px)); padding-bottom: calc(3 * var(--px)); background: var(--control); color: var(--muted); font-size: calc(11 * var(--px)); }
-.ck-side-tools { display: flex; align-items: center; justify-content: flex-end; gap: calc(6 * var(--px)); padding: calc(4 * var(--px)) calc(8 * var(--px)); border-bottom: 1px solid var(--line); color: var(--muted); font-size: calc(11 * var(--px)); }
-.ck-side-seg button { min-height: calc(22 * var(--px)); padding: 0 calc(6 * var(--px)); font-size: calc(11 * var(--px)); }
+.ck-side-row.active { background: var(--primary-soft); box-shadow: inset calc(3 * var(--px)) 0 0 var(--primary-line); }
+.ck-side-row.ck-side-cols { cursor: default; padding-top: calc(3 * var(--px)); padding-bottom: calc(3 * var(--px)); background: var(--control); color: var(--muted); font-size: calc(12 * var(--px)); }
+.ck-side-tools { display: flex; align-items: center; justify-content: flex-end; gap: calc(6 * var(--px)); padding: calc(4 * var(--px)) calc(8 * var(--px)); border-bottom: 1px solid var(--line); color: var(--muted); font-size: calc(12 * var(--px)); }
+.ck-side-seg button { min-height: calc(22 * var(--px)); padding: 0 calc(6 * var(--px)); font-size: calc(12 * var(--px)); }
 .ck-side-mark { font-weight: 700; text-align: center; }
 .ck-side-name { word-break: break-all; }
 .ck-side-list, .ck-side-pdf { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: calc(8 * var(--px)); }
@@ -982,7 +1009,7 @@ td.ck-font-cell:has(details) { cursor: pointer; }
 .ck-sp-page { display: flex; flex-direction: column; gap: calc(4 * var(--px)); }
 .ck-sp-page.ck-sp-bad .ck-thumb { outline: calc(2 * var(--px)) solid var(--danger); }
 .ck-sp-empty { visibility: hidden; }
-.ck-sp-cap { font-size: calc(11.5 * var(--px)); color: var(--muted); word-break: break-all; }
+.ck-sp-cap { font-size: calc(12 * var(--px)); color: var(--muted); word-break: break-all; }
 .ck-zoom { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--surface); }
 .ck-zoom-bar { display: flex; align-items: center; gap: calc(12 * var(--px)); padding: calc(8 * var(--px)) calc(16 * var(--px)); border-bottom: 1px solid var(--line); }
 .ck-zoom-bar .spacer { flex: 1; }
@@ -1000,22 +1027,22 @@ dialog::backdrop { background: var(--backdrop); }
 .dlg-body { padding: calc(16 * var(--px)) calc(24 * var(--px)) calc(24 * var(--px)); }
 .help-steps { list-style: none; margin: 0 0 calc(16 * var(--px)); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(10 * var(--px)); }
 .help-steps li { display: flex; align-items: center; gap: calc(10 * var(--px)); padding: calc(10 * var(--px)) calc(12 * var(--px)); border-radius: var(--radius-s); background: var(--surface-2); border: 1px solid var(--line); }
-.help-steps .hs-num { flex: none; width: calc(26 * var(--px)); height: calc(26 * var(--px)); border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: calc(13 * var(--px)); }
+.help-steps .hs-num { flex: none; width: calc(26 * var(--px)); height: calc(26 * var(--px)); border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: calc(14 * var(--px)); }
 .help-steps .hs-text { display: flex; flex-direction: column; min-width: 0; }
 .help-steps .hs-text b { font-size: calc(14 * var(--px)); }
 .help-steps .hs-text span { font-size: calc(12 * var(--px)); color: var(--muted); }
 .help-layout { display: grid; grid-template-columns: calc(150 * var(--px)) minmax(0, 1fr); gap: calc(20 * var(--px)); align-items: start; }
 .help-toc { position: sticky; top: calc(64 * var(--px)); display: flex; flex-direction: column; gap: calc(2 * var(--px)); }
-.help-toc-btn { justify-content: flex-start; text-align: left; min-height: calc(30 * var(--px)); padding: calc(4 * var(--px)) calc(10 * var(--px)); background: transparent; font-size: calc(13 * var(--px)); color: var(--muted); }
+.help-toc-btn { justify-content: flex-start; text-align: left; min-height: calc(30 * var(--px)); padding: calc(4 * var(--px)) calc(10 * var(--px)); background: transparent; font-size: calc(14 * var(--px)); color: var(--muted); }
 .help-toc-btn:hover:not(:disabled) { background: var(--control); color: var(--ink); }
 .help-sec { scroll-margin-top: calc(64 * var(--px)); }
 .help-sec + .help-sec { margin-top: calc(22 * var(--px)); }
 .help-sec h3 { font-size: calc(15 * var(--px)); margin: 0 0 calc(8 * var(--px)); padding-bottom: calc(6 * var(--px)); border-bottom: calc(2 * var(--px)) solid var(--line); }
-.help-lead { margin: 0 0 calc(8 * var(--px)); font-size: calc(13 * var(--px)); color: var(--muted); }
+.help-lead { margin: 0 0 calc(8 * var(--px)); font-size: calc(14 * var(--px)); color: var(--muted); }
 .help-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(8 * var(--px)); }
 .help-card { display: flex; flex-direction: column; gap: calc(3 * var(--px)); padding: calc(10 * var(--px)) calc(12 * var(--px)); border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--surface); line-height: 1.6; }
-.help-card b { font-size: calc(13 * var(--px)); }
-.help-card span { font-size: calc(12.5 * var(--px)); color: var(--muted); }
+.help-card b { font-size: calc(14 * var(--px)); }
+.help-card span { font-size: calc(12 * var(--px)); color: var(--muted); }
 @media (max-width: 760px) { .help-layout { grid-template-columns: 1fr; } .help-toc { display: none; } .help-cards, .help-steps { grid-template-columns: 1fr; } }
 
 @media (max-width: 900px) {
@@ -1099,6 +1126,7 @@ dialog::backdrop { background: var(--backdrop); }
         <div class="status-line"><span id="status-text"></span><span class="pct" id="status-pct">0%</span></div>
         <div class="progress"><div id="status-bar"></div></div>
       </div>
+      <div class="seg file-filter" id="file-filter" role="group" aria-label="ファイルの絞り込み" hidden></div>
       <table class="grid summary">
         <thead><tr><th>形式</th><th class="combo">比較</th><th>変更前</th><th>変更後</th><th class="num">変更箇所</th><th>内訳</th><th class="num">確認済み</th><th>注意</th><th></th></tr></thead>
         <tbody id="summary-body"></tbody>
@@ -1177,8 +1205,7 @@ dialog::backdrop { background: var(--backdrop); }
 </dialog>
 
 <dialog id="dlg-check" class="dlg-check">
-  <div class="dlg-head"><h2 id="ck-title"></h2><span class="note" id="ck-status"></span><span class="spacer"></span><button id="ck-close"></button></div>
-  <div class="seg ck-tabs" id="ck-tabs" role="group"></div>
+  <div class="dlg-head"><h2 id="ck-title"></h2><div class="seg ck-tabs" id="ck-tabs" role="group"></div><button type="button" class="ck-total" id="ck-total" hidden></button><span class="spacer"></span><span class="note" id="ck-status"></span><button id="ck-close"></button></div>
   <div class="ck-body" id="ck-body"></div>
 </dialog>
 
@@ -1429,7 +1456,7 @@ const USER_SETTINGS = {
     nombreSeqMin: 3,
     nombreSeqRatio: 0.3,
     zoomW: 900,
-    fit: { paneGap: 24, sideW: 160, listW: 360, listMin: 200, listMax: 900, capH: 64, fileHeadH: 40, gap: 4, minW: 120, minH: 160, resizeMs: 200 },
+    fit: { paneGap: 24, sideW: 160, listW: 300, issueW: 220, issueMin: 1100, listMin: 200, listMax: 900, capH: 64, fileHeadH: 40, gap: 4, minW: 120, minH: 160, resizeMs: 200 },
     plates: [
       { id: "c", label: "C", color: "#00a0e9" },
       { id: "m", label: "M", color: "#e4007f" },
@@ -1476,6 +1503,14 @@ const USER_SETTINGS = {
       noPdf: "PDFが読み込まれていません。先にPDFのファイル・フォルダを読み込んでください。",
       scanning: "解析中 {done}/{total}：{name}",
       scanned: "{n} ファイルを解析しました",
+      total: "要確認 {n} 件",
+      totalNone: "要確認なし",
+      totalTitle: "ファイルの一覧で、確認が必要な項目を表示します",
+      sumLabel: "確認が必要な項目",
+      sumItem: "{label} {n}",
+      issueTitle: "要確認のページ（{n}）",
+      issueNone: "要確認のページはありません",
+      issueNombre: "ノド側",
       scanFailed: "解析できませんでした：{msg}",
       encrypted: "保護されたPDFのため、色・フォントを解析できません",
       waiting: "解析中…",
@@ -1752,6 +1787,12 @@ const USER_SETTINGS = {
     fileSame: "差なし",
     fileChecked: "✓ 確認済",
     fileWarn: "注意",
+    fileLeft: "未確認 {n}",
+    fileFilters: { all: "すべて {n}", left: "未確認 {n}", warn: "注意 {n}" },
+    fileFilterNone: "当てはまるファイルはありません",
+    noteLabel: "補足",
+    notesMore: "ほか {n} 件 ▾",
+    notesOpen: "全文 ▾",
     quickSettings: "比較の設定",
     quickSettingsTitle: "検出の設定・面付比較・範囲の指定を変えます（下の設定エリアと連動します）",
     quickSettingsHead: "比較の設定",
@@ -1977,7 +2018,7 @@ const USER_SETTINGS = {
     stateError: "エラー",
     statusIdle: "比較を開始すると、ここに進み具合が出ます。",
     statusRun: "{i} / {n} 件目：{name} — {stage}",
-    statusDone: "{n} ペアの比較が終わりました（変更箇所 合計 {total} 件）。行を押すと詳細を表示します。",
+    statusDone: "{n} 組を比較しました（変更箇所 {total} 件）",
     stageReadBefore: "変更前を読み込み中",
     stageReadAfter: "変更後を読み込み中",
     stageCompare: "比較中",
@@ -2241,7 +2282,7 @@ const USER_SETTINGS = {
         { h: "外す", d: "欄の「外す」でその欄のファイルをまとめて、「×」で1つずつ外せます。" },
       ] },
       { title: "結果を見る", items: [
-        { h: "ファイル一覧", d: "左の列に、ファイルごとの確認の進み具合を並べます。行を押すと右に詳細が出ます。「表で表示」で、変更・追加・削除の内訳や注意の内容を表に広げて見られます。表の「開く」でそのファイルの結果へ、「結果に戻る」か Esc で元の3列に戻ります。" },
+        { h: "ファイル一覧", d: "左の列に、ファイルごとの確認の進み具合を並べます。行を押すと右に詳細が出ます。上の「未確認」「注意」で、見る必要のあるファイルだけに絞り込めます。「表で表示」で、変更・追加・削除の内訳や注意の内容を表に広げて見られます。表の「開く」でそのファイルの結果へ、「結果に戻る」か Esc で元の3列に戻ります。" },
         { h: "色の意味", d: "変更は橙、追加は緑、削除は赤。同じ色のボタンで絞り込めます。" },
         { h: "変更箇所の拡大", d: "一覧で項目を選ぶと、各欄の同じ場所を拡大して並べます。" },
         { h: "組み合わせの切り替え", d: "「①②③ 並べて」と「①→②」「①→③」「②⇔③」を切り替えられます。" },
@@ -2277,8 +2318,8 @@ const USER_SETTINGS = {
         { h: "2つの見え方", d: "プレビュー上部の「切り取って比較」は面付データをカット後の大きさに切り取って並べ、「面付に重ねる」はトンボ付きの面付データの上にカット後のPDFを半透明で重ねます（重ねる濃さは変えられます。煽り検版にも対応）。" },
       ] },
       { title: "納品チェック（PDF）", lead: "上部の「納品チェック」で、読み込んだPDFをまとめて確認します。比較を開始しなくても使えます（入れ漏れ・訂正ページは比較の結果を使います）。", items: [
-        { h: "ファイルの一覧", d: "ページ数、ページサイズ（混在・版どうしの違い。0.1pt 未満は誤差）、ファイル名のページ範囲とノンブル、フォント（アウトライン化の確認）、ノンブルが小口側か、特色名、CMYの残りを並べます。" },
-        { h: "特色・CMY", d: "特色のあるPDFで、K・特色以外の C・M・Y を使っている場所を赤い枠で示し、ページを「要確認」「ごく一部」に分けます。C・M・Y・K と特色の版ごとに表示をオン・オフでき、チェックを入れた版を含むページだけを並べます（すべてにチェックで全ページ）。単ページ・見開き（1ページ目を表紙にするかも選べます）で画面いっぱいに表示し、「フォルダごと」では左のPDFの一覧から各ファイルへ移動できます。「カラーチップをコピー」で、DIC の特色をチップと番号の表としてコピーし（特色が複数あるときは選べます）、Word・Excel・メールなどに貼り付けられます。" },
+        { h: "ファイルの一覧", d: "ページ数、ページサイズ（混在・版どうしの違い。0.1pt 未満は誤差）、ファイル名のページ範囲とノンブル、フォント（アウトライン化の確認）、ノンブルが小口側か、特色名、CMYの残りを並べます。上部の「要確認 ○件」と「確認が必要な項目」で、直す必要がありそうな箇所の数が分かり、押すとその欄へ移動します。" },
+        { h: "特色・CMY", d: "特色のあるPDFで、K・特色以外の C・M・Y を使っている場所を赤い枠で示し、ページを「要確認」「ごく一部」に分けます。左から、PDFの一覧・要確認のページ・紙面の3列で、ページを押すとその紙面へ移動します。C・M・Y・K と特色の版ごとに表示をオン・オフでき、チェックを入れた版を含むページだけを並べます（すべてにチェックで全ページ）。単ページ・見開き（1ページ目を表紙にするかも選べます）で画面いっぱいに表示し、「フォルダごと」では左のPDFの一覧から各ファイルへ移動できます。「カラーチップをコピー」で、DIC の特色をチップと番号の表としてコピーし（特色が複数あるときは選べます）、Word・Excel・メールなどに貼り付けられます。" },
         { h: "見開き・ページ順", d: "右開き・左開きの見開きで、ページ全体が画面に収まる大きさで並べ、各ページの上部の見出しを添えます。申し送りの見返しの指示を貼り付けると、指示の見開きがどこにあるか・左右が逆でないかを照合します。" },
         { h: "章の区切り", d: "ファイルごとの範囲・ノンブル・最初と最後の見出しと、前のファイルとの抜け・重なりを表示します。" },
         { h: "ファイル名", d: "一部訂正・新規・R8 新訂版のルールで前回と今回の名前を照合します。お客さんから指定されたファイル名を箇条書きで貼り付けて「照合」を押すと、今回のファイルがその名前になっているかを確認します。ノンブルを読み取れるPDFは、ページが正しい順番で並んでいるかも確認します。" },
@@ -9391,6 +9432,14 @@ class ResultView {
       this.setSummaryWide(false);
       this.onSelect(tr.dataset.pair);
     }, { signal });
+    this.fileFilter = "all";
+    this.fileSeg = Dom.byId("file-filter");
+    this.fileSeg.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-files]");
+      if (!b) return;
+      this.fileFilter = b.dataset.files;
+      this.onReviewChanged();
+    }, { signal });
     this.wideBtn = Dom.byId("btn-summary-wide");
     this.wideBtn.addEventListener("click", () => this.setSummaryWide(!this.summaryWide), { signal });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && this.summaryWide && !document.querySelector("dialog[open], .menu[open]")) this.setSummaryWide(false); }, { signal });
@@ -9643,9 +9692,21 @@ class ResultView {
   renderSummary(pairs, states, results, selectedId) {
     const T = USER_SETTINGS.text;
     let lastGroup = null, setNo = 0;
-    this.summaryBody.innerHTML = pairs.map((p) => {
+    const flags = new Map(pairs.map((p) => {
+      const res = results.get(p.cacheKey), st = (states.get(p.id) || {}).state;
+      const rc = res && st === "done" && this.review ? this.review.counts(p, res) : null;
+      return [p.id, { left: !!rc && rc.done < rc.total, warn: st === "error" || (!!res && st === "done" && res.warnings.length > 0) }];
+    }));
+    const tally = { all: pairs.length, left: 0, warn: 0 };
+    for (const f of flags.values()) { if (f.left) tally.left++; if (f.warn) tally.warn++; }
+    this.fileSeg.hidden = !pairs.length;
+    this.fileSeg.innerHTML = Object.entries(T.fileFilters).map(([k, l]) => `<button type="button" data-files="${k}" aria-pressed="${this.fileFilter === k}">${Util.fmt(l, { n: tally[k] })}</button>`).join("");
+    const setOf = new Map();
+    for (const p of pairs) if (!setOf.has(p.group)) setOf.set(p.group, ++setNo);
+    const shown = pairs.filter((p) => this.fileFilter === "all" || flags.get(p.id)[this.fileFilter]);
+    this.summaryBody.innerHTML = !shown.length && pairs.length ? `<tr class="none"><td colspan="9">${T.fileFilterNone}</td></tr>` : shown.map((p) => {
       const solo = pairs.filter((x) => x.group === p.group).length === 1;
-      const head = p.group === lastGroup ? "" : `<tr class="set-head${solo ? " solo" : ""}"><td colspan="9"><span class="set-no">${Util.fmt(T.setHead, { n: ++setNo })}</span><span class="set-name">${Util.esc(p.before.name)}</span></td></tr>`;
+      const head = p.group === lastGroup ? "" : `<tr class="set-head${solo ? " solo" : ""}"><td colspan="9"><span class="set-no">${Util.fmt(T.setHead, { n: setOf.get(p.group) })}</span><span class="set-name">${Util.esc(p.before.name)}</span></td></tr>`;
       lastGroup = p.group;
       const st = states.get(p.id) || { state: "wait" };
       const res = results.get(p.cacheKey);
@@ -9661,8 +9722,8 @@ class ResultView {
       const done = res && st.state === "done";
       const warn = st.state === "error" ? T.errorShort : done ? (res.warnShort || res.warnings).join("／") : "";
       const warnFull = st.state === "error" ? st.error : done ? res.warnings.join("\n") : "";
-      const count = !done ? stateLabel : !rc || !rc.total ? T.fileSame : rc.done === rc.total ? T.fileChecked : Util.fmt(T.reviewCount, rc);
-      return `${head}<tr data-pair="${p.id}" class="${p.id === selectedId ? "selected" : ""}${solo ? " solo" : ""}">
+      const count = !done ? stateLabel : !rc || !rc.total ? T.fileSame : rc.done === rc.total ? T.fileChecked : Util.fmt(T.fileLeft, { n: rc.total - rc.done });
+      return `${head}<tr data-pair="${p.id}" class="${p.id === selectedId ? "selected" : ""}${solo ? " solo" : ""}${done && !flags.get(p.id).left && !flags.get(p.id).warn ? " quiet" : ""}">
         <td><span class="badge ${p.before.kind}">${USER_SETTINGS.kinds[p.before.kind].label}</span></td>
         <td class="combo" title="${Util.esc((p.labels || []).join(" → "))}">${Util.esc(p.label || "")}</td>
         <td class="name">${Util.esc(p.before.path)}</td>
@@ -9671,7 +9732,7 @@ class ResultView {
         ${review}
         <td class="warn" title="${Util.esc(warnFull)}">${Util.esc(warn)}</td>
         <td class="sum-open"><button type="button" class="mini">${T.summaryOpen}</button></td>
-        <td class="fl"><span class="fl-kind">${solo ? USER_SETTINGS.kinds[p.before.kind].label : Util.esc(p.label || "")}</span><span class="fl-name" title="${Util.esc(p.before.path + " → " + p.after.path)}">${Util.esc(solo ? p.before.name : p.after.name)}</span><span class="fl-end">${warnFull ? `<span class="fl-warn" title="${Util.esc(warnFull)}">${T.fileWarn}</span>` : ""}<span class="fl-count">${count}</span></span></td>
+        <td class="fl"><span class="fl-kind">${solo ? USER_SETTINGS.kinds[p.before.kind].label : Util.esc(p.label || "")}</span><span class="fl-name" title="${Util.esc(p.before.path + " → " + p.after.path)}">${Util.esc(solo ? p.before.name : p.after.name)}</span><span class="fl-end">${warnFull ? `<span class="fl-warn" title="${Util.esc(warnFull)}">${T.fileWarn}</span>` : ""}<span class="fl-count${flags.get(p.id).left ? " left" : ""}">${count}</span></span></td>
       </tr>`;
     }).join("");
     this.summaryBody.parentElement.classList.toggle("solo-only", pairs.every((p) => pairs.filter((x) => x.group === p.group).length === 1));
@@ -9724,9 +9785,7 @@ class ResultView {
     const meta = { pdf: T.metaPdf, docx: T.metaDocx, xlsx: T.metaXlsx, pptx: T.metaPptx, image: T.metaImage, html: T.metaHtml, text: T.metaText, epub: T.metaEpub, odf: T.metaOdf, impose: T.metaImpose }[res.kind];
     Dom.byId("detail-meta").textContent = Util.fmt(meta, { a: res.beforeCount, b: res.afterCount, pa: res.paraBefore, pb: res.paraAfter }) + (res.optText ? "　" + res.optText : "");
     Dom.byId("detail-meta").title = Dom.byId("detail-meta").textContent;
-    Dom.byId("detail-alerts").innerHTML =
-      res.warnings.map((w) => `<div class="alert error">${Util.esc(w)}</div>`).join("") +
-      res.notes.map((w) => `<div class="alert">${Util.esc(w)}</div>`).join("");
+    Dom.byId("detail-alerts").innerHTML = ResultView.notesHtml(res);
     this.renderList();
     this.renderCompare(keep);
     if (this.pendingFirst) {
@@ -9738,6 +9797,13 @@ class ResultView {
       this.listEl.scrollTop = 0;
       this.compareEl.scrollTop = 0;
     }
+  }
+  static notesHtml(res) {
+    const T = USER_SETTINGS.text;
+    const all = [...res.warnings.map((text) => ({ text, warn: true })), ...res.notes.map((text) => ({ text, warn: false }))];
+    if (!all.length) return "";
+    const head = (x) => `<b>${x.warn ? T.fileWarn : T.noteLabel}</b><span>${Util.esc(x.text)}</span>`;
+    return `<details class="notes${all[0].warn ? " warn" : ""}"><summary>${head(all[0])}<small>${all.length > 1 ? Util.fmt(T.notesMore, { n: all.length - 1 }) : T.notesOpen}</small></summary><ul>${all.map((x) => `<li class="${x.warn ? "warn" : ""}">${head(x)}</li>`).join("")}</ul></details>`;
   }
   get imposeView() { return this.prefs.data.imposeView || "crop"; }
   syncImposeSegs() { for (const seg of [this.imposeSeg, this.imposeListSeg]) for (const b of seg.children) b.setAttribute("aria-pressed", String(b.dataset.impView === this.imposeView)); }
@@ -9765,7 +9831,7 @@ class ResultView {
     const byId = new Map(items.map((it) => [it.id, it]));
     const ok = (r) => this.filter === "all" || Util.rowMatches(r, this.filter);
     const mark = (r) => ({ same: "same", changed: "chg", added: "add", deleted: "del" })[r.type] || "chg";
-    const entry = (id, type, label, cls) => `<li data-item="${id}" class="${cls}"><span class="mark ${type}"></span><span class="li-body">${Util.esc(label)}</span></li>`;
+    const entry = (id, type, label, cls) => `<li data-item="${id}" class="${cls}"><span class="mark ${type}">${ResultView.kindName(type)}</span><span class="li-body">${Util.esc(label)}</span></li>`;
     const children = (r, cls) => (r.items || []).map((x) => byId.get(String(x.id))).filter(Boolean).map((it) => this.itemHtml(it).replace('class="', `class="${cls} `)).join("");
     const cut = (r, cls, kidCls) => entry("pg:B:" + r.b, mark(r), r.loc, cls) + children(r, kidCls);
     const rows = res.rows.filter((r) => r.b !== null && ok(r));
@@ -9788,6 +9854,7 @@ class ResultView {
       : res.items.map((it) => ({ id: String(it.id), type: it.type, text: Util.itemText(it, this.pageMode), tag: it.tag || "", pair: this.current.pair, src: it }));
     return this.filter === "all" ? all : all.filter((it) => it.type === this.filter);
   }
+  static kindName(type) { const T = USER_SETTINGS.text; return { chg: T.kindChg, add: T.kindAdd, del: T.kindDel }[type] || ""; }
   static locOf(text) {
     const s = /^シート『[^』]*』/.exec(text);
     if (s) return s[0];
@@ -9837,7 +9904,7 @@ class ResultView {
   itemHtml(it) {
     const T = USER_SETTINGS.text;
     const rv = this.review ? this.review.entry(it.pair, it.src) : {};
-    return `<li data-item="${it.id}" class="${rv.done ? "rv-done" : ""}"><span class="mark ${it.type}"></span><span class="li-body">${it.tag ? `<span class="tag">${Util.esc(it.tag)}</span>` : ""}${Util.esc(it.text)}${rv.note ? `<span class="rv-note">${Util.esc(rv.note)}</span>` : ""}</span>` +
+    return `<li data-item="${it.id}" class="${rv.done ? "rv-done" : ""}"><span class="mark ${it.type}">${ResultView.kindName(it.type)}</span><span class="li-body">${it.tag ? `<span class="tag">${Util.esc(it.tag)}</span>` : ""}${Util.esc(it.text)}${rv.note ? `<span class="rv-note">${Util.esc(rv.note)}</span>` : ""}</span>` +
       `<span class="rv-tools"><button type="button" class="rv-memo${rv.note ? " has" : ""}" data-memo="${it.id}" title="${T.reviewMemoTitle}" aria-label="${T.reviewMemoTitle}">${USER_SETTINGS.ui.memoIcon}</button><input type="checkbox" class="rv-check" data-check="${it.id}" title="${T.reviewCheckTitle}" aria-label="${T.reviewDone}"${rv.done ? " checked" : ""}></span></li>`;
   }
   setDone(id, done) {
@@ -11853,6 +11920,9 @@ class CheckDialog {
     const on = (el, ev, fn) => el.addEventListener(ev, fn, { signal: this.signal });
     Dom.byId("ck-title").textContent = T.title;
     Dom.byId("ck-close").textContent = T.close;
+    this.total = Dom.byId("ck-total");
+    this.total.title = T.totalTitle;
+    on(this.total, "click", () => { this.tab = "files"; this.scrollReset = true; this.render(); });
     const btn = Dom.byId("btn-check");
     btn.textContent = T.button;
     btn.title = T.buttonTitle;
@@ -11911,6 +11981,7 @@ class CheckDialog {
   }
   // 左の一覧の幅（ドラッグで変更、ダブルクリックで元に戻す。幅は保存）
   sideW() { const F = this.C.fit, w = this.app.prefs.data.ckSideW; return w ? Math.max(F.listMin, Math.min(F.listMax, w)) : F.listW; }
+  get issueW() { const F = this.C.fit; return this.body.clientWidth >= UiScale.px(F.issueMin) ? F.issueW : 0; }
   setSideW(w) { const F = this.C.fit; this.app.prefs.data.ckSideW = Math.round(Math.max(F.listMin, Math.min(F.listMax, w))); this.body.style.setProperty("--ck-side-w", String(this.sideW())); }
   bindSideSplit(el) {
     Splitter.bind(el, {
@@ -11938,6 +12009,7 @@ class CheckDialog {
   syncSide() {
     const side = this.body.querySelector(".ck-side");
     if (!side) return;
+    if (this.state.unit !== "folder" && this.nav) for (const x of side.querySelectorAll("[data-jump]")) x.classList.toggle("active", x.dataset.jump === this.nav.cur);
     const secs = [...this.body.querySelectorAll("section.ck-file[data-rec]")];
     if (!secs.length) return;
     const line = this.lineTop() + UiScale.px(24);
@@ -11959,6 +12031,7 @@ class CheckDialog {
     else if (b.bottom > a.bottom) side.scrollTop += b.bottom - a.bottom;
   }
   jumpTo(id) {
+    if (this.state.unit !== "folder" && this.nav) { if (id !== this.nav.cur) this.stepTarget(this.nav.keys.indexOf(id) - this.nav.keys.indexOf(this.nav.cur)); return; }
     const sec = this.body.querySelector(`section.ck-file[data-rec="${CSS.escape(id)}"]`);
     if (!sec) return;
     this.scroller.scrollTop += sec.getBoundingClientRect().top - this.lineTop() + 1;
@@ -12122,7 +12195,7 @@ class CheckDialog {
       return { folder: true, recs: fm.get(s[dirKey]), unit, select };
     }
     this.nav = { key: fileKey, keys: recs.map((r) => r.id), cur: s[fileKey] };
-    return { folder: false, recs: recs.filter((r) => r.id === s[fileKey]), unit, select: this.fileSelect(fileKey, recs, s[fileKey]) };
+    return { folder: false, all: recs, recs: recs.filter((r) => r.id === s[fileKey]), unit, select: "" };
   }
   fileHead(rec, res) { return `<div class="ck-file-h"><b>${Util.esc(rec.name)}</b><span class="note">${Util.esc(Util.fmt(this.T.filePages, { n: res.layout.length || (res.scan ? res.scan.pages.length : 0) }))}</span></div>`; }
   onResize() {
@@ -12191,6 +12264,7 @@ class CheckDialog {
     for (const b of Dom.byId("ck-tabs").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.tab === this.tab));
     if (this.observer) this.observer.disconnect();
     this.nav = null;
+    this.syncTotal();
     const fn = { files: "renderFiles", color: "renderColor", spread: "renderSpread", chapter: "renderChapter", names: "renderNames", leak: "renderLeak" }[this.tab];
     const scroll = this.scroller.scrollTop;
     const oldTop = this.body.querySelector(".ck-top");
@@ -12218,6 +12292,7 @@ class CheckDialog {
     const top = this.body.querySelector(".ck-top");
     if (top) top.scrollTop = topScroll;
     this.body.style.setProperty("--ck-side-w", String(this.sideW()));
+    this.body.style.setProperty("--ck-issue-w", String(this.issueW));
     const sp = this.body.querySelector(".ck-side-split");
     if (sp) this.bindSideSplit(sp);
     if (this.tab === "files") this.body.querySelectorAll("table.ck-table").forEach((t) => this.fitTable(t));
@@ -12253,12 +12328,14 @@ class CheckDialog {
   ready(rec) { return this.results.get(rec.id) || null; }
   waiting() { return `<span class="note is-loading">${Util.esc(this.T.waiting)}</span>`; }
   cls(level) { return level === "ok" ? "ck-ok" : level === "bad" ? "ck-bad" : level === "warn" ? "ck-warn" : ""; }
-  cell(text, level = "", title = "") { return `<td class="${this.cls(level)}"${title ? ` title="${Util.esc(title)}"` : ""}>${text}</td>`; }
+  cell(text, level = "", title = "", issue = "") { return `<td class="${this.cls(level)}"${issue && (level === "bad" || level === "warn") ? ` data-issue="${issue}"` : ""}${title ? ` title="${Util.esc(title)}"` : ""}>${text}</td>`; }
   mm(pt) { return (pt / this.C.ptPerMm).toFixed(1); }
   sizeText(s) { return Util.fmt(this.T.sizeMm, { w: this.mm(s.w), h: this.mm(s.h) }); }
-  pageList(pages) { return pages.map((p) => Util.fmt(this.T.pageLabel, { n: p })).join("、"); }
-  fileSelect(key, recs, cur) {
-    return `<select class="title-select" data-key="${key}">${recs.map((r) => `<option value="${r.id}"${r.id === cur ? " selected" : ""}>${Util.esc(this.zoneMark(r.side) + " " + r.name)}</option>`).join("")}</select>`;
+  pageList(pages) {
+    const runs = [];
+    for (const p of pages) { const r = runs[runs.length - 1]; if (r && p === r[1] + 1) r[1] = p; else runs.push([p, p]); }
+    const name = (n) => Util.fmt(this.T.pageLabel, { n });
+    return runs.map(([a, b]) => b - a < 2 ? pages.filter((p) => p >= a && p <= b).map(name).join("、") : name(a) + "〜" + b).join("、");
   }
 
   // FILES TAB
@@ -12331,6 +12408,57 @@ class CheckDialog {
     }
     return { text: Util.esc(parts.join(" ／ ")), level };
   }
+  // SUMMARY
+  fileIssues(rec) {
+    const T = this.T, res = this.ready(rec), out = [];
+    if (!res) return out;
+    if (!res.scan || res.scan.encrypted) return [{ key: "scan", label: T.file }];
+    const add = (key, label, s) => { if (s.level === "bad" || s.level === "warn") out.push({ key, label }); };
+    add("size", T.size, this.sizeSummary(res.scan));
+    add("range", T.range, this.rangeSummary(res));
+    add("nombre", T.nombrePos, this.nombreSummary(res));
+    add("cmy", T.cmy, this.cmySummary(res.scan));
+    return out;
+  }
+  issues() {
+    const pairs = this.sizePairs().filter((x) => x.level === "bad" || x.level === "warn").map(() => ({ key: "pair", label: this.T.sizeCompareTitle }));
+    return [...this.pdfs().flatMap((rec) => this.fileIssues(rec)), ...pairs];
+  }
+  syncTotal() {
+    const recs = this.pdfs(), done = recs.length > 0 && recs.every((r) => this.ready(r));
+    const n = done ? this.issues().length : 0;
+    this.total.hidden = !done;
+    this.total.classList.toggle("ok", !n);
+    this.total.textContent = n ? Util.fmt(this.T.total, { n }) : this.T.totalNone;
+  }
+  sumHtml() {
+    const groups = new Map();
+    for (const x of this.issues()) groups.set(x.key, { label: x.label, n: (groups.get(x.key) || { n: 0 }).n + 1 });
+    if (!groups.size) return "";
+    return `<div class="ck-sum"><b>${Util.esc(this.T.sumLabel)}</b>${[...groups].map(([k, g]) => `<button type="button" class="mini" data-issue-go="${k}">${Util.esc(Util.fmt(this.T.sumItem, g))}</button>`).join("")}</div>`;
+  }
+  issuePanel(list) {
+    const T = this.T;
+    let last = null;
+    const rows = list.map((x) => {
+      const head = x.rec.id === last ? "" : `<div class="ck-issue-file">${Util.esc(x.rec.name)}</div>`;
+      last = x.rec.id;
+      return `${head}<button type="button" class="ck-issue" data-page-go="${x.i}" data-rec-go="${x.rec.id}"><span class="mark ${x.kind}">${Util.esc(x.label)}</span><span>${Util.esc(x.page)}</span></button>`;
+    }).join("");
+    return `<div class="ck-issues"${this.issueW ? "" : " hidden"}><div class="ck-side-h">${Util.esc(Util.fmt(T.issueTitle, { n: list.length }))}</div>${rows || `<p class="note">${Util.esc(T.issueNone)}</p>`}</div>`;
+  }
+  splitHtml(side, issues, main) {
+    return `<div class="ck-split">${side}<div class="splitter-v ck-side-split" role="separator" aria-orientation="vertical" tabindex="0" title="${Util.esc(this.T.sideResize)}"></div>${this.issuePanel(issues)}${main}</div>`;
+  }
+  goPage(rec, i) {
+    const find = () => this.body.querySelector(`.ck-thumb[data-rec="${CSS.escape(rec)}"][data-page="${i}"]`);
+    if (!find()) { this.state.colorFilter = "all"; this.state.plates = { spots: {} }; this.render(); }
+    const el = find();
+    if (!el) return;
+    const head = this.body.querySelector(".ck-file-h");
+    this.scroller.scrollTop += el.closest(".ck-spread").getBoundingClientRect().top - this.lineTop() - (head ? head.offsetHeight : 0) - UiScale.px(8);
+    Util.flashEls([el]);
+  }
   renderFiles() {
     const T = this.T;
     const recs = this.pdfs();
@@ -12341,23 +12469,22 @@ class CheckDialog {
       const sel = `<select class="compact" data-role="${rec.id}">${this.C.roles.map((r) => `<option value="${r.id}"${r.id === role ? " selected" : ""}>${Util.esc(r.label)}</option>`).join("")}</select>`;
       const pre = `<td>${Util.esc(this.zoneMark(rec.side))}</td><td class="ck-name" title="${Util.esc(rec.path || rec.name)}">${Util.esc(rec.name)}</td><td>${sel}</td>`;
       if (!res) return `<tr>${pre}<td colspan="7">${this.waiting()}</td></tr>`;
-      if (!res.scan) return `<tr>${pre}<td colspan="7" class="ck-bad">${Util.esc(Util.fmt(T.scanFailed, { msg: res.error || "" }))}</td></tr>`;
+      if (!res.scan) return `<tr>${pre}<td colspan="7" class="ck-bad" data-issue="scan">${Util.esc(Util.fmt(T.scanFailed, { msg: res.error || "" }))}</td></tr>`;
       res.scan.recId = rec.id;
-      if (res.scan.encrypted) return `<tr>${pre}<td class="num">${res.scan.pages.length}</td><td colspan="6" class="ck-warn">${Util.esc(T.encrypted)}</td></tr>`;
+      if (res.scan.encrypted) return `<tr>${pre}<td class="num">${res.scan.pages.length}</td><td colspan="6" class="ck-warn" data-issue="scan">${Util.esc(T.encrypted)}</td></tr>`;
       const size = this.sizeSummary(res.scan), font = this.fontSummary(res.scan), nb = this.nombreSummary(res), cmy = this.cmySummary(res.scan), rg = this.rangeSummary(res);
-      return `<tr>${pre}<td class="num">${res.scan.pages.length}</td>${this.cell(size.text, size.level)}${this.cell(rg.text, rg.level)}<td class="${this.cls(font.level)} ck-font-cell" data-fonts="${rec.id}">${font.text}</td>${this.cell(nb.text, nb.level)}<td>${Util.esc(res.scan.spots.join("、") || T.spotsNone)}</td>${this.cell(cmy.text, cmy.level)}</tr>`;
+      return `<tr>${pre}<td class="num">${res.scan.pages.length}</td>${this.cell(size.text, size.level, "", "size")}${this.cell(rg.text, rg.level, "", "range")}<td class="${this.cls(font.level)} ck-font-cell" data-fonts="${rec.id}">${font.text}</td>${this.cell(nb.text, nb.level, "", "nombre")}<td>${Util.esc(res.scan.spots.join("、") || T.spotsNone)}</td>${this.cell(cmy.text, cmy.level, "", "cmy")}</tr>`;
     }).join("");
     const bind = `<label class="ck-field"><span>${Util.esc(T.bindLabel)}</span><select class="compact" data-key="binding">${[["auto", T.bindAuto], ["right", T.bindRight], ["left", T.bindLeft]].map(([v, l]) => `<option value="${v}"${this.state.binding === v ? " selected" : ""}>${Util.esc(l)}</option>`).join("")}</select></label>`;
-    return `<div class="ck-bar">${bind}<span class="note">${Util.esc(T.roleTitle)}</span></div>
+    return `${this.sumHtml()}<div class="ck-bar">${bind}<span class="note">${Util.esc(T.roleTitle)}</span></div>
       <div class="ck-scroll"><table class="grid ck-table"><thead><tr>${head.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
       <h3 class="ck-h">${Util.esc(T.sizeCompareTitle)}</h3>${this.renderSizeCompare()}`;
   }
-  renderSizeCompare() {
+  sizePairs() {
     const T = this.T;
-    const rows = this.app.pairs().filter((p) => p.reason !== "impose" && p.before && p.after && p.before.kind === "pdf").map((p) => {
+    return this.app.pairs().filter((p) => p.reason !== "impose" && p.before && p.after && p.before.kind === "pdf").map((p) => {
       const a = this.ready(p.before), b = this.ready(p.after);
-      const files = `${Util.esc(p.before.name)}<br>${Util.esc(p.after.name)}`;
-      if (!a || !b || !a.scan || !b.scan) return `<tr><td>${Util.esc(p.label || "")}</td><td>${files}</td><td>${this.waiting()}</td></tr>`;
+      if (!a || !b || !a.scan || !b.scan) return { p, level: "", text: this.waiting() };
       const A = a.scan.pages, B = b.scan.pages;
       const msgs = [];
       let level = "ok", maxTiny = 0;
@@ -12372,8 +12499,12 @@ class CheckDialog {
       if (diff.length) { msgs.push(Util.fmt(T.sizeDiff, { pages: diff.join("、") }) + (edge ? T.sizeCover : "")); level = "bad"; }
       else if (maxTiny > 0) msgs.push(Util.fmt(T.sizeTiny, { d: maxTiny.toFixed(2) }));
       else msgs.push(T.sizeSame);
-      return `<tr><td>${Util.esc(p.label || "")}</td><td class="ck-name">${files}</td>${this.cell(Util.esc(msgs.join(" ")), level)}</tr>`;
-    }).join("");
+      return { p, level, text: Util.esc(msgs.join(" ")) };
+    });
+  }
+  renderSizeCompare() {
+    const T = this.T;
+    const rows = this.sizePairs().map(({ p, level, text }) => `<tr><td>${Util.esc(p.label || "")}</td><td class="ck-name">${Util.esc(p.before.name)}<br>${Util.esc(p.after.name)}</td>${this.cell(text, level, "", "pair")}</tr>`).join("");
     return `<div class="ck-scroll"><table class="grid ck-table"><thead><tr>${T.sizeCompareHead.map((h) => `<th>${Util.esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
@@ -12381,7 +12512,7 @@ class CheckDialog {
   fitBox(cols) {
     const F = this.C.fit;
     const cs = getComputedStyle(this.body);
-    const w = this.body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - UiScale.px(F.sideW) - (["color", "spread"].includes(this.tab) && this.state.unit === "folder" ? UiScale.px(this.sideW() + 22) : 0);
+    const w = this.body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - UiScale.px(F.sideW) - (["color", "spread"].includes(this.tab) ? UiScale.px(this.sideW() + 30 + this.issueW) : 0);
     const h = (this.paneH ? this.paneH - UiScale.px(F.paneGap) : this.body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) - UiScale.px(F.capH) - this.stickyH - (this.state.unit === "folder" && ["color", "spread"].includes(this.tab) ? UiScale.px(F.fileHeadH) : 0);
     return { w: Math.max(F.minW, Math.floor(w / cols - UiScale.px(F.gap))), h: Math.max(F.minH, Math.floor(h)) };
   }
@@ -12619,11 +12750,11 @@ class CheckDialog {
     const inkKey = PlateRenderer.key(s.plates), seen = this.inkCache.get(inkKey);
     const used = (rec, i) => this.inks(rec, i) && (!seen || seen.get(rec.id + ":" + i) !== false);
     const empty = new Set();
-    const cnt = { ng: 0, minor: 0, ok: 0 };
+    const cnt = { ng: 0, minor: 0, ok: 0 }, found = [];
     const blocks = tg.recs.map((rec) => {
       const res = this.ready(rec), scan = res.scan;
       const lv = scan.pages.map((p) => this.levelOf(scan, p));
-      lv.forEach((x) => { cnt[x]++; });
+      lv.forEach((x, i) => { cnt[x]++; if (x !== "ok" && scan.spots.length) found.push({ rec, i, kind: x, label: x === "ng" ? T.levelNg : T.levelMinor, page: this.pageName(res, i) }); });
       const pass = (i) => (!plated || used(rec, i)) && (s.colorFilter === "all" || lv[i] === s.colorFilter || (!scan.spots.length && lv[i] !== "ok"));
       const b = PdfLayout.binding(res.layout.length ? res.layout : [], s.binding).binding;
       const groups = this.pageGroups(scan.pages.length, spread, b).map((g, k) => ({ g: plated ? g.map((i) => (i !== null && used(rec, i) ? i : null)) : g, k })).filter(({ g }) => g.some((i) => i !== null && pass(i)));
@@ -12645,10 +12776,10 @@ class CheckDialog {
     const main = `<div class="ck-spreads">${blocks || `<p class="note">${Util.esc(T.colorEmpty)}</p>`}</div>`;
     if (this.dicDlg.open) this.renderDicDlg();
     if (plated) queueMicrotask(() => this.verifyInks(tg.recs));
-    this.sideEmpty = empty;
-    return `<div class="ck-top"><div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${filter}${view}${spread ? this.coverSwitch(T.viewCover) + this.bindSelect() : ""}${hits}</div>
-      ${this.renderPlates({ spots, hint })}</div></div>
-      <div class="ck-pane">${tg.folder ? `<div class="ck-split">${this.sidePanel(tg.recs, [], this.matchList(tg.recs, []))}<div class="splitter-v ck-side-split" role="separator" aria-orientation="vertical" tabindex="0" title="${Util.esc(T.sideResize)}"></div>${main}</div>` : main}</div>`;
+    this.sideEmpty = tg.folder ? empty : null;
+    const listed = tg.folder ? tg.recs : tg.all;
+    return `<div class="ck-top"><div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${filter}${view}${spread ? this.coverSwitch(T.viewCover) + this.bindSelect() : ""}${hits}${this.renderPlates({ spots, hint })}</div></div></div>
+      <div class="ck-pane">${this.splitHtml(this.sidePanel(listed, [], this.matchList(listed, [])), found, main)}</div>`;
   }
 
   // SPREAD TAB
@@ -12732,7 +12863,8 @@ class CheckDialog {
     if (!recs.some((r) => r.id === this.state.spreadFile)) this.state.spreadFile = recs[0].id;
     const tg = this.target("spread", recs);
     const plist = CheckDialog.parsePageList(this.state.plistOn);
-    const ml = this.matchList(tg.recs, plist);
+    const ml = this.matchList(tg.folder ? tg.recs : tg.all, plist);
+    const found = [];
     if (tg.folder && plist.length) {
       const rank = (r) => (ml.byRec.has(r.id) ? ml.byRec.get(r.id).e.i : Infinity);
       tg.recs = [...tg.recs].sort((a, b) => rank(a) - rank(b));
@@ -12748,6 +12880,7 @@ class CheckDialog {
           const p = res.layout[i];
           const nb = p.nombre;
           const bad = nb && nb.side !== "center" && PdfLayout.expectSide(nb.value, b) !== nb.side;
+          if (bad) found.push({ rec, i, kind: "ng", label: T.issueNombre, page: this.pageName(res, i) });
           const head = p.head || p.short || (p.key ? "" : T.spreadNoText);
           return { cls: bad ? "ck-sp-bad" : "", cap: `<b>${Util.esc(this.pageName(res, i))}</b>${bad ? ` <span class="ck-bad">${Util.esc(T.spreadNombreGutter)}</span>` : ""}<br>${Util.esc(head)}` };
         });
@@ -12759,8 +12892,9 @@ class CheckDialog {
     if (this.pasteDlg.open) this.renderPaste();
     const counts = [hasInstr ? Util.fmt(T.pasteCountInstr, { n: CheckDialog.parseInstr(this.state.instr).length }) : "", plist.length ? Util.fmt(T.pasteCountList, { n: plist.length }) : ""].filter(Boolean);
     const paste = `<button type="button" class="compact${counts.length ? " primary" : ""}" data-act="paste-open">${Util.esc(counts.length ? Util.fmt(T.pasteButtonCount, { v: counts.join("・") }) : T.pasteButton)}</button>`;
-    return `<div class="ck-top"><div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${this.bindSelect()}${this.coverSwitch(T.spreadSingle)}${paste}</div></div>
-      <p class="note ck-p">${Util.esc(T.spreadHint)}　${Util.esc(T.keyHint)}</p></div><div class="ck-pane">${tg.folder ? `<div class="ck-split">${this.sidePanel(tg.recs, plist, ml)}<div class="splitter-v ck-side-split" role="separator" aria-orientation="vertical" tabindex="0" title="${Util.esc(T.sideResize)}"></div><div class="ck-spreads">${blocks}</div></div>` : `${plist.length ? `<div class="ck-side ck-side-one">${this.sideRows(tg.recs, plist, ml)}</div>` : ""}<div class="ck-spreads">${blocks}</div>`}</div>`;
+    const main = `<div class="ck-spreads">${blocks}</div>`;
+    return `<div class="ck-top"><div class="ck-sticky"><div class="ck-bar">${tg.unit}${tg.select}${this.bindSelect()}${this.coverSwitch(T.spreadSingle)}${paste}<span class="ck-hint" tabindex="0" title="${Util.esc(T.spreadHint + "\n" + T.keyHint)}">？</span></div></div></div>
+      <div class="ck-pane">${this.splitHtml(this.sidePanel(tg.folder ? tg.recs : tg.all, plist, ml), found.sort((a, b) => a.rec === b.rec ? a.i - b.i : 0), main)}</div>`;
   }
   renderPaste() {
     const T = this.T;
@@ -13028,6 +13162,14 @@ class CheckDialog {
       }
       return;
     }
+    const ig = t.closest("[data-issue-go]");
+    if (ig) {
+      const cells = [...this.body.querySelectorAll(`[data-issue="${ig.dataset.issueGo}"]`)];
+      if (cells.length) { cells[0].scrollIntoView({ block: "center" }); Util.flashEls(cells); }
+      return;
+    }
+    const pg = t.closest("[data-page-go]");
+    if (pg) { this.goPage(pg.dataset.recGo, Number(pg.dataset.pageGo)); return; }
     const u = t.closest("[data-unit]");
     if (u) { if (this.state.unit !== u.dataset.unit) { this.state.unit = u.dataset.unit; this.scrollReset = true; this.render(); } return; }
     const f = t.closest("[data-cfilter]");
@@ -13049,7 +13191,7 @@ class CheckDialog {
     const spm = t.closest("[data-sidepages]");
     if (spm) { this.state.sidePages = spm.dataset.sidepages; this.render(); return; }
     const jp = t.closest("[data-jump]");
-    if (jp) { if (this.body.querySelector("section.ck-file")) this.jumpTo(jp.dataset.jump); return; }
+    if (jp) { this.jumpTo(jp.dataset.jump); return; }
     if (t.closest('[data-act="instr"]')) { const ta = this.body.querySelector('textarea[data-key="instr"]'); if (ta) this.state.instr = ta.value; this.render(); return; }
     if (t.closest('[data-act="names"]')) { const ta = this.body.querySelector('textarea[data-key="paste"]'); if (ta) this.state.paste = ta.value; this.state.names = this.state.paste; this.render(); return; }
     const th = t.closest(".ck-thumb[data-zoom]");
@@ -14028,7 +14170,7 @@ class App {
     Dom.byId("sec-result").hidden = false;
     this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
     this.runPanel.open(pairs, this.states, this.results);
-    if (!rerun) { this.view.setSummaryWide(false); this.steps.go("result"); }
+    if (!rerun) { this.view.fileFilter = "all"; this.view.setSummaryWide(false); this.steps.go("result"); }
     this.steps.sync();
     const opts = this.optValues();
     const optText = this.optText(opts);
