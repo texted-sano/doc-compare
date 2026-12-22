@@ -70,7 +70,6 @@
   --backdrop: rgba(0, 0, 0, .5);
   --h-control: calc(32 * var(--px));
   --topbar-h: 48px;
-  --detail-h: calc(100vh - var(--topbar-h));
   --list-w: calc(340 * var(--px));
   --files-w: calc(272 * var(--px));
   --rail-w: calc(60 * var(--px));
@@ -508,7 +507,6 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: calc(
 .change-list li.pg-entry .li-body { font-weight: 700; }
 .change-list li.pg-sub { padding-left: calc(22 * var(--px)); }
 .compare { overflow: auto; position: relative; }
-.compare::after { content: ""; display: block; height: calc(var(--detail-h) - calc(120 * var(--px))); }
 .cmp-head { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); background: var(--section-head); border-bottom: 1px solid var(--line); font-size: calc(12 * var(--px)); font-weight: 600; }
 .cmp-head div { padding: calc(6 * var(--px)) calc(12 * var(--px)); overflow-wrap: anywhere; }
 .cmp-head div + div { border-left: 1px solid var(--line); }
@@ -895,8 +893,8 @@ html.ck-lock, html.ck-lock body { overflow: hidden; }
 .ck-body.ck-has-pane { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
 .ck-top { flex: none; max-height: 45%; overflow: auto; overscroll-behavior: contain; margin: calc(-10 * var(--px)) calc(-20 * var(--px)) 0; padding: calc(10 * var(--px)) calc(20 * var(--px)) 0; }
 .ck-top .ck-sticky { position: static; }
-.ck-pane { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; margin: 0 calc(-20 * var(--px)); padding: 0 calc(20 * var(--px)) calc(24 * var(--px)); border-top: 1px solid var(--line-strong); }
-.ck-pane > :first-child { margin-top: calc(8 * var(--px)); }
+.ck-pane { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; margin: 0 calc(-20 * var(--px)); padding: 0 calc(20 * var(--px)) calc(24 * var(--px)); border-top: calc(8 * var(--px)) solid var(--surface); box-shadow: 0 -1px 0 var(--line-strong); }
+.ck-pane > :first-child { margin-top: 0; }
 .ck-pane .ck-file-h, .ck-pane .ck-side { top: 0; }
 .ck-pane .ck-side { max-height: var(--ck-pane-h, 100%); }
 .ck-bar { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--px)) calc(16 * var(--px)); margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); }
@@ -1372,7 +1370,7 @@ const USER_SETTINGS = {
     xlsxSumW: [6, 36, 36, 10, 8, 8, 8, 10, 10, 60], xlsxItemW: [6, 26, 8, 50, 30, 30, 8, 24, 48, 48],
   },
   scope: { blocks: { front: ["表1(?!\\d)", "表紙", "前見返し", "表2(?!\\d)", "口絵", "巻頭", "前付"], back: ["巻末", "付録", "後付", "後見返し", "表3(?!\\d)", "裏表紙", "表4(?!\\d)"] }, blockLabel: { front: "前付", back: "後付" }, storageKey: "doccompare.scope.v1", prefixes: { before: ["巻頭", "口絵", "前付"], after: ["巻末", "付録", "後付"] }, groupSpan: 100000, minRect: 0.004, stageGap: 16, capH: 26, revealTries: 60 },
-  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 24, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
+  view: { maxRows: 1500, maxListItems: 3000, maxSheetCellsShown: 500, yieldBudgetMs: 12, pageRowsMax: 400, pageRenderMargin: "900px 0px", fitReserve: 96, fitRowPad: 30, fitPadX: 24, fitGap: 12, fitScrollbar: 16, fitMin: 0.2, fitResizeMs: 250, sheetMaxRows: 300, sheetMaxCols: 52, pinWidth: 3, boxPad: 2 },
   ui: {
     storageKey: "docCompare.ui",
     printDelay: 600,
@@ -1994,7 +1992,7 @@ const USER_SETTINGS = {
     filterDel: "削除",
     listTruncated: "表示は先頭 {n} 件までです。すべての項目はHTMLレポートに入ります。",
     rowsTruncated: "対照表示は先頭 {n} 箇所までです。",
-    skipSame: "変更のない{unit} {n} 件",
+    skipSame: "変更のない{unit} {n} 件（省略）",
     emptyText: "（テキストなし）",
     emptyCell: "（空欄）",
     addrMoved: "{b}（変更前は{a}）",
@@ -6471,8 +6469,9 @@ class PageViewBase {
     this.fitArgs = [aspect, cols];
     const shown = this.el.classList.contains("flicker") ? 1 : cols;
     const V = USER_SETTINGS.view;
-    const row = this.el.querySelector(".pv-row, .pv-docs");
-    const reserve = row ? row.getBoundingClientRect().top - this.el.getBoundingClientRect().top + this.el.scrollTop + UiScale.px(V.fitRowPad) : UiScale.px(V.fitReserve);
+    const rows = this.el.querySelectorAll(".pv-row, .pv-docs"), row = rows[0];
+    const tail = rows.length === 1 && row.nextElementSibling ? row.nextElementSibling.offsetHeight : 0;
+    const reserve = row ? row.getBoundingClientRect().top - this.el.getBoundingClientRect().top + this.el.scrollTop + UiScale.px(V.fitRowPad) + tail : UiScale.px(V.fitReserve);
     const W = this.el.clientWidth - V.fitScrollbar;
     const availH = this.el.clientHeight - reserve;
     const pad = UiScale.px(V.fitPadX + V.fitGap * (shown - 1));
@@ -9570,7 +9569,6 @@ class ResultView {
     this.resizeTimer = 0;
     this.onResize = () => {
       if (!this.current) return;
-      this.fitGridHeight();
       if (!P.fitAll) return;
       clearTimeout(this.resizeTimer);
       this.resizeTimer = setTimeout(() => this.renderCompare(true), USER_SETTINGS.view.fitResizeMs);
@@ -9622,10 +9620,6 @@ class ResultView {
   onFit(z) {
     this.shownZoom = z;
     this.syncZoomUi();
-  }
-  fitGridHeight() {
-    const grid = Dom.byId("detail-grid");
-    if (grid && grid.clientHeight) grid.style.setProperty("--detail-h", grid.clientHeight + "px");
   }
   setSummaryWide(on) {
     const T = USER_SETTINGS.text;
@@ -9965,7 +9959,6 @@ class ResultView {
     if (this.pageView) { this.pageView.destroy(); this.pageView = null; }
     this.lens.setView(null);
     this.compareEl.style.setProperty("--zoom", String(this.prefs.data.fitAll ? 1 : this.prefs.data.zoom));
-    this.fitGridHeight();
     this.onFit(this.prefs.data.fitAll ? 1 : this.prefs.data.zoom);
     this.syncMode();
     if (this.viewMode !== "text") return this.renderPages(ratio);
@@ -10108,7 +10101,9 @@ class ResultView {
     if (!this.current || performance.now() < (this.syncHold || 0)) return;
     const el = this.compareEl;
     const r = el.getBoundingClientRect();
-    const y = el.scrollTop <= U.syncTopPx ? r.top : r.top + el.clientHeight * U.syncProbe;
+    const max = el.scrollHeight - el.clientHeight, span = Math.max(1, Math.min(max, el.clientHeight));
+    const tail = Math.max(0, 1 - (max - el.scrollTop) / span);
+    const y = el.scrollTop <= U.syncTopPx ? r.top : r.top + el.clientHeight * (U.syncProbe + (1 - U.syncProbe) * tail);
     let best = null;
     for (const x of el.querySelectorAll("[data-items]")) {
       if (!x.dataset.items) continue;
