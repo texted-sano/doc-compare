@@ -384,7 +384,10 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .pair-nav { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); min-width: 0; flex: 0 1 auto; }
 .pair-nav .title-select { width: auto; min-width: 0; max-width: 46vw; font-size: var(--fs-m); font-weight: 600; padding: calc(4 * var(--px)) calc(30 * var(--px)) calc(4 * var(--px)) calc(10 * var(--px)); }
 .pair-nav button { white-space: nowrap; }
-.detail-head #detail-meta { flex: 0 1 auto; min-width: 6em; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 1100px) {
+  .detail-head { flex-wrap: nowrap; & > * { flex: none; } & > .pair-nav { flex: 0 1 auto; } & #detail-meta { flex: 0 100 auto; } }
+}
+#detail-meta { flex: 0 1 auto; min-width: 6em; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .list-filter { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: calc(6 * var(--px)); padding: calc(4 * var(--px)) calc(8 * var(--px)); border-bottom: 1px solid var(--line); }
 .list-filter .spacer { flex: 1; }
 .list-filter .seg button { padding-inline: calc(8 * var(--px)); }
@@ -583,9 +586,12 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: var(-
 .menu-export:not(:has(button:not(:disabled))) > summary { opacity: .45; }
 .menu-body { position: absolute; right: 0; top: calc(100% + 6 * var(--px)); z-index: 30; display: flex; flex-direction: column; gap: calc(6 * var(--px)); min-width: calc(180 * var(--px)); padding: calc(8 * var(--px)); border-radius: var(--radius-l); background: var(--surface); box-shadow: var(--shadow-high); }
 .menu-body > button { justify-content: flex-start; }
+#sec-files .danger-text, #sec-pairs .danger-text { color: var(--muted); }
+.row-menu > summary { min-height: calc(26 * var(--px)); padding: 0 calc(8 * var(--px)); background: transparent; color: var(--muted); font-size: var(--fs-s); }
+.row-menu > .menu-body { max-width: calc(480 * var(--px)); width: max-content; & > button { overflow: hidden; text-overflow: ellipsis; display: block; text-align: left; } }
 #menu-opts { margin-right: auto; }
 #menu-opts > summary { min-height: calc(28 * var(--px)); padding: 0 calc(10 * var(--px)); font-size: var(--fs-s); }
-#menu-opts-body { right: auto; left: 0; width: max-content; max-width: calc(420 * var(--px)); padding: calc(10 * var(--px)) calc(12 * var(--px)); font-size: var(--fs-s); line-height: 1.7; }
+#menu-opts-body { width: max-content; max-width: calc(420 * var(--px)); padding: calc(10 * var(--px)) calc(12 * var(--px)); font-size: var(--fs-s); line-height: 1.7; }
 .main > .panel { flex: none; }
 body[data-step="files"] .main > :is(#sec-pairs, [data-ph="pairs"], [data-ph="result"]),
 body[data-step="pairs"] .main > :is(#sec-files, [data-ph="files"], [data-ph="result"]),
@@ -640,13 +646,16 @@ body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
   & thead, & tbody tr[data-pair] td:not(.fl), & tr.set-head.solo { display: none; }
   & :is(table, tbody, tr) { display: block; }
   & tr.set-head td { display: block; padding: calc(5 * var(--px)) calc(12 * var(--px)); border-top: none; }
-  & td.fl { display: grid; border-left: none; grid-template-columns: calc(92 * var(--px)) minmax(0, 1fr) auto; line-height: 1.3; align-items: center; gap: calc(6 * var(--px)); min-height: calc(36 * var(--px)); padding: calc(4 * var(--px)) calc(12 * var(--px)); box-shadow: none; }
+  & td.fl { display: grid; border-left: none; grid-template-columns: calc(46 * var(--pxt)) minmax(0, 1fr) auto; line-height: 1.3; align-items: center; gap: calc(6 * var(--px)); min-height: calc(36 * var(--px)); padding: calc(4 * var(--px)) calc(12 * var(--px)); box-shadow: none; }
   & tr:not(.solo) td.fl { grid-template-columns: calc(44 * var(--px)) minmax(0, 1fr) auto; }
   & tr.selected td.fl { background: var(--primary-soft); box-shadow: inset calc(3 * var(--px)) 0 0 var(--primary-line); font-weight: 600; }
 }
 .fl-kind, .fl-count { font-size: var(--fs-s); font-weight: 400; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fl-count.left { color: var(--ink); font-weight: 600; }
-.fl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-name { display: flex; min-width: 0; white-space: nowrap; }
+.fl-name > span { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.fl-shared { flex: 0 9999 auto; min-width: 1em; }
+.fl-own { flex: 0 1 auto; min-width: 0; }
 .fl-end { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); }
 .fl-warn { padding: 0 calc(4 * var(--px)); border-radius: calc(4 * var(--px)); background: var(--danger-soft); color: var(--danger); font-size: var(--fs-s); font-weight: 600; cursor: help; }
 #area-preview:not(.collapsed) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -778,7 +787,8 @@ body.popup > .sub-area { border: none; }
 body.popup > .sub-area > .area-body { flex: 1 1 auto; }
 body.popup > #detail > .detail-body { overflow: hidden; }
 body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .psec-title [data-act="collapse"] { display: none; }
-.toast { position: fixed; left: 50%; bottom: calc(24 * var(--px)); transform: translateX(-50%); z-index: 60; max-width: min(calc(640 * var(--px)), 92vw); padding: calc(10 * var(--px)) calc(16 * var(--px)); border-radius: var(--radius-s); background: var(--accent); color: var(--on-accent); font-size: var(--fs-s); }
+.toast-slot { min-width: 0; height: 100%; display: flex; align-items: flex-start; justify-content: center; }
+.toast { max-width: calc(640 * var(--px)); margin-top: calc(6 * var(--px)); min-height: calc(36 * var(--px)); display: flex; align-items: center; padding: calc(4 * var(--px)) calc(14 * var(--px)); line-height: 1.3; border-radius: var(--radius-s); background: var(--accent); color: var(--on-accent); font-size: var(--fs-s); }
 
 /* ===== PAGE VIEW ===== */
 .pv-note { padding: calc(6 * var(--px)) calc(12 * var(--px)); font-size: var(--fs-s); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--control); color: var(--muted); border-bottom: 1px solid var(--line); }
@@ -876,7 +886,8 @@ body:not([data-step="pairs"]) .fab > :not(#fab-next, .spacer), body[data-step="p
 dialog.dlg-opts { width: min(calc(1280 * var(--px)), 96vw); }
 .dlg-opts .dlg-head .spacer { flex: 1; }
 .dlg-opts .dlg-head h2 { flex: none; }
-.dlg-opts .opts { margin: 0; }
+.dlg-opts .opts { margin: 0; border: none; }
+.dlg-opts .opts-head > span:first-child, .main #sec-pairs #opts { display: none; }
 .qs-impose { display: flex; align-items: center; gap: calc(10 * var(--px)); margin-bottom: calc(12 * var(--px)); font-size: var(--fs-m); }
 
 /* ===== IMPOSE ===== */
@@ -1092,7 +1103,7 @@ dialog::backdrop { background: var(--backdrop); }
   <h1>ドキュメント比較</h1>
   <div class="seg view-tabs" role="group" id="view-tabs"><button type="button" id="btn-view-compare" aria-pressed="true"></button><button type="button" id="btn-check" aria-pressed="false"></button></div>
   <nav class="steps" id="steps"></nav>
-  <div class="spacer"></div>
+  <div class="spacer toast-slot"><div class="toast" id="toast" role="status" hidden></div></div>
   <div class="libs" id="lib-status"></div>
   <details class="menu" id="menu-view"><summary id="menu-view-label"></summary><div class="menu-body"><div class="export-group scale-group" role="group" aria-labelledby="scale-label"><span class="export-label" id="scale-label"></span><button type="button" class="scale-btn" id="scale-out">−</button><button type="button" class="scale-val" id="scale-val"></button><button type="button" class="scale-btn" id="scale-in">＋</button><label class="switch scale-auto" id="scale-auto-wrap"><input type="checkbox" id="scale-auto"><span id="scale-auto-label"></span></label></div><button type="button" data-popout="result"></button><button type="button" data-popout="detail"></button></div></details>
   <button id="btn-help">？ 使い方</button>
@@ -1132,7 +1143,7 @@ dialog::backdrop { background: var(--backdrop); }
       <div class="pair-busy" id="pair-busy" role="status" hidden><div class="pair-busy-box"><span class="spinner" aria-hidden="true"></span><span id="pair-busy-text"></span></div></div>
       </div>
       <div class="opts" id="opts">
-        <div class="opts-head"><span>検出の設定</span><span class="note" id="opts-note"></span><span class="spacer"></span><button class="mini" id="btn-opts-reset">初期値に戻す</button></div>
+        <div class="opts-head"><span>比較の設定</span><span class="note" id="opts-note"></span><span class="spacer"></span><button class="mini" id="btn-opts-reset">初期値に戻す</button></div>
         <div class="opts-body"><div class="opts-cards" id="opts-body"></div><section class="opt-card" id="scope-card"></section></div>
       </div>
       <div class="start-row">
@@ -1222,7 +1233,6 @@ dialog::backdrop { background: var(--backdrop); }
   </section>
 </main>
 
-<div class="toast" id="toast" role="status" hidden></div>
 
 <div class="fab" id="fab" hidden><button type="button" class="big" id="fab-back"></button><span class="spacer"></span><button type="button" class="primary big" id="fab-next"></button><span class="note" id="fab-note"></span><button type="button" class="big" id="fab-settings"></button><button type="button" class="primary big" id="fab-start"></button></div>
 
@@ -1315,11 +1325,11 @@ const USER_SETTINGS = {
     pdf: { label: "PDF", exts: ["pdf"], lib: "pdfjs", unit: "ページ" },
     docx: { label: "Word", exts: ["docx"], lib: "jszip", unit: "ページ" },
     xlsx: { label: "Excel", exts: ["xlsx", "xlsm"], lib: "xlsx", unit: "シート" },
-    pptx: { label: "PowerPoint", exts: ["pptx"], lib: "jszip", unit: "スライド" },
+    pptx: { label: "PowerPoint", short: "PPT", exts: ["pptx"], lib: "jszip", unit: "スライド" },
     image: { label: "画像", exts: ["png", "jpg", "jpeg", "gif", "webp", "bmp", "avif", "svg"], lib: null, unit: "枚" },
     html: { label: "HTML", exts: ["html", "htm", "xhtml", "shtml"], lib: null, unit: "行" },
     epub: { label: "EPUB", exts: ["epub"], lib: "jszip", unit: "段落" },
-    odf: { label: "OpenDocument", exts: ["odt", "ods", "odp"], lib: "jszip", unit: "段落" },
+    odf: { label: "OpenDocument", short: "ODF", exts: ["odt", "ods", "odp"], lib: "jszip", unit: "段落" },
     text: { label: "テキスト", exts: ["txt", "text", "md", "markdown", "csv", "tsv", "json", "xml", "yaml", "yml", "ini", "log", "css", "js", "mjs", "ts", "py", "rb", "php", "java", "c", "h", "cpp", "cs", "sql", "sh", "bat", "ps1", "tex", "srt", "vtt"], lib: null, unit: "行" },
   },
   pairing: {
@@ -1423,7 +1433,7 @@ const USER_SETTINGS = {
     imageExts: ["png", "jpg", "jpeg", "gif", "webp", "bmp"],
     mime: { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", otf: "font/otf", ttf: "font/ttf", woff: "font/woff", woff2: "font/woff2" },
   },
-  lens: { height: 150, minHeight: 60, minPreview: 120, margin: 28, minW: 120, minH: 40, maxZoom: 4, minZoom: 1, retryMs: 150, retries: 16, gap: 8 },
+  lens: { height: 150, minHeight: 60, minPreview: 120, margin: 28, minW: 120, pageShare: 0.6, minH: 40, maxZoom: 4, minZoom: 1, retryMs: 150, retries: 16, gap: 8 },
   review: { storageKey: "doccompare.review.v1", maxPairs: 300 },
   report: {
     maxCaptures: 300, pageW: 1100, pageCache: 4, capPad: 36, capMinW: 0.6, capMinH: 140, capMaxW: 640, wholeW: 360, capLine: 2.5, capFill: 0.14, jpeg: 0.82, ctxChars: 24,
@@ -1440,6 +1450,7 @@ const USER_SETTINGS = {
     layoutVer: 3,
     steps: [{ id: "files", sec: "sec-files" }, { id: "pairs", sec: "sec-pairs" }, { id: "result", sec: "sec-result" }],
     listW: { min: 180, def: 340, minPreview: 280 },
+    sharedName: { key: 5, min: 6, cut: /[_\-\s　・.（(【「]/ },
     filesW: { min: 256, def: 272 },
     scale: { version: 2, shrinkW: 1440, shrinkH: 760, growW: 2560, growH: 1300, autoMin: 0.7, autoMax: 2, textKeep: 0.84, min: 0.5, max: 2, step: 0.1 },
     splitStep: 24,
@@ -1797,7 +1808,8 @@ const USER_SETTINGS = {
     noPairs: "ペアがありません。ファイルを読み込むか、未対応ファイルから2つ選んでペアを作ってください。",
     startNote: "{n} 組を比較します",
     none: "（なし）",
-    optsUsed: "比較の条件",
+    optsUsed: "比較の設定",
+    optsChange: "設定を変える",
     checkPairs: "確認が必要な組（{n}）",
     checkPairsNote: "名前が違うため内容で組んだ組と、ファイルが足りない組です。",
     otherPairs: "そのほかの組（{n}）",
@@ -1838,7 +1850,7 @@ const USER_SETTINGS = {
     notesMore: "ほか {n} 件 ▾",
     notesOpen: "全文 ▾",
     quickSettings: "比較の設定",
-    quickSettingsTitle: "検出の設定・面付比較・範囲の指定を変えます（下の設定エリアと連動します）",
+    quickSettingsTitle: "比べ方と範囲の指定を変えます",
     quickSettingsHead: "比較の設定",
     quickClose: "閉じる",
     imposeModeLabels: { auto: "自動", on: "オン", off: "オフ" },
@@ -1980,6 +1992,7 @@ const USER_SETTINGS = {
     pageJumpBad: "ページ番号を読み取れませんでした",
     lensSlotTitle: "変更箇所の拡大",
     lensSlotHint: "変更箇所の一覧で項目を選ぶと、ここに拡大して表示します。",
+    lensSlotNone: "この項目は拡大表示の対象外です。全体プレビューで確認してください。",
     lensSlotOff: "プレビューの「変更箇所を拡大」がオフです。",
     lensZoom: "{n}倍",
     zoneNameLabel: "この欄の名前（例：紙版・デジタル版）",
@@ -2022,6 +2035,9 @@ const USER_SETTINGS = {
     colReason: "判定",
     swapTitle: "入れ替え",
     unpair: "解除",
+    rowUnpair: "組を解除（ファイルは残す）",
+    rowDropFile: "{zone}を外す：{name}",
+    rowDropTitle: "組を解除、またはファイルを外す",
     reasonCross: "同じ組の比較",
     modeMulti: "並べて表示",
     comboMulti: "{marks} 並べて",
@@ -2105,7 +2121,7 @@ const USER_SETTINGS = {
     areaDetached: "別ウィンドウで表示中",
     popupBlocked: "別ウィンドウを開けませんでした。ブラウザでこのページのポップアップを許可してください。",
     flickerShowing: "{side}",
-    optNote: "WinMerge の比較オプションに相当します。変えると、比較済みの結果をこの設定で比較し直します。",
+    optNote: "変えると、比較済みの結果をこの設定で比べ直します。",
     optUnit: "比較の単位",
     optUnitPhrase: "文節",
     optUnitChar: "文字",
@@ -2136,7 +2152,7 @@ const USER_SETTINGS = {
     descWidth: "全角・半角を区別",
     descImages: "画像も比較（色の差 {n}% まで許容）",
     descNoImages: "画像は比較しない",
-    descPrefix: "検出の設定：{text}",
+    descPrefix: "比較の設定：{text}",
     metaPdf: "ページ数：変更前 {a} / 変更後 {b}",
     metaDocx: "推定ページ数：変更前 {a} / 変更後 {b}　段落数：変更前 {pa} / 変更後 {pb}",
     metaXlsx: "シート数：変更前 {a} / 変更後 {b}",
@@ -2321,16 +2337,16 @@ const USER_SETTINGS = {
       { title: "ペアを確認する", items: [
         { h: "自動で組む名前", d: "同じ名前、または目印を除いて同じ名前。目印は、校正（初校・再校・念校・責了・著者校・初稿・第2稿）、修正（修正済・訂正・改訂2・赤字反映・差し替え・佐藤修正）、版（v2・ver1.2・rev3・第2版・2刷・最新版・final・draft）、日付（20261207・2026-12-07・12月7日）、その他（（2）・- コピー・Copy of・【修正】・確認用・前・後）など。" },
         { h: "目印の位置", d: "名前の後ろでも前（「再校_」「20261207_」「Copy of 」など）でも構いません。「_」「-」・空白・カッコで区切られていれば判定します。" },
-        { h: "組み直す", d: "各欄のプルダウンで選び直し・解除ができます。未対応ファイルから2つ選んで新しいペアも作れます。" },
+        { h: "組み直す", d: "各欄のプルダウンで選び直せます。未対応ファイルから2つ選んで新しいペアも作れます。" },
         { h: "確認が必要な組", d: "相手のない「未対応ファイル」と、名前が違うため内容で組んだ組・ファイルが足りない組を、上にまとめて赤字の理由つきで表示します。" },
-        { h: "比較の条件", d: "結果の画面の「比較の条件」を押すと、その比較で使った検出の設定を確認できます。" },
+        { h: "比較の設定", d: "結果の画面の「比較の設定」を押すと、その比較で使った設定を確認でき、「設定を変える」から変更もできます。" },
         { h: "並び替え（手動判定）", d: "ドラッグか ▲▼ で並び替え、「名前順に戻す」で最初の並びに戻ります。" },
-        { h: "外す", d: "欄の「外す」でその欄のファイルをまとめて、「×」で1つずつ外せます。" },
+        { h: "外す", d: "列の見出しの「外す」でその欄のファイルをまとめて外せます。各行の「外す」からは、組の解除（ファイルは残す）と、1つずつ外すことができます。" },
       ] },
       { title: "結果を見る", items: [
         { h: "ファイル一覧", d: "左の列に、ファイルごとの確認の進み具合を並べます。行を押すと右に詳細が出ます。右の境目をドラッグすると幅を変えられます。上の「未確認」「注意」で、見る必要のあるファイルだけに絞り込めます。「表で表示」で、変更・追加・削除の内訳や注意の内容を表に広げて見られます。表の「開く」でそのファイルの結果へ、「結果に戻る」か Esc で元の3列に戻ります。" },
         { h: "色の意味", d: "変更は橙、追加は緑、削除は赤。同じ色のボタンで絞り込めます。" },
-        { h: "変更箇所の拡大", d: "一覧で項目を選ぶと、各欄の同じ場所を拡大して並べます。" },
+        { h: "変更箇所の拡大", d: "一覧で項目を選ぶと、各欄の同じ場所を拡大して並べます。拡大するものがないときは欄を閉じ、プレビューを広げます。" },
         { h: "組み合わせの切り替え", d: "「①②③ 並べて」と「①→②」「①→③」「②⇔③」を切り替えられます。" },
         { h: "キーボード操作", d: "↑↓ で変更箇所を移動、←→ で前後のファイルへ移動します。Enter で選んでいる箇所を確認済みにして次へ進み、ファイルの最後まで来ると次のファイルへ移ります。" },
         { h: "確認済み・メモ", d: "各項目の右のチェックで確認済みにし、吹き出しのボタンでメモを書けます（Ctrl+Enter で保存）。確認の進み具合はファイル一覧に出ます。内容はこのブラウザに保存され、レポートにも載ります。" },
@@ -2339,7 +2355,7 @@ const USER_SETTINGS = {
         { h: "一覧の表示", d: "「詳細表示」は説明文、「簡易表示」は変更のあるページだけを表示します。" },
         { h: "見た目どおりに確認", d: "PowerPoint・Word のプレビューは簡易表示です。付属の「PDF変換.bat」でPDFにしてから比べると実物どおりです。" },
       ] },
-      { title: "検出の設定", lead: "設定を変えると、比較済みのペアを自動で比べ直します。", items: [
+      { title: "比較の設定", lead: "設定を変えると、比較済みのペアを自動で比べ直します。", items: [
         { h: "比較の単位", d: "文節ごと／1文字ごとを選べます。" },
         { h: "無視する違い", d: "空白・大文字小文字・全角半角の違いを無視できます。" },
         { h: "画像・文字の見た目", d: "図・写真・罫線や、文字の色・太さ・書体の違いを検出します。時間がかかるので、急ぐときはオフに。" },
@@ -2348,7 +2364,7 @@ const USER_SETTINGS = {
         { h: "オフにしたとき", d: "比べ直さず、その分の表示を消すだけです。" },
         { h: "説明の表示", d: "各設定にマウスを重ねると、オン・オフで何が変わるかを表示します。" },
       ] },
-      { title: "範囲・ノンブル（PDF）", lead: "検出の設定の「範囲・ノンブルを指定…」で、①のPDFを見ながら枠を描きます。", items: [
+      { title: "範囲・ノンブル（PDF）", lead: "比較の設定の「範囲・ノンブルを指定…」で、①のPDFを見ながら枠を描きます。", items: [
         { h: "ノンブルの位置", d: "ページ番号（ノンブル）を囲む小さな枠を描くと、ページをPDFの枚数ではなくノンブルの番号で表示します。章ごとに分かれた複数のファイルでも、本の通し番号で確認できます。" },
         { h: "比較する範囲", d: "本文を囲む枠を描くと、枠の外（柱・ノンブル・余白の書き込みなど）は比較しません。" },
         { h: "左右のページ", d: "「対象」で共通・左ページ・右ページを選んで描き分けます。「PDFの1枚目」で1枚目が右ページか左ページかを決めます。" },
@@ -2377,7 +2393,7 @@ const USER_SETTINGS = {
       { title: "表示の調整", items: [
         { h: "大きさを変える", d: "変更箇所の一覧とプレビューの境目、プレビューと変更箇所の拡大の境目をドラッグ（ダブルクリックで元に戻ります）。画面全体の大きさは上部の「表示」で変えます。" },
         { h: "工程の切り替え", d: "上部の「1 読み込み」「2 ペア確認」「3 結果」のボタンで画面を切り替えます。いま開いている画面は青く表示します。ファイルを入れると2へ、比較を始めると3へ自動で進みます。" },
-        { h: "下のバー", d: "「ペア確認」の画面の下に「ファイルを追加・変更」「比較の設定」「比較を開始」が付いてきます。「比較の設定」で開く画面は下の設定エリアと同じもので、変えた内容はそのまま反映され、その画面から比較を始められます。" },
+        { h: "下のバー", d: "「ペア確認」の画面の下に「ファイルを追加・変更」「比較の設定」「比較を開始」が付いてきます。比べ方と範囲の指定は「比較の設定」にまとめてあり、その画面からも比較を始められます。" },
         { h: "倍率・全体表示", d: "「常に全体表示」でページ全体を収めます。倍率を変えるとオフになります。" },
         { h: "折りたたみ・別ウィンドウ", d: "各エリアの見出しのボタンで切り替えます。左右の列は「‹」で細くたたみ、「›」で開きます。結果全体と詳細は、上部の「表示」から別ウィンドウにできます。プレビューと変更箇所の拡大は、見出しの右のボタンでそれぞれ別ウィンドウにできます。" },
         { h: "ファイルの切り替え", d: "詳細の左上のプルダウンか「◀ 前のファイル」「次のファイル ▶」で切り替えます。" },
@@ -2414,6 +2430,19 @@ const Util = {
   itemText(it, mode) {
     if (mode !== "pdf" || !it || !it.locP || !it.locN || !it.text.startsWith(it.locN)) return it ? it.text : "";
     return it.locP + it.text.slice(it.locN.length);
+  },
+  splitShared(names) {
+    const N = USER_SETTINGS.ui.sharedName;
+    const base = (n) => n.replace(/\.[^.]+$/, "") || n;
+    const list = [...new Set(names)];
+    return new Map(list.map((name) => {
+      const own = base(name);
+      const mates = list.map(base).filter((x) => x !== own && x.slice(0, N.key) === own.slice(0, N.key));
+      let n = mates.length ? own.length : 0;
+      for (const m of mates) { let k = 0; while (k < n && m[k] === own[k]) k++; n = k; }
+      while (n > 0 && !N.cut.test(own[n - 1])) n--;
+      return [name, n >= N.min && n < own.length ? { shared: own.slice(0, n), own: own.slice(n) } : { shared: "", own }];
+    }));
   },
   esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
   squash(s) { return String(s ?? "").replace(/\s+/g, " ").trim(); },
@@ -9361,8 +9390,10 @@ class PairEditorView {
         const reasons = scored.length ? Util.fmt(T.reasonContent, { n: Math.round(scored.reduce((s, p) => s + p.score, 0) / scored.length * 100) }) : [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : T.reasonManual))].join("・");
         const missing = sides.slice(1).filter((s) => !g.pairs.get(s));
         const check = [scored.length ? Util.fmt(T.checkContent, { n: Math.round(Math.min(...scored.map((p) => p.score)) * 100) }) : "", missing.length ? Util.fmt(T.checkMissing, { zones: missing.map((s) => Util.esc(this.zones.label(s))).join("・") }) : ""].filter(Boolean).join("／");
-        const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot, selectedId).map((f) => this.fileOption(f, selectedId)).join("")}</select>${selectedId ? this.removeBtn(selectedId) : ""}`;
-        const meta = `<span class="pg-meta"><span class="pair-reason${check ? " check" : ""}">${check || reasons}</span><button class="mini danger-text" data-act="remove" data-group="${g.beforeId}">${T.unpair}</button></span>`;
+        const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot, selectedId).map((f) => this.fileOption(f, selectedId)).join("")}</select>`;
+        const rowFiles = [["before", b.id], ...sides.slice(1).map((x) => [x, g.pairs.get(x)?.afterId])].filter((x) => x[1]);
+        const drop = `<details class="menu row-menu"><summary title="${T.rowDropTitle}">${T.clearZoneShort}</summary><div class="menu-body"><button type="button" class="mini" data-act="remove" data-group="${g.beforeId}">${T.rowUnpair}</button>${rowFiles.map(([x, id]) => `<button type="button" class="mini" data-remove-file="${id}">${Util.esc(Util.fmt(T.rowDropFile, { zone: this.zones.label(x), name: this.store.files.get(id).name }))}</button>`).join("")}</div></details>`;
+        const meta = `<span class="pg-meta"><span class="pair-reason${check ? " check" : ""}">${check || reasons}</span>${drop}</span>`;
         const cells = sides.map((s, k) => {
           const p = k === 0 ? null : g.pairs.get(s);
           const head = k === 0 ? `<span class="pg-num">${i + 1}</span><span class="badge ${b.kind}">${USER_SETTINGS.kinds[b.kind].label}</span>` : "";
@@ -9779,6 +9810,8 @@ class ResultView {
     const tally = { all: pairs.length, left: 0, warn: 0 };
     for (const f of flags.values()) { if (f.left) tally.left++; if (f.warn) tally.warn++; }
     this.fileSeg.hidden = !pairs.length;
+    const soloOf = (p) => pairs.filter((x) => x.group === p.group).length === 1;
+    const fileName = Util.splitShared(pairs.map((p) => (soloOf(p) ? p.before.name : p.after.name)));
     this.fileSeg.innerHTML = Object.entries(T.fileFilters).map(([k, l]) => `<button type="button" data-files="${k}" aria-pressed="${this.fileFilter === k}">${Util.fmt(l, { n: tally[k] })}</button>`).join("");
     const setOf = new Map();
     for (const p of pairs) if (!setOf.has(p.group)) setOf.set(p.group, ++setNo);
@@ -9811,7 +9844,7 @@ class ResultView {
         ${review}
         <td class="warn" title="${Util.esc(warnFull)}">${Util.esc(warn)}</td>
         <td class="sum-open"><button type="button" class="mini">${T.summaryOpen}</button></td>
-        <td class="fl"><span class="fl-kind">${solo ? USER_SETTINGS.kinds[p.before.kind].label : Util.esc(p.label || "")}</span><span class="fl-name" title="${Util.esc(p.before.path + " → " + p.after.path)}">${Util.esc(solo ? p.before.name : p.after.name)}</span><span class="fl-end">${warnFull ? `<span class="fl-warn" title="${Util.esc(warnFull)}">${T.fileWarn}</span>` : ""}<span class="fl-count${flags.get(p.id).left ? " left" : ""}">${count}</span></span></td>
+        <td class="fl"><span class="fl-kind">${solo ? USER_SETTINGS.kinds[p.before.kind].short || USER_SETTINGS.kinds[p.before.kind].label : Util.esc(p.label || "")}</span><span class="fl-name" title="${Util.esc(p.before.path + " → " + p.after.path)}">${((n) => `${n.shared ? `<span class="fl-shared">${Util.esc(n.shared)}</span>` : ""}<span class="fl-own">${Util.esc(n.own)}</span>`)(fileName.get(solo ? p.before.name : p.after.name))}</span><span class="fl-end">${warnFull ? `<span class="fl-warn" title="${Util.esc(warnFull)}">${T.fileWarn}</span>` : ""}<span class="fl-count${flags.get(p.id).left ? " left" : ""}">${count}</span></span></td>
       </tr>`;
     }).join("");
     this.summaryBody.parentElement.classList.toggle("solo-only", pairs.every((p) => pairs.filter((x) => x.group === p.group).length === 1));
@@ -9865,7 +9898,7 @@ class ResultView {
     Dom.byId("detail-meta").textContent = Util.fmt(meta, { a: res.beforeCount, b: res.afterCount, pa: res.paraBefore, pb: res.paraAfter });
     Dom.byId("menu-opts").hidden = !res.optText;
     Dom.byId("menu-opts-label").textContent = T.optsUsed;
-    Dom.byId("menu-opts-body").textContent = res.optText || "";
+    Dom.byId("menu-opts-body").innerHTML = `<span>${Util.esc((res.optText || "").replace(T.descPrefix.replace("{text}", ""), ""))}</span><button type="button" class="mini" id="btn-opts-change">${T.optsChange}</button>`;
     Dom.byId("detail-meta").title = Dom.byId("detail-meta").textContent;
     Dom.byId("detail-alerts").innerHTML = ResultView.notesHtml(res);
     this.renderList();
@@ -10111,6 +10144,8 @@ class ResultView {
     this.onFit(this.prefs.data.fitAll ? 1 : this.prefs.data.zoom);
     this.syncMode();
     if (this.viewMode !== "text") return this.renderPages(ratio);
+    this.lens.lastId = null;
+    this.lens.clear();
     const { pair, res } = this.current;
     const head = Util.headHtml(pair);
     el.innerHTML = `<div class="pv-root txt">${head}${res.kind === "xlsx" ? this.sheetHtml(res) : this.unitHtml(res)}</div>`;
@@ -10129,9 +10164,13 @@ class ResultView {
     view.render().then(() => {
       if (ratio && this.pageView === view) this.compareEl.scrollTop = Math.round(ratio * this.compareEl.scrollHeight);
       if (this.pageView !== view) return;
-      requestAnimationFrame(() => this.syncList());
-      const li = this.activeLi();
-      if (li && this.viewMode !== "text") this.lens.show(li.dataset.item);
+      requestAnimationFrame(() => {
+        if (this.pageView !== view) return;
+        this.syncList();
+        const li = this.activeLi();
+        if (li && this.viewMode !== "text") this.lens.show(li.dataset.item);
+        else { this.lens.lastId = null; this.lens.clear(); }
+      });
     }).catch((err) => {
       if (this.pageView !== view) return;
       console.error(err);
@@ -10380,19 +10419,25 @@ class PageLens {
     this.host.classList.toggle("lens-full", this.full);
     this.frame.hidden = this.docked || (!this.popped && this.host.hidden);
   }
-  setView(view) { this.view = view; this.clear(); }
+  setView(view) {
+    this.view = view;
+    if (this.full) { this.clear(); return; }
+    this.seq++;
+    clearTimeout(this.timer);
+    this.host.innerHTML = `<div class="lens-hint"></div>`;
+  }
+  setHidden(on) {
+    const changed = this.host.hidden !== on;
+    this.host.hidden = on;
+    this.syncFrame();
+    if (changed && !this.full && this.onResized) this.onResized();
+  }
   clear() {
     this.seq++;
     clearTimeout(this.timer);
-    if (this.full || (this.enabled && this.view)) {
-      const T = USER_SETTINGS.text;
-      this.host.innerHTML = `<div class="lens-hint">${Util.esc(this.enabled ? T.lensSlotHint : T.lensSlotOff)}</div>`;
-      this.host.hidden = false;
-    } else {
-      this.host.innerHTML = "";
-      this.host.hidden = true;
-    }
-    this.syncFrame();
+    const T = USER_SETTINGS.text;
+    this.host.innerHTML = this.full ? `<div class="lens-hint">${Util.esc(!this.enabled ? T.lensSlotOff : this.lastId ? T.lensSlotNone : T.lensSlotHint)}</div>` : "";
+    this.setHidden(!this.full);
   }
   popOut(on) {
     this.popped = on;
@@ -10429,7 +10474,7 @@ class PageLens {
     const hits = this.hits(id).filter((h) => !h.classList.contains("hl-gut"));
     const anchor = hits.find((h) => h.closest(".pv-row, .pv-docs"));
     if (!anchor) {
-      if (tries < L.retries) this.timer = setTimeout(() => { if (seq === this.seq) this.show(id, tries + 1); }, L.retryMs);
+      if (!hits.length && tries < L.retries) this.timer = setTimeout(() => { if (seq === this.seq) this.show(id, tries + 1); }, L.retryMs);
       else this.clear();
       return;
     }
@@ -10451,8 +10496,8 @@ class PageLens {
     this.host.style.setProperty("--lens-gap", `calc(${L.gap} * var(--px))`);
     this.host.style.setProperty("--zoom", getComputedStyle(this.el).getPropertyValue("--zoom") || "1");
     this.host.innerHTML = cols.map((c, i) => `<div class="lens-cell"><div class="lens-label">${Util.esc(labels[i] || "")}</div><div class="lens-vp" data-lens="${i}"></div></div>`).join("");
-    this.host.hidden = false;
-    this.syncFrame();
+    this.setHidden(false);
+    if (seq !== this.seq) return;
     const vps = [...this.host.querySelectorAll(".lens-vp")];
     cols.forEach((c, i) => {
       if (!c.page) {
@@ -10488,7 +10533,8 @@ class PageLens {
       return;
     }
     const vw = vps[0].clientWidth, vh = vps[0].clientHeight || L.height;
-    const needW = Math.max(L.minW, ...found.map((c) => c.f.w + L.margin * 2));
+    const share = Math.max(0, ...found.filter((c) => !c.page.classList.contains("pv-sheet")).map((c) => c.pw * L.pageShare));
+    const needW = Math.max(L.minW, share, ...found.map((c) => c.f.w + L.margin * 2));
     const needH = Math.max(L.minH, ...found.map((c) => c.f.h + L.margin * 2));
     const z = Math.min(L.maxZoom, Math.max(L.minZoom, Math.min(vw / needW, vh / needH)));
     const clamp = (v, size, view) => size * z <= view ? (view - size * z) / 2 : Math.min(0, Math.max(view - size * z, v));
@@ -13445,7 +13491,7 @@ class TopMenu {
     document.addEventListener("pointerdown", (e) => this.close(e.target.closest && e.target.closest(".menu")), { signal });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") this.close(); }, { signal });
   }
-  close(except = null) { for (const m of this.menus) if (m !== except) m.open = false; }
+  close(except = null) { for (const m of [...this.menus, ...document.querySelectorAll(".row-menu[open]")]) if (m !== except) m.open = false; }
 }
 
 // ===== QUICK START =====
@@ -13471,11 +13517,10 @@ class QuickStart {
     Dom.byId("dlg-opts-title").textContent = T.quickSettingsHead;
     Dom.byId("dlg-opts-close").textContent = T.quickClose;
     const body = Dom.byId("dlg-opts-body");
-    body.innerHTML = `<div class="qs-impose"><span class="bar-label">${Util.esc(T.imposeLabel)}</span><div class="seg" role="group"></div><span class="note imp-state" data-impose-state="1"></span></div>`;
-    app.imposeSegHtml(body.querySelector(".qs-impose .seg"));
     this.slot = document.createElement("div");
     body.appendChild(this.slot);
     on(Dom.byId("fab-settings"), "click", () => this.open());
+    on(Dom.byId("menu-opts-body"), "click", (e) => { if (e.target.closest("#btn-opts-change")) { Dom.byId("menu-opts").open = false; this.open(); } });
     on(this.fabStart, "click", () => this.run());
     on(Dom.byId("dlg-opts-start"), "click", () => this.run());
     on(Dom.byId("dlg-opts-close"), "click", () => this.dlg.close());
@@ -13495,7 +13540,7 @@ class QuickStart {
     this.fabStart.disabled = this.start.disabled;
     Dom.byId("dlg-opts-start").disabled = this.start.disabled;
     Dom.byId("fab-note").textContent = Dom.byId("start-note").textContent;
-    if (!show && this.dlg.open) this.dlg.close();
+    if (this.dlg.open && (Dom.byId("sec-pairs").hidden || document.body.classList.contains("checking"))) this.dlg.close();
   }
   open() {
     this.slot.appendChild(this.opts);
