@@ -332,7 +332,7 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .fail-actions { display: flex; flex-wrap: wrap; gap: calc(8 * var(--px)); }
 .detail-fail { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: calc(24 * var(--px)); overflow: auto; background: var(--bg); }
 .detail-fail[hidden] { display: none; }
-#detail.failed :is(#detail-grid, #detail-alerts, #page-jump-wrap, #detail-meta, #menu-opts, .detail-head > .switch, #combo-seg, #mode-seg) { display: none; }
+#detail.failed :is(#detail-grid, #page-jump-wrap, #detail-meta, #menu-opts, .detail-head > .switch, #combo-seg, #mode-seg) { display: none; }
 .pg-cell .pg-clear { display: inline-flex; align-items: center; line-height: 1; }
 .mchip { display: flex; align-items: center; gap: calc(6 * var(--px)); padding: calc(4 * var(--px)) calc(6 * var(--px)); border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--surface); cursor: grab; touch-action: none; user-select: none; position: relative; }
 .mchip.lifted { z-index: 5; cursor: grabbing; box-shadow: var(--shadow-high); border-color: var(--accent); }
@@ -407,11 +407,11 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .notes > summary > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notes > summary > small { flex: none; margin-left: auto; font-size: inherit; color: var(--muted); }
 .notes.warn > summary { background: var(--danger-soft); }
+.notes-none { display: flex; align-items: center; min-height: calc(28 * var(--px)); padding: 0 calc(10 * var(--px)); color: var(--muted); font-size: var(--fs-s); }
 .notes b { flex: none; color: var(--muted); }
 .notes .warn b, .notes.warn > summary b { color: var(--danger); }
-.notes > ul { position: absolute; left: 0; right: 0; top: calc(100% + 4 * var(--px)); z-index: 25; margin: 0; padding: calc(8 * var(--px)) calc(12 * var(--px)); list-style: none; border-radius: var(--radius-s); background: var(--surface); box-shadow: var(--shadow-high); }
+.notes > ul { position: absolute; left: 0; right: 0; bottom: calc(100% + 4 * var(--px)); z-index: 25; max-height: 50vh; overflow: auto; margin: 0; padding: calc(8 * var(--px)) calc(12 * var(--px)); list-style: none; border-radius: var(--radius-s); background: var(--surface); box-shadow: var(--shadow-high); }
 .notes > ul li { display: flex; gap: calc(8 * var(--px)); padding: calc(4 * var(--px)) 0; }
-#detail-alerts:empty { display: none; }
 .alert { padding: calc(8 * var(--px)) calc(12 * var(--px)); background: var(--warn-soft); color: var(--on-warn-soft); font-size: var(--fs-s); }
 .alert.error { background: var(--danger-soft); color: var(--danger); }
 .meta { display: flex; gap: calc(16 * var(--px)); flex-wrap: wrap; color: var(--muted); font-size: var(--fs-s); }
@@ -615,24 +615,24 @@ body[data-step="result"] .main { height: calc(100vh - var(--topbar-h)); padding:
 body:not([data-step="result"]) .main > #sec-result { position: fixed; height: auto; inset: var(--topbar-h) 0 0 0; z-index: -1; visibility: hidden; }
 body.popup > #sec-result { display: flex; flex-direction: column; height: 100vh; }
 .main > #sec-result > .psec-title, #sec-result #detail > .area-bar { display: none; }
-#sec-result > .psec-body { display: grid; grid-template-columns: var(--files-w) calc(6 * var(--px)) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 0; padding: 0; height: 100%; min-height: 0; }
+#sec-result > .psec-body { display: grid; grid-template-columns: var(--files-w) calc(6 * var(--px)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 0; padding: 0; height: 100%; min-height: 0; }
 body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
 #sec-result > .psec-body:has(> #area-summary.collapsed, > .area-ph:first-child) { grid-template-columns: var(--files-rail-w) calc(1 * var(--px)) minmax(0, 1fr); & > #split-files { pointer-events: none; } }
 #area-summary.collapsed #btn-summary-wide, body.popup > #area-summary #btn-summary-wide { display: none; }
 #sec-result .sub-area { border: none; }
-#sec-result > .psec-body > :is(#area-summary, [data-ph="summary"]) { grid-area: 3 / 1; }
-#sec-result > .psec-body > #split-files { grid-area: 3 / 2; }
+#sec-result > .psec-body > :is(#area-summary, [data-ph="summary"]) { grid-area: 2 / 1; }
+#sec-result > .psec-body > #split-files { grid-area: 2 / 2; }
 #sec-result > .psec-body > [data-ph="detail"] { grid-area: 1 / 3 / -1 / 4; }
 #sec-result #detail:not([hidden]), #sec-result #detail > .detail-body { display: contents; }
 #sec-result .detail-head { grid-area: 1 / 1 / 2 / -1; border-bottom: 1px solid var(--line); }
-#sec-result #detail-alerts { grid-area: 2 / 1 / 3 / -1; padding-block: calc(6 * var(--px)); border-bottom: 1px solid var(--line); }
-#sec-result .detail-grid { grid-area: 3 / 3; border-top: none; }
-#sec-result .detail-fail { grid-area: 3 / 3; }
+#sec-result #detail-alerts { grid-area: 3 / 1 / 4 / -1; }
+#sec-result .detail-grid { grid-area: 2 / 3; border-top: none; }
+#sec-result .detail-fail { grid-area: 2 / 3; }
 body.popup > #detail .detail-fail { flex: 1 1 auto; }
 #detail > .detail-body { flex: 1 1 auto; padding: 0; gap: 0; overflow: hidden; }
 .detail-head { flex: none; gap: calc(8 * var(--px)); padding: calc(6 * var(--px)) calc(12 * var(--px)); }
 .detail-head .switch { font-size: var(--fs-s); }
-#detail-alerts { flex: none; padding: 0 calc(12 * var(--px)) calc(6 * var(--px)); }
+#detail-alerts { flex: none; min-width: 0; padding: calc(4 * var(--px)) calc(12 * var(--px)); border-top: 1px solid var(--line); background: var(--surface); }
 #sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)), #sec-result > .psec-body:has(> #detail[hidden]) { grid-template-columns: minmax(0, 1fr); }
 #sec-result.wide > .psec-body:not(:has(> #area-summary.collapsed)) > :not(#area-summary), #sec-result > .psec-body:has(> #detail[hidden]) > #split-files { display: none; }
 .file-filter { align-self: flex-start; margin: calc(8 * var(--px)) calc(12 * var(--px)); }
@@ -1215,7 +1215,6 @@ dialog::backdrop { background: var(--backdrop); }
           <div class="seg" id="combo-seg" hidden></div>
           <div class="seg" id="mode-seg"></div>
         </div>
-        <div id="detail-alerts"></div>
         <div class="detail-fail" id="detail-fail" hidden></div>
         <div class="detail-grid" id="detail-grid">
           <div class="area" id="area-list" data-area="list">
@@ -1247,6 +1246,7 @@ dialog::backdrop { background: var(--backdrop); }
             <div class="compare" id="compare"></div>
           </div>
         </div>
+        <div id="detail-alerts"></div>
         </div>
       </div>
     </div>
@@ -1882,8 +1882,9 @@ const USER_SETTINGS = {
     fileFilters: { all: "すべて {n}", left: "未確認 {n}", warn: "注意 {n}" },
     fileFilterNone: "当てはまるファイルはありません",
     noteLabel: "補足",
-    notesMore: "ほか {n} 件 ▾",
-    notesOpen: "全文 ▾",
+    notesMore: "ほか {n} 件 ▴",
+    notesOpen: "全文 ▴",
+    notesNone: "この組に注意・補足はありません",
     quickSettings: "比較の設定",
     quickSettingsTitle: "比べ方と範囲の指定を変えます",
     quickSettingsHead: "比較の設定",
@@ -10316,6 +10317,7 @@ class ResultView {
     badge.className = "badge " + pair.before.kind;
     badge.textContent = USER_SETTINGS.kinds[pair.before.kind].label;
     const title = skip ? T.skipTitle : T.failTitle;
+    Dom.byId("detail-alerts").innerHTML = ResultView.notesHtml({ warnings: [], notes: [] });
     this.listEl.innerHTML = "";
     this.compareEl.innerHTML = `<div class="pv-empty">${title}</div>`;
     const files = (state.files || []).map((x) => `<li>${x.name ? `<b>${Util.esc(Util.fmt(T.failFile, x))}</b>` : ""}<span>${Util.esc(x.cause)}</span><span>${Util.esc(x.fix)}</span><span class="fail-raw">${Util.esc(Util.fmt(T.failRaw, { msg: x.raw }))}</span></li>`).join("");
@@ -10324,7 +10326,7 @@ class ResultView {
   static notesHtml(res) {
     const T = USER_SETTINGS.text;
     const all = [...res.warnings.map((text) => ({ text, warn: true })), ...res.notes.map((text) => ({ text, warn: false }))];
-    if (!all.length) return "";
+    if (!all.length) return `<div class="notes-none">${T.notesNone}</div>`;
     const head = (x) => `<b>${x.warn ? T.fileWarn : T.noteLabel}</b><span>${Util.esc(x.text)}</span>`;
     return `<details class="notes${all[0].warn ? " warn" : ""}"><summary>${head(all[0])}<small>${all.length > 1 ? Util.fmt(T.notesMore, { n: all.length - 1 }) : T.notesOpen}</small></summary><ul>${all.map((x) => `<li class="${x.warn ? "warn" : ""}">${head(x)}</li>`).join("")}</ul></details>`;
   }
