@@ -324,6 +324,15 @@ table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: 
 .zone-grip .grip-ico { width: calc(7 * var(--px)); height: calc(12 * var(--px)); margin-right: calc(6 * var(--px)); fill: var(--muted); flex: none; vertical-align: middle; }
 .pg-cell.zone-grip .grip-ico { margin-right: 0; }
 .pg-cell .pg-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fail-box { display: flex; flex-direction: column; gap: calc(14 * var(--px)); width: min(100%, calc(640 * var(--px))); padding: calc(24 * var(--px)); border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
+.fail-title { margin: 0; font-size: calc(18 * var(--px)); }
+.fail-list { display: flex; flex-direction: column; gap: calc(10 * var(--px)); margin: 0; padding: 0; list-style: none; }
+.fail-list li { display: flex; flex-direction: column; gap: calc(4 * var(--px)); padding: calc(10 * var(--px)) calc(12 * var(--px)); border-left: calc(3 * var(--px)) solid var(--danger); background: var(--control); line-height: 1.6; overflow-wrap: anywhere; }
+.fail-list .fail-raw { color: var(--muted); font-size: var(--fs-s); }
+.fail-actions { display: flex; flex-wrap: wrap; gap: calc(8 * var(--px)); }
+.detail-fail { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: calc(24 * var(--px)); overflow: auto; background: var(--bg); }
+.detail-fail[hidden] { display: none; }
+#detail.failed :is(#detail-grid, #detail-alerts, #page-jump-wrap, #detail-meta, #menu-opts, .detail-head > .switch, #combo-seg, #mode-seg) { display: none; }
 .pg-cell .pg-clear { display: inline-flex; align-items: center; line-height: 1; }
 .mchip { display: flex; align-items: center; gap: calc(6 * var(--px)); padding: calc(4 * var(--px)) calc(6 * var(--px)); border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--surface); cursor: grab; touch-action: none; user-select: none; position: relative; }
 .mchip.lifted { z-index: 5; cursor: grabbing; box-shadow: var(--shadow-high); border-color: var(--accent); }
@@ -450,6 +459,7 @@ button.bar-btn:hover:not(:disabled) { background: var(--control-hover); color: v
 #sec-result.running > .run-panel { display: flex; }
 .run-box { display: flex; flex-direction: column; gap: calc(12 * var(--px)); width: min(100%, calc(560 * var(--px))); max-height: 100%; padding: calc(24 * var(--px)); border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
 .run-head { display: flex; align-items: baseline; justify-content: space-between; gap: calc(12 * var(--px)); }
+.run-foot { display: flex; justify-content: flex-end; }
 .run-title { font-size: calc(18 * var(--px)); font-weight: 700; }
 .run-pct { font-size: calc(18 * var(--px)); font-weight: 700; font-variant-numeric: tabular-nums; }
 .run-now { display: flex; justify-content: space-between; gap: calc(12 * var(--px)); min-height: 1.5em; font-size: var(--fs-m); }
@@ -508,7 +518,7 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: var(-
 .change-list li .tag { display: inline-block; margin-right: calc(6 * var(--px)); padding: 0 calc(6 * var(--px)); border-radius: calc(999 * var(--px)); background: var(--control); color: var(--ink); font-size: var(--fs-s); font-weight: 600; }
 .change-list li.simple { grid-template-columns: minmax(5em, auto) 1fr; gap: calc(10 * var(--px)); align-items: center; padding: calc(6 * var(--px)) calc(12 * var(--px)); }
 .change-list li.simple .loc { font-weight: 600; }
-.change-list .rv-tools { display: inline-flex; align-items: center; gap: calc(4 * var(--px)); }
+.change-list .rv-tools { display: inline-flex; align-items: center; gap: max(calc(4 * var(--px)), calc(24px - 20 * var(--px))); }
 .change-list .rv-check { width: calc(16 * var(--px)); height: calc(16 * var(--px)); margin: 0; cursor: pointer; accent-color: var(--hl-add-line); }
 .change-list .rv-memo { min-height: 0; width: calc(24 * var(--px)); height: calc(22 * var(--px)); padding: 0; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
 .change-list .rv-memo svg { width: calc(15 * var(--px)); height: calc(15 * var(--px)); }
@@ -617,6 +627,8 @@ body.popup > #sec-result > .psec-body { flex: 1 1 0; height: auto; }
 #sec-result .detail-head { grid-area: 1 / 1 / 2 / -1; border-bottom: 1px solid var(--line); }
 #sec-result #detail-alerts { grid-area: 2 / 1 / 3 / -1; padding-block: calc(6 * var(--px)); border-bottom: 1px solid var(--line); }
 #sec-result .detail-grid { grid-area: 3 / 3; border-top: none; }
+#sec-result .detail-fail { grid-area: 3 / 3; }
+body.popup > #detail .detail-fail { flex: 1 1 auto; }
 #detail > .detail-body { flex: 1 1 auto; padding: 0; gap: 0; overflow: hidden; }
 .detail-head { flex: none; gap: calc(8 * var(--px)); padding: calc(6 * var(--px)) calc(12 * var(--px)); }
 .detail-head .switch { font-size: var(--fs-s); }
@@ -788,6 +800,7 @@ body.popup > .sub-area > .area-body { flex: 1 1 auto; }
 body.popup > #detail > .detail-body { overflow: hidden; }
 body.popup > .area > .area-bar [data-act="collapse"], body.popup > .panel > .psec-title [data-act="collapse"] { display: none; }
 .toast-slot { min-width: 0; height: 100%; display: flex; align-items: flex-start; justify-content: center; }
+.toast > button { flex: none; min-height: calc(26 * var(--px)); margin-left: calc(12 * var(--px)); padding: 0 calc(10 * var(--px)); background: var(--on-accent); color: var(--accent); font-size: var(--fs-s); font-weight: 700; }
 .toast { max-width: calc(640 * var(--px)); margin-top: calc(6 * var(--px)); min-height: calc(36 * var(--px)); display: flex; align-items: center; padding: calc(4 * var(--px)) calc(14 * var(--px)); line-height: 1.3; border-radius: var(--radius-s); background: var(--accent); color: var(--on-accent); font-size: var(--fs-s); }
 
 /* ===== PAGE VIEW ===== */
@@ -1161,6 +1174,7 @@ dialog::backdrop { background: var(--backdrop); }
         <div class="progress"><div id="run-bar"></div></div>
         <div class="run-now"><span class="run-name" id="run-name"></span><span class="run-stage" id="run-stage"></span></div>
         <ol class="run-list" id="run-list"></ol>
+        <div class="run-foot"><button type="button" id="btn-stop"></button></div>
       </div>
     </div>
     <div class="psec-body">
@@ -1170,6 +1184,7 @@ dialog::backdrop { background: var(--backdrop); }
       <div class="status" id="status">
         <div class="status-line"><span id="status-text"></span><span class="pct" id="status-pct">0%</span></div>
         <div class="progress"><div id="status-bar"></div></div>
+        <button type="button" class="mini" id="btn-resume" hidden></button>
       </div>
       <div class="seg file-filter" id="file-filter" role="group" aria-label="ファイルの絞り込み" hidden></div>
       <table class="grid summary">
@@ -1197,6 +1212,7 @@ dialog::backdrop { background: var(--backdrop); }
           <div class="seg" id="mode-seg"></div>
         </div>
         <div id="detail-alerts"></div>
+        <div class="detail-fail" id="detail-fail" hidden></div>
         <div class="detail-grid" id="detail-grid">
           <div class="area" id="area-list" data-area="list">
             <div class="area-bar"><span class="area-title">変更箇所の一覧</span><span class="spacer"></span><div class="seg" id="impose-list-seg" hidden></div><div class="seg" id="list-seg"></div></div>
@@ -1435,6 +1451,19 @@ const USER_SETTINGS = {
   },
   lens: { height: 150, minHeight: 60, minPreview: 120, margin: 28, minW: 120, pageShare: 0.6, minH: 40, maxZoom: 4, minZoom: 1, retryMs: 150, retries: 16, gap: 8 },
   review: { storageKey: "doccompare.review.v1", maxPairs: 300 },
+  fail: {
+    ole: [208, 207, 17, 224],
+    causes: {
+      empty: { cause: "ファイルの中身が空（0バイト）です。", fix: "元のファイルを確かめて、入れ直してください。" },
+      password: { cause: "パスワードで保護されていて、開けません。", fix: "元のアプリでパスワードを外して保存し、そのファイルを入れ直してください。" },
+      ole: { cause: "パスワードで保護されているか、古い形式（.doc・.ppt など）のファイルです。", fix: "元のアプリでパスワードを外し、新しい形式（.docx・.pptx など）で保存してから入れ直してください。" },
+      moved: { cause: "ファイルを開けません。読み込んだあとに、移動・変更・削除された可能性があります。", fix: "「ペア確認に戻る」でこのファイルを外し、もう一度入れてください。" },
+      lib: { cause: "この形式を読むための部品を取得できていません。", fix: "ネットワークにつないで、ページを再読み込みしてください。" },
+      broken: { cause: "ファイルが壊れているか、中身が拡張子と違う形式です。", fix: "元のアプリで開けるか確かめてください。開ける場合は、保存し直して入れ直してください。" },
+      compare: { cause: "ファイルは読めましたが、比べる途中で問題が起きました。", fix: "「もう一度比較する」で直らないときは、「比較の設定」で画像の比較をオフにして試してください。" },
+    },
+    patterns: { password: "password|encrypt", moved: "NotReadableError|NotFoundError|could not be read|could not be found" },
+  },
   report: {
     maxCaptures: 300, pageW: 1100, pageCache: 4, capPad: 36, capMinW: 0.6, capMinH: 140, capMaxW: 640, wholeW: 360, capLine: 2.5, capFill: 0.14, jpeg: 0.82, ctxChars: 24,
     colors: { chg: "#e68619", add: "#2f7d33", del: "#c9303a" },
@@ -1460,6 +1489,7 @@ const USER_SETTINGS = {
     reorder: { ms: 200, easing: "cubic-bezier(.2, .8, .2, 1)", edge: 48, step: 12 },
     rerunDelay: 350,
     toastMs: 5000,
+    undoMs: 12000,
     tip: { x: 14, y: 18, margin: 8, depth: 4 },
     syncHoldMs: 900,
     syncProbe: 0.25,
@@ -2025,8 +2055,28 @@ const USER_SETTINGS = {
     pickDir: "フォルダを選ぶ",
     addZone: "＋ 比べるファイルの欄を追加（{mark}）",
     removeZone: "この欄を外す",
-    clearZone: "読み込んだファイルを外す",
-    clearZoneShort: "外す",
+    clearZone: "この欄のファイルをすべて外す",
+    clearZoneShort: "欄を空にする",
+    rowDrop: "外す",
+    undo: "元に戻す",
+    undoFiles: "{n}ファイルを外しました",
+    undoPair: "組を解除しました",
+    undoDone: "元に戻しました",
+    pairSelect: "{no}組目 {zone}のファイル",
+    pickFile: "ペアにするファイル：{name}",
+    stop: "中止",
+    stopTitle: "比較を途中でやめます（終わった組の結果は残ります）",
+    resume: "続きを比較（残り {n} 組）",
+    failTitle: "この組は比較できませんでした",
+    failFile: "{side}：{name}",
+    failRaw: "記録：{msg}",
+    failRetry: "もう一度比較する",
+    failPairs: "ペア確認に戻る",
+    skipTitle: "この組はまだ比較していません",
+    skipText: "続きを比較すると、ここに結果が出ます。",
+    failReport: "比較できませんでした：{text}",
+    skipReport: "比較していません",
+    reportMissed: "結果がない組（{n}組）",
     zoneDragTitle: "ドラッグして他の欄と入れ替え",
     setHead: "セット{n}",
     errorShort: "読み込めませんでした",
@@ -2079,9 +2129,13 @@ const USER_SETTINGS = {
     stateRun: "処理中",
     stateDone: "完了",
     stateError: "エラー",
+    stateSkip: "未比較",
     statusIdle: "比較を開始すると、ここに進み具合が出ます。",
     statusRun: "{i} / {n} 件目：{name} — {stage}",
     statusDone: "{n} 組を比較しました（変更箇所 {total} 件）",
+    statusPart: "{all} 組中 {n} 組を比較しました（変更箇所 {total} 件・{rest}）",
+    statusPartError: "エラー {n} 組",
+    statusPartSkip: "未比較 {n} 組",
     stageReadBefore: "変更前を読み込み中",
     stageReadAfter: "変更後を読み込み中",
     stageCompare: "比較中",
@@ -2116,7 +2170,6 @@ const USER_SETTINGS = {
     docxMethodChars: "文書に改ページ情報がないため、ページ番号は文字数（{n}文字で1ページ）から推定しています。",
     docxEstimateNote: "Word のページ数・ページ番号は推定です。",
     pptxHidden: "非表示のスライドも比較に含めています。",
-    errorRead: "読み込めませんでした：{msg}",
     areaCollapse: "折りたたむ",
     areaExpand: "開く",
     areaDetach: "別ウィンドウで開く",
@@ -2344,10 +2397,13 @@ const USER_SETTINGS = {
         { h: "確認が必要な組", d: "相手のない「未対応ファイル」と、名前が違うため内容で組んだ組・ファイルが足りない組を、上にまとめて赤字の理由つきで表示します。" },
         { h: "比較の設定", d: "結果の画面の「比較の設定」を押すと、その比較で使った設定を確認でき、「設定を変える」から変更もできます。" },
         { h: "並び替え（手動判定）", d: "ドラッグか ▲▼ で並び替え、「名前順に戻す」で最初の並びに戻ります。" },
-        { h: "外す", d: "列の見出しの「外す」でその欄のファイルをまとめて外せます。各行の「外す」からは、組の解除（ファイルは残す）と、1つずつ外すことができます。" },
+        { h: "外す", d: "列の見出しの「欄を空にする」でその欄のファイルをまとめて外せます。各行の「外す」からは、組の解除（ファイルは残す）と、1つずつ外すことができます。" },
+        { h: "元に戻す", d: "外したり解除したりした直後は、画面の上に出る「元に戻す」か Ctrl+Z で、1回前の状態に戻せます。" },
       ] },
       { title: "結果を見る", items: [
         { h: "ファイル一覧", d: "左の列に、ファイルごとの確認の進み具合を並べます。行を押すと右に詳細が出ます。右の境目をドラッグすると幅を変えられます。上の「未確認」「注意」で、見る必要のあるファイルだけに絞り込めます。「表で表示」で、変更・追加・削除の内訳や注意の内容を表に広げて見られます。表の「開く」でそのファイルの結果へ、「結果に戻る」か Esc で元の3列に戻ります。" },
+        { h: "途中でやめる", d: "比較中の「中止」で止めても、終わった組の結果は残ります。ファイル一覧の「続きを比較」で残りを比べます。" },
+        { h: "エラーになったとき", d: "ファイル一覧で「エラー」の行を押すと、読めなかったファイルと理由、直し方を表示します。" },
         { h: "色の意味", d: "変更は橙、追加は緑、削除は赤。同じ色のボタンで絞り込めます。" },
         { h: "変更箇所の拡大", d: "一覧で項目を選ぶと、各欄の同じ場所を拡大して並べます。拡大するものがないときは欄を閉じ、プレビューを広げます。" },
         { h: "組み合わせの切り替え", d: "「①②③ 並べて」と「①→②」「①→③」「②⇔③」を切り替えられます。" },
@@ -8566,6 +8622,9 @@ class Splitter {
     handle.addEventListener("keydown", (e) => { if (onKey(e.key)) { e.preventDefault(); onEnd(); } }, { signal });
     handle.addEventListener("dblclick", () => { onReset(); onEnd(); }, { signal });
   }
+  static setValue(handle, now, min, max) {
+    for (const [k, v] of [["now", now], ["min", min], ["max", Math.max(max, now)]]) handle.setAttribute("aria-value" + k, String(Math.round(v)));
+  }
 }
 
 // ===== FLICKER =====
@@ -8951,6 +9010,14 @@ class ZoneView {
     const row = (label, body) => `<div class="fi-row"><span class="fi-label">${Util.esc(label)}</span><span class="fi-body">${body}</span></div>`;
     host.innerHTML = row(T.infoFormats, `<span class="fi-chips">${chips}</span>`) +
       (this.mode === "manual" ? row(T.infoManual, Util.esc(T.infoManualText)) + row(T.infoMulti, Util.esc(T.infoMultiText)) : "");
+  }
+  snapshot() { return { count: this.count, labels: { ...this.labels }, autoNamed: new Set(this.autoNamed) }; }
+  restore(s) {
+    this.count = s.count;
+    this.labels = { ...s.labels };
+    this.autoNamed = new Set(s.autoNamed);
+    this.saveLabels();
+    this.render();
   }
   setDisabled(b) {
     this.disabled = b;
@@ -9367,6 +9434,28 @@ class PairStore {
     this.sortPairs();
     return true;
   }
+  snapshot() {
+    return {
+      files: [...this.files.values()].map((rec) => ({ rec, side: rec.side })),
+      pairs: this.pairs.map((p) => ({ ...p })),
+      pagePairs: [...this.pagePairs],
+      pageSkip: [...this.pageSkip],
+      imposeGroups: this.imposeGroups.map((g) => ({ ...g, sheetIds: [...g.sheetIds], cutIds: [...g.cutIds] })),
+      imposeSkip: [...this.imposeSkip],
+      order: Object.fromEntries(Object.entries(this.order).map(([k, v]) => [k, [...v]])),
+    };
+  }
+  restore(s) {
+    this.files.clear();
+    for (const { rec, side } of s.files) { rec.side = side; this.files.set(rec.id, rec); }
+    this.pairs = s.pairs;
+    this.pagePairs = s.pagePairs;
+    this.pageSkip = new Set(s.pageSkip);
+    this.imposeGroups = s.imposeGroups;
+    this.imposeSkip = new Set(s.imposeSkip);
+    this.order = s.order;
+  }
+  stamp() { return JSON.stringify([this.mode, [...this.files.values()].map((x) => [x.id, x.side]), this.pairs, this.pagePairs.map((g) => g.id), this.imposeGroups, this.order]); }
   clear() { this.files.clear(); this.pairs = []; this.pagePairs = []; this.pageSkip.clear(); this.imposeGroups = []; this.imposeSkip.clear(); this.order = {}; }
   removeFile(id) {
     const r = this.files.get(id);
@@ -9395,6 +9484,7 @@ class PairEditorView {
     this.selected = new Set();
     this.onRemoveFile = () => { };
     this.onClearZone = () => { };
+    this.guard = (fn) => fn();
     this.head.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-clear-zone]");
       if (b) this.onClearZone(b.dataset.clearZone);
@@ -9413,11 +9503,13 @@ class PairEditorView {
     this.body.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-act]");
       if (!btn) return;
-      if (btn.dataset.act === "swap") this.store.swap(btn.dataset.pair);
-      if (btn.dataset.act === "remove") this.store.removeGroup(btn.dataset.group);
-      if (btn.dataset.act === "unpage") this.store.removePage(btn.dataset.page);
-      if (btn.dataset.act === "unimpose") this.store.removeImpose(btn.dataset.impose);
-      this.changed();
+      this.guard(() => {
+        if (btn.dataset.act === "swap") this.store.swap(btn.dataset.pair);
+        if (btn.dataset.act === "remove") this.store.removeGroup(btn.dataset.group);
+        if (btn.dataset.act === "unpage") this.store.removePage(btn.dataset.page);
+        if (btn.dataset.act === "unimpose") this.store.removeImpose(btn.dataset.impose);
+        this.changed();
+      });
     }, { signal });
     this.list.addEventListener("change", (e) => {
       const cb = e.target.closest("input[data-file]");
@@ -9565,7 +9657,7 @@ class PairEditorView {
   }
   rowMenu(attrs, files) {
     const T = USER_SETTINGS.text;
-    return `<details class="menu row-menu"><summary title="${T.rowDropTitle}">${T.clearZoneShort}</summary><div class="menu-body"><button type="button" class="mini" ${attrs}>${T.rowUnpair}</button>${files.map(([side, id]) => `<button type="button" class="mini" data-remove-file="${id}">${Util.esc(Util.fmt(T.rowDropFile, { zone: this.zones.label(side), name: this.store.files.get(id).name }))}</button>`).join("")}</div></details>`;
+    return `<details class="menu row-menu"><summary title="${T.rowDropTitle}">${T.rowDrop}</summary><div class="menu-body"><button type="button" class="mini" ${attrs}>${T.rowUnpair}</button>${files.map(([side, id]) => `<button type="button" class="mini" data-remove-file="${id}">${Util.esc(Util.fmt(T.rowDropFile, { zone: this.zones.label(side), name: this.store.files.get(id).name }))}</button>`).join("")}</div></details>`;
   }
   renderImpose(offset) {
     const T = USER_SETTINGS.text;
@@ -9637,7 +9729,7 @@ class PairEditorView {
         const reasons = scored.length ? Util.fmt(T.reasonContent, { n: Math.round(scored.reduce((s, p) => s + p.score, 0) / scored.length * 100) }) : [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : T.reasonManual))].join("・");
         const missing = sides.slice(1).filter((s) => !g.pairs.get(s) && groups.some((x) => x.pairs.get(s)) && !partSides(b.id).has(s));
         const check = [scored.length ? Util.fmt(T.checkContent, { n: Math.round(Math.min(...scored.map((p) => p.score)) * 100) }) : "", missing.length ? Util.fmt(T.checkMissing, { zones: missing.map((s) => Util.esc(this.zones.label(s))).join("・") }) : ""].filter(Boolean).join("／");
-        const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot, selectedId).map((f) => this.fileOption(f, selectedId)).join("")}</select>`;
+        const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}" aria-label="${Util.esc(Util.fmt(T.pairSelect, { no: i + 1, zone: this.zones.label(slot) }))}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot, selectedId).map((f) => this.fileOption(f, selectedId)).join("")}</select>`;
         const rowFiles = [["before", b.id], ...sides.slice(1).map((x) => [x, g.pairs.get(x)?.afterId])].filter((x) => x[1]);
         const drop = this.rowMenu(`data-act="remove" data-group="${g.beforeId}"`, rowFiles);
         const meta = `<span class="pg-meta"><span class="pair-reason${check ? " check" : ""}">${check || reasons}</span>${drop}</span>`;
@@ -9660,7 +9752,8 @@ class PairEditorView {
     this.list.innerHTML = um.length ? um.map((r) => {
       const reason = r.kind ? T.unpaired : T.unsupportedExt;
       const badge = r.kind ? `<span class="badge ${r.kind}">${USER_SETTINGS.kinds[r.kind].label}</span>` : `<span class="badge plain">${Util.esc(r.ext || "?")}</span>`;
-      const cb = r.kind ? `<input type="checkbox" data-file="${r.id}"${this.selected.has(r.id) ? " checked" : ""}>` : `<input type="checkbox" disabled>`;
+      const pick = Util.esc(Util.fmt(T.pickFile, { name: r.path }));
+      const cb = r.kind ? `<input type="checkbox" data-file="${r.id}" aria-label="${pick}"${this.selected.has(r.id) ? " checked" : ""}>` : `<input type="checkbox" aria-label="${pick}" disabled>`;
       const sideTag = `<span class="side-tag">${Util.esc(this.zones.label(r.side))}</span>`;
       return `<li class="${r.kind ? "" : "unsupported"}">${cb}${sideTag}${badge}<span class="name">${Util.esc(r.path)}</span><span class="reason">— ${reason}</span>${this.removeBtn(r.id)}</li>`;
     }).join("") : `<li class="empty">${T.nothing}</li>`;
@@ -9686,6 +9779,30 @@ class ProgressView {
     this.pct.textContent = Math.round(p * 100) + "%";
     this.bar.style.width = (p * 100).toFixed(1) + "%";
     this.root.classList.toggle("done", done);
+  }
+}
+
+// ===== FAIL GUIDE =====
+class FailGuide {
+  static async inspect(err, pair, service) {
+    const T = USER_SETTINGS.text, out = [];
+    for (const [side, recs] of [[T.sideBefore, pair.sheets || [pair.before]], [T.sideAfter, pair.cuts || [pair.after]]]) {
+      for (const rec of recs) {
+        const bad = await service.extract(rec).then(() => null, (e) => e || new Error());
+        if (bad) out.push({ side, name: rec.name, ...await FailGuide.describe(bad, rec, service.libs) });
+      }
+    }
+    return out.length ? out : [{ ...USER_SETTINGS.fail.causes.compare, raw: FailGuide.raw(err) }];
+  }
+  static raw(err) { return err && err.message ? err.message : String(err); }
+  static async describe(err, rec, libs) {
+    const F = USER_SETTINGS.fail;
+    const said = `${err.name || ""} ${FailGuide.raw(err)}`;
+    const hit = Object.keys(F.patterns).find((k) => new RegExp(F.patterns[k], "i").test(said));
+    const lib = USER_SETTINGS.kinds[rec.kind].lib;
+    const head = await rec.file.slice(0, F.ole.length).arrayBuffer().then((b) => [...new Uint8Array(b)], () => null);
+    const key = !head ? "moved" : !rec.file.size ? "empty" : lib && libs.state[lib] === "error" ? "lib" : hit || (F.ole.every((v, i) => head[i] === v) ? "ole" : "broken");
+    return { ...F.causes[key], raw: FailGuide.raw(err) };
   }
 }
 
@@ -9758,6 +9875,8 @@ class ResultView {
     this.seg = Dom.byId("filter-seg");
     this.filter = "all";
     this.current = null;
+    this.failed = false;
+    this.failEl = Dom.byId("detail-fail");
     const T = USER_SETTINGS.text;
     this.seg.innerHTML = [["all", T.filterAll], ["chg", T.filterChg], ["add", T.filterAdd], ["del", T.filterDel]]
       .map(([k, l]) => `<button data-filter="${k}" aria-pressed="${k === "all"}">${l}</button>`).join("");
@@ -9975,20 +10094,25 @@ class ResultView {
   initSplitters(signal) {
     const U = USER_SETTINGS.ui, P = this.prefs.data;
     const grid = Dom.byId("detail-grid");
+    const splitV = Dom.byId("split-v"), splitFiles = Dom.byId("split-files");
     const listW = () => `calc(${P.listW} * var(--pxt))`;
+    const applyList = () => {
+      grid.parentElement.style.setProperty("--list-w", listW());
+      Splitter.setValue(splitV, P.listW, U.listW.min, screen.width);
+    };
     const setW = (w) => {
       const r = grid.getBoundingClientRect();
       const max = Math.max(U.listW.min, r.width / UiScale.text - U.listW.minPreview);
       P.listW = Math.round(Math.max(U.listW.min, Math.min(max, w)));
-      grid.parentElement.style.setProperty("--list-w", listW());
+      applyList();
     };
-    if (P.listW) grid.parentElement.style.setProperty("--list-w", listW());
+    if (P.listW) applyList();
     let widthAtStart = P.listW;
-    Splitter.bind(Dom.byId("split-v"), {
+    Splitter.bind(splitV, {
       onStart: () => grid.querySelector("#area-list").getBoundingClientRect().width / UiScale.text,
       onMove: (e, s, w0) => setW(w0 + (e.clientX - s.clientX) / UiScale.text),
       onKey: (k) => { if (k === "ArrowLeft") { setW(P.listW - U.splitStep); return true; } if (k === "ArrowRight") { setW(P.listW + U.splitStep); return true; } return false; },
-      onReset: () => { P.listW = U.listW.def; grid.parentElement.style.setProperty("--list-w", listW()); },
+      onReset: () => { P.listW = U.listW.def; applyList(); },
       onEnd: () => {
         this.prefs.save();
         if (P.listW !== widthAtStart && this.viewMode !== "text") this.renderCompare(true);
@@ -9996,7 +10120,10 @@ class ResultView {
       },
     }, signal);
     const files = Dom.byId("area-summary"), body = files.parentElement;
-    const applyFiles = () => body.style.setProperty("--files-w", `calc(${P.filesW} * var(--pxt))`);
+    const applyFiles = () => {
+      body.style.setProperty("--files-w", `calc(${P.filesW} * var(--pxt))`);
+      Splitter.setValue(splitFiles, P.filesW, U.filesW.min, screen.width);
+    };
     const setFilesW = (w) => {
       const others = this.prefs.data.collapsed?.list ? U.listW.minPreview : P.listW + U.listW.minPreview;
       const max = Math.max(U.filesW.min, body.getBoundingClientRect().width / UiScale.text - others);
@@ -10005,7 +10132,7 @@ class ResultView {
     };
     applyFiles();
     let filesAtStart = P.filesW;
-    Splitter.bind(Dom.byId("split-files"), {
+    Splitter.bind(splitFiles, {
       onStart: () => files.getBoundingClientRect().width / UiScale.text,
       onMove: (e, s, w0) => setFilesW(w0 + (e.clientX - s.clientX) / UiScale.text),
       onKey: (k) => { if (k !== "ArrowLeft" && k !== "ArrowRight") return false; setFilesW(P.filesW + (k === "ArrowLeft" ? -U.splitStep : U.splitStep)); return true; },
@@ -10070,8 +10197,8 @@ class ResultView {
       const st = states.get(p.id) || { state: "wait" };
       const res = results.get(p.cacheKey);
       const unitWord = USER_SETTINGS.kinds[p.before.kind].unit;
-      const stateLabel = { wait: T.stateWait, run: T.stateRun, done: T.stateDone, error: T.stateError }[st.state];
-      const dot = { wait: "", run: "loading", done: "ok", error: "error" }[st.state];
+      const stateLabel = { wait: T.stateWait, run: T.stateRun, done: T.stateDone, error: T.stateError, skip: T.stateSkip }[st.state];
+      const dot = { wait: "", run: "loading", done: "ok", error: "error", skip: "" }[st.state];
       const units = res && st.state === "done" ? [[T.filterChg, res.changedUnits], [T.filterAdd, res.addedUnits], [T.filterDel, res.deletedUnits]].filter((x) => x[1]).map(([l, n]) => `<span class="sum-unit">${l} ${this.unitCell(res, n, unitWord)}</span>`).join("") : "";
       const cells = res && st.state === "done"
         ? `<td class="num sum-total">${res.items.length || `<span class="est">${T.fileSame}</span>`}</td><td>${units}</td>`
@@ -10133,6 +10260,7 @@ class ResultView {
     const T = USER_SETTINGS.text;
     if (pair.reason === "cross") this.multi = false;
     this.current = { pair, res, group };
+    this.setFailed(false);
     this.detail.hidden = false;
     const badge = Dom.byId("detail-badge");
     badge.className = "badge " + pair.before.kind;
@@ -10159,6 +10287,30 @@ class ResultView {
       this.listEl.scrollTop = 0;
       this.compareEl.scrollTop = 0;
     }
+  }
+  setFailed(on) {
+    this.failed = on;
+    this.detail.classList.toggle("failed", on);
+    this.failEl.hidden = !on;
+  }
+  showFail(pair, state) {
+    const T = USER_SETTINGS.text;
+    const skip = state.state !== "error";
+    this.current = null;
+    if (this.pageView) { this.pageView.destroy(); this.pageView = null; }
+    this.lens.setView(null);
+    this.lens.lastId = null;
+    this.lens.clear();
+    this.setFailed(true);
+    this.detail.hidden = false;
+    const badge = Dom.byId("detail-badge");
+    badge.className = "badge " + pair.before.kind;
+    badge.textContent = USER_SETTINGS.kinds[pair.before.kind].label;
+    const title = skip ? T.skipTitle : T.failTitle;
+    this.listEl.innerHTML = "";
+    this.compareEl.innerHTML = `<div class="pv-empty">${title}</div>`;
+    const files = (state.files || []).map((x) => `<li>${x.name ? `<b>${Util.esc(Util.fmt(T.failFile, x))}</b>` : ""}<span>${Util.esc(x.cause)}</span><span>${Util.esc(x.fix)}</span><span class="fail-raw">${Util.esc(Util.fmt(T.failRaw, { msg: x.raw }))}</span></li>`).join("");
+    this.failEl.innerHTML = `<div class="fail-box" role="status"><h3 class="fail-title">${title}</h3>${skip ? `<span>${T.skipText}</span>` : `<ul class="fail-list">${files}</ul>`}<div class="fail-actions"><button type="button"${skip ? ' class="primary"' : ""} data-fail="retry">${skip ? state.resume : T.failRetry}</button><button type="button"${skip ? "" : ' class="primary"'} data-fail="pairs">${T.failPairs}</button></div></div>`;
   }
   static notesHtml(res) {
     const T = USER_SETTINGS.text;
@@ -10340,7 +10492,7 @@ class ResultView {
     return true;
   }
   keyContext(e) {
-    if (!this.current || this.detail.hidden || Dom.byId("sec-result").classList.contains("running")) return false;
+    if ((!this.current && !this.failed) || this.detail.hidden || Dom.byId("sec-result").classList.contains("running")) return false;
     const t = e.target;
     if (t && t.closest && t.closest("textarea, select, input:not([type=checkbox]), [contenteditable=true], dialog[open]")) return false;
     if (document.querySelector("dialog[open]")) return false;
@@ -10661,6 +10813,7 @@ class PageLens {
   applyHeight() {
     const h = this.prefs.data.lensH;
     this.host.style.setProperty("--lens-h", h ? h + "px" : `calc(${USER_SETTINGS.lens.height} * var(--px))`);
+    Splitter.setValue(Dom.byId("split-lens"), h || UiScale.px(USER_SETTINGS.lens.height), USER_SETTINGS.lens.minHeight, screen.height);
   }
   syncFrame() {
     this.host.classList.toggle("lens-full", this.full);
@@ -10995,7 +11148,7 @@ class ReportExporter {
     if (cap) return `<img src="${cap.url}" width="${cap.w}" height="${cap.h}" alt="">${ReportExporter.snipHtml(snip)}`;
     return snip ? ReportExporter.snipHtml(snip) : `<span class="none">—</span>`;
   }
-  static html(groups, print = false) {
+  static html(groups, print = false, missed = []) {
     const T = USER_SETTINGS.text;
     const esc = Util.esc;
     const summaryRows = groups.map(({ p, res, entries }, i) => {
@@ -11028,10 +11181,11 @@ td.memo{white-space:pre-wrap}.note{color:#4b3900;background:#fae19e;padding:4px 
 <h1>${T.reportTitle}</h1><div class="meta">${esc(Util.fmt(T.reportCreated, { date: Util.dateText() }))}</div>${opt}
 <h2>${T.reportSummary}</h2>
 <table><thead><tr><th>No.</th><th>変更前</th><th>変更後</th><th>形式</th><th>変更</th><th>追加</th><th>削除</th><th>変更箇所</th><th>${T.reportColDone}</th><th>注意</th></tr></thead><tbody>${summaryRows}</tbody></table>
+${missed.length ? `<h2>${Util.fmt(T.reportMissed, { n: missed.length })}</h2><table><thead><tr><th>変更前</th><th>変更後</th><th>注意</th></tr></thead><tbody>${missed.map(({ p, text }) => `<tr><td>${esc(p.before.path)}</td><td>${esc(p.after.path)}</td><td>${esc(text)}</td></tr>`).join("")}</tbody></table>` : ""}
 <h2>${T.reportDetails}</h2>${details}
 </body></html>`;
   }
-  static csv(pairs, results, review) {
+  static csv(pairs, results, review, missed = []) {
     const T = USER_SETTINGS.text;
     const cell = (v) => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const lines = [T.csvHeader.map(cell).join(",")];
@@ -11042,6 +11196,7 @@ td.memo{white-space:pre-wrap}.note{color:#4b3900;background:#fae19e;padding:4px 
       const rc = review.counts(p, res);
       lines.push([p.label || "", p.before.path, p.after.path, kind, unit, res.beforeCount, res.afterCount, res.changedUnits, res.addedUnits, res.deletedUnits, res.items.length, rc.total ? `${rc.done}/${rc.total}` : "", res.estimated ? T.estimated : "", res.warnings.join(" ")].map(cell).join(","));
     }
+    for (const { p, text } of missed) lines.push([p.label || "", p.before.path, p.after.path, USER_SETTINGS.kinds[p.before.kind].label, ...Array(T.csvHeader.length - 5).fill(""), text].map(cell).join(","));
     return "﻿" + lines.join("\r\n") + "\r\n";
   }
 }
@@ -11063,7 +11218,7 @@ class XlsxWriter {
     const last = XlsxWriter.col(widths.length - 1) + rows.length;
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/>${cols}<sheetData>${data}</sheetData><autoFilter ref="A1:${last}"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape"/>${drawing ? `<drawing r:id="rId1"/>` : ""}</worksheet>`;
   }
-  static async build(groups) {
+  static async build(groups, missed = []) {
     const T = USER_SETTINGS.text;
     const R = USER_SETTINGS.report;
     const zip = new window.JSZip();
@@ -11074,6 +11229,7 @@ class XlsxWriter {
       const { kind } = ReportExporter.row(p, res);
       sumRows.push([C(i + 1), C(p.before.path), C(p.after.path), C(kind), C(res.changedUnits), C(res.addedUnits), C(res.deletedUnits), C(entries.length), C(ReportExporter.reviewText({ entries })), C([...res.warnings, ...res.notes].join("\n"))]);
     });
+    missed.forEach(({ p, text }, i) => sumRows.push([C(groups.length + i + 1), C(p.before.path), C(p.after.path), C(USER_SETTINGS.kinds[p.before.kind].label), ...Array(T.xlsxSumHead.length - 5).fill(C("")), C(text)]));
     const itemRows = [T.xlsxItemHead.map(H)];
     const heights = [R.xlsxHeadH];
     const pics = [];
@@ -12363,6 +12519,7 @@ class CheckDialog {
   get issueW() { const F = this.C.fit; return this.body.clientWidth >= UiScale.px(F.issueMin) ? F.issueW : 0; }
   setSideW(w) { const F = this.C.fit; this.app.prefs.data.ckSideW = Math.round(Math.max(F.listMin, Math.min(F.listMax, w))); this.body.style.setProperty("--ck-side-w", String(this.sideW())); }
   bindSideSplit(el) {
+    Splitter.setValue(el, this.sideW(), this.C.fit.listMin, this.C.fit.listMax);
     Splitter.bind(el, {
       onStart: () => this.sideW(),
       onMove: (e, s, w0) => this.setSideW(w0 + (e.clientX - s.clientX) / UiScale.px(1)),
@@ -12852,7 +13009,7 @@ class CheckDialog {
     const rows = recs.map((rec) => {
       const res = this.ready(rec);
       const role = this.role(rec);
-      const sel = `<select class="compact" data-role="${rec.id}">${this.C.roles.map((r) => `<option value="${r.id}"${r.id === role ? " selected" : ""}>${Util.esc(r.label)}</option>`).join("")}</select>`;
+      const sel = `<select class="compact" data-role="${rec.id}" aria-label="${Util.esc(`${T.role}：${rec.name}`)}">${this.C.roles.map((r) => `<option value="${r.id}"${r.id === role ? " selected" : ""}>${Util.esc(r.label)}</option>`).join("")}</select>`;
       const pre = `<td>${Util.esc(this.zoneMark(rec.side))}</td><td class="ck-name" title="${Util.esc(rec.path || rec.name)}">${Util.esc(rec.name)}</td><td>${sel}</td>`;
       if (!res) return `<tr>${pre}<td colspan="7">${this.waiting()}</td></tr>`;
       if (!res.scan) return `<tr>${pre}<td colspan="7" class="ck-bad" data-issue="scan">${Util.esc(Util.fmt(T.scanFailed, { msg: res.error || "" }))}</td></tr>`;
@@ -13890,10 +14047,10 @@ class App {
     this.selectedPairId = null;
     this.prefs = new UiPrefs();
     this.uiScale = new UiScale(this.prefs, signal);
-    this.zones = new ZoneView(signal, this.prefs, (entries, side) => this.addEntries(entries, side), (side) => this.removeZone(side), (side) => this.clearZone(side));
+    this.zones = new ZoneView(signal, this.prefs, (entries, side) => this.addEntries(entries, side), (side) => this.undoable(() => this.removeZone(side)), (side) => this.undoable(() => this.clearZone(side)));
     this.editor = new PairEditorView(this.store, this.zones, signal, () => this.onPairsChanged());
-    this.editor.onRemoveFile = (id) => this.removeFile(id);
-    this.editor.onClearZone = (side) => this.clearZone(side);
+    this.editor.onRemoveFile = (id) => this.undoable(() => this.removeFile(id));
+    this.editor.onClearZone = (side) => this.undoable(() => this.clearZone(side));
     this.zones.onSwap = (a, b) => this.swapZones(a, b);
     this.zones.onChange = () => { if (this.store.mode === "manual") this.store.applyManual(this.zones.sides); this.editor.render(); this.updateCounts(); };
     this.detect = new DetectSettings(signal, (key, before, after) => this.onDetectChanged(key, before, after));
@@ -13921,6 +14078,9 @@ class App {
     this.rerunTimer = 0;
     this.rerunPending = false;
     this.toastTimer = 0;
+    this.undo = null;
+    this.job = null;
+    this.editor.guard = (fn) => this.undoable(fn);
     this.bind(signal);
     Dom.byId("privacy-text").textContent = USER_SETTINGS.text.privacy;
     Dom.byId("pair-busy-text").textContent = USER_SETTINGS.text.pairBusy;
@@ -13934,12 +14094,82 @@ class App {
     return opts;
   }
   optText(opts) { return this.detect.describe(opts) + (opts.scope ? USER_SETTINGS.text.scopeDesc : ""); }
-  toast(msg) {
+  toast(msg, action = null) {
     const el = Dom.byId("toast");
     el.textContent = msg;
+    if (action) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = action.label;
+      b.onclick = action.run;
+      el.append(b);
+    }
     el.hidden = false;
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => { el.hidden = true; }, USER_SETTINGS.ui.toastMs);
+    this.toastTimer = setTimeout(() => { el.hidden = true; }, action ? USER_SETTINGS.ui.undoMs : USER_SETTINGS.ui.toastMs);
+  }
+  undoable(fn) {
+    if (this.running) return;
+    const T = USER_SETTINGS.text;
+    const before = this.store.stamp();
+    const undo = {
+      store: this.store.snapshot(), zones: this.zones.snapshot(), opts: JSON.stringify(this.optValues()),
+      results: [...this.results], states: [...this.states], selected: this.selectedPairId,
+      resultHidden: Dom.byId("sec-result").hidden, detailHidden: this.view.detail.hidden,
+    };
+    fn();
+    undo.stamp = this.store.stamp();
+    if (undo.stamp === before) return;
+    this.undo = undo;
+    const n = undo.store.files.length - this.store.files.size;
+    this.toast(n ? Util.fmt(T.undoFiles, { n }) : T.undoPair, { label: T.undo, run: () => this.undoLast() });
+  }
+  dropUndo(force = false) {
+    if (!this.undo || (!force && this.undo.stamp === this.store.stamp())) return;
+    if (!force) this.undo = null;
+    if (Dom.byId("toast").querySelector("button")) Dom.byId("toast").hidden = true;
+  }
+  undoLast() {
+    const u = this.undo;
+    if (!u || this.running || this.pairBusy || u.stamp !== this.store.stamp()) return false;
+    this.undo = null;
+    this.contentVer++;
+    this.store.restore(u.store);
+    this.zones.restore(u.zones);
+    if (!this.results.size && u.opts === JSON.stringify(this.optValues())) {
+      for (const [k, v] of u.results) this.results.set(k, v);
+      for (const [k, v] of u.states) this.states.set(k, v);
+      this.selectedPairId = u.selected;
+      Dom.byId("sec-result").hidden = u.resultHidden;
+      this.view.detail.hidden = u.detailHidden;
+    }
+    Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
+    this.editor.changed();
+    this.updateCounts();
+    this.steps.go("pairs");
+    this.toast(USER_SETTINGS.text.undoDone);
+    return true;
+  }
+  missed() {
+    const T = USER_SETTINGS.text;
+    return this.pairs().filter((p) => !this.results.has(p.cacheKey)).map((p) => {
+      const st = this.states.get(p.id);
+      return { p, text: st && st.state === "error" ? Util.fmt(T.failReport, { text: st.error }) : T.skipReport };
+    });
+  }
+  statusText(pairs) {
+    const T = USER_SETTINGS.text;
+    const count = (k) => pairs.filter((p) => (this.states.get(p.id) || {}).state === k).length;
+    const n = pairs.filter((p) => this.results.has(p.cacheKey)).length;
+    const total = pairs.reduce((s, p) => s + (this.results.get(p.cacheKey)?.items.length || 0), 0);
+    const rest = [[T.statusPartError, count("error")], [T.statusPartSkip, count("skip")]].filter((x) => x[1]).map(([t, k]) => Util.fmt(t, { n: k })).join("・");
+    return rest ? Util.fmt(T.statusPart, { all: pairs.length, n, total, rest }) : Util.fmt(T.statusDone, { n, total });
+  }
+  get resumeText() { return Util.fmt(USER_SETTINGS.text.resume, { n: this.pairs().filter((p) => !this.results.has(p.cacheKey) && (this.states.get(p.id) || {}).state !== "error").length }); }
+  syncResume() {
+    const b = Dom.byId("btn-resume");
+    b.hidden = ![...this.states.values()].some((s) => s.state === "skip");
+    b.textContent = this.resumeText;
   }
   onAreaChanged(id, act) {
     if (act === "blocked") { this.toast(USER_SETTINGS.text.popupBlocked); return; }
@@ -13981,9 +14211,7 @@ class App {
     const optText = this.optText(opts);
     for (const res of this.results.values()) { ResultFilter.apply(res, opts); res.optText = optText; }
     const pairs = this.pairs();
-    const done = pairs.filter((p) => this.results.has(p.cacheKey));
-    const total = done.reduce((s, p) => s + this.results.get(p.cacheKey).items.length, 0);
-    this.progress.set(Util.fmt(T.statusDone, { n: done.length, total }), 1, true);
+    this.progress.set(this.statusText(pairs), 1, true);
     this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
     this.steps.sync();
     if (this.selectedPairId && this.view.current) this.select(this.selectedPairId, true);
@@ -14089,7 +14317,21 @@ class App {
       if (b) this.setImposeMode(b.dataset.imposeMode);
     });
     this.syncImposeState();
-    on(Dom.byId("btn-clear"), "click", () => this.clearAll());
+    on(Dom.byId("btn-clear"), "click", () => this.undoable(() => this.clearAll()));
+    on(document, "keydown", (e) => {
+      if (e.key.toLowerCase() !== "z" || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+      if (this.steps.current === "result" || document.querySelector("dialog[open]") || e.target.closest?.("textarea, input:not([type=checkbox]), [contenteditable=true]")) return;
+      if (this.undoLast()) e.preventDefault();
+    });
+    const stop = Dom.byId("btn-stop");
+    stop.textContent = USER_SETTINGS.text.stop;
+    stop.title = USER_SETTINGS.text.stopTitle;
+    on(stop, "click", () => { if (this.job) this.job.stop(); });
+    on(Dom.byId("btn-resume"), "click", () => this.start(true));
+    on(Dom.byId("detail-fail"), "click", (e) => {
+      const b = e.target.closest("button[data-fail]");
+      if (b) { if (b.dataset.fail === "retry") this.start(true); else this.steps.go("pairs"); }
+    });
     on(Dom.byId("btn-start"), "click", () => this.start());
     on(Dom.byId("page-jump"), "keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); this.jumpPage(e.target.value); } });
     on(Dom.byId("btn-report"), "click", () => this.exportHtml());
@@ -14585,6 +14827,7 @@ class App {
     return out;
   }
   onPairsChanged() {
+    this.dropUndo();
     if (this.running) return;
     this.updateExportButtons();
     this.steps.sync();
@@ -14612,6 +14855,15 @@ class App {
     Dom.byId("btn-xlsx").disabled = !has || this.running || this.exporting;
     Dom.byId("btn-report").disabled = !has || this.running || this.exporting;
   }
+  newJob() {
+    const job = { stopped: false };
+    job.halt = new Promise((_, reject) => {
+      job.stop = () => { job.stopped = true; reject(job.error()); };
+    });
+    job.error = () => Object.assign(new Error(USER_SETTINGS.text.stop), { stopped: true });
+    job.halt.catch(() => { });
+    return job;
+  }
   async start(rerun = false) {
     if (this.running) return;
     const T = USER_SETTINGS.text;
@@ -14619,6 +14871,8 @@ class App {
     if (!pairs.length) return;
     this.contentVer++;
     this.running = true;
+    const job = this.job = this.newJob();
+    this.dropUndo(true);
     this.setBusy(true);
     this.states.clear();
     for (const p of pairs) this.states.set(p.id, { state: this.results.has(p.cacheKey) ? "done" : "wait" });
@@ -14632,6 +14886,7 @@ class App {
     const n = pairs.length;
     for (let i = 0; i < n; i++) {
       const p = pairs[i];
+      if (job.stopped) break;
       if (this.results.has(p.cacheKey)) continue;
       this.states.set(p.id, { state: "run" });
       this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
@@ -14640,26 +14895,33 @@ class App {
       const stageWeights = { [T.stageReadBefore]: [0, .35], [T.stageReadAfter]: [.35, .35], [T.stageCompare]: [.7, .05], [T.stageImages]: [.75, .25] };
       try {
         const onStage = (stage, detail, frac) => {
+          if (job.stopped) throw job.error();
           const [base, w] = stageWeights[stage] || [0, 1];
           const label = detail ? `${stage}（${detail}）` : stage;
           this.progress.set(Util.fmt(T.statusRun, { i: i + 1, n, name: p.before.name, stage: label }), (i + base + w * (frac || 0)) / n);
           this.runPanel.progress(i + 1, n, p.before.name, label, (i + base + w * (frac || 0)) / n);
         };
-        const res = p.reason === "impose" ? await this.imposer.run(p, onStage, opts) : await this.service.run(p, onStage, opts);
+        const res = await Promise.race([p.reason === "impose" ? this.imposer.run(p, onStage, opts) : this.service.run(p, onStage, opts), job.halt]);
         res.optText = optText;
         this.results.set(p.cacheKey, res);
         if (res.kind === "pdf") this.setPageHint([[p.before.id, res.A], [p.after.id, res.B]]);
         this.states.set(p.id, { state: "done" });
       } catch (err) {
+        if (job.stopped) break;
+        if (err && err.stopped) { i--; continue; }
         console.error(err);
-        this.states.set(p.id, { state: "error", error: Util.fmt(T.errorRead, { msg: err && err.message ? err.message : String(err) }) });
+        const files = await FailGuide.inspect(err, p, this.service);
+        this.states.set(p.id, { state: "error", files, error: files.map((x) => (x.name ? Util.fmt(T.failFile, x) + "　" : "") + x.cause).join("\n") });
       }
       this.view.renderSummary(pairs, this.states, this.results, this.selectedPairId);
       await Yielder.tick();
     }
-    const total = pairs.reduce((s, p) => s + (this.results.get(p.cacheKey)?.items.length || 0), 0);
-    this.progress.set(Util.fmt(T.statusDone, { n, total }), 1, true);
+    if (job.stopped && this.rerunPending) { this.rerunPending = false; this.results.clear(); }
+    if (job.stopped) for (const p of pairs) if (!this.results.has(p.cacheKey) && this.states.get(p.id).state !== "error") this.states.set(p.id, { state: "skip" });
+    this.syncResume();
+    this.progress.set(this.statusText(pairs), 1, true);
     this.running = false;
+    this.job = null;
     this.runPanel.close();
     if (this.store.mode === "auto" && this.store.pageHint && this.store.pageHint.size) this.store.resetOrder();
     this.setBusy(false);
@@ -14671,9 +14933,8 @@ class App {
       this.start(true);
       return;
     }
-    const first = this.selectedPairId && pairs.some((p) => p.id === this.selectedPairId) ? this.selectedPairId : (pairs.find((p) => this.results.has(p.cacheKey)) || {}).id;
-    if (first) this.select(first, rerun);
-    else this.areas.setCollapsed("summary", false, false);
+    const picked = pairs.find((p) => p.id === this.selectedPairId && (!job.stopped || this.results.has(p.cacheKey)));
+    this.select((picked || pairs.find((p) => this.results.has(p.cacheKey)) || pairs[0]).id, rerun);
   }
   setPageHint(list) {
     this.store.pageHint = this.store.pageHint || new Map();
@@ -14695,14 +14956,15 @@ class App {
     this.selectedPairId = pairId;
     this.view.renderSummary(pairs, this.states, this.results, pairId);
     this.view.revealSelected();
-    if (res) this.view.setNav(this.navEntries(pairs), p.group);
+    this.view.setNav(this.navEntries(pairs), p.group);
+    if (!res) this.view.showFail(p, { ...this.states.get(p.id), resume: this.resumeText });
     if (res) this.view.showDetail(p, res, keep && this.view.current && this.view.current.pair.id === p.id, this.groupOf(p, pairs));
   }
   navEntries(pairs) {
     const out = [];
     const seen = new Set();
     for (const p of pairs) {
-      if (seen.has(p.group) || !pairs.some((x) => x.group === p.group && this.results.has(x.cacheKey))) continue;
+      if (seen.has(p.group)) continue;
       seen.add(p.group);
       out.push({ key: p.group, label: p.before.name });
     }
@@ -14711,7 +14973,9 @@ class App {
   navigate(groupKey) {
     const pairs = this.pairs();
     const cur = pairs.find((x) => x.id === this.selectedPairId);
-    const list = pairs.filter((x) => x.group === groupKey && this.results.has(x.cacheKey));
+    const all = pairs.filter((x) => x.group === groupKey);
+    const ready = all.filter((x) => this.results.has(x.cacheKey));
+    const list = ready.length ? ready : all;
     if (!list.length) return;
     const same = !this.view.multi && cur && list.find((x) => x.reason === cur.reason && x.slot === cur.slot && (x.reason !== "cross" || x.label === cur.label));
     this.select((same || list.find((x) => x.reason !== "cross") || list[0]).id);
@@ -14746,8 +15010,7 @@ class App {
     } finally {
       this.exporting = false;
       this.updateExportButtons();
-      const pairs = this.pairs();
-      this.progress.set(Util.fmt(T.statusDone, { n: pairs.length, total: pairs.reduce((s, p) => s + (this.results.get(p.cacheKey)?.items.length || 0), 0) }), 1, true);
+      this.progress.set(this.statusText(this.pairs()), 1, true);
     }
   }
   async exportHtml() {
@@ -14755,7 +15018,7 @@ class App {
     if (this.exporting) return;
     try {
       const groups = await this.buildReport();
-      Util.download(Util.fmt(T.reportFile, { stamp: Util.stamp() }), ReportExporter.html(groups), "text/html;charset=utf-8");
+      Util.download(Util.fmt(T.reportFile, { stamp: Util.stamp() }), ReportExporter.html(groups, false, this.missed()), "text/html;charset=utf-8");
     } catch (err) { console.error(err); this.toast(Util.fmt(T.reportFailed, { msg: err && err.message ? err.message : String(err) })); }
   }
   async exportPdf() {
@@ -14770,7 +15033,7 @@ class App {
       const groups = await this.buildReport((msg) => { if (!win.closed && wait) wait.textContent = msg; });
       if (win.closed) return;
       win.document.open();
-      win.document.write(ReportExporter.html(groups, true));
+      win.document.write(ReportExporter.html(groups, true, this.missed()));
       win.document.close();
       win.focus();
       setTimeout(() => { if (!win.closed) win.print(); }, USER_SETTINGS.ui.printDelay);
@@ -14782,13 +15045,13 @@ class App {
     try {
       await this.libs.require("jszip");
       const groups = await this.buildReport();
-      const blob = await XlsxWriter.build(groups);
+      const blob = await XlsxWriter.build(groups, this.missed());
       Util.download(Util.fmt(T.xlsxFile, { stamp: Util.stamp() }), blob, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     } catch (err) { console.error(err); this.toast(Util.fmt(T.reportFailed, { msg: err && err.message ? err.message : String(err) })); }
   }
   exportCsv() {
     const T = USER_SETTINGS.text;
-    Util.download(Util.fmt(T.csvFile, { stamp: Util.stamp() }), ReportExporter.csv(this.pairs(), this.results, this.review), "text/csv;charset=utf-8");
+    Util.download(Util.fmt(T.csvFile, { stamp: Util.stamp() }), ReportExporter.csv(this.pairs(), this.results, this.review, this.missed()), "text/csv;charset=utf-8");
   }
 }
 
