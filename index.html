@@ -657,18 +657,22 @@ body.popup > #detail .detail-fail { flex: 1 1 auto; }
   & .status { padding: calc(8 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); }
   & thead, & tbody tr[data-pair] td:not(.fl), & tr.set-head.solo { display: none; }
   & :is(table, tbody, tr) { display: block; }
-  & tr.set-head td { display: block; padding: calc(5 * var(--px)) calc(12 * var(--px)); border-top: none; }
-  & td.fl { display: grid; border-left: none; grid-template-columns: calc(46 * var(--pxt)) minmax(0, 1fr) auto; line-height: 1.3; align-items: center; gap: calc(6 * var(--px)); min-height: calc(36 * var(--px)); padding: calc(4 * var(--px)) calc(12 * var(--px)); box-shadow: none; }
-  & tr:not(.solo) td.fl { grid-template-columns: calc(44 * var(--px)) minmax(0, 1fr) auto; }
+  & tr.set-head td { display: grid; grid-template-columns: var(--fl-kind-w) minmax(0, 1fr); gap: calc(6 * var(--px)); padding: calc(5 * var(--px)) calc(12 * var(--px)); border-top: none; }
+  & .set-no { margin-right: 0; white-space: nowrap; }
+  & .summary { --fl-kind-w: minmax(calc(50 * var(--pxt)), max-content); }
+  & td.fl { display: grid; border-left: none; grid-template-columns: var(--fl-kind-w) minmax(0, 1fr) auto; line-height: 1.3; align-items: center; gap: calc(6 * var(--px)); min-height: calc(36 * var(--px)); padding: calc(4 * var(--px)) calc(12 * var(--px)); box-shadow: none; }
   & tr.selected td.fl { background: var(--primary-soft); box-shadow: inset calc(3 * var(--px)) 0 0 var(--primary-line); font-weight: 600; }
 }
-.fl-kind, .fl-count { font-size: var(--fs-s); font-weight: 400; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.fl-count.left { color: var(--ink); font-weight: 600; }
+.fl-kind, .fl-end { font-size: var(--fs-s); font-weight: 400; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fl-end.left { color: var(--ink); }
+.fl-num { text-align: right; font-weight: 700; }
 .fl-name { display: flex; min-width: 0; white-space: nowrap; }
 .fl-name > span { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
 .fl-shared { flex: 0 9999 auto; min-width: 1em; }
 .fl-own { flex: 0 1 auto; min-width: 0; }
-.fl-end { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); }
+.fl-end { display: grid; grid-template-columns: 3em var(--fl-num-w); align-items: center; gap: calc(4 * var(--px)); }
+.has-warn .fl-end { grid-template-columns: calc(2em + 8 * var(--px)) 3em var(--fl-num-w); }
+.fl-state { grid-column: -3; }
 .fl-warn { padding: 0 calc(4 * var(--px)); border-radius: calc(4 * var(--px)); background: var(--danger-soft); color: var(--danger); font-size: var(--fs-s); font-weight: 600; cursor: help; }
 #area-preview:not(.collapsed) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
 #area-preview:not(.collapsed) > .area-bar { grid-area: 1 / 1; }
@@ -1871,9 +1875,10 @@ const USER_SETTINGS = {
     runTitle: "比較しています（{i} / {n} 組）",
     runItems: "{n} 件",
     fileSame: "差なし",
-    fileChecked: "✓ 確認済",
+    fileChecked: "確認済",
+    fileCheckedMark: "✓",
     fileWarn: "注意",
-    fileLeft: "未確認 {n}",
+    fileLeft: "未確認",
     fileFilters: { all: "すべて {n}", left: "未確認 {n}", warn: "注意 {n}" },
     fileFilterNone: "当てはまるファイルはありません",
     noteLabel: "補足",
@@ -10179,19 +10184,23 @@ class ResultView {
     const flags = new Map(pairs.map((p) => {
       const res = results.get(p.cacheKey), st = (states.get(p.id) || {}).state;
       const rc = res && st === "done" && this.review ? this.review.counts(p, res) : null;
-      return [p.id, { left: !!rc && rc.done < rc.total, warn: st === "error" || (!!res && st === "done" && res.warnings.length > 0) }];
+      return [p.id, { left: !!rc && rc.done < rc.total, n: rc ? rc.total - rc.done : 0, checked: !!rc && rc.total > 0 && rc.done === rc.total, warn: st === "error" || (!!res && st === "done" && res.warnings.length > 0) }];
     }));
+    const endOf = (p) => { const f = flags.get(p.id); return f.left ? String(f.n) : f.checked ? T.fileCheckedMark : ""; };
+    const ends = pairs.map(endOf);
+    const table = this.summaryBody.parentElement;
+    table.classList.toggle("has-warn", [...flags.values()].some((f) => f.warn));
+    table.style.setProperty("--fl-num-w", `${Math.max(...ends.map((x) => (x === T.fileCheckedMark ? 1 : x.length * .65)), 0)}em`);
     const tally = { all: pairs.length, left: 0, warn: 0 };
     for (const f of flags.values()) { if (f.left) tally.left++; if (f.warn) tally.warn++; }
     this.fileSeg.hidden = !pairs.length;
-    const soloOf = (p) => pairs.filter((x) => x.group === p.group).length === 1;
-    const fileName = Util.splitShared(pairs.map((p) => (soloOf(p) ? p.before.name : p.after.name)));
+    const solo = new Set(pairs.map((p) => p.group)).size === pairs.length;
+    const fileName = Util.splitShared(pairs.map((p) => (solo ? p.before.name : p.after.name)));
     this.fileSeg.innerHTML = Object.entries(T.fileFilters).map(([k, l]) => `<button type="button" data-files="${k}" aria-pressed="${this.fileFilter === k}">${Util.fmt(l, { n: tally[k] })}</button>`).join("");
     const setOf = new Map();
     for (const p of pairs) if (!setOf.has(p.group)) setOf.set(p.group, ++setNo);
     const shown = pairs.filter((p) => this.fileFilter === "all" || flags.get(p.id)[this.fileFilter]);
     this.summaryBody.innerHTML = !shown.length && pairs.length ? `<tr class="none"><td colspan="9">${T.fileFilterNone}</td></tr>` : shown.map((p) => {
-      const solo = pairs.filter((x) => x.group === p.group).length === 1;
       const head = p.group === lastGroup ? "" : `<tr class="set-head${solo ? " solo" : ""}"><td colspan="9"><span class="set-no">${Util.fmt(T.setHead, { n: setOf.get(p.group) })}</span><span class="set-name">${Util.esc(p.before.name)}</span></td></tr>`;
       lastGroup = p.group;
       const st = states.get(p.id) || { state: "wait" };
@@ -10208,7 +10217,7 @@ class ResultView {
       const done = res && st.state === "done";
       const warn = st.state === "error" ? T.errorShort : done ? (res.warnShort || res.warnings).join("／") : "";
       const warnFull = st.state === "error" ? st.error : done ? res.warnings.join("\n") : "";
-      const count = !done ? stateLabel : !rc || !rc.total ? T.fileSame : rc.done === rc.total ? T.fileChecked : Util.fmt(T.fileLeft, { n: rc.total - rc.done });
+      const count = !done ? stateLabel : !rc || !rc.total ? T.fileSame : rc.done === rc.total ? T.fileChecked : T.fileLeft;
       return `${head}<tr data-pair="${p.id}" class="${p.id === selectedId ? "selected" : ""}${solo ? " solo" : ""}${done && !flags.get(p.id).left && !flags.get(p.id).warn ? " quiet" : ""}">
         <td><span class="badge ${p.before.kind}">${USER_SETTINGS.kinds[p.before.kind].label}</span></td>
         <td class="combo" title="${Util.esc((p.labels || []).join(" → "))}">${Util.esc(p.label || "")}</td>
@@ -10218,10 +10227,10 @@ class ResultView {
         ${review}
         <td class="warn" title="${Util.esc(warnFull)}">${Util.esc(warn)}</td>
         <td class="sum-open"><button type="button" class="mini">${T.summaryOpen}</button></td>
-        <td class="fl"><span class="fl-kind">${solo ? USER_SETTINGS.kinds[p.before.kind].short || USER_SETTINGS.kinds[p.before.kind].label : Util.esc(p.label || "")}</span><span class="fl-name" title="${Util.esc(p.before.path + " → " + p.after.path)}">${((n) => `${n.shared ? `<span class="fl-shared">${Util.esc(n.shared)}</span>` : ""}<span class="fl-own">${Util.esc(n.own)}</span>`)(fileName.get(solo ? p.before.name : p.after.name))}</span><span class="fl-end">${warnFull ? `<span class="fl-warn" title="${Util.esc(warnFull)}">${T.fileWarn}</span>` : ""}<span class="fl-count${flags.get(p.id).left ? " left" : ""}">${count}</span></span></td>
+        <td class="fl"><span class="fl-kind">${solo ? USER_SETTINGS.kinds[p.before.kind].short || USER_SETTINGS.kinds[p.before.kind].label : Util.esc(p.marks || p.label || "")}</span><span class="fl-name" title="${Util.esc(p.before.path + " → " + p.after.path)}">${((n) => `${n.shared ? `<span class="fl-shared">${Util.esc(n.shared)}</span>` : ""}<span class="fl-own">${Util.esc(n.own)}</span>`)(fileName.get(solo ? p.before.name : p.after.name))}</span><span class="fl-end${flags.get(p.id).left ? " left" : ""}">${warnFull ? `<span class="fl-warn" title="${Util.esc(warnFull)}">${T.fileWarn}</span>` : ""}<span class="fl-state">${count}</span><span class="fl-num">${endOf(p)}</span></span></td>
       </tr>`;
     }).join("");
-    this.summaryBody.parentElement.classList.toggle("solo-only", pairs.every((p) => pairs.filter((x) => x.group === p.group).length === 1));
+    table.classList.toggle("solo-only", solo);
   }
   get group() { return this.current && this.current.group; }
   get viewMode() {
@@ -14820,6 +14829,7 @@ class App {
     for (const g of this.store.livePagePairs()) {
       const r = this.store.resolvedPage(g);
       const page = (side) => (r.pageSide === side ? PageMatcher.label(g.pages) : "");
+      r.marks = `${mark(r.before.side)}→${mark(r.after.side)}`;
       r.label = `${mark(r.before.side)}${page("before")}→${mark(r.after.side)}${page("after")}`;
       r.labels = ["before", "after"].map((side) => `${this.zones.label(r[side].side)} ${page(side)}`.trim());
       out.push(r);
@@ -14955,10 +14965,10 @@ class App {
     const res = this.results.get(p.cacheKey);
     this.selectedPairId = pairId;
     this.view.renderSummary(pairs, this.states, this.results, pairId);
-    this.view.revealSelected();
     this.view.setNav(this.navEntries(pairs), p.group);
     if (!res) this.view.showFail(p, { ...this.states.get(p.id), resume: this.resumeText });
     if (res) this.view.showDetail(p, res, keep && this.view.current && this.view.current.pair.id === p.id, this.groupOf(p, pairs));
+    this.view.revealSelected();
   }
   navEntries(pairs) {
     const out = [];
