@@ -1811,7 +1811,7 @@ const USER_SETTINGS = {
     optsUsed: "比較の設定",
     optsChange: "設定を変える",
     checkPairs: "確認が必要な組（{n}）",
-    checkPairsNote: "名前が違うため内容やページで組んだ組と、ファイルが足りない組です。",
+    checkPairsNote: "名前が違うため内容で組んだ組と、ファイルが足りない組です。",
     otherPairs: "そのほかの組（{n}）",
     checkContent: "名前が違う・一致率{n}%",
     checkMissing: "{zones}がない",
@@ -9601,7 +9601,7 @@ class PairEditorView {
         return `<div class="pg-cell">${head}${k === col ? file(after, "after", s) : ""}${k === sides.length - 1 ? meta : ""}</div>`;
       });
       return `<div class="pg-row page-pair">${cells.join("")}</div>`;
-    });
+    }).join("");
   }
   updateMakeBtn() {
     const ids = [...this.selected];
@@ -9648,10 +9648,10 @@ class PairEditorView {
         });
         return { check: !!check, html: `<div class="pg-row">${cells.join("")}</div>` };
       });
-      const checks = [...rows.filter((x) => x.check).map((x) => x.html), ...this.renderPages(groups.length)], others = rows.filter((x) => !x.check);
-      const rest = others.map((x) => x.html).join("") + this.renderImpose(groups.length + pagePairs.length);
-      const nRest = others.length + this.store.imposeGroups.length;
-      this.body.innerHTML = checks.length ? `<div class="pg-sec check"><b>${Util.fmt(T.checkPairs, { n: checks.length })}</b><span>${T.checkPairsNote}</span></div>${checks.join("")}${nRest ? `<div class="pg-sec"><b>${Util.fmt(T.otherPairs, { n: nRest })}</b></div>` : ""}${rest}` : rest;
+      const checks = rows.filter((x) => x.check), others = rows.filter((x) => !x.check);
+      const rest = others.map((x) => x.html).join("") + this.renderPages(groups.length) + this.renderImpose(groups.length + this.store.livePagePairs().length);
+      const nRest = others.length + this.store.livePagePairs().length + this.store.imposeGroups.length;
+      this.body.innerHTML = checks.length ? `<div class="pg-sec check"><b>${Util.fmt(T.checkPairs, { n: checks.length })}</b><span>${T.checkPairsNote}</span></div>${checks.map((x) => x.html).join("")}${nRest ? `<div class="pg-sec"><b>${Util.fmt(T.otherPairs, { n: nRest })}</b></div>` : ""}${rest}` : rest;
     }
     const um = this.store.unmatched().filter((r) => !manual || !r.kind);
     for (const id of [...this.selected]) if (!um.some((r) => r.id === id)) this.selected.delete(id);
