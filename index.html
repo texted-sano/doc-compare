@@ -685,6 +685,8 @@ body.popup > #detail .detail-fail { flex: 1 1 auto; }
 #area-preview { container-type: inline-size; }
 .pv-controls .switch:has(#flicker-toggle:not(:checked)) + .compact { display: none; }
 @container (max-width: 820px) { #area-preview > .pv-controls { gap: calc(5 * var(--px)); padding-inline: calc(6 * var(--px)); &:has(#flicker-toggle:checked) { gap: calc(3 * var(--px)); padding-inline: calc(3 * var(--px)); & .zoom-val { display: none; } & .switch { gap: calc(4 * var(--px)); } } } #flicker-speed { width: calc(68 * var(--px)); padding-inline: calc(6 * var(--px)) calc(16 * var(--px)); } }
+@container (max-width: 1000px) { .pv-controls:has(#impose-view-seg:not([hidden])) .lb-long { display: none; } }
+@container (max-width: 760px) { .pv-controls .lb-long { display: none; } #area-preview > .pv-controls:has(#flicker-toggle:not(:checked)) { gap: calc(12 * var(--px)); } .pv-controls .switch { gap: calc(5 * var(--px)); } }
 @container (max-width: 1150px) { #zoom-range, .pv-controls .zoom-ctl > .bar-label { display: none; } }
 
 #sec-result .detail-head { min-height: calc(44 * var(--px)); }
@@ -1098,7 +1100,14 @@ dialog::backdrop { background: var(--backdrop); }
 .help-toc-btn { justify-content: flex-start; text-align: left; min-height: calc(30 * var(--px)); padding: calc(4 * var(--px)) calc(10 * var(--px)); background: transparent; font-size: var(--fs-m); color: var(--muted); }
 .help-toc-btn:hover:not(:disabled) { background: var(--control); color: var(--ink); }
 .help-sec { scroll-margin-top: calc(64 * var(--px)); }
-.help-sec + .help-sec { margin-top: calc(22 * var(--px)); }
+#dlg-help { height: min(calc(900 * var(--px)), 92dvh); }
+#help-search { flex: 0 1 calc(280 * var(--px)); min-width: 0; min-height: calc(32 * var(--px)); padding: calc(4 * var(--px)) calc(10 * var(--px)); font: inherit; font-size: var(--fs-m); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); }
+.help-count { min-width: 3em; font-size: var(--fs-s); color: var(--muted); }
+#dlg-help [hidden] { display: none; }
+.help-none { margin: 0; color: var(--muted); }
+.searching .help-steps { display: none; }
+.help-main mark { background: var(--diff-chg-bg); color: var(--diff-chg-ink); border-radius: calc(2 * var(--px)); }
+.help-sec:not([hidden]) ~ .help-sec { margin-top: calc(22 * var(--px)); }
 .help-sec h3 { font-size: calc(15 * var(--px)); margin: 0 0 calc(8 * var(--px)); padding-bottom: calc(6 * var(--px)); border-bottom: calc(2 * var(--px)) solid var(--line); }
 .help-lead { margin: 0 0 calc(8 * var(--px)); font-size: var(--fs-m); color: var(--muted); }
 .help-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(8 * var(--px)); }
@@ -1226,12 +1235,12 @@ dialog::backdrop { background: var(--backdrop); }
           <div class="area" id="area-preview" data-area="preview" data-detach-at-title>
             <div class="pv-controls" id="pv-controls">
               <div class="seg" id="impose-view-seg" hidden></div>
-              <label class="switch"><input type="checkbox" id="hl-toggle" checked><span>強調表示</span></label>
-              <label class="switch"><input type="checkbox" id="lens-toggle"><span id="lens-toggle-label"></span></label>
-              <label class="switch"><input type="checkbox" id="flicker-toggle"><span>煽り検版</span></label>
+              <label class="switch" title="強調表示"><input type="checkbox" id="hl-toggle" checked><span>強調<span class="lb-long">表示</span></span></label>
+              <label class="switch" id="lens-toggle-wrap"><input type="checkbox" id="lens-toggle"><span id="lens-toggle-label"></span></label>
+              <label class="switch" title="煽り検版"><input type="checkbox" id="flicker-toggle"><span>煽り<span class="lb-long">検版</span></span></label>
               <select class="compact" id="flicker-speed" title="切り替えの速さ" aria-label="切り替えの速さ"></select>
               <span class="flicker-ind" id="flicker-ind" hidden></span>
-              <label class="switch"><input type="checkbox" id="fit-toggle"><span>常に全体表示</span></label>
+              <label class="switch" title="常に全体表示"><input type="checkbox" id="fit-toggle"><span><span class="lb-long">常に</span>全体<span class="lb-long">表示</span></span></label>
               <span class="zoom-ctl"><span class="bar-label">倍率</span><button type="button" class="zoom-btn" id="zoom-out" aria-label="縮小" title="縮小">−</button><input type="range" id="zoom-range" aria-label="表示倍率"><button type="button" class="zoom-btn" id="zoom-in" aria-label="拡大" title="拡大">＋</button><span class="zoom-val" id="zoom-val">100%</span></span>
             </div>
             <div class="area lens-area" id="area-lens" data-area="lens" data-detach-at-title hidden>
@@ -1292,7 +1301,7 @@ dialog::backdrop { background: var(--backdrop); }
 </dialog>
 
 <dialog id="dlg-help">
-  <div class="dlg-head"><h2>ツールの使い方</h2><button id="btn-help-close">閉じる</button></div>
+  <div class="dlg-head"><h2>ツールの使い方</h2><input type="search" id="help-search" autocomplete="off"><span class="help-count" id="help-count" role="status"></span><button id="btn-help-close">閉じる</button></div>
   <div class="dlg-body" id="help-body"></div>
 </dialog>
 <script src="dic-colors.js"></script>
@@ -1943,6 +1952,7 @@ const USER_SETTINGS = {
     pvSheetCut: "表示は {r} 行 × {c} 列までです。",
     pvNoPage: "（なし）",
     lensToggle: "変更箇所を拡大",
+    lensToggleShort: "拡大",
     lensResizeTitle: "ドラッグで拡大表示と全体プレビューの高さの配分を変更（ダブルクリックで元に戻す）",
     lensMissing: "この欄に対応する箇所はありません",
     reviewDone: "確認済み",
@@ -2057,6 +2067,9 @@ const USER_SETTINGS = {
     infoMulti: "3〜4種類",
     infoMultiText: "欄を③④と増やすと、紙版・デジタル版などを同時に比べられます。",
     helpToc: "目次",
+    helpSearch: "使い方を検索",
+    helpFound: "{n}件",
+    helpNone: "「{q}」を含む説明はありません。別の言葉で検索してください。",
     pickFiles: "ファイルを選ぶ",
     pickDir: "フォルダを選ぶ",
     addZone: "＋ 比べるファイルの欄を追加（{mark}）",
@@ -6860,13 +6873,16 @@ class PageViewBase {
     const on = it && Util.itemMatches(it, this.filter);
     return `<div class="pv-empty${on ? " hl-block hl-del" : ""}"${on ? ` data-item="${prefix}${it.id}"` : ""}>${USER_SETTINGS.text.pvNoPage}</div>`;
   }
-  findOverlay(id) { return this.el.querySelector(`[data-item="${CSS.escape(String(id))}"]`); }
+  static wholeRow(el, id) { return [...el.querySelectorAll("[data-items]")].find((r) => r.querySelector(".pv-empty") && r.dataset.items.split(" ").includes(String(id))) || null; }
+  findOverlay(id) { return (PageViewBase.wholeRow(this.el, id) || this.el).querySelector(`[data-item="${CSS.escape(String(id))}"]`); }
   anchorOf(el) { return el.closest(".pv-page, .pv-slide, .pv-doc section, .pv-sheet") || el.closest(".pv-row") || el; }
   rowAnchor(row) { return row.querySelector('[data-side="B"] .pv-page, [data-side="B"].pv-page, [data-side="B"] .pv-slide') || row.querySelector(".pv-page, .pv-slide, .pv-sheet") || row; }
   flash(id, smooth = true) {
     const els = [...this.el.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)];
-    if (!els.length) return false;
-    const target = els.find((e) => e.closest('[data-side="B"]')) || els[0];
+    const whole = PageViewBase.wholeRow(this.el, id);
+    const own = whole ? els.filter((e) => whole.contains(e)) : els;
+    if (!own.length) return false;
+    const target = own.find((e) => e.closest('[data-side="B"]')) || own[0];
     Util.scrollPaneTo(this.el, this.anchorOf(target), smooth);
     Util.flashEls(els);
     return true;
@@ -6894,7 +6910,7 @@ class PageViewBase {
       if (this.el.style.getPropertyValue("--zoom") !== before) this.redraw();
     }
     if (this.flash(id)) return true;
-    const row = [...this.el.querySelectorAll("[data-items]")].find((r) => r.dataset.items.split(" ").includes(String(id)));
+    const row = PageViewBase.wholeRow(this.el, id) || [...this.el.querySelectorAll("[data-items]")].find((r) => r.dataset.items.split(" ").includes(String(id)));
     if (!row) return false;
     this.pending = String(id);
     Util.scrollPaneTo(this.el, this.rowAnchor(row), false);
@@ -10032,7 +10048,8 @@ class ResultView {
     applyHl();
     this.hlToggle.addEventListener("change", () => { P.hl = this.hlToggle.checked; this.prefs.save(); applyHl(); }, { signal });
     this.lensToggle = Dom.byId("lens-toggle");
-    Dom.byId("lens-toggle-label").textContent = T.lensToggle;
+    Dom.byId("lens-toggle-wrap").title = T.lensToggle;
+    Dom.byId("lens-toggle-label").innerHTML = T.lensToggle.split(T.lensToggleShort).map((x) => x && `<span class="lb-long">${Util.esc(x)}</span>`).join(Util.esc(T.lensToggleShort));
     this.lensToggle.checked = P.lens !== false;
     this.lens.enabled = this.lensToggle.checked;
     this.lensToggle.addEventListener("change", () => {
@@ -10903,7 +10920,8 @@ class PageLens {
     const seq = ++this.seq;
     clearTimeout(this.timer);
     if (!this.enabled || !this.view) return;
-    const hits = this.hits(id).filter((h) => !h.classList.contains("hl-gut"));
+    const whole = PageViewBase.wholeRow(this.el, id);
+    const hits = this.hits(id).filter((h) => !h.classList.contains("hl-gut") && (!whole || whole.contains(h)));
     const anchor = hits.find((h) => h.closest(".pv-row, .pv-docs"));
     if (!anchor) {
       if (!hits.length && tries < L.retries) this.timer = setTimeout(() => { if (seq === this.seq) this.show(id, tries + 1); }, L.retryMs);
@@ -10957,7 +10975,8 @@ class PageLens {
       if (!rs.length || !wr.width) return;
       const x1 = Math.min(...rs.map((r) => r.left)) - wr.left, y1 = Math.min(...rs.map((r) => r.top)) - wr.top;
       const x2 = Math.max(...rs.map((r) => r.right)) - wr.left, y2 = Math.max(...rs.map((r) => r.bottom)) - wr.top;
-      c.f = { cx: (x1 + x2) / 2 / c.pw, cy: c.marks[0] === clone ? 0 : (y1 + y2) / 2 / c.ph, w: x2 - x1, h: y2 - y1 };
+      const page = c.marks.some((h) => h === clone || h.classList.contains("hl-whole"));
+      c.f = { cx: (x1 + x2) / 2 / c.pw, cy: page ? 0 : (y1 + y2) / 2 / c.ph, w: x2 - x1, h: page ? 0 : y2 - y1 };
     });
     const found = cols.filter((c) => c.f);
     if (!found.length) {
@@ -14373,7 +14392,7 @@ class App {
     on(Dom.byId("btn-pdf"), "click", () => this.exportPdf());
     on(Dom.byId("btn-xlsx"), "click", () => this.exportXlsx());
     const dlg = Dom.byId("dlg-help");
-    on(Dom.byId("btn-help"), "click", () => dlg.showModal());
+    on(Dom.byId("btn-help"), "click", () => { Dom.byId("help-search").value = ""; this.searchHelp(""); dlg.showModal(); });
     on(Dom.byId("btn-help-close"), "click", () => dlg.close());
     on(dlg, "click", (e) => { if (e.target === dlg) dlg.close(); });
   }
@@ -14696,11 +14715,55 @@ class App {
     const helpBody = Dom.byId("help-body");
     helpBody.innerHTML = `<ol class="help-steps">${HP.steps.map((s, i) => `<li><span class="hs-num">${i + 1}</span><span class="hs-text"><b>${Util.esc(s.h)}</b><span>${Util.esc(s.d)}</span></span></li>`).join("")}</ol>` +
       `<div class="help-layout"><nav class="help-toc" aria-label="${Util.esc(USER_SETTINGS.text.helpToc)}">${HP.sections.map((sec, i) => `<button type="button" class="help-toc-btn" data-help-sec="${i}">${Util.esc(sec.title)}</button>`).join("")}</nav>` +
-      `<div class="help-main">${HP.sections.map((sec, i) => `<section class="help-sec" id="help-sec-${i}"><h3>${Util.esc(sec.title)}</h3>${sec.lead ? `<p class="help-lead">${Util.esc(sec.lead)}</p>` : ""}<div class="help-cards">${sec.items.map((it) => `<div class="help-card"><b>${Util.esc(it.h)}</b><span>${Util.esc(it.d)}</span></div>`).join("")}</div></section>`).join("")}</div></div>`;
+      `<div class="help-main">${HP.sections.map((sec, i) => `<section class="help-sec" id="help-sec-${i}"><h3>${Util.esc(sec.title)}</h3>${sec.lead ? `<p class="help-lead">${Util.esc(sec.lead)}</p>` : ""}<div class="help-cards">${sec.items.map((it) => `<div class="help-card"><b>${Util.esc(it.h)}</b><span>${Util.esc(it.d)}</span></div>`).join("")}</div></section>`).join("")}<p class="help-none" id="help-none" hidden></p></div></div>`;
+    const search = Dom.byId("help-search");
+    search.placeholder = USER_SETTINGS.text.helpSearch;
+    search.setAttribute("aria-label", USER_SETTINGS.text.helpSearch);
+    search.addEventListener("input", (e) => { if (!e.isComposing) this.searchHelp(search.value); }, { signal });
+    search.addEventListener("compositionend", () => this.searchHelp(search.value), { signal });
     helpBody.addEventListener("click", (e) => {
       const b = e.target.closest("[data-help-sec]");
       if (b) Dom.byId("help-sec-" + b.dataset.helpSec).scrollIntoView({ behavior: "smooth", block: "start" });
     }, { signal });
+  }
+  searchHelp(query) {
+    const T = USER_SETTINGS.text;
+    const q = query.trim();
+    const norm = (x) => x.normalize("NFKC").toLowerCase().replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+    const words = norm(q).split(/\s+/).filter(Boolean);
+    const body = Dom.byId("help-body");
+    const mark = (el) => {
+      const text = el.textContent;
+      const chars = [...text].map((c) => norm(c));
+      const flat = chars.join("");
+      const pos = chars.flatMap((c, i) => Array(c.length).fill(i));
+      const on = new Set();
+      for (const w of words) for (let i = flat.indexOf(w); i >= 0; i = flat.indexOf(w, i + w.length)) for (let k = 0; k < w.length; k++) on.add(pos[i + k]);
+      el.innerHTML = [...text].map((c, i) => (on.has(i) && !on.has(i - 1) ? "<mark>" : "") + Util.esc(c) + (on.has(i) && !on.has(i + 1) ? "</mark>" : "")).join("");
+    };
+    let n = 0;
+    body.classList.toggle("searching", words.length > 0);
+    for (const sec of body.querySelectorAll(".help-sec")) {
+      const heads = [...sec.querySelectorAll("h3, .help-lead")];
+      const title = heads.map((el) => norm(el.textContent)).join(" ");
+      heads.forEach(mark);
+      let shown = 0;
+      for (const card of sec.querySelectorAll(".help-card")) {
+        const hay = title + " " + norm(card.textContent);
+        card.hidden = !words.every((w) => hay.includes(w));
+        if (!card.hidden) shown++;
+        for (const el of card.children) mark(el);
+      }
+      sec.hidden = !shown;
+      body.querySelector(`[data-help-sec="${sec.id.replace("help-sec-", "")}"]`).hidden = !shown;
+      n += shown;
+    }
+    Dom.byId("help-count").textContent = words.length ? Util.fmt(T.helpFound, { n }) : "";
+    const none = Dom.byId("help-none");
+    none.hidden = n > 0;
+    none.textContent = Util.fmt(T.helpNone, { q });
+    Dom.byId("dlg-help").scrollTop = 0;
+    body.scrollTop = 0;
   }
   addEntries(entries, side) {
     entries = entries.filter((e) => !FileCollector.hidden(e.path || (e.file && e.file.name)));
