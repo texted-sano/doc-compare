@@ -1358,7 +1358,7 @@ const USER_SETTINGS = {
     folderAfter: /(変更後|修正後|after|new|新|latest|最新)/i,
     prefetch: true,
     content: { maxFiles: 80, sampleChars: 20000, minChars: 30, hashSize: 128, threshold: 0.8, imgThreshold: 0.88, aspectTol: 0.15, bonusCreated: 0.2, bonusIdent: 0.3, bonusTitle: 0.1, bonusPages: 0.05, penaltyPages: 0.1, pagesRatio: 1.5, bonusSize: 0.03, sizeRatio: 0.7, hashSide: 8 },
-    page: { minChars: 20, sampleChars: 4000, hashSize: 64, threshold: 0.8 },
+    page: { minChars: 20, sampleChars: 4000, hashSize: 64, threshold: 0.8, band: 4, edgeThreshold: 0.3, minCover: 0.5, look: { side: 160, aspectTol: 0.02, threshold: 0.93, near: 0.3, minDev: 2, maxPages: 600 } },
     folderNumber: /^\s*([\u2460-\u2473])/,
     folderNumberBase: 0x2460,
     folderOrder: [/(変更前|修正前|前$|旧|before|old|orig|原稿|初校|[1１一]校)/i, /(変更後|修正後|後$|新|after|new|latest|最新|修正|再校|[2２二]校)/i, /(三校|[3３]校)/i, /(四校|[4４]校|念校)/i],
@@ -1885,8 +1885,11 @@ const USER_SETTINGS = {
     imposeListTitle: "ページ一覧の単位（プレビューの見え方も切り替わります）",
     imposePgCuts: "カット後 {n} ページ",
     metaImpose: "面付データ {a} ページ / カット後 {b} ページ",
-    pagePairProbing: "単ページのPDFと同じページを含むPDFを探しています…",
-    pagePairFound: "単ページのPDF {n} 件を、同じページを含むPDFとペアにしました。",
+    reasonPages: "{pages}と一致（{hit}/{total}ページ）",
+    pageRangeSep: "〜",
+    pageLimitNote: "{side}は全{n}ページのうち、相手と同じページを含む {pages} だけを比べました。",
+    pagePairProbing: "同じページを含むPDFを探しています…",
+    pagePairFound: "PDF {n} 件を、同じページを含むPDFとペアにしました。",
     contentProbing: "名前で組めなかったファイルの中身を調べています…",
     pairBusy: "読み込み中...",
     contentFound: "中身・ページ数・作成日時などから {n} 組のペアを推定しました。",
@@ -2321,7 +2324,7 @@ const USER_SETTINGS = {
         { h: "自動判定", d: "枠は1つ。まとめて入れると、フォルダの分け方やファイル名から組を判定し、①②…の欄に振り分けます。あとから入れた分は各欄の下に追加します。" },
         { h: "手動判定", d: "①に基準（前回）、②に比べるファイルを入れます。各欄の同じ行どうしを比べます。" },
         { h: "中身からの推定", d: "名前で組めないファイルは、文章の近さ・ページ数・作成日時・容量・画像の見た目から推定し、「一致率○%」と表示します。" },
-        { h: "単ページのPDF", d: "1ページだけのPDFで相手が見つからないものは、読み込んだほかのPDFから同じページを探してペアにし、「○枚目を含む」と表示します。比較はそのページだけで行います。" },
+        { h: "一部のページだけのPDF", d: "名前や中身で相手が見つからないPDFは、ほかのPDFと1ページずつ照らし合わせ、同じページが1つでもあればペアにします。「5〜8枚目と一致」のように表示し、比較はそのページだけで行います。文字のないページは見た目で照らし合わせます。" },
         { h: "3〜4種類を比べる", d: "「比べるファイルの欄を追加」で③④を増やします。①を基準に ①→②・①→③ を比べ、②⇔③ も比べます。" },
         { h: "欄の入れ替え", d: "①②…の左の点々をつかんで別の欄へドロップすると、中身と名前が入れ替わります。" },
         { h: "欄の名前", d: "①②…の横の名前は書き換えられます（例：前回・紙版・デジタル版）。" },
@@ -5901,6 +5904,156 @@ class ImposeGrouper {
   }
 }
 
+// ===== PAGE MATCHER =====
+class PageMatcher {
+  constructor(libs) {
+    this.opener = new PdfImageDiff(libs);
+    this.libs = libs;
+    this.sim = new Similarity(USER_SETTINGS.pairing.page.hashSize);
+    this.sigs = new Map();
+    this.looks = new Map();
+  }
+  forget(id) { this.sigs.delete(id); this.looks.delete(id); }
+  static label(pages) {
+    const T = USER_SETTINGS.text;
+    const runs = [];
+    for (const p of pages) {
+      const last = runs[runs.length - 1];
+      if (last && p === last[1] + 1) last[1] = p; else runs.push([p, p]);
+    }
+    return Util.fmt(T.scopePdfPage, { n: runs.map(([a, b]) => (a === b ? a : a + T.pageRangeSep + b)).join("・") });
+  }
+  static textless(u) { return u.key.length < USER_SETTINGS.pairing.page.minChars; }
+  sigOf(rec, u) {
+    if (!this.sigs.has(rec.id)) this.sigs.set(rec.id, new Map());
+    const m = this.sigs.get(rec.id);
+    if (!m.has(u.page)) m.set(u.page, PageMatcher.textless(u) ? null : this.sim.signature(u.key.slice(0, USER_SETTINGS.pairing.page.sampleChars)));
+    return m.get(u.page);
+  }
+  score(ra, ua, rb, ub) {
+    const a = this.sigOf(ra, ua), b = this.sigOf(rb, ub);
+    if (a && b) return ua.key === ub.key ? 1 : this.sim.score(a, b);
+    return a || b ? 0 : this.lookScore(ra, ua, rb, ub);
+  }
+  shares(ra, A, rb, B) {
+    const P = USER_SETTINGS.pairing.page;
+    return A.units.some((u) => !PageMatcher.textless(u) && B.units.some((v) => this.score(ra, u, rb, v) >= P.threshold));
+  }
+  static normalize(gs) {
+    const n = gs.g.length;
+    let sum = 0, sq = 0;
+    for (const v of gs.g) sum += v;
+    const mean = sum / n;
+    for (const v of gs.g) sq += (v - mean) * (v - mean);
+    const dev = Math.sqrt(sq / n);
+    if (dev < USER_SETTINGS.pairing.page.look.minDev) return null;
+    const v = new Float32Array(n);
+    for (let i = 0; i < n; i++) v[i] = (gs.g[i] - mean) / dev;
+    return { v, w: gs.w, h: gs.h };
+  }
+  lookScore(ra, ua, rb, ub) {
+    const a = (this.looks.get(ra.id) || new Map()).get(ua.page), b = (this.looks.get(rb.id) || new Map()).get(ub.page);
+    if (!a || !b || Math.abs(Math.log((a.w / a.h) / (b.w / b.h))) > USER_SETTINGS.pairing.page.look.aspectTol) return 0;
+    const w = Math.min(a.w, b.w), h = Math.min(a.h, b.h);
+    const at = (dx, dy) => {
+      let s = 0;
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) s += a.v[y * a.w + x] * b.v[(y + dy) * b.w + x + dx];
+      return s / ((w - 2) * (h - 2));
+    };
+    let best = at(0, 0);
+    if (best < USER_SETTINGS.pairing.page.look.near) return best;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) best = Math.max(best, at(dx, dy));
+    return best;
+  }
+  async readLooks(recs, docs, alive) {
+    const L = USER_SETTINGS.pairing.page.look;
+    let left = L.maxPages;
+    await this.libs.require("pdfjs");
+    for (const r of recs) {
+      if (!this.looks.has(r.id)) this.looks.set(r.id, new Map());
+      const m = this.looks.get(r.id);
+      const units = docs.get(r.id).units.filter((u) => PageMatcher.textless(u) && !m.has(u.page)).slice(0, left);
+      if (!units.length) continue;
+      left -= units.length;
+      const doc = await this.opener.open(r.file).catch(() => null);
+      if (!doc) continue;
+      try {
+        for (const u of units) {
+          const img = await ImposeRaster.render(doc, u.page, L.side / Math.max(u.vw, u.vh)).catch(() => null);
+          m.set(u.page, img && PageMatcher.normalize(ImposeRaster.gray(img.img)));
+          await Yielder.tick();
+          if (!alive()) return false;
+        }
+      } finally { await doc.destroy(); }
+    }
+    return true;
+  }
+  static bands(sig) {
+    const n = USER_SETTINGS.pairing.page.band, out = [];
+    for (let i = 0; i + n <= sig.sig.length; i += n) out.push(i + ":" + sig.sig.subarray(i, i + n).join(","));
+    return out;
+  }
+  buildIndex(recs, docs) {
+    this.index = new Map();
+    this.plain = [];
+    for (const r of recs) for (const u of docs.get(r.id).units) {
+      const sig = this.sigOf(r, u);
+      if (!sig) { this.plain.push({ r, u }); continue; }
+      for (const k of PageMatcher.bands(sig)) { if (!this.index.has(k)) this.index.set(k, []); this.index.get(k).push({ r, u }); }
+    }
+  }
+  async find(s, docs, yielder) {
+    const P = USER_SETTINGS.pairing.page;
+    const byFile = new Map();
+    for (const u of docs.get(s.id).units) {
+      const sig = this.sigOf(s, u);
+      const near = sig ? new Set(PageMatcher.bands(sig).flatMap((k) => this.index.get(k) || []).map((x) => x.u)) : null;
+      const pool = sig ? PageMatcher.bands(sig).flatMap((k) => this.index.get(k) || []).filter((x) => near.delete(x.u)) : this.plain;
+      for (const x of pool) {
+        if (x.r.id === s.id) continue;
+        const score = this.score(s, u, x.r, x.u);
+        if (score < (sig ? P.threshold : P.look.threshold)) continue;
+        if (!byFile.has(x.r.id)) byFile.set(x.r.id, { rec: x.r, cands: [] });
+        byFile.get(x.r.id).cands.push({ own: u.page, other: x.u.page, score });
+      }
+      await yielder.maybe();
+    }
+    return [...byFile.values()].map(({ rec, cands }) => {
+      const links = PageMatcher.assign(cands);
+      return { rec, links, hits: links.length, sum: links.reduce((a, l) => a + l.score, 0) };
+    });
+  }
+  static assign(cands) {
+    const votes = new Map();
+    for (const c of cands) votes.set(c.other - c.own, (votes.get(c.other - c.own) || 0) + c.score);
+    const usedOwn = new Set(), usedOther = new Set(), out = [];
+    for (const c of cands.sort((x, y) => (y.score - x.score) || (votes.get(y.other - y.own) - votes.get(x.other - x.own)))) {
+      if (usedOwn.has(c.own) || usedOther.has(c.other)) continue;
+      usedOwn.add(c.own); usedOther.add(c.other);
+      out.push(c);
+    }
+    return out;
+  }
+  fullPages(part, full, links, docs) {
+    const edge = USER_SETTINGS.pairing.page.edgeThreshold;
+    const P = docs.get(part.id).units, F = docs.get(full.id).units;
+    const list = [...links].sort((a, b) => a.part - b.part);
+    const pages = new Set(list.map((l) => l.full));
+    for (let i = 1; i < list.length; i++) {
+      const a = list[i - 1], b = list[i], gap = b.full - a.full - 1;
+      if (gap > 0 && gap <= b.part - a.part - 1) for (let p = a.full + 1; p < b.full; p++) pages.add(p);
+    }
+    for (const [from, d] of [[list[0], -1], [list[list.length - 1], 1]]) {
+      for (let k = 1; ; k++) {
+        const u = P[from.part + d * k - 1], v = F[from.full + d * k - 1];
+        if (!u || !v || pages.has(v.page) || this.score(part, u, full, v) < edge) break;
+        pages.add(v.page);
+      }
+    }
+    return [...pages].sort((a, b) => a - b);
+  }
+}
+
 // ===== FFT =====
 class Fft {
   static run1(re, im, n, inv) {
@@ -6346,9 +6499,9 @@ class CompareService {
   }
   has(id) { return this.cache.has(id); }
   forget(id) { this.cache.delete(id); }
-  static onePage(D, page) {
-    const units = D.units.filter((u) => u.page === page).map((u, i) => ({ ...u, idx: i, label: u.label || Util.fmt(USER_SETTINGS.text.scopePdfPage, { n: page }) }));
-    return { ...D, units, pageCount: units.length, emptyPages: D.emptyPages.filter((p) => p === page), garbledPages: D.garbledPages.filter((p) => p === page) };
+  static onlyPages(D, pages) {
+    const units = D.units.filter((u) => pages.includes(u.page)).map((u, i) => ({ ...u, idx: i, label: u.label || Util.fmt(USER_SETTINGS.text.scopePdfPage, { n: u.page }) }));
+    return { ...D, units, pageCount: units.length, emptyPages: D.emptyPages.filter((p) => pages.includes(p)), garbledPages: D.garbledPages.filter((p) => pages.includes(p)) };
   }
   async run(pair, onStage, o = USER_SETTINGS.detect.defaults) {
     const T = USER_SETTINGS.text;
@@ -6359,7 +6512,12 @@ class CompareService {
     let A = await this.extract(pair.before, pageCb(T.stageReadBefore));
     onStage(T.stageReadAfter, "", 0);
     let B = await this.extract(pair.after, pageCb(T.stageReadAfter));
-    if (kind === "pdf" && pair.page) A = CompareService.onePage(A, pair.page);
+    let pageLimit = "";
+    if (kind === "pdf" && pair.pages) {
+      const inBefore = pair.pageSide === "before";
+      pageLimit = Util.fmt(T.pageLimitNote, { side: inBefore ? T.sideBefore : T.sideAfter, n: (inBefore ? A : B).pageCount, pages: PageMatcher.label(pair.pages) });
+      if (inBefore) A = CompareService.onlyPages(A, pair.pages); else B = CompareService.onlyPages(B, pair.pages);
+    }
     if (kind === "pdf" && o.scope) { A = PdfScope.apply(A, o.scope, pair.before.path); B = PdfScope.apply(B, o.scope, pair.after.path); }
     onStage(T.stageCompare, "", 0);
     await Yielder.tick();
@@ -6383,6 +6541,7 @@ class CompareService {
     const res = kind === "xlsx" ? await this.sheetComparer.compare(A, B, yielder, o, extrasFn) : await this.unitComparer.compare(kind, A, B, yielder, o, extrasFn);
     res.A = A; res.B = B;
     res.warnShort = [];
+    if (pageLimit) res.notes.push(pageLimit);
     if (kind === "pdf") {
       for (const [side, D] of [[T.sideBefore, A], [T.sideAfter, B]]) {
         if (D.pageCount && D.emptyPages.length === D.pageCount) { res.warnings.push(Util.fmt(o.images ? T.scanAllImg : T.scanAll, { side })); res.warnShort.push(Util.fmt(T.scanAllShort, { side })); }
@@ -8725,6 +8884,15 @@ class ZoneView {
     while (this.count > USER_SETTINGS.zones.min && !hasFiles(this.sides[this.count - 1])) { this.count--; changed = true; }
     if (changed) this.render();
   }
+  moveLabel(from, to) {
+    const custom = this.labels[from] !== this.defaultLabel(from), auto = this.autoNamed.has(from);
+    this.labels[to] = custom ? this.labels[from] : this.defaultLabel(to);
+    this.labels[from] = this.defaultLabel(from);
+    if (custom && auto) this.autoNamed.add(to); else this.autoNamed.delete(to);
+    this.autoNamed.delete(from);
+    this.saveLabels();
+    this.render();
+  }
   index(side) { return USER_SETTINGS.zones.list.findIndex((z) => z.side === side); }
   mark(side) { return USER_SETTINGS.zones.marks[this.index(side)] || ""; }
   label(side) { return this.mark(side) + " " + (this.labels[side] || ""); }
@@ -8832,14 +9000,20 @@ class AutoSorter {
     const byName = (a, b) => a.name.localeCompare(b.name, "ja", { numeric: true });
     if (hints.every((h) => h >= 0) && new Set(hints).size === hints.length) gs.sort((a, b) => this.hint(a.name) - this.hint(b.name));
     else gs.sort((a, b) => (this.matcher.folderScore(a.name + "/x") - this.matcher.folderScore(b.name + "/x")) || byName(a, b));
-    return { groups: gs, rest };
+    return { groups: gs, rest, depth: n };
   }
   versionish(items) {
     if (new Set(items.map((r) => r.key)).size === 1) return true;
     const marked = items.filter((r) => this.hint(AutoSorter.stem(r.name)) >= 0 || r.marks > 0 || r.beforeHint > 0).length;
     return marked >= items.length - 1;
   }
-  byName(list, existing, maxCols, out) {
+  static looseCol(occupied, maxCols) {
+    const base = occupied.get(0);
+    if (!base || !base.size || base.has("")) return 0;
+    const i = Array.from({ length: maxCols }, (_, k) => k).find((k) => k > 0 && [...(occupied.get(k) || [])].every((t) => t === ""));
+    return i === undefined ? maxCols - 1 : i;
+  }
+  byName(list, existing, maxCols, out, occupied = new Map()) {
     const n = AutoSorter.common(list);
     const groups = new Map(), byDir = new Map(), used = new Set();
     for (const r of list) {
@@ -8860,8 +9034,8 @@ class AutoSorter {
       groups.get(g).push(r);
     }
     for (const [g, items] of groups) {
-      const offset = existing.has(g) ? existing.get(g) + 1 : 0;
-      this.order(items).forEach((r, i) => { r.entry.group = g.startsWith("?|") ? null : g; out.set(r.entry, g.startsWith("?|") ? 0 : Math.min(maxCols - 1, offset + i)); });
+      const offset = existing.has(g) ? existing.get(g) + 1 : items.some((r) => r.dirs.length) ? 0 : AutoSorter.looseCol(occupied, maxCols);
+      this.order(items).forEach((r, i) => { r.entry.group = g.startsWith("?|") ? null : g; out.set(r.entry, g.startsWith("?|") ? offset : Math.min(maxCols - 1, offset + i)); });
     }
   }
   static folderNo(name) {
@@ -8869,7 +9043,34 @@ class AutoSorter {
     return m ? m[1].charCodeAt(0) - USER_SETTINGS.pairing.folderNumberBase : -1;
   }
   static top(path) { const d = (path || "").split("/"); return d.length > 1 ? d[0] : ""; }
-  keepFolders(list, occupied, maxCols, out) {
+  static freeCol(blocked, idle, maxCols) {
+    const cols = Array.from({ length: maxCols }, (_, i) => i);
+    const free = cols.find((i) => !blocked(i));
+    if (free !== undefined) return free;
+    const spare = cols.find((i) => i > 0 && idle.has(i));
+    return spare === undefined ? maxCols - 1 : spare;
+  }
+  splitCols(groups, depth, occupied, placed, maxCols) {
+    if (!occupied.size) return groups.map((_, i) => i);
+    const hints = groups.map((g) => this.hint(g.name));
+    if (hints.includes(0) && hints.every((h) => h >= 0) && new Set(hints).size === hints.length) return groups.map((_, i) => i);
+    const cols = groups.map((g) => {
+      const dir = g.items[0].dirs.slice(0, depth + 1).join("/");
+      const at = [...placed.dirs].find(([, dirs]) => dirs.has(dir));
+      return at ? at[0] : -1;
+    });
+    const taken = new Set(cols);
+    groups.forEach((g, i) => {
+      if (cols[i] >= 0) return;
+      const no = Math.min(AutoSorter.folderNo(g.name), maxCols - 1);
+      const blocked = (c) => occupied.has(c) || taken.has(c);
+      const idle = new Set([...placed.idle].filter((c) => !taken.has(c)));
+      cols[i] = no >= 0 && !blocked(no) ? no : AutoSorter.freeCol(blocked, idle, maxCols);
+      taken.add(cols[i]);
+    });
+    return cols;
+  }
+  keepFolders(list, occupied, placed, maxCols, out) {
     const tops = new Map();
     for (const r of list) if (r.dirs.length) { if (!tops.has(r.dirs[0])) tops.set(r.dirs[0], []); tops.get(r.dirs[0]).push(r); }
     const others = (top, col) => [...(occupied.get(col) || [])].some((t) => t !== top);
@@ -8879,17 +9080,20 @@ class AutoSorter {
       const votes = new Map();
       for (const r of items) votes.set(out.get(r.entry), (votes.get(out.get(r.entry)) || 0) + 1);
       let col = no >= 0 ? Math.min(no, maxCols - 1) : [...votes].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
-      if (others(top, col)) { const free = Array.from({ length: maxCols }, (_, i) => i).find((i) => !others(top, i)); if (free !== undefined) col = free; }
+      if (others(top, col)) col = AutoSorter.freeCol((i) => others(top, i), placed.idle, maxCols);
       for (const r of items) out.set(r.entry, col);
     }
   }
-  classify(entries, existing, maxCols, occupied = new Map()) {
+  classify(entries, existing, maxCols, occupied = new Map(), placed = { dirs: new Map(), idle: new Set() }) {
     const list = entries.map((e) => this.info(e));
     const out = new Map();
     const split = this.folderSplit(list, maxCols);
-    if (!split) { this.byName(list, existing, maxCols, out); this.keepFolders(list, occupied, maxCols, out); return out; }
-    split.groups.forEach((g, col) => { for (const r of g.items) { r.entry.group = r.kind ? r.kind + "|" + r.key : null; out.set(r.entry, col); } });
-    this.byName(split.rest, existing, maxCols, out);
+    if (!split) { this.byName(list, existing, maxCols, out, occupied); this.keepFolders(list, occupied, placed, maxCols, out); return out; }
+    const cols = this.splitCols(split.groups, split.depth, occupied, placed, maxCols);
+    split.groups.forEach((g, i) => { for (const r of g.items) { r.entry.group = r.kind ? r.kind + "|" + r.key : null; out.set(r.entry, cols[i]); } });
+    const filled = new Map(occupied);
+    if (occupied.size) split.groups.forEach((g, i) => filled.set(cols[i], new Set([...(filled.get(cols[i]) || []), g.name])));
+    this.byName(split.rest, existing, maxCols, out, filled);
     return out;
   }
 }
@@ -8905,6 +9109,7 @@ class PairStore {
     this.imposeGroups = [];
     this.imposeSkip = new Set();
     this.seq = 0;
+    this.batch = 0;
     this.mode = "auto";
     this.order = {};
   }
@@ -8955,7 +9160,7 @@ class PairStore {
       const ext = Util.ext(file.name);
       const kind = Util.kindOfExt(ext);
       const info = this.matcher.analyze(file.name);
-      const rec = { id: "f" + (++this.seq), side, file, name: file.name, path, ext, kind, key: info.key, marks: info.marks, beforeHint: info.beforeHint, folder: this.matcher.folderScore(path), group: group || (kind ? kind + "|" + info.key : null) };
+      const rec = { id: "f" + (++this.seq), batch: this.batch, side, file, name: file.name, path, ext, kind, key: info.key, marks: info.marks, beforeHint: info.beforeHint, folder: this.matcher.folderScore(path), group: group || (kind ? kind + "|" + info.key : null) };
       this.files.set(rec.id, rec);
       added.push(rec);
     }
@@ -8969,6 +9174,13 @@ class PairStore {
     this.order[r.side] = this.orderOf(r.side).filter((x) => x !== id);
     r.side = side;
     this.orderOf(side).push(id);
+  }
+  isEmptySide(side) { return !this.countSide(side) && !this.pairs.some((p) => p.slot === side); }
+  shiftSide(from, to) {
+    for (const r of this.files.values()) if (r.side === from) r.side = to;
+    for (const p of this.pairs) if (p.slot === from) p.slot = to;
+    this.order[to] = [...this.orderOf(to), ...this.orderOf(from)];
+    delete this.order[from];
   }
   swapSides(a, b) {
     const flip = (s) => (s === a ? b : s === b ? a : s);
@@ -9008,10 +9220,22 @@ class PairStore {
     }
     return m;
   }
+  placedFolders() {
+    const used = this.pairedIds();
+    const dirs = new Map(), busy = new Set();
+    for (const r of this.files.values()) {
+      const i = USER_SETTINGS.zones.list.findIndex((z) => z.side === r.side);
+      if (!dirs.has(i)) dirs.set(i, new Set());
+      const parts = (r.path || r.name).split("/").slice(0, -1);
+      parts.forEach((_, k) => dirs.get(i).add(parts.slice(0, k + 1).join("/")));
+      if (used.has(r.id)) busy.add(i);
+    }
+    return { dirs, idle: new Set([...dirs.keys()].filter((i) => i > 0 && !busy.has(i))) };
+  }
   pairedIds() {
     const s = new Set();
     for (const p of this.pairs) { s.add(p.beforeId); s.add(p.afterId); }
-    if (this.mode === "auto") for (const g of this.pagePairs) s.add(g.singleId);
+    if (this.mode === "auto") for (const g of this.pagePairs) { s.add(g.singleId); s.add(g.fullId); }
     for (const id of this.imposeIds()) s.add(id);
     return s;
   }
@@ -9042,7 +9266,13 @@ class PairStore {
     this.pagePairs = this.pagePairs.filter((x) => x.id !== id);
   }
   dropPageFile(id) { this.pagePairs = this.pagePairs.filter((g) => g.fullId !== id && g.singleId !== id); this.dropImposeFile(id); }
-  resolvedPage(g) { return { id: g.id, before: this.files.get(g.fullId), after: this.files.get(g.singleId), reason: "page", page: g.page, score: g.score, slot: this.files.get(g.singleId).side, group: "page|" + g.id, cacheKey: g.fullId + "#" + g.page + ">" + g.singleId }; }
+  resolvedPage(g) {
+    const full = this.files.get(g.fullId), part = this.files.get(g.singleId);
+    const at = (r) => USER_SETTINGS.zones.list.findIndex((z) => z.side === r.side);
+    const fullFirst = at(full) <= at(part);
+    const [before, after] = fullFirst ? [full, part] : [part, full];
+    return { id: g.id, before, after, reason: "page", pages: g.pages, pageSide: fullFirst ? "before" : "after", score: g.score, slot: after.side, group: "page|" + g.id, cacheKey: `${before.id}>${after.id}#${g.fullId}:${g.pages.join(",")}` };
+  }
   pairByGroups() {
     const by = new Map();
     for (const r of this.files.values()) {
@@ -9322,9 +9552,24 @@ class PairEditorView {
     }
   }
   changed() { this.render(); this.onChange(); }
+  shownSides() {
+    const all = this.zones.sides;
+    if (this.store.mode === "manual") return all;
+    const used = new Set(["before"]);
+    const add = (id) => used.add(this.store.files.get(id).side);
+    for (const g of this.store.groups()) for (const slot of g.pairs.keys()) used.add(slot);
+    for (const g of this.store.livePagePairs()) { add(g.fullId); add(g.singleId); }
+    for (const g of this.store.imposeGroups) for (const id of [...g.sheetIds, ...g.cutIds]) add(id);
+    const shown = all.filter((s) => used.has(s));
+    return shown.length < USER_SETTINGS.zones.min ? all : shown;
+  }
+  rowMenu(attrs, files) {
+    const T = USER_SETTINGS.text;
+    return `<details class="menu row-menu"><summary title="${T.rowDropTitle}">${T.clearZoneShort}</summary><div class="menu-body"><button type="button" class="mini" ${attrs}>${T.rowUnpair}</button>${files.map(([side, id]) => `<button type="button" class="mini" data-remove-file="${id}">${Util.esc(Util.fmt(T.rowDropFile, { zone: this.zones.label(side), name: this.store.files.get(id).name }))}</button>`).join("")}</div></details>`;
+  }
   renderImpose(offset) {
     const T = USER_SETTINGS.text;
-    const sides = this.zones.sides;
+    const sides = this.shownSides();
     return this.store.imposeGroups.map((g, i) => {
       const sheets = g.sheetIds.map((id) => this.store.files.get(id)), cuts = g.cutIds.map((id) => this.store.files.get(id));
       const sc = Math.max(0, sides.indexOf(sheets[0].side));
@@ -9343,17 +9588,17 @@ class PairEditorView {
   }
   renderPages(offset) {
     const T = USER_SETTINGS.text;
-    const sides = this.zones.sides;
+    const sides = this.shownSides();
     return this.store.livePagePairs().map((g, i) => {
-      const full = this.store.files.get(g.fullId), single = this.store.files.get(g.singleId);
-      const page = Util.fmt(T.scopePdfPage, { n: g.page });
-      const col = Math.max(1, sides.indexOf(single.side));
-      const tag = (r) => `<span class="side-tag">${Util.esc(this.zones.label(r.side))}</span>`;
-      const meta = `<span class="pg-meta"><span class="pair-reason">${Util.fmt(T.reasonPage, { page })}</span><button class="mini danger-text" data-act="unpage" data-page="${g.id}">${T.unpair}</button></span>`;
+      const { before, after, pageSide } = this.store.resolvedPage(g);
+      const pages = PageMatcher.label(g.pages);
+      const col = Math.max(1, sides.indexOf(after.side));
+      const file = (r, side, home) => `${r.side !== home ? `<span class="side-tag">${Util.esc(this.zones.label(r.side))}</span>` : ""}<span class="name">${Util.esc(r.path)}</span>${pageSide === side ? `<span class="page-tag">${pages}</span>` : ""}`;
+      const reason = g.total > 1 ? Util.fmt(T.reasonPages, { pages, hit: g.hits, total: g.total }) : Util.fmt(T.reasonPage, { page: pages });
+      const meta = `<span class="pg-meta"><span class="pair-reason${g.hits < g.total ? " check" : ""}">${reason}</span>${this.rowMenu(`data-act="unpage" data-page="${g.id}"`, [[before.side, before.id], [after.side, after.id]])}</span>`;
       const cells = sides.map((s, k) => {
-        const head = k === 0 ? `<span class="pg-num">${offset + i + 1}</span><span class="badge pdf">${USER_SETTINGS.kinds.pdf.label}</span>${full.side !== "before" ? tag(full) : ""}<span class="name">${Util.esc(full.path)}</span><span class="page-tag">${page}</span>` : "";
-        const body = k === col ? `${single.side !== s ? tag(single) : ""}<span class="name">${Util.esc(single.path)}</span>` : "";
-        return `<div class="pg-cell">${head}${body}${k === sides.length - 1 ? meta : ""}</div>`;
+        const head = k === 0 ? `<span class="pg-num">${offset + i + 1}</span><span class="badge pdf">${USER_SETTINGS.kinds.pdf.label}</span>${file(before, "before", "before")}` : "";
+        return `<div class="pg-cell">${head}${k === col ? file(after, "after", s) : ""}${k === sides.length - 1 ? meta : ""}</div>`;
       });
       return `<div class="pg-row page-pair">${cells.join("")}</div>`;
     }).join("");
@@ -9373,7 +9618,7 @@ class PairEditorView {
   }
   render() {
     const T = USER_SETTINGS.text;
-    const sides = this.zones.sides;
+    const sides = this.shownSides();
     const two = sides.length === 2;
     const files = [...this.store.files.values()].sort((a, b) => this.store.byName(a.id, b.id));
     Dom.byId("pair-grid").style.setProperty("--zones", String(sides.length));
@@ -9383,16 +9628,18 @@ class PairEditorView {
     this.makeBtn.hidden = manual;
     if (manual) this.renderManual();
     else {
+      const pagePairs = this.store.livePagePairs();
+      const partSides = (id) => new Set(pagePairs.filter((x) => x.fullId === id || x.singleId === id).map((x) => this.store.files.get(x.fullId === id ? x.singleId : x.fullId).side));
       const rows = groups.map((g, i) => {
         const b = this.store.files.get(g.beforeId);
         const same = (side, selectedId) => files.filter((f) => f.kind === b.kind && (f.side === side || f.id === selectedId));
         const scored = [...g.pairs.values()].filter((p) => p.reason === "content");
         const reasons = scored.length ? Util.fmt(T.reasonContent, { n: Math.round(scored.reduce((s, p) => s + p.score, 0) / scored.length * 100) }) : [...new Set([...g.pairs.values()].map((p) => p.reason === "exact" ? T.reasonExact : p.reason === "partial" ? T.reasonPartial : T.reasonManual))].join("・");
-        const missing = sides.slice(1).filter((s) => !g.pairs.get(s));
+        const missing = sides.slice(1).filter((s) => !g.pairs.get(s) && groups.some((x) => x.pairs.get(s)) && !partSides(b.id).has(s));
         const check = [scored.length ? Util.fmt(T.checkContent, { n: Math.round(Math.min(...scored.map((p) => p.score)) * 100) }) : "", missing.length ? Util.fmt(T.checkMissing, { zones: missing.map((s) => Util.esc(this.zones.label(s))).join("・") }) : ""].filter(Boolean).join("／");
         const sel = (slot, selectedId, allowNone) => `<select data-group="${g.beforeId}" data-slot="${slot}">${allowNone ? `<option value=""${selectedId ? "" : " selected"}>${T.none}</option>` : ""}${same(slot, selectedId).map((f) => this.fileOption(f, selectedId)).join("")}</select>`;
         const rowFiles = [["before", b.id], ...sides.slice(1).map((x) => [x, g.pairs.get(x)?.afterId])].filter((x) => x[1]);
-        const drop = `<details class="menu row-menu"><summary title="${T.rowDropTitle}">${T.clearZoneShort}</summary><div class="menu-body"><button type="button" class="mini" data-act="remove" data-group="${g.beforeId}">${T.rowUnpair}</button>${rowFiles.map(([x, id]) => `<button type="button" class="mini" data-remove-file="${id}">${Util.esc(Util.fmt(T.rowDropFile, { zone: this.zones.label(x), name: this.store.files.get(id).name }))}</button>`).join("")}</div></details>`;
+        const drop = this.rowMenu(`data-act="remove" data-group="${g.beforeId}"`, rowFiles);
         const meta = `<span class="pg-meta"><span class="pair-reason${check ? " check" : ""}">${check || reasons}</span>${drop}</span>`;
         const cells = sides.map((s, k) => {
           const p = k === 0 ? null : g.pairs.get(s);
@@ -12624,7 +12871,8 @@ class CheckDialog {
     return this.app.pairs().filter((p) => p.reason !== "impose" && p.before && p.after && p.before.kind === "pdf").map((p) => {
       const a = this.ready(p.before), b = this.ready(p.after);
       if (!a || !b || !a.scan || !b.scan) return { p, level: "", text: this.waiting() };
-      const A = a.scan.pages, B = b.scan.pages;
+      const pick = (side, pages) => (p.pages && p.pageSide === side ? p.pages.map((n) => pages[n - 1]).filter(Boolean) : pages);
+      const A = pick("before", a.scan.pages), B = pick("after", b.scan.pages);
       const msgs = [];
       let level = "ok", maxTiny = 0;
       if (A.length !== B.length) { msgs.push(Util.fmt(T.sizeCount, { a: A.length, b: B.length })); level = "warn"; }
@@ -13631,6 +13879,7 @@ class App {
     this.sorter = new AutoSorter(this.store.matcher);
     this.probe = new ContentProbe(this.service);
     this.imposeProbe = new ImposeProbe(this.libs);
+    this.pageMatcher = new PageMatcher(this.libs);
     this.imposer = new ImposeComparer(this.libs, this.service);
     this.contentVer = 0;
     this.progress = new ProgressView();
@@ -13886,7 +14135,18 @@ class App {
     const auto = this.store.mode === "auto";
     const kinds = new Set(others.map((r) => r.kind));
     if (auto) for (const r of freeBefore) if (freeBefore.some((x) => x !== r && x.kind === r.kind)) kinds.add(r.kind);
-    return { list: [...befores, ...others].filter((r) => kinds.has(r.kind) && (r.side !== "before" || others.some((o) => o.kind === r.kind) || (auto && !inPair.has(r.id)))), inPair, auto };
+    const earlier = auto ? files.filter((r) => r.side === "before" && inPair.has(r.id) && freeBefore.some((x) => this.laterLoose(x, r))) : [];
+    for (const r of earlier) kinds.add(r.kind);
+    return { list: [...new Set([...befores, ...earlier, ...others])].filter((r) => earlier.includes(r) || kinds.has(r.kind) && (r.side !== "before" || others.some((o) => o.kind === r.kind) || (auto && !inPair.has(r.id)))), inPair, auto };
+  }
+  laterLoose(r, base) { return r.kind === base.kind && r.batch > base.batch && !AutoSorter.top(r.path); }
+  looseSide(blocked = () => false) {
+    const Z = USER_SETTINGS.zones;
+    const foldered = (side) => [...this.store.files.values()].some((r) => r.side === side && AutoSorter.top(r.path));
+    const slots = Z.list.slice(1).map((z) => z.side).filter((side) => !blocked(side));
+    const side = slots.find((x) => !foldered(x)) || slots[0];
+    if (side) this.zones.ensure(this.zones.index(side) + 1);
+    return side;
   }
   async contentPair() {
     await this.contentPairFiles();
@@ -13971,62 +14231,92 @@ class App {
     }
     return out;
   }
-  pageSig(rec, u) {
+  pageCandidates(s, found, docs) {
     const P = USER_SETTINGS.pairing.page;
-    if (!this.pageSim) { this.pageSim = new Similarity(P.hashSize); this.pageSigs = new Map(); }
-    const k = rec.id + "#" + u.page;
-    if (!this.pageSigs.has(k)) this.pageSigs.set(k, u.key.length >= P.minChars ? this.pageSim.signature(u.key.slice(0, P.sampleChars)) : null);
-    return this.pageSigs.get(k);
+    const count = (r) => docs.get(r.id).pageCount;
+    const skip = this.store.pageSkip;
+    return found.filter(({ rec: t, hits }) => {
+      if (skip.has(t.id)) return false;
+      if (t.side !== s.side) return true;
+      if (count(s) === 1 && count(t) > 1) return true;
+      if (this.laterLoose(s, t) || this.laterLoose(t, s)) return true;
+      const top = AutoSorter.top(s.path);
+      return !(top && top === AutoSorter.top(t.path)) && hits / Math.min(count(s), count(t)) >= P.minCover;
+    });
+  }
+  pageBest(s, list, docs) {
+    const P = USER_SETTINGS.pairing.page;
+    const n = docs.get(s.id).pageCount;
+    const rank = ({ rec: t, hits, sum }) => n === 1
+      ? [sum, t.side === s.side ? 1 : 0, FileRoles.full(t) ? 1 : 0]
+      : [t.side !== s.side && hits / n >= P.minCover ? 1 : 0, hits, sum, FileRoles.full(t) ? 1 : 0];
+    let best = null;
+    for (const x of list) {
+      const r = rank(x);
+      const d = best ? r.findIndex((v, i) => v !== best.r[i]) : 0;
+      if (!best || (d >= 0 && r[d] > best.r[d])) best = { x, r };
+    }
+    return best ? [best.x] : [];
+  }
+  pageParts(s, list) {
+    const sides = this.zones.sides;
+    const side = sides.find((x) => x !== s.side && list.some((c) => c.rec.side === x));
+    return list.filter((c) => c.rec.side === side);
+  }
+  splitPageSides(s, t, inPair) {
+    if (s.side !== "before" || t.side !== "before") return;
+    const later = t.batch > s.batch ? t : s;
+    if (AutoSorter.top(later.path) || inPair.has(later.id) || this.store.pagePairs.some((g) => g.fullId === later.id || g.singleId === later.id)) return;
+    this.store.moveToSide(later.id, this.looseSide());
   }
   async pagePair() {
     if (this.store.mode !== "auto" || this.running) return;
-    const T = USER_SETTINGS.text, P = USER_SETTINGS.pairing.page;
+    const T = USER_SETTINGS.text;
     const ver = this.contentVer;
+    const alive = () => ver === this.contentVer;
     const pdfs = [...this.store.files.values()].filter((r) => r.kind === "pdf");
     const inPair = new Set(this.store.pairs.flatMap((p) => [p.beforeId, p.afterId]));
     const loose = pdfs.filter((r) => !inPair.has(r.id) && !this.store.pageSkip.has(r.id));
-    const keep = this.store.pagePairs.filter((g) => loose.some((r) => r.id === g.singleId));
+    const keep = this.store.pagePairs.filter((g) => loose.some((r) => r.id === g.by));
     const changedKeep = keep.length !== this.store.pagePairs.length;
     this.store.pagePairs = keep;
+    const refresh = () => { this.editor.changed(); this.updateCounts(); };
     const todo = loose.filter((r) => !keep.some((g) => g.singleId === r.id || g.fullId === r.id));
-    if (!todo.length || pdfs.length < 2) { if (changedKeep) { this.editor.changed(); this.updateCounts(); } return; }
-    this.editor.startNote.textContent = T.pagePairProbing;
+    if (!todo.length || pdfs.length < 2) { if (changedKeep) refresh(); return; }
     this.setPairBusy(1);
-    let docs = null;
+    this.editor.startNote.textContent = T.pagePairProbing;
+    let n = 0;
     try {
-      const first = await this.pageDocs(todo, ver);
-      const singles = first ? todo.filter((r) => first.get(r.id) && first.get(r.id).pageCount === 1) : [];
-      if (first && singles.length) docs = await this.pageDocs(pdfs, ver);
-      if (docs) docs.singles = singles;
+      const docs = await this.pageDocs(pdfs, ver);
+      if (!docs) return;
+      const readable = (r) => docs.get(r.id) && docs.get(r.id).pageCount;
+      const recs = pdfs.filter(readable);
+      const textless = (r) => docs.get(r.id).units.some(PageMatcher.textless);
+      const targets = todo.filter(readable).sort((a, b) => readable(a) - readable(b));
+      if (targets.some(textless) && !await this.pageMatcher.readLooks([...targets, ...recs.filter((r) => !targets.includes(r))].filter(textless), docs, alive)) return;
+      this.pageMatcher.buildIndex(recs, docs);
+      const yielder = new Yielder();
+      const linked = new Set();
+      for (const s of targets) {
+        if (linked.has(s.id)) continue;
+        const found = await this.pageMatcher.find(s, docs, yielder);
+        if (!alive()) return;
+        const cands = this.pageCandidates(s, found, docs);
+        const asPart = this.pageBest(s, cands.filter((c) => readable(c.rec) >= readable(s)), docs);
+        const chosen = asPart.length ? asPart : this.pageParts(s, cands);
+        for (const { rec: t, links, hits, sum } of chosen) {
+          const [part, full] = asPart.length ? [s, t] : [t, s];
+          this.splitPageSides(s, t, inPair);
+          const pages = this.pageMatcher.fullPages(part, full, links.map((l) => (part === s ? { part: l.own, full: l.other } : { part: l.other, full: l.own })), docs);
+          this.store.pagePairs.push({ id: "g" + (++this.store.seq), by: s.id, fullId: full.id, singleId: part.id, pages, hits, total: readable(part), score: sum / hits });
+          linked.add(s.id); linked.add(t.id);
+          n++;
+        }
+      }
     } finally {
       this.setPairBusy(-1);
+      if (n || changedKeep) refresh();
     }
-    if (!docs || ver !== this.contentVer) { if (changedKeep) { this.editor.changed(); this.updateCounts(); } return; }
-    const targets = pdfs.filter((r) => docs.get(r.id) && docs.get(r.id).pageCount > 1);
-    let n = 0;
-    for (const s of docs.singles) {
-      const su = docs.get(s.id).units[0];
-      const sig = su && this.pageSig(s, su);
-      if (!sig) continue;
-      let best = null;
-      for (const t of targets) {
-        for (const u of docs.get(t.id).units) {
-          const tsig = this.pageSig(t, u);
-          if (!tsig) continue;
-          const sc = u.key === su.key ? 1 : this.pageSim.score(sig, tsig);
-          const rank = [sc, t.side === s.side ? 1 : 0, FileRoles.full(t) ? 1 : 0];
-          const d = best ? rank.findIndex((v, i) => v !== best.rank[i]) : 0;
-          if (!best || (d >= 0 && rank[d] > best.rank[d])) best = { t, u, sc, rank };
-        }
-        await Yielder.tick();
-        if (ver !== this.contentVer) return;
-      }
-      if (!best || best.sc < P.threshold) continue;
-      this.store.pagePairs.push({ id: "g" + (++this.store.seq), fullId: best.t.id, singleId: s.id, page: best.u.page, score: best.sc });
-      n++;
-    }
-    this.editor.changed();
-    this.updateCounts();
     if (n) this.toast(Util.fmt(T.pagePairFound, { n }));
   }
   async contentPairFiles() {
@@ -14048,12 +14338,15 @@ class App {
     } finally {
       this.setPairBusy(-1);
     }
+    const later = (a, b) => [[a, b], [b, a]].find(([r, base]) => !inPair.has(r.id) && this.laterLoose(r, base));
     const cands = [];
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const a = list[i], b = list[j];
-      if (a.kind !== b.kind || (a.side === b.side && (a.side !== "before" || !auto || inPair.has(a.id) || inPair.has(b.id)))) continue;
+      if (a.kind !== b.kind || (a.side === b.side && (a.side !== "before" || !auto || ((inPair.has(a.id) || inPair.has(b.id)) && !later(a, b))))) continue;
       if (a.side !== "before" && b.side !== "before") continue;
-      const s = this.probe.score(fps.get(a.id), fps.get(b.id));
+      const fa = fps.get(a.id), fb = fps.get(b.id);
+      const s = this.probe.score(fa, fb);
+      if (s > 0 && a.kind === "pdf" && Math.max(fa.pages, fb.pages) > Math.min(fa.pages, fb.pages) * C.pagesRatio && this.pageMatcher.shares(a, await this.service.extract(a), b, await this.service.extract(b))) continue;
       if (s > 0) cands.push({ a, b, s });
     }
     cands.sort((x, y) => y.s - x.s);
@@ -14081,7 +14374,7 @@ class App {
     }
     for (const ms of members.values()) {
       if (ms.length < 2) continue;
-      ms.sort((p, q) => ((fps.get(p.id).modified || 0) - (fps.get(q.id).modified || 0)) || this.store.byName(p.id, q.id));
+      ms.sort((p, q) => (p.batch - q.batch) || ((fps.get(p.id).modified || 0) - (fps.get(q.id).modified || 0)) || this.store.byName(p.id, q.id));
       this.zones.ensure(ms.length);
       const sides = this.zones.sides;
       const base = ms[0];
@@ -14095,6 +14388,14 @@ class App {
       const [bf, af] = a.side === "before" ? [a, b] : [b, a];
       if (taken.has(af.id) || paired.has(af.id) || slotUsed.has(bf.id + "|" + af.side)) continue;
       push(bf, af, s);
+    }
+    for (const { a, b, s } of cands) {
+      const hit = a.side === "before" && b.side === "before" && later(a, b);
+      if (!hit || taken.has(hit[0].id)) continue;
+      const side = this.looseSide((x) => slotUsed.has(hit[1].id + "|" + x));
+      if (!side) continue;
+      this.store.moveToSide(hit[0].id, side);
+      push(hit[1], hit[0], s);
     }
     if (ver !== this.contentVer) return;
     this.store.sortPairs();
@@ -14128,6 +14429,7 @@ class App {
   addEntries(entries, side) {
     entries = entries.filter((e) => !FileCollector.hidden(e.path || (e.file && e.file.name)));
     if (!entries.length) return;
+    this.store.batch++;
     if (side === "auto") this.addAuto(entries);
     else this.store.add(entries, side);
     if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
@@ -14140,7 +14442,7 @@ class App {
   }
   addAuto(entries) {
     const Z = USER_SETTINGS.zones;
-    const cols = this.sorter.classify(entries, this.store.existingCols(), Z.list.length, this.store.folderCols());
+    const cols = this.sorter.classify(entries, this.store.existingCols(), Z.list.length, this.store.folderCols(), this.store.placedFolders());
     this.zones.ensure(Math.max(Z.min, ...[...cols.values()].map((c) => c + 1)));
     const sides = this.zones.sides;
     const bySide = new Map();
@@ -14171,13 +14473,28 @@ class App {
     }
     this.steps.sync();
   }
+  tidyZones() {
+    if (this.store.mode !== "auto") return;
+    const empty = (side) => this.store.isEmptySide(side);
+    for (;;) {
+      const sides = this.zones.sides.slice(1);
+      const to = sides.findIndex((x, i) => empty(x) && sides.slice(i + 1).some((y) => !empty(y)));
+      if (to < 0) break;
+      const from = sides.slice(to + 1).find((x) => !empty(x));
+      this.store.shiftSide(from, sides[to]);
+      this.zones.moveLabel(from, sides[to]);
+    }
+    this.zones.trim((side) => !empty(side));
+  }
   removeFile(id) {
     if (this.running) return;
     this.contentVer++;
     this.service.forget(id);
     this.probe.forget(id);
     this.imposeProbe.forget(id);
+    this.pageMatcher.forget(id);
     this.store.removeFile(id);
+    this.tidyZones();
     if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
     else this.store.autoPair(true, this.zones.sides);
     Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
@@ -14189,7 +14506,7 @@ class App {
     this.contentVer++;
     for (const r of this.store.files.values()) if (r.side === side) this.service.forget(r.id);
     this.store.removeSide(side);
-    if (this.store.mode === "auto") this.zones.trim((s) => this.store.countSide(s) > 0);
+    this.tidyZones();
     if (this.store.mode === "manual") this.store.applyManual(this.zones.sides);
     Dom.byId("sec-pairs").hidden = this.store.files.size === 0;
     this.editor.changed();
@@ -14260,9 +14577,9 @@ class App {
     if (this.store.mode !== "auto") return out;
     for (const g of this.store.livePagePairs()) {
       const r = this.store.resolvedPage(g);
-      const page = Util.fmt(USER_SETTINGS.text.scopePdfPage, { n: g.page });
-      r.label = `${mark(r.before.side)}${page}→${mark(r.after.side)}`;
-      r.labels = [`${this.zones.label(r.before.side)} ${page}`, this.zones.label(r.after.side)];
+      const page = (side) => (r.pageSide === side ? PageMatcher.label(g.pages) : "");
+      r.label = `${mark(r.before.side)}${page("before")}→${mark(r.after.side)}${page("after")}`;
+      r.labels = ["before", "after"].map((side) => `${this.zones.label(r[side].side)} ${page(side)}`.trim());
       out.push(r);
     }
     return out;
