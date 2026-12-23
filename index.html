@@ -510,11 +510,11 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: var(-
 .flicker-ind[data-side="B"] { background: var(--diff-add-bg); color: var(--diff-add-ink); }
 .change-list { overflow: auto; }
 .change-list ol { list-style: none; margin: 0; padding: 0; }
-.change-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(8 * var(--px)); align-items: start; padding: calc(8 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); cursor: pointer; overflow-wrap: anywhere; }
+.change-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(8 * var(--px)); align-items: center; padding: calc(8 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); cursor: pointer; overflow-wrap: anywhere; }
 .change-list li:hover { background: var(--control); }
 .change-list li.active { background: var(--primary-soft); box-shadow: inset calc(3 * var(--px)) 0 0 var(--primary-line); }
 .change-list li .mark { padding: 0 calc(5 * var(--px)); border-radius: calc(4 * var(--px)); font-size: var(--fs-s); font-weight: 600; line-height: calc(20 * var(--px)); white-space: nowrap; }
-.change-list li .mark:empty { width: calc(8 * var(--px)); height: calc(8 * var(--px)); margin-top: calc(6 * var(--px)); padding: 0; border-radius: calc(2 * var(--px)); }
+.change-list li .mark:empty { width: calc(8 * var(--px)); height: calc(8 * var(--px)); padding: 0; border-radius: calc(2 * var(--px)); }
 .change-list li .tag { display: inline-block; margin-right: calc(6 * var(--px)); padding: 0 calc(6 * var(--px)); border-radius: calc(999 * var(--px)); background: var(--control); color: var(--ink); font-size: var(--fs-s); font-weight: 600; }
 .change-list li.simple { grid-template-columns: minmax(5em, auto) 1fr; gap: calc(10 * var(--px)); align-items: center; padding: calc(6 * var(--px)) calc(12 * var(--px)); }
 .change-list li.simple .loc { font-weight: 600; }
@@ -565,10 +565,10 @@ select.compact { width: auto; min-height: calc(28 * var(--px)); font-size: var(-
 .flash:is(.hl-del, .d-del) { --pulse: var(--hl-del-line); }
 @keyframes heartbeat {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse) 70%, transparent); }
-  18% { box-shadow: 0 0 0 calc(8 * var(--px)) color-mix(in srgb, var(--pulse) 40%, transparent); }
-  30% { box-shadow: 0 0 0 calc(3 * var(--px)) color-mix(in srgb, var(--pulse) 55%, transparent); }
-  52% { box-shadow: 0 0 0 calc(12 * var(--px)) color-mix(in srgb, var(--pulse) 30%, transparent); }
-  100% { box-shadow: 0 0 0 calc(20 * var(--px)) color-mix(in srgb, var(--pulse) 0%, transparent); }
+  18% { box-shadow: 0 0 0 calc(8 * var(--px) * var(--pulse-k, 1)) color-mix(in srgb, var(--pulse) 40%, transparent); }
+  30% { box-shadow: 0 0 0 calc(3 * var(--px) * var(--pulse-k, 1)) color-mix(in srgb, var(--pulse) 55%, transparent); }
+  52% { box-shadow: 0 0 0 calc(12 * var(--px) * var(--pulse-k, 1)) color-mix(in srgb, var(--pulse) 30%, transparent); }
+  100% { box-shadow: 0 0 0 calc(20 * var(--px) * var(--pulse-k, 1)) color-mix(in srgb, var(--pulse) 0%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) { .flash { animation-duration: .01s; } }
 .legend { display: flex; gap: calc(10 * var(--px)); align-items: center; font-size: var(--fs-s); color: var(--muted); }
@@ -826,8 +826,8 @@ body.popup > .lens-area > .lens-split { display: none; }
 .lens-label { font-size: var(--fs-s); font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lens-vp { position: relative; overflow: hidden; height: var(--lens-h, calc(230 * var(--px))); background: #ffffff; outline: 1px solid var(--line-strong); }
 .lens-page { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.lens-page > * { margin: 0 !important; padding: 0 !important; background: #ffffff !important; box-shadow: none !important; }
-.lens-page .flash { animation: none; }
+.lens-page > * { margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
+.lens-page > :not(.hl-block) { background: #ffffff !important; }
 .lens-missing { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); font-size: var(--fs-s); background: var(--surface); }
 .lens-missing.hl-del { outline: calc(3 * var(--px)) solid var(--hl-del-line); outline-offset: calc(-3 * var(--px)); }
 .detail-grid > .area-ph.lens-slot > .area-bar, .detail-grid > .area-ph.pv-slot > .area-bar { padding: calc(3 * var(--px)) calc(6 * var(--px)) calc(3 * var(--px)) calc(12 * var(--px)); border-bottom: 1px solid var(--line); }
@@ -1453,7 +1453,7 @@ const USER_SETTINGS = {
     imageExts: ["png", "jpg", "jpeg", "gif", "webp", "bmp"],
     mime: { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", otf: "font/otf", ttf: "font/ttf", woff: "font/woff", woff2: "font/woff2" },
   },
-  lens: { height: 150, minHeight: 60, minPreview: 120, margin: 28, minW: 120, pageShare: 0.6, minH: 40, maxZoom: 4, minZoom: 1, retryMs: 150, retries: 16, gap: 8 },
+  lens: { pulseWait: 3000, pulseFrame: 0.6, height: 150, minHeight: 60, minPreview: 120, margin: 28, minW: 120, pageShare: 0.6, minH: 40, maxZoom: 4, minZoom: 1, retryMs: 150, retries: 16, gap: 8 },
   review: { storageKey: "doccompare.review.v1", maxPairs: 300 },
   fail: {
     ole: [208, 207, 17, 224],
@@ -2411,7 +2411,7 @@ const USER_SETTINGS = {
         { h: "途中でやめる", d: "比較中の「中止」で止めても、終わった組の結果は残ります。ファイル一覧の「続きを比較」で残りを比べます。" },
         { h: "エラーになったとき", d: "ファイル一覧で「エラー」の行を押すと、読めなかったファイルと理由、直し方を表示します。" },
         { h: "色の意味", d: "変更は橙、追加は緑、削除は赤。同じ色のボタンで絞り込めます。" },
-        { h: "変更箇所の拡大", d: "一覧で項目を選ぶと、各欄の同じ場所を拡大して並べます。拡大するものがないときは欄を閉じ、プレビューを広げます。" },
+        { h: "変更箇所の拡大", d: "一覧で項目を選ぶと、各欄の同じ場所を拡大して並べ、選んだ変更箇所を強調します。拡大するものがないときは欄を閉じ、プレビューを広げます。" },
         { h: "組み合わせの切り替え", d: "「①②③ 並べて」と「①→②」「①→③」「②⇔③」を切り替えられます。" },
         { h: "キーボード操作", d: "↑↓ で変更箇所を移動、←→ で前後のファイルへ移動します。Enter で選んでいる箇所を確認済みにして次へ進み、ファイルの最後まで来ると次のファイルへ移ります。" },
         { h: "確認済み・メモ", d: "各項目の右のチェックで確認済みにし、吹き出しのボタンでメモを書けます（Ctrl+Enter で保存）。確認の進み具合はファイル一覧に出ます。内容はこのブラウザに保存され、レポートにも載ります。" },
@@ -10727,7 +10727,7 @@ class ResultView {
   }
   focusItem(id) {
     this.syncHold = performance.now() + USER_SETTINGS.ui.syncHoldMs;
-    if (this.viewMode !== "text" && this.pageView) { this.pageView.reveal(id); this.lens.show(id); return; }
+    if (this.viewMode !== "text" && this.pageView) { this.pageView.reveal(id); this.lens.pulseNext(id); this.lens.show(id); return; }
     const res = this.current && this.current.res;
     const els = [...this.compareEl.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)];
     let target = els.find((e) => e.closest(".cmp-cell:last-child")) || els[0];
@@ -10793,6 +10793,7 @@ class PageLens {
     this.enabled = true;
     this.docked = false;
     this.popped = false;
+    this.pulse = null;
     Dom.byId("lens-title").textContent = T.lensSlotTitle;
     const split = Dom.byId("split-lens");
     split.title = T.lensResizeTitle;
@@ -10875,7 +10876,27 @@ class PageLens {
   }
   hits(id) { return [...this.el.querySelectorAll(`[data-item="${CSS.escape(String(id))}"]`)]; }
   static columns(row) { return row.classList.contains("pv-docs") ? [...row.children] : [...row.children].filter((c) => c.classList.contains("pv-cell")); }
-  static pageOf(el, col) { return el.closest(".pv-page, .pv-slide, .pv-doc section, .pv-sheet, .pv-empty") || col; }
+  static pageOf(el, col) { return el.closest(".pv-page, .pv-slide, .pv-doc section, .pv-sheet, .pv-obj, .pv-empty") || col; }
+  pulseNext(id) { this.pulse = { id: String(id), until: performance.now() + USER_SETTINGS.lens.pulseWait, view: null, start: 0 }; }
+  runPulse(id, cols, z) {
+    const p = this.pulse, now = performance.now();
+    if (!p || p.id !== String(id)) return;
+    if (p.view !== this.view) {
+      if (now > p.until) return;
+      p.view = this.view;
+      p.start = now;
+    }
+    for (const c of cols) {
+      const whole = c.marks.includes(c.clone);
+      const els = whole ? [c.wrap.parentElement] : c.marks;
+      for (const e of els) {
+        e.style.setProperty("--pulse-k", String(whole ? USER_SETTINGS.lens.pulseFrame : 1 / z));
+        e.style.animationDelay = `${Math.round(p.start - now)}ms`;
+        if (whole) e.style.setProperty("--pulse", `var(--hl-${["add", "del"].find((k) => c.clone.classList.contains("hl-" + k)) || "chg"}-line)`);
+      }
+      Util.flashEls(els);
+    }
+  }
   show(id, tries = 0) {
     const L = USER_SETTINGS.lens;
     this.lastId = id;
@@ -10922,7 +10943,7 @@ class PageLens {
       clone.style.width = c.pw + "px";
       clone.style.height = c.ph + "px";
       clone.style.aspectRatio = "auto";
-      for (const x of clone.querySelectorAll(".flash")) x.classList.remove("flash");
+      for (const x of [clone, ...clone.querySelectorAll(".flash")]) x.classList.remove("flash");
       c.src = [...c.page.querySelectorAll("canvas")];
       c.dst = [...clone.querySelectorAll("canvas")];
       c.dst.forEach((d, k) => { if (c.src[k] && c.src[k].width) d.getContext("2d").drawImage(c.src[k], 0, 0); });
@@ -10931,11 +10952,12 @@ class PageLens {
       c.wrap = wrap;
       c.clone = clone;
       const wr = wrap.getBoundingClientRect();
-      const rs = [...clone.querySelectorAll(sel)].filter((h) => !h.classList.contains("hl-gut")).map((h) => h.getBoundingClientRect()).filter((r) => r.width || r.height);
+      c.marks = [clone, ...clone.querySelectorAll(sel)].filter((h) => h.matches(sel) && !h.classList.contains("hl-gut"));
+      const rs = c.marks.map((h) => h.getBoundingClientRect()).filter((r) => r.width || r.height);
       if (!rs.length || !wr.width) return;
       const x1 = Math.min(...rs.map((r) => r.left)) - wr.left, y1 = Math.min(...rs.map((r) => r.top)) - wr.top;
       const x2 = Math.max(...rs.map((r) => r.right)) - wr.left, y2 = Math.max(...rs.map((r) => r.bottom)) - wr.top;
-      c.f = { cx: (x1 + x2) / 2 / c.pw, cy: (y1 + y2) / 2 / c.ph, w: x2 - x1, h: y2 - y1 };
+      c.f = { cx: (x1 + x2) / 2 / c.pw, cy: c.marks[0] === clone ? 0 : (y1 + y2) / 2 / c.ph, w: x2 - x1, h: y2 - y1 };
     });
     const found = cols.filter((c) => c.f);
     if (!found.length) {
@@ -10948,6 +10970,7 @@ class PageLens {
     const needW = Math.max(L.minW, share, ...found.map((c) => c.f.w + L.margin * 2));
     const needH = Math.max(L.minH, ...found.map((c) => c.f.h + L.margin * 2));
     const z = Math.min(L.maxZoom, Math.max(L.minZoom, Math.min(vw / needW, vh / needH)));
+    this.runPulse(id, found, z);
     const clamp = (v, size, view) => size * z <= view ? (view - size * z) / 2 : Math.min(0, Math.max(view - size * z, v));
     for (const c of cols) {
       if (!c.wrap) continue;
